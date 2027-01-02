@@ -162,7 +162,6 @@ def liftFiberEquiv (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) (W : SmallEtale B S
   right_inv q := Subtype.ext rfl
 
 /-- The equivalence `liftFiberEquiv` is given by `pushLift`. -/
-@[simp]
 theorem liftFiberEquiv_apply (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
     (W : SmallEtale B S hS X.1) (t : GeometricPointLift B S hS f.hom x)
     (w : (liftSitePoint B S hS f t).fiber.obj W) :

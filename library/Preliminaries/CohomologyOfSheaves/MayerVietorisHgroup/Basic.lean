@@ -89,7 +89,6 @@ universe v₁ v₂ u₁ u₂ u
 
 namespace DCAG.Cohomology.AbsoluteMayerVietoris
 
-attribute [local instance 2000] CategoryTheory.Abelian.hasBinaryBiproducts
 attribute [local instance]
   CategoryTheory.Limits.preservesBinaryBiproducts_of_preservesBinaryProducts
 

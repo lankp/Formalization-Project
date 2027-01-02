@@ -58,10 +58,6 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
-
-attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
-
 /-- The equivalence of derived categories with the model is compatible with the associators of
 `⊗^L`. -/
 theorem smallEtaleModelDerivedTensorIso_associativity (X : AlgebraicSpaces B S hS)

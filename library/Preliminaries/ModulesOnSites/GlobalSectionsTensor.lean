@@ -442,7 +442,7 @@ def sectionTensorPresheafHomOfSections {M : ModuleCat.{max u r w} (GlobalFunctio
     exact sectionTensorLift_restriction θ f t
 
 /-- The morphism `sectionTensorPresheafHomOfSections θ` sends `a ⊗ m` to `a • θ(m)|_X`. -/
-@[simp] theorem sectionTensorPresheafHomOfSections_app_tmul
+theorem sectionTensorPresheafHomOfSections_app_tmul
     {M : ModuleCat.{max u r w} (GlobalFunctionRing O)}
     {F : SheafOfModules.{max u r w} (ringSheafOfSite O)}
     (θ : M ⟶ (globalSectionsFunctor (ringSheafOfSite O)).obj F) (X : Cᵒᵖ) (a : O.obj.obj X)

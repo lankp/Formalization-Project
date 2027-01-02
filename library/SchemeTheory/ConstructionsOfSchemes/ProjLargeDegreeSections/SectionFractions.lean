@@ -57,13 +57,11 @@ open AlgebraicGeometry AlgebraicGeometry.ProjectiveSpectrum.Proj
 open DCAG.AlgebraicGeometry.ProjShiftedSections
 open DCAG.AlgebraicGeometry.ProjStalkGlobalSections (degreeZeroToGlobalSections_basicOpen)
 open DCAG.GradedModule (shiftedGrading)
-open scoped DCAG.GradedLocalization
 
 namespace DCAG.AlgebraicGeometry.ProjLargeDegreeSections
 
 universe u v w t
 
-attribute [local instance] ProjectiveSpectrum.isPrime
 attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 

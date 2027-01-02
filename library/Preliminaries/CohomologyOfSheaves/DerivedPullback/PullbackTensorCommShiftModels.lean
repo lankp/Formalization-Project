@@ -51,8 +51,6 @@ attribute [local implicit_reducible] structureSheafRing
   DCAG.KFlat.modulePullback TopCat.Sheaf CategoryTheory.sheafCompose
   AlgebraicGeometry.SheafedSpace.sheaf DCAG.SheafOfModules.Tensor.ringSheaf
 
-attribute [local instance] modulePullback_preservesAntidiagonalCoproducts
-
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
   [HasSheafify (Opens.grothendieckTopology X.carrier) AddCommGrpCat.{u}]
   [(Opens.grothendieckTopology X.carrier).WEqualsLocallyBijective AddCommGrpCat.{u}]

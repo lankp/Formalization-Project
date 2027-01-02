@@ -69,8 +69,7 @@ end SheafOfModules.GradedModule
 
 namespace DCAG.Cohomology.FormalFunctions
 
-attribute [local instance] AlgebraicGeometry.modulesLinear baseSectionsAlgebra
-  DCAG.Algebraization.sectionsModuleΓ DCAG.Algebraization.sectionsModuleΓSheaf
+attribute [local instance] AlgebraicGeometry.modulesLinear DCAG.Algebraization.sectionsModuleΓ
 
 variable {A : Type u} [CommRing A] (I : Ideal A) (X : Over (Spec (.of A)))
 
@@ -79,9 +78,6 @@ theorem res_baseRingToSections {U V : X.left.Opens} (h : V ≤ U) (a : A) :
     (X.left.presheaf.map (homOfLE h).op).hom
         (baseRingToSections A X (op U) a : Γ(X.left, U)) =
       (baseRingToSections A X (op V) a : Γ(X.left, V)) := by
-  change (X.left.presheaf.map (homOfLE h).op).hom
-      ((X.left.presheaf.map (homOfLE (le_top (a := U))).op).hom
-        (((Scheme.ΓSpecIso (.of A)).inv ≫ X.hom.appTop).hom a)) = _
   exact (ConcreteCategory.congr_hom (X.left.presheaf.map_comp _ _) _).symm
 
 /-- Over an affine open the function attached to `a ∈ Iᵏ` lies in the `k`-th power of the ideal
@@ -204,8 +200,6 @@ theorem reesPieceAmbient_baseReesSection (k : ℕ) (a : A) (ha : a ∈ I ^ k) (U
       DCAG.Blowup.ringSectionToGamma (baseRingToSections A X (op U) a) := by
   have h := congrArg (fun φ : unitModule X ⟶ unitModule X ↦
     (φ.val.app (op U)).hom (DCAG.Blowup.unitOne U)) (baseReesLift_comp_ι I X k a ha)
-  change DCAG.Blowup.idealPowerKernelAmbient (baseIdealSheaf A I X.hom) k U
-      ((baseReesLift I X k a ha).val.app (op U) (DCAG.Blowup.unitOne U)) = _
   refine h.trans ?_
   change DCAG.Blowup.ringSectionToGamma (baseRingToSections A X (op U) a) *
     DCAG.Blowup.ringSectionToGamma (DCAG.Blowup.unitOne U) = _

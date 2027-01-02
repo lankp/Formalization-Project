@@ -50,11 +50,8 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-attribute [local instance] AlgebraicGeometry.Space.enoughInjectives_sheaf_smallEtale
-  AlgebraicGeometry.Space.hasExt_sheaf_smallEtale
-  AlgebraicGeometry.Space.enoughInjectives_sheaf_smallEtaleRingedSite
-  AlgebraicGeometry.Space.hasExt_sheaf_smallEtaleRingedSite
-  AlgebraicGeometry.Space.enoughInjectives_modules AlgebraicGeometry.Space.hasExt_modules
+attribute [local instance] AlgebraicGeometry.Space.enoughInjectives_sheaf_smallEtaleRingedSite
+  AlgebraicGeometry.Space.hasExt_sheaf_smallEtaleRingedSite AlgebraicGeometry.Space.hasExt_modules
 
 variable {X Y : AlgebraicSpaces B S hS}
 

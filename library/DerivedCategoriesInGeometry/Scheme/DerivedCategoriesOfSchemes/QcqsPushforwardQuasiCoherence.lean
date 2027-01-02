@@ -64,14 +64,11 @@ namespace AlgebraicGeometry
 universe u
 
 attribute [local instance 2000] HasDerivedCategory.standard
-attribute [local instance]
-  DCAG.Cohomology.UnboundedHigherDirectImage.isGrothendieckAbelian_moduleSheaves
 
 variable {X Y : Scheme.{u}}
 
 /-- The functor `Rf_*` commutes with the shift, as a right derived functor. -/
-private noncomputable abbrev derivedPushforwardCommShift (f : X ⟶ Y)
-    [IsGrothendieckAbelian.{u} (SheafOfModules.{u} (structureSheafRing X.toRingedSpace))] :
+private noncomputable abbrev derivedPushforwardCommShift (f : X ⟶ Y) :
     (derivedPushforward f.toLRSHom.toShHom).CommShift ℤ :=
   Functor.IsRightDerivedFunctor.commShift (derivedPushforward f.toLRSHom.toShHom)
     (derivedPushforwardUnit f.toLRSHom.toShHom)

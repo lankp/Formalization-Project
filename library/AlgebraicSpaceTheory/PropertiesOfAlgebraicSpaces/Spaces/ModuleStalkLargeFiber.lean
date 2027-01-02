@@ -52,8 +52,6 @@ open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
 
 universe u v t
 
-attribute [local instance] FinallySmall.preservesColimitsOfShape_of_isFiltered
-
 namespace DCAG
 
 variable {C : Type t} [Category.{v} C] {J : GrothendieckTopology C} (p : J.Point.{u})
@@ -85,11 +83,6 @@ theorem moduleStalkLargeFiberAddEquiv_germ (U : C) (x : p.fiber.obj U) (s : F.va
     moduleStalkLargeFiberAddEquiv p O F (moduleStalkLargeGerm p O F U x s) =
       toPresheafModuleFiber p F.val U x s := by
   rw [moduleStalkLargeGerm_apply]
-  change AddEquiv.ulift
-    ((p.presheafFiberCompIso AddCommGrpCat.uliftFunctor.{u}).hom.app F.val.presheaf
-      ((moduleStalkLargeFinalIso.{u} p O F).hom
-        ((moduleStalkLargeFinalIso.{u} p O F).inv
-          (p.toPresheafFiber U x (liftedSectionPresheaf.{u} O F) (ULift.up s))))) = _
   refine Eq.trans (congrArg (fun z ↦ AddEquiv.ulift
       ((p.presheafFiberCompIso AddCommGrpCat.uliftFunctor.{u}).hom.app F.val.presheaf z))
     (ConcreteCategory.congr_hom (moduleStalkLargeFinalIso.{u} p O F).inv_hom_id

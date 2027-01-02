@@ -179,7 +179,6 @@ theorem rightDerived_map_baseSmul_hom (F : Y.left.Modules) (n : ℕ) (r : R)
         (Y.left.ringCatSheaf.obj.map
           (TopologicalSpace.Opens.leTop (⊤ : Y.left.Opens)).op).hom s = s := by
       exact fun s ↦ congr(($(Y.left.ringCatSheaf.obj.map_id (op ⊤))).hom s)
-    change AlgebraicGeometry.baseRingToSections R Y (op ⊤) r = _
     exact hres _
   let H := (moduleGlobalSections Y.left).rightDerived n
   exact (congrArg (fun φ : H.obj F ⟶ H.obj F ↦ φ.hom z) ((H.map_smul r (𝟙 F)).trans

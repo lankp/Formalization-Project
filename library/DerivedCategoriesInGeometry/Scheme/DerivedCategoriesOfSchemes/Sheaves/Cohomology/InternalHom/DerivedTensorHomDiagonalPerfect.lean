@@ -51,8 +51,6 @@ universe u
 namespace AlgebraicGeometry.RingedSite
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] ringSheafSectionsCommRing presheafOfModulesMonoidalCategory
-  curriedTensorPreservesZeroMorphisms curriedTensorObjPreservesZeroMorphisms
 
 variable (X : RingedSite.{u, u, u})
   [HasSheafify X.J AddCommGrpCat.{u}]
@@ -122,7 +120,7 @@ omit [∀ V : X.C, (X.J.over V).HasSheafCompose (forget₂ RingCat.{u} AddCommGr
 /-- The map `Tot(A ⊗ 𝓗om(N, I)) ⟶ 𝓗om(N, J)` given by a map `Tot(A ⊗ I) ⟶ J` ([Stacks, Tag 0BYR])
 is compatible with restriction to the site over `U`. -/
 theorem restrictComplexMap_derivedTensorHomMapOfModels_comp_complexMap
-    [I.IsKInjective] [J.IsKInjective] (q : tensorTotal X A I ⟶ J) :
+    (q : tensorTotal X A I ⟶ J) :
     restrictComplexMap X U (derivedTensorHomMapOfModels X (N := N) q) ≫
         (sheafHomRestrictionComplexIso X U N J).hom =
       (tensorTotalOverIso X U A (sheafHomComplex X N I).obj).hom ≫

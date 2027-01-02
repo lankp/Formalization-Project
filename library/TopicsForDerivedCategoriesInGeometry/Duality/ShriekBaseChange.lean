@@ -56,8 +56,6 @@ open DCAG.AlgebraicSpace
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 variable {Y X X' Y' : AlgebraicSpaces B S hS} {f : Y ⟶ X} {v : X' ⟶ X} {u : Y' ⟶ Y}
@@ -110,7 +108,3 @@ theorem isIso_shriekBaseChange_app_of_isOpenImmersion (hv : IsOpenImmersion B S 
       hX'N.2.1 hvf E hE)
 
 end DCAG.Duality
-
-#print axioms DCAG.Duality.shriekBaseChange
-#print axioms DCAG.Duality.isIso_shriekBaseChange_app_of_isEtale
-#print axioms DCAG.Duality.isIso_shriekBaseChange_app_of_isOpenImmersion

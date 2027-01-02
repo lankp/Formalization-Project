@@ -21,7 +21,7 @@ strong monoidal for the derived tensor products, so `Lf^*(K₂ ⊗ᴸ K₁) ≅ 
 
 ## Main definitions
 
-* `DCAG.Duality.monoidal_quasiCoherentDerivedPullback`: the monoidal structure on `Lf^*`.
+* `DCAG.Duality.instMonoidalQuasiCoherentDerivedPullback`: the monoidal structure on `Lf^*`.
 * `DCAG.Duality.quasiCoherentDerivedPullbackTensorIso`: the natural isomorphism
   `Lf^*(K₂ ⊗ᴸ K₁) ≅ Lf^*K₂ ⊗ᴸ Lf^*K₁`.
 
@@ -53,7 +53,7 @@ variable {X Y : Scheme.{u}} (f : X ⟶ Y)
 
 /-- **`Lf^* : D_QCoh(𝒪_Y) ⥤ D_QCoh(𝒪_X)` is a strong monoidal functor** for the derived tensor
 products ([Stacks, Tag 079U]). -/
-instance monoidal_quasiCoherentDerivedPullback : (quasiCoherentDerivedPullback' f).Monoidal :=
+instance instMonoidalQuasiCoherentDerivedPullback : (quasiCoherentDerivedPullback' f).Monoidal :=
   letI := Scheme.Modules.canonicalDerivedMonoidal X
   letI := Scheme.Modules.canonicalDerivedMonoidal Y
   letI : (derivedPullback f).Monoidal :=

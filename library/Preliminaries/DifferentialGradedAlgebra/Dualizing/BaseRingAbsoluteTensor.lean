@@ -41,10 +41,6 @@ universe u
 
 namespace Dualizing
 
-attribute [local instance] DifferentialGradedModule.absModRightModule
-  DifferentialGradedModule.absModRightScalarTower
-  DifferentialGradedModule.absModDecomposition
-
 variable {R : Type u} [CommRing R] (B : DifferentialGradedAlgebra.{u, u} R)
 
 /-- On every differential graded `(R, B)`-bimodule the left action of `R` in degree zero is scalar

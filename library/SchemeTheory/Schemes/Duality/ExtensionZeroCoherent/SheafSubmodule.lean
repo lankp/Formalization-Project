@@ -47,7 +47,6 @@ def sheafSubmoduleComap {X : Scheme.{u}} {M N : X.Modules} (f : M ⟶ N)
         change (f.val.app V).hom ((M.val.map k).hom x) ∈ Q.toSubmodule.obj V
         have hx' : (f.val.app U).hom x ∈ Q.toSubmodule.obj U := hx
         have hq := Q.toSubmodule.map k hx'
-        change (N.val.map k).hom ((f.val.app U).hom x) ∈ Q.toSubmodule.obj V at hq
         have hh := congrArg (fun g ↦ g x) (PresheafOfModules.Hom.naturality f.val k)
         change (f.val.app V).hom ((M.val.map k).hom x) =
           (N.val.map k).hom ((f.val.app U).hom x) at hh
@@ -58,7 +57,6 @@ def sheafSubmoduleComap {X : Scheme.{u}} {M N : X.Modules} (f : M ⟶ N)
     apply Q.isSheaf
     apply (Opens.grothendieckTopology X).superset_covering ?_ hs
     intro V i hi
-    change (f.val.app (op V)).hom ((M.val.map i.op).hom s) ∈ Q.toSubmodule.obj (op V) at hi
     change (N.val.map i.op).hom ((f.val.app U).hom s) ∈ Q.toSubmodule.obj (op V)
     have hh := congrArg (fun g ↦ g s) (PresheafOfModules.Hom.naturality f.val i.op)
     change (f.val.app (op V)).hom ((M.val.map i.op).hom s) =
@@ -133,7 +131,6 @@ lemma sheafSubmodule_eq_top_of_affine {X : Scheme.{u}} {M : X.Modules}
         ⟨(A : X.Opens), 𝟙 _, homOfLE hAU, ⟨⟨A, hA⟩, rfl, hAU⟩, by simp⟩, hxA⟩
     have hR : R ≤ (P.toSubmodule.toSubfunctor).sieveOfSection s := by
       rintro V i ⟨A, rfl, -⟩
-      change M.val.map i.op s ∈ P.toSubmodule.obj (op (A : X.Opens))
       exact (IsConcreteLE.le_iff.mp (hP A)) (x := M.val.map i.op s) Submodule.mem_top
     exact P.isSheaf s ((Opens.grothendieckTopology X).superset_covering
       ((Sieve.generate_le_iff R _).2 hR) hcov)

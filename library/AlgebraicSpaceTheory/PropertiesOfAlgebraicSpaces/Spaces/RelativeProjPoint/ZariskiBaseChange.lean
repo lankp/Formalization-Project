@@ -288,8 +288,6 @@ theorem directImageSelfOpensSection_structureSharp {T T' : BigFppfOver B S hS} (
       ((selfOpensStructureMap B S hS T).hom.app (op O) r))
     (structureSharp_comp_chartRanIso B S hS (representedSpaceMap B S hS τ)
       (relativelyRepresentable_yoneda_map B S hS τ))
-  change _ = (ConcreteCategory.hom ((smallBaseChangeSharp B S hS (representedSpaceMap B S hS τ)
-      (relativelyRepresentable_yoneda_map B S hS τ)).hom.app _)) _ at h
   exact (congrArg ((Sheaf.ringSheaf (DCAG.SheafOfModules.Tensor.ringSheaf
           (smallEtaleRingedTopos B S hS (yonedaSpace B S hS T')).O)).obj.map
         (baseChangeSelfOpensIso τ O).inv.op) h).trans (appTop_baseChangeSelfOpensIso_inv τ O r)

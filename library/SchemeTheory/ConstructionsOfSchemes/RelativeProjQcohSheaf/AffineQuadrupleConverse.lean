@@ -61,13 +61,7 @@ namespace DCAG.AlgebraicGeometry.RelativeProjQcohSheaf
 open DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.LaurentCongr
 open DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.LaurentAlgebraCongr
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-  DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
-  DCAG.SheafInternalHom.isMonoidal_localIso
-  DCAG.SheafInternalHom.isLocalization_sheafify DCAG.SheafInternalHom.monoidalCategory
-  DCAG.SheafInternalHom.sheafifyMonoidal DCAG.SheafInternalHom.braidedCategory
-  DCAG.SheafInternalHom.schemeMonoidalCategory
-  DCAG.SectionRingGeometric.schemeBraidedCategory
+attribute [local instance] DCAG.SheafInternalHom.schemeMonoidalCategory
 
 variable {T : Scheme.{u}} {M N : T.Modules}
   [DCAG.Ample.IsInvertibleModule T M] [DCAG.Ample.IsInvertibleModule T N]

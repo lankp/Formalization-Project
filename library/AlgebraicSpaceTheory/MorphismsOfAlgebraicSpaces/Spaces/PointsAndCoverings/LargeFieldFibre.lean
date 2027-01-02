@@ -124,7 +124,6 @@ theorem pointsMap_fibrePointOfFieldPoint
   rw [fibrePointOfFieldPoint, pointsMap_class]
   congr 1
   refine congrArg (fun w ↦ (⟨k, hk, b, w⟩ : FieldValuedPoint B S hS X)) ?_
-  change pr.app _ (yonedaEquiv (hpb.lift _ _ _)) = z
   rw [← yonedaEquiv_comp, hpb.lift_fst, Equiv.apply_symm_apply]
 
 /-- Let `X` be an algebraic space with étale atlas `U`. The map from the `k`-points of `X` over a

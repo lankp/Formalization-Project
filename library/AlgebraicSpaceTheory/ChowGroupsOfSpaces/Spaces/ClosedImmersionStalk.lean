@@ -45,8 +45,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u m v w t
 
-attribute [local instance] FinallySmall.preservesColimitsOfShape_of_isFiltered
-
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)

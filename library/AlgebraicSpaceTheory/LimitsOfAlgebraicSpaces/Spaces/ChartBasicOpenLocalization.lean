@@ -124,7 +124,6 @@ theorem isLocalizedModule_chartRestrictLinear_openChart_basicOpen
   have hcomp : chartRestrictLinear G j =
       (sectionsBaseChange G j).restrictScalars (chartRing B S hS F hF U) ∘ₗ m :=
     LinearMap.ext fun x ↦ (sectionsBaseChange_one_tmul G j x).symm
-  change IsLocalizedModule (Submonoid.powers g) (chartRestrictLinear G j)
   rw [hcomp]
   exact (IsLocalizedModule.comp_iff_of_bijective_left (Submonoid.powers g)
     ((sectionsBaseChange G j).restrictScalars (chartRing B S hS F hF U)) hbij).mpr hmk

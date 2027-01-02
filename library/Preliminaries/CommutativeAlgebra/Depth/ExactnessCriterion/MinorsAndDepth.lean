@@ -476,7 +476,7 @@ lemma map_mk_ne_top {I : Ideal R} {x : R} (hxI : x ∈ I) (hI : I ≠ ⊤) :
 
 /-- Let `x ∈ I` be a nonzerodivisor, with `I` proper. If the image of `I` contains an `R/xR`-regular
 sequence of length `c`, then `c + 1 ≤ depth_I(R)`. -/
-lemma succ_le_depth_of_isRegular_quotient [IsNoetherianRing R] [IsLocalRing R]
+lemma succ_le_depth_of_isRegular_quotient [IsLocalRing R]
     {I : Ideal R} {x : R} (hxI : x ∈ I) (hx : x ∈ nonZeroDivisors R) (hI : I ≠ ⊤)
     {rs : List (R ⧸ Ideal.span {x})}
     (hrsI : ∀ r ∈ rs, r ∈ I.map (Ideal.Quotient.mk (Ideal.span {x})))

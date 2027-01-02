@@ -219,7 +219,6 @@ def schemeDerivedPushforwardIsoOfSuppSubset {X S : Scheme.{u}} (f : X ⟶ S) (U 
   have hobj₃ := canonicalPushforwardTriangle_obj₃ (hom f) (hom U.ι) (hom V.ι)
     (hom (U ⊓ V).ι) (range_hom_opensι_union U V hUV) (range_hom_opensι_inter U V) E
   have h₃ : IsZero tri.obj₃ := by
-    change IsZero (canonicalPushforwardTriangle _ _ _ _ _ _ E).obj₃
     rw [hobj₃]
     exact hzero _ inf_le_right
   have hiso : IsIso tri.mor₁ := (Triangle.isZero₃_iff_isIso₁ tri hT').1 h₃

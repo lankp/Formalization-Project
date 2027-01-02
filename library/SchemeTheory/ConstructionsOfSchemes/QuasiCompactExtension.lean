@@ -180,7 +180,7 @@ def QcExtension.functor : Scheme.{u}ᵒᵖ ⥤ Type (max (u + 1) v) where
     (QcExtension.functor Φ).obj T = QcExtension Φ T.unop := rfl
 
 /-- The extension acts on morphisms by `QcExtension.pullback`. -/
-@[simp] theorem QcExtension.functor_map {S T : Scheme.{u}ᵒᵖ} (φ : S ⟶ T)
+theorem QcExtension.functor_map {S T : Scheme.{u}ᵒᵖ} (φ : S ⟶ T)
     (s : QcExtension Φ S.unop) :
     (QcExtension.functor Φ).map φ s = QcExtension.pullback Φ φ.unop s := rfl
 
@@ -400,7 +400,7 @@ def QcClassifying.representableBy : (QcExtension.functor Φ).RepresentableBy X w
     (c.ofHom_comp f g).trans (QcExtension.functor_map Φ f.op (c.ofHom g)).symm
 
 /-- The bijection of `QcClassifying.representableBy` sends `φ` to `c.ofHom φ`. -/
-@[simp] theorem QcClassifying.representableBy_homEquiv (φ : T ⟶ X) :
+theorem QcClassifying.representableBy_homEquiv (φ : T ⟶ X) :
     c.representableBy.homEquiv φ = c.ofHom φ := rfl
 
 end Representability

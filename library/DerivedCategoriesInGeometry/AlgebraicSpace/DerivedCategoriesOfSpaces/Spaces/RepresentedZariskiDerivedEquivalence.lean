@@ -68,7 +68,6 @@ variable {X : RingedTopos.{v₁, u₁, w₁}} {Y : RingedTopos.{v₂, u₂, w₂
   [HasSheafify X.J (Type w₁)] [HasSheafify Y.J (Type w₂)]
 
 attribute [local instance] pushforwardModules_preservesFiniteLimits
-  pullbackModules_preservesFiniteColimits
 
 omit [HasSheafify X.J (Type w₁)] [HasSheafify Y.J (Type w₂)] in
 /-- Let `f` be a morphism of ringed topoi with `f^*` exact and `I` a complex. If the maps `H^n(f_*

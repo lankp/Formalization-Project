@@ -17,7 +17,7 @@ public import Preliminaries.Tags.StacksAttribute
 
 ## Main results
 
-* `isEquivalence_of_fullyFaithful_of_adjunction_of_ker_eq_zero`: a fully faithful exact functor of
+* `isEquivalence_of_fullyFaithful_of_adjunction_of_ker_eq_zero`: a fully faithful functor of
   pretriangulated categories with an exact right adjoint whose kernel is zero is an equivalence.
 
 ## References
@@ -50,12 +50,12 @@ variable {D : Type u} {D' : Type u'} [Category.{v} D] [Category.{v'} D']
 
 variable (F : D ⥤ D') (G : D' ⥤ D) [F.CommShift ℤ] [G.CommShift ℤ]
 
-omit [IsTriangulated D] [IsTriangulated D'] in
-/-- Let `F : D ⥤ D'` be a fully faithful exact functor of pretriangulated categories with an exact
-right adjoint `G`. If every object `X` with `G(X) = 0` is zero, then `F` is an equivalence. -/
+omit [IsTriangulated D] [IsTriangulated D'] [F.CommShift ℤ] in
+/-- Let `F : D ⥤ D'` be a fully faithful functor of pretriangulated categories with an exact right
+adjoint `G`. If every object `X` with `G(X) = 0` is zero, then `F` is an equivalence. -/
 @[stacks 09J1]
 theorem isEquivalence_of_fullyFaithful_of_adjunction_of_ker_eq_zero
-    [F.IsTriangulated] [G.IsTriangulated] [F.Full] [F.Faithful]
+    [G.IsTriangulated] [F.Full] [F.Faithful]
     (adj : F ⊣ G)
     (hker : ∀ X : D', IsZero (G.obj X) → IsZero X) :
     F.IsEquivalence := by

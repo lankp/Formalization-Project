@@ -139,7 +139,6 @@ theorem kernelι_structureSheafHom_eq_zero_iff_isIso (i : Y ⟶ X) [IsClosedImme
       refine (ConcreteCategory.isIso_iff_bijective
         (Scheme.Modules.Hom.app (structureQuotientMap i) U)).mpr
           ⟨fun _ _ hab ↦ hiapp.1 hab, fun b ↦ ?_⟩
-      change Γ(Y, i ⁻¹ᵁ U) at b
       exact hiapp.2 b
     have hmono : Mono (structureQuotientMap i) := IsIso.mono_of_iso _
     exact (isZero_kernel_of_mono (structureQuotientMap i)).eq_of_src _ _

@@ -47,8 +47,7 @@ attribute [local instance] HasDerivedCategory.standard
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hX : IsAlgebraicSpace B S hS X)
 
-attribute [local instance] hasProductsOfShape_nat_modules_ringUniverse
-  enoughInjectives_modules_ringUniverse isGrothendieckAbelian_modules_ringUniverse
+attribute [local instance] enoughInjectives_modules_ringUniverse
 
 /-- The sections over an étale chart commute with countable products. -/
 instance preservesLimitsOfShape_nat_sectionsFunctor (U : SmallEtale B S hS X) :

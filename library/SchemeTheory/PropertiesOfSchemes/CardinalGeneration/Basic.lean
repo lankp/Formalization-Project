@@ -136,8 +136,6 @@ theorem isIso_of_mono_of_locallySurjective {M N : X.Modules} (f : M ⟶ N) [Mono
   refine ⟨w, ?_⟩
   apply TopCat.Sheaf.eq_of_locally_eq' ⟨N.presheaf, N.isSheaf⟩ V U (fun i ↦ homOfLE (hVU i)) hcover
   intro i
-  change N.presheaf.map (homOfLE (hVU i)).op (f.app U w) =
-    N.presheaf.map (homOfLE (hVU i)).op s
   rw [← app_map, hw' i, hts i]
 
 end DCAG.AlgebraicGeometry.CardinalGeneration

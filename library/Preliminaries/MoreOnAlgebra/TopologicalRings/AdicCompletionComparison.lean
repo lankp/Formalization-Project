@@ -100,7 +100,7 @@ private theorem pi_coord_mem_uniformity (n : ℕ) :
     ⟨{p | p.1 = p.2}, Filter.mem_principal_self _, fun ⟨_, _⟩ h ↦ h⟩
 
 /-- `{(x,y) | eval n x = eval n y}` is in the subtype uniformity of AdicCompletion. -/
-private theorem eval_entourage_mem [UniformSpace R] (n : ℕ) :
+private theorem eval_entourage_mem (n : ℕ) :
     {p : AdicCompletion I R × AdicCompletion I R |
       AdicCompletion.eval I R n p.1 =
         AdicCompletion.eval I R n p.2} ∈
@@ -274,7 +274,6 @@ omit [UniformSpace R] [IsUniformAddGroup R] [IsTopologicalRing R] in
 /-- Multiplication on the completion is continuous for the limit topology. -/
 theorem continuousMul_adicCompletion : ContinuousMul (AdicCompletion I R) := ⟨by
   refine Continuous.subtype_mk (continuous_pi fun n ↦ ?_) _
-  change Continuous fun p : AdicCompletion I R × AdicCompletion I R ↦ p.1.val n * p.2.val n
   exact ((continuous_apply n).comp (continuous_subtype_val.comp continuous_fst)).mul
     ((continuous_apply n).comp (continuous_subtype_val.comp continuous_snd))⟩
 
@@ -282,7 +281,6 @@ omit [UniformSpace R] [IsUniformAddGroup R] [IsTopologicalRing R] in
 /-- Addition on the completion is continuous for the limit topology. -/
 theorem continuousAdd_adicCompletion : ContinuousAdd (AdicCompletion I R) := ⟨by
   refine Continuous.subtype_mk (continuous_pi fun n ↦ ?_) _
-  change Continuous fun p : AdicCompletion I R × AdicCompletion I R ↦ p.1.val n + p.2.val n
   exact ((continuous_apply n).comp (continuous_subtype_val.comp continuous_fst)).add
     ((continuous_apply n).comp (continuous_subtype_val.comp continuous_snd))⟩
 

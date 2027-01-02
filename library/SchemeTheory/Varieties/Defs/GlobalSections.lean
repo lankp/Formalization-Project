@@ -97,7 +97,6 @@ private lemma mem_basicOpen_iff_notMem_homEquiv {X : Scheme.{u}} {A : CommRingCa
   have happ : g.appTop ((Scheme.ΓSpecIso A).inv a) = φ a :=
     ConcreteCategory.congr_hom (ΓSpecIso_inv_ΓSpec_adjunction_homEquiv φ) a
   rw [← happ, ← g.preimage_basicOpen_top]
-  change g x ∈ (Spec A).basicOpen ((Scheme.ΓSpecIso A).inv a) ↔ _
   rw [basicOpen_eq_of_affine]
   exact PrimeSpectrum.mem_basicOpen a _
 

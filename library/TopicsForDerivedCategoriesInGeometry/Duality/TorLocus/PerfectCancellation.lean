@@ -119,5 +119,3 @@ theorem isPerfect_of_comp_of_isSmooth {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Ty
       perfect_toScheme_map_of_isPerfect_comp hg hfg hAEtale hdEtale hcEtale hAf hβ.symm⟩
 
 end DCAG.Duality
-
-#print axioms DCAG.Duality.isPerfect_of_comp_of_isSmooth

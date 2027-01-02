@@ -65,9 +65,7 @@ variable {C : Type c} [Category.{u} C] {J : GrothendieckTopology C} (R : Sheaf J
   [HasSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   [HasDerivedCategory.{d} (Mod R)]
 
-attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
-  SheafOfModules.symmetricCategorySheafTensor SheafOfModules.monoidalPreadditiveSheafTensor
-  CochainComplex.symmetricCategory
+attribute [local instance] CochainComplex.symmetricCategory
 
 attribute [local instance] monoidalCategoryMod symmetricCategoryMod monoidalPreadditiveMod
   monoidalComplexes

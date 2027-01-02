@@ -46,9 +46,6 @@ open DCAG.AlgebraicSpace
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 variable {Y X X' Y' : AlgebraicSpaces B S hS} {f : Y ⟶ X} {v : X' ⟶ X} {u : Y' ⟶ Y}

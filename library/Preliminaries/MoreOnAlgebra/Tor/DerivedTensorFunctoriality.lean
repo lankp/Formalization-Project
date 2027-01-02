@@ -162,14 +162,11 @@ theorem exists_derivedTensorNatTrans_isIso_of_quasiIso
   have hαN := isIso_leftDerived_counit_app_kFlat φ N FN αN K hK
   have htmap : IsIso (tensorMap.app K) := by
     dsimp [tensorMap]
-    change IsIso (DerivedCategory.Q.map
-      ((CochainComplex.tleftCochain ((extendScalarsLarge.{v, uR, uA} φ).obj K)).map f))
     rw [DerivedCategory.isIso_Q_map_iff_quasiIso]
     exact quasiIso_tleft_map_of_kFlat.{uA, max v uR} _
       (ScalarBaseChange.kFlat_extendScalars.{uR, uA, v} φ K hK) f
   have hfac := Functor.leftDerivedNatTrans_app FL FN αL αN
     (HomologicalComplex.quasiIso (ModuleCat.{max v uR uA} R) (ComplexShape.up ℤ)) tensorMap K
-  change t.app (DerivedCategory.Q.obj K) ≫ αN.app K = αL.app K ≫ tensorMap.app K at hfac
   rw [← isIso_comp_right_iff _ (αN.app K), hfac]
   exact IsIso.comp_isIso' hαL htmap
 

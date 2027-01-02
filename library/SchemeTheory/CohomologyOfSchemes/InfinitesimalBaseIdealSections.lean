@@ -91,9 +91,6 @@ theorem pullbackToStalkBaseChange_res (f : X ⟶ Y) (y : Y) {U V : Y.Opens} (hVU
     pullbackToStalkBaseChange f y V hyV
         ((X.presheaf.map ((Opens.map f.base).map (homOfLE hVU)).op).hom s) =
       pullbackToStalkBaseChange f y U (hVU hyV) s := by
-  change ((stalkBaseChangeι f y).appLE (f ⁻¹ᵁ V) ⊤
-      (top_le_preimage_stalkBaseChangeι f y V hyV)).hom
-    ((X.presheaf.map ((Opens.map f.base).map (homOfLE hVU)).op).hom s) = _
   exact congr($(Scheme.Hom.map_appLE ..).hom s)
 
 /-- The inverse images on `X'` of the functions on the `f⁻¹(U)`, as a cocone. -/

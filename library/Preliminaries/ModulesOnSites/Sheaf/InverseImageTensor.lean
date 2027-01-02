@@ -268,7 +268,6 @@ def inverseImagePairingEquiv :
 
 /-- `inverseImagePairingEquiv` sends a pairing `q` of the inverse images to the adjunct of its
 precomposition with the product comparison of `f⁻¹`. -/
-@[simp]
 lemma inverseImagePairingEquiv_apply
     (q : moduleSheaf (inverseImageRingSheaf f O) ((inverseImageModules f O).obj F) ⨯
         moduleSheaf (inverseImageRingSheaf f O) ((inverseImageModules f O).obj G) ⟶

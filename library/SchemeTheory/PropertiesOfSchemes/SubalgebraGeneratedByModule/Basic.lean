@@ -54,9 +54,9 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.SubalgebraGeneratedByModule
 
-/-- The sections of a quasi-coherent submodule of a quasi-coherent module over the affine opens are
-compatible with localization. -/
-theorem isCompatible_sections {X : Scheme.{u}} (F : X.Modules) [F.IsQuasicoherent]
+/-- The sections of a quasi-coherent submodule of a module over the affine opens are compatible with
+localization. -/
+theorem isCompatible_sections {X : Scheme.{u}} (F : X.Modules)
     (M : F.Submodule) (hM : (M.toSheafOfModules : X.Modules).IsQuasicoherent) :
     GabberColimit.IsCompatible F fun U : X.affineOpens ↦
       SubmoduleGlueOpens.sections M U.1 := by

@@ -140,7 +140,7 @@ open scoped _root_.TensorProduct
 
 private theorem flatOver_fiber_of_flatOver {X Y S : Scheme.{u}} (f : X ⟶ Y)
     (g : Y ⟶ S) (F : SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
-    [F.IsQuasicoherent] (x : X)
+    (x : X)
     (hf : AlgebraicGeometry.IsFlatOverAt f.toLRSHom.toShHom F x) :
     AlgebraicGeometry.IsFlatOverAt (fiberHom f g (g (f x))).toLRSHom.toShHom
       ((modulePullback ((f ≫ g).fiberι (g (f x))).toLRSHom.toShHom).obj F)

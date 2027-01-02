@@ -55,7 +55,6 @@ def awayUnit (f : A) : (Localization.Away f)ˣ :=
   (IsLocalization.Away.algebraMap_isUnit f).unit
 
 /-- A natural power of `awayUnit f` has value the image of `f ^ n` in `A[1/f]`. -/
-@[simp]
 theorem coe_awayUnit_zpow_natCast (f : A) (n : ℕ) :
     ((awayUnit f ^ (n : ℤ) : (Localization.Away f)ˣ) : Localization.Away f)
       = algebraMap A (Localization.Away f) (f ^ n) := by

@@ -107,17 +107,10 @@ variable
       ((smallEtaleRingedSite B S hS X.1 X.2).J.over U).HasSheafCompose
         (forget₂ RingCat.{u} AddCommGrpCat.{u})]
 
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-  RingedSite.sliceRestrictionPreservesFiniteLimits
-  RingedSite.sliceRestrictionPreservesFiniteColimits
-
 variable
     [∀ U : (inverseImageRingedSite B S hS f).C,
       HasDerivedCategory.{e}
         (RingedSite.Modules.{u + 1, u, u} ((inverseImageRingedSite B S hS f).over U))]
-
-attribute [local instance] RingedSite.sliceHasDerivedCategory
-  DCAG.SheafOfModules.DerivedTensorProduct.sliceDerived
 
 variable
     [∀ U : (inverseImageRingedSite B S hS f).C,
@@ -132,10 +125,6 @@ variable
       HomologicalComplex.HasMapBifunctor K L
         (DCAG.SheafOfModules.Tensor.sheafTensor
           ((inverseImageRingedSite B S hS f).over U).O) (ComplexShape.up ℤ)]
-
-attribute [local instance] DCAG.SheafOfModules.DerivedTensorProduct.sliceTensorAdditive
-  DCAG.SheafOfModules.DerivedTensorProduct.sliceTensorObjAdditive
-  DCAG.SheafOfModules.DerivedTensorProduct.sliceHasMapBifunctor
 
 /-- Let `f : X ⟶ Y` be a morphism of algebraic spaces that is flat and locally of finite
 presentation. An object `E` of `D(𝒪_X)` is perfect relative to `Y` if it is pseudo-coherent and, as

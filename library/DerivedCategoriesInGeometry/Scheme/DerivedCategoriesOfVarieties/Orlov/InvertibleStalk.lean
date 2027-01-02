@@ -54,8 +54,6 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.DerivedVarieties.Orlov
 
-attribute [local instance 100000] HasDerivedCategory.standard
-
 /-! ### Supports of twisted pullbacks -/
 
 section Support

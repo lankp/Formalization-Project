@@ -138,10 +138,6 @@ theorem projIso_hom_chartToOpen (U : S.affineOpens) :
 /-- The isomorphisms `Proj (𝒜 U) ≅ Proj (ℬ U)` are compatible with the morphisms for `U ≤ V`. -/
 theorem map_projIso_hom {U V : S.affineOpens} (h : U ≤ V) :
     d.map h ≫ (i.projIso V).hom = (i.projIso U).hom ≫ e.map h := by
-  change Proj.map (d.restrict h) (d.irrelevant_le h) ≫
-      Proj.map (i.inv V) (i.irrelevant_le_inv V) =
-    Proj.map (i.inv U) (i.irrelevant_le_inv U) ≫
-      Proj.map (e.restrict h) (e.irrelevant_le h)
   refine Eq.trans (Proj.map_comp (i.inv V) (d.restrict h) (i.irrelevant_le_inv V)
     (d.irrelevant_le h)).symm ?_
   refine Eq.trans ?_ (Proj.map_comp (e.restrict h) (i.inv U) (e.irrelevant_le h)

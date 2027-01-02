@@ -86,8 +86,6 @@ instance quasiCompact (n : ℕ) (S : Scheme.{u}) :
     QuasiCompact (projectiveSpaceOver n S ↘ S) := by
   have h : QuasiCompact (terminal.from (projectiveSpaceAtUniverse.{u} n)) :=
     quasiCompact_terminalFrom_projectiveSpaceAtUniverse n
-  change QuasiCompact (pullback.fst (terminal.from S)
-    (terminal.from (projectiveSpaceAtUniverse.{u} n)))
   infer_instance
 
 end projectiveSpaceOver

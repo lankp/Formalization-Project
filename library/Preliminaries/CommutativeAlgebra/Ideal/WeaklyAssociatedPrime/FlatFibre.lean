@@ -348,7 +348,6 @@ private theorem isNoetherianRing_quotient_map_maximalIdeal
   set I : Ideal B := Ideal.map (algebraMap A B) (maximalIdeal A)
   have hker : ∀ a ∈ maximalIdeal A, algebraMap A (B ⧸ I) a = 0 := by
     intro a ha
-    change Ideal.Quotient.mk I (algebraMap A B a) = 0
     exact Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_map_of_mem _ ha)
   have : Algebra.FiniteType A (B ⧸ I) :=
     Algebra.FiniteType.of_surjective (Ideal.Quotient.mkₐ A I) Ideal.Quotient.mk_surjective

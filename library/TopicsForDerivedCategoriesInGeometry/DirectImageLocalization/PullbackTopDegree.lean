@@ -336,7 +336,7 @@ end Abstract
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [-instance] modules_abelian
+attribute [-instance] instAbelianModules
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
 

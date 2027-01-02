@@ -37,10 +37,11 @@ derived pullback, stalk, base change
 
 public section
 
+open AlgebraicGeometry.Scheme.Modules (derivedPullback)
 open CategoryTheory CategoryTheory.Limits DerivedCategory RingTheory.TorProducts
   CochainComplex.DerivedExtensionScalars
 open DCAG.ModuleSkyscraper (modulesStalkFunctor)
-open DCAG.Duality
+open DCAG.Duality hiding derivedPullback
 
 universe u
 
@@ -52,7 +53,8 @@ variable {W Y : Scheme.{u}} (p : W ⟶ Y) (v : W) (M : Y.Modules)
 
 /-- The stalks of the derived pullback of a module have no cohomology in positive degrees. -/
 theorem isLE_derivedStalk_pullback :
-    ((derivedStalkFunctor v).obj ((dpull p).obj ((singleFunctor Y.Modules 0).obj M))).IsLE 0 :=
+    ((derivedStalkFunctor v).obj ((derivedPullback p).obj ((singleFunctor Y.Modules 0).obj M))).IsLE
+      0 :=
   have := (totalDerivedExtensionScalars.{u, u, u} (p.stalkMap v).hom).maps_t_le
     ((singleFunctor (ModuleCat.{u} (Y.presheaf.stalk (p v))) 0).obj
       ((modulesStalkFunctor Y (p v)).obj M)) 0
@@ -96,7 +98,7 @@ theorem exists_linearMap_extendClass_pullbackStalkClass {V : Type u} [AddCommGro
     (j : (modulesStalkFunctor Y (p v)).obj M →ₛₗ[σ.comp (p.stalkMap v).hom] V) :
     ∃ b : (homologyFunctor (ModuleCat.{u} R) 0).obj
         ((totalDerivedExtensionScalars.{u, u, u} σ).functor.obj ((derivedStalkFunctor v).obj
-          ((dpull p).obj ((singleFunctor Y.Modules 0).obj M)))) →ₗ[R] V,
+          ((derivedPullback p).obj ((singleFunctor Y.Modules 0).obj M)))) →ₗ[R] V,
       ∀ m, b (extendClass σ _ 0 (p.pullbackStalkClass v M m)) = j m := by
   have := p.isLE_derivedStalk_pullback v M
   let O := W.presheaf.stalk v
@@ -125,7 +127,7 @@ theorem exists_linearMap_extendClass_pullbackStalkClass {V : Type u} [AddCommGro
 theorem isZero_homology_extendScalars_pullback (hσ : (σ.comp (p.stalkMap v).hom).Flat) {i : ℤ}
     (hi : i ≠ 0) : IsZero ((homologyFunctor (ModuleCat.{u} R) i).obj
       ((totalDerivedExtensionScalars.{u, u, u} σ).functor.obj ((derivedStalkFunctor v).obj
-        ((dpull p).obj ((singleFunctor Y.Modules 0).obj M))))) :=
+        ((derivedPullback p).obj ((singleFunctor Y.Modules 0).obj M))))) :=
   (isZero_homology_derivedExtensionScalars_of_flat hσ
     (isZero_homologyFunctor_obj_singleFunctor_obj _ hi.symm)).of_iso
       ((homologyFunctor (ModuleCat.{u} R) i).mapIso

@@ -226,7 +226,7 @@ def affineChart : AffineSpace (ULift.{u} (Fin n)) S ⟶ ProjectiveSpace n S :=
     (terminal.hom_ext _ _)
 
 /-- The chart is a morphism over `S`. -/
-@[reassoc (attr := simp)]
+@[simp, reassoc]
 theorem affineChart_over : affineChart n S ≫ (ProjectiveSpace n S ↘ S) =
     AffineSpace (ULift.{u} (Fin n)) S ↘ S :=
   pullback.lift_fst _ _ _

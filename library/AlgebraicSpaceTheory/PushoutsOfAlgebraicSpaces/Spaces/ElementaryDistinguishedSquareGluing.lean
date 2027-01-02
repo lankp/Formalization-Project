@@ -291,7 +291,6 @@ private def isColimitOfDisjointEtaleCovering
       have hmi : Mono (f i).hom := hm i
       have hp : pullback.fst (f i).hom (f i).hom = pullback.snd (f i).hom (f i).hom :=
         (cancel_mono (f i).hom).mp pullback.condition
-      change pullback.fst (f i).hom (f i).hom ≫ _ = pullback.snd (f i).hom (f i).hom ≫ _
       rw [hp]
     · apply hom_ext_of_isEmpty_points B S hS
       refine ⟨fun x ↦ ?_⟩

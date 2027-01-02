@@ -102,11 +102,14 @@ The projection formula `Ri_*𝒪_V ⊗^𝐋 A ≅ Ri_*(𝒪_V ⊗^𝐋 Li^*A)` h
 `𝒪_V` is the unit of the tensor product. -/
 def structPushforwardTensorIso {V W : Scheme.{u}} (i : V ⟶ W) [IsClosedImmersion i]
     (A : DerivedCategory W.Modules) :
-    (dtenR W A).obj ((dpush i).obj (derivedStructureSheaf V)) ≅ (dpush i).obj ((dpull i).obj A) :=
+    ((Scheme.Modules.derivedTensor W).flip.obj A).obj
+      ((Scheme.Modules.derivedPushforward i).obj (derivedStructureSheaf V)) ≅
+        (Scheme.Modules.derivedPushforward i).obj ((Scheme.Modules.derivedPullback i).obj A) :=
   (@asIso _ _ _ _ _ (isIso_projectionFormulaMap_of_isClosedEmbedding i.toLRSHom.toShHom
       i.isClosedEmbedding _ A)) ≪≫
-    (dpush i).mapIso
-      ((DCAG.RingedSpace.derivedTensorLeftUnitorNatIso V.toRingedSpace).app ((dpull i).obj A))
+    (Scheme.Modules.derivedPushforward i).mapIso
+      ((DCAG.RingedSpace.derivedTensorLeftUnitorNatIso V.toRingedSpace).app
+        ((Scheme.Modules.derivedPullback i).obj A))
 
 /-! ### The left unit law -/
 
@@ -177,18 +180,20 @@ instance isClosedImmersion_diagonalIntoTriple :
 immersion and `pr_{12}`, a base change of the flat `h`, is Tor independent from it — and then
 `L pr_1^*𝒪_X ≅ 𝒪`. -/
 def diagonalKernelPullbackIso :
-    (dpull (fourierMukaiPr12 f f h)).obj (diagonalKernel f) ≅
-      (dpush (diagonalIntoTriple f h)).obj (derivedStructureSheaf (pullback f h)) :=
+    (Scheme.Modules.derivedPullback (fourierMukaiPr12 f f h)).obj (diagonalKernel f) ≅
+      (Scheme.Modules.derivedPushforward (diagonalIntoTriple f h)).obj
+        (derivedStructureSheaf (pullback f h)) :=
   (DCAG.Cohomology.ClosedImmersionBaseChange.derivedBaseChangeSquareIso
       (isPullback_diagonalIntoTriple f h) (torIndependent_of_flat_right _ _)).app _ ≪≫
-    (dpush (diagonalIntoTriple f h)).mapIso
+    (Scheme.Modules.derivedPushforward (diagonalIntoTriple f h)).mapIso
       (DCAG.Cohomology.DerivedProjectionFormula.derivedPullbackUnitIso
         (pullback.fst f h).toLRSHom.toShHom)
 
 /-- `L pr_{23}^* ⋙ LΔ_1^* ≅ 𝟭`: the composition isomorphism of derived pullback ([Stacks, Tag 0D5S])
 at `Δ₁ ≫ pr_{23} = 𝟙`, followed by `L(𝟙)^* ≅ 𝟭`. -/
 def diagonalIntoTriplePullbackCollapse :
-    dpull (fourierMukaiPr23 f f h) ⋙ dpull (diagonalIntoTriple f h) ≅
+    Scheme.Modules.derivedPullback (fourierMukaiPr23 f f h) ⋙
+      Scheme.Modules.derivedPullback (diagonalIntoTriple f h) ≅
       𝟭 (DerivedCategory (pullback f h).Modules) :=
   DCAG.DerivedPullback.Composition.derivedPullbackCompIsoCanonical
       (diagonalIntoTriple f h).toLRSHom.toShHom (fourierMukaiPr23 f f h).toLRSHom.toShHom ≪≫
@@ -202,7 +207,8 @@ def diagonalIntoTriplePullbackCollapse :
 /-- `RΔ_{1,*} ⋙ R pr_{13,*} ≅ 𝟭`: the composition isomorphism of derived direct image
 ([Stacks, Tag 0D5T]) at `Δ₁ ≫ pr_{13} = 𝟙`, followed by `R(𝟙)_* ≅ 𝟭`. -/
 def diagonalIntoTriplePushforwardCollapse :
-    dpush (diagonalIntoTriple f h) ⋙ dpush (fourierMukaiPr13 f f h) ≅
+    Scheme.Modules.derivedPushforward (diagonalIntoTriple f h) ⋙
+      Scheme.Modules.derivedPushforward (fourierMukaiPr13 f f h) ≅
       𝟭 (DerivedCategory (pullback f h).Modules) :=
   derivedPushforwardCompIso (diagonalIntoTriple f h).toLRSHom.toShHom
       (fourierMukaiPr13 f f h).toLRSHom.toShHom ≪≫
@@ -224,13 +230,13 @@ projection formula along the closed immersion `Δ₁`, and the two composition i
 `Δ₁ ≫ pr_{23} = 𝟙` and `Δ₁ ≫ pr_{13} = 𝟙`. -/
 def diagonalKernelConvolutionIso (K' : DerivedCategory (pullback f h).Modules) :
     fourierMukaiConvolution f f h (diagonalKernel f) K' ≅ K' :=
-  (dpush (fourierMukaiPr13 f f h)).mapIso
-      ((dtenR (fourierMukaiTripleProduct f f h)
-            ((dpull (fourierMukaiPr23 f f h)).obj K')).mapIso
+  (Scheme.Modules.derivedPushforward (fourierMukaiPr13 f f h)).mapIso
+      (((Scheme.Modules.derivedTensor (fourierMukaiTripleProduct f f h)).flip.obj
+        ((Scheme.Modules.derivedPullback (fourierMukaiPr23 f f h)).obj K')).mapIso
           (diagonalKernelPullbackIso f h) ≪≫
         structPushforwardTensorIso (diagonalIntoTriple f h)
-          ((dpull (fourierMukaiPr23 f f h)).obj K') ≪≫
-        (dpush (diagonalIntoTriple f h)).mapIso
+          ((Scheme.Modules.derivedPullback (fourierMukaiPr23 f f h)).obj K') ≪≫
+        (Scheme.Modules.derivedPushforward (diagonalIntoTriple f h)).mapIso
           ((diagonalIntoTriplePullbackCollapse f h).app K')) ≪≫
     (diagonalIntoTriplePushforwardCollapse f h).app K'
 
@@ -295,18 +301,20 @@ instance isClosedImmersion_diagonalIntoTripleRight [IsSeparated g] :
 /-- **`L pr_{23}^*𝒪_{Δ_Y} ≅ RΔ_{2,*}𝒪`**, by derived base change along the cartesian square of
 `isPullback_diagonalIntoTripleRight` followed by `L pr_2^*𝒪_Y ≅ 𝒪`. -/
 def diagonalKernelPullbackIsoRight [IsSeparated g] [Flat f] :
-    (dpull (fourierMukaiPr23 f g g)).obj (diagonalKernel g) ≅
-      (dpush (diagonalIntoTripleRight f g)).obj (derivedStructureSheaf (pullback f g)) :=
+    (Scheme.Modules.derivedPullback (fourierMukaiPr23 f g g)).obj (diagonalKernel g) ≅
+      (Scheme.Modules.derivedPushforward (diagonalIntoTripleRight f g)).obj
+        (derivedStructureSheaf (pullback f g)) :=
   (DCAG.Cohomology.ClosedImmersionBaseChange.derivedBaseChangeSquareIso
       (isPullback_diagonalIntoTripleRight f g) (torIndependent_of_flat_right _ _)).app _ ≪≫
-    (dpush (diagonalIntoTripleRight f g)).mapIso
+    (Scheme.Modules.derivedPushforward (diagonalIntoTripleRight f g)).mapIso
       (DCAG.Cohomology.DerivedProjectionFormula.derivedPullbackUnitIso
         (pullback.snd f g).toLRSHom.toShHom)
 
 /-- `L pr_{12}^* ⋙ LΔ_2^* ≅ 𝟭`, since `Δ₂ ≫ pr_{12} = 𝟙` and derived pullback is compatible with
 composition ([Stacks, Tag 0D5S]). -/
 def diagonalIntoTripleRightPullbackCollapse :
-    dpull (fourierMukaiPr12 f g g) ⋙ dpull (diagonalIntoTripleRight f g) ≅
+    Scheme.Modules.derivedPullback (fourierMukaiPr12 f g g) ⋙
+      Scheme.Modules.derivedPullback (diagonalIntoTripleRight f g) ≅
       𝟭 (DerivedCategory (pullback f g).Modules) :=
   DCAG.DerivedPullback.Composition.derivedPullbackCompIsoCanonical
       (diagonalIntoTripleRight f g).toLRSHom.toShHom
@@ -321,7 +329,8 @@ def diagonalIntoTripleRightPullbackCollapse :
 /-- `RΔ_{2,*} ⋙ R pr_{13,*} ≅ 𝟭`, since `Δ₂ ≫ pr_{13} = 𝟙` and derived direct image is compatible
 with composition ([Stacks, Tag 0D5T]). -/
 def diagonalIntoTripleRightPushforwardCollapse :
-    dpush (diagonalIntoTripleRight f g) ⋙ dpush (fourierMukaiPr13 f g g) ≅
+    Scheme.Modules.derivedPushforward (diagonalIntoTripleRight f g) ⋙
+      Scheme.Modules.derivedPushforward (fourierMukaiPr13 f g g) ≅
       𝟭 (DerivedCategory (pullback f g).Modules) :=
   derivedPushforwardCompIso (diagonalIntoTripleRight f g).toLRSHom.toShHom
       (fourierMukaiPr13 f g g).toLRSHom.toShHom ≪≫
@@ -344,18 +353,20 @@ it. -/
 def convolutionDiagonalKernelIso [IsSeparated g] [Flat f]
     (K : DerivedCategory (pullback f g).Modules) :
     fourierMukaiConvolution f g g K (diagonalKernel g) ≅ K :=
-  (dpush (fourierMukaiPr13 f g g)).mapIso
+  (Scheme.Modules.derivedPushforward (fourierMukaiPr13 f g g)).mapIso
       ((DerivedTensorProduct.tensorFlipSlotIso
             (AlgebraicGeometry.RingedSpace.toRingedSite
               (fourierMukaiTripleProduct f g g).toRingedSpace)
             (canonicalDerivedTensorProduct (fourierMukaiTripleProduct f g g).toRingedSpace.sheaf)
-            ((dpull (fourierMukaiPr23 f g g)).obj (diagonalKernel g))).symm.app
-          ((dpull (fourierMukaiPr12 f g g)).obj K) ≪≫
+            ((Scheme.Modules.derivedPullback (fourierMukaiPr23 f g g)).obj
+              (diagonalKernel g))).symm.app
+          ((Scheme.Modules.derivedPullback (fourierMukaiPr12 f g g)).obj K) ≪≫
         ((derivedTensorProductFunctor (fourierMukaiTripleProduct f g g).toRingedSpace.sheaf).mapIso
-          (diagonalKernelPullbackIsoRight f g)).app ((dpull (fourierMukaiPr12 f g g)).obj K) ≪≫
+          (diagonalKernelPullbackIsoRight f g)).app
+            ((Scheme.Modules.derivedPullback (fourierMukaiPr12 f g g)).obj K) ≪≫
         structPushforwardTensorIso (diagonalIntoTripleRight f g)
-          ((dpull (fourierMukaiPr12 f g g)).obj K) ≪≫
-        (dpush (diagonalIntoTripleRight f g)).mapIso
+          ((Scheme.Modules.derivedPullback (fourierMukaiPr12 f g g)).obj K) ≪≫
+        (Scheme.Modules.derivedPushforward (diagonalIntoTripleRight f g)).mapIso
           ((diagonalIntoTripleRightPullbackCollapse f g).app K)) ≪≫
     (diagonalIntoTripleRightPushforwardCollapse f g).app K
 

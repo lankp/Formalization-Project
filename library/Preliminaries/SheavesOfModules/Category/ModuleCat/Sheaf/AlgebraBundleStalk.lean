@@ -63,9 +63,7 @@ theorem isUniversal_iso_comp (e : M ≅ N)
   refine ⟨g, ?_, fun h hh ↦ hu h ?_⟩
   · change (e.inv ≫ ι) ≫ g.app 1 = κ
     rw [Category.assoc, hg, e.inv_hom_id_assoc]
-  · change (e.inv ≫ ι) ≫ h.app 1 = κ at hh
-    change ι ≫ h.app 1 = e.hom ≫ κ
-    rw [← hh, Category.assoc, e.hom_inv_id_assoc]
+  · rw [← hh, Category.assoc, e.hom_inv_id_assoc]
 
 end SheafOfModules.GradedAlgebra
 

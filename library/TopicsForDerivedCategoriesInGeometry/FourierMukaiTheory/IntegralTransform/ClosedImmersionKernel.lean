@@ -113,23 +113,24 @@ attribute [local instance 10000] HasDerivedCategory.standard
 /-- The functor $\mathbf{R}p_{2*}\mathbf{L}p_1^*$ of the standard derived categories restricts to an
 equivalence of the bounded complexes with coherent cohomology, if the functor on the complexes with
 quasi-coherent cohomology does. -/
-theorem isEquivalenceOn_dpull_comp_dpush (p₁ : W ⟶ Y₁) (p₂ : W ⟶ Y₂) [CompactSpace Y₂]
+theorem isEquivalenceOn_derivedPullback_comp_derivedPushforward (p₁ : W ⟶ Y₁) (p₂ : W ⟶
+    Y₂) [CompactSpace Y₂]
     [QuasiCompact p₂] [QuasiSeparated p₂]
     (h : IsEquivalenceOn (boundedCoherent Y₁) (boundedCoherent Y₂)
       (quasiCoherentDerivedPullback' p₁ ⋙
         DerivedPushforward.qcqsRestrictedDerivedPushforward p₂)) :
     IsEquivalenceOn (boundedCoherentDerived Y₁) (boundedCoherentDerived Y₂)
-      (dpull p₁ ⋙ dpush p₂) := by
+      (Scheme.Modules.derivedPullback p₁ ⋙ Scheme.Modules.derivedPushforward p₂) := by
   let s (Z : Scheme.{u}) := Scheme.Modules.hasDerivedCategory Z
   let t (Z : Scheme.{u}) := HasDerivedCategory.standard Z.Modules
   let e (Z : Scheme.{u}) := derivedEquivalence (s Z) (t Z)
-  let a : derivedPullback p₁ ⋙ (e W).functor ≅ (e Y₁).functor ⋙ dpull p₁ :=
+  let a : derivedPullback p₁ ⋙ (e W).functor ≅ (e Y₁).functor ⋙ Scheme.Modules.derivedPullback p₁ :=
     derivedPullbackModelEquivIso p₁.toLRSHom.toShHom (s W) (t W) (s Y₁) (t Y₁)
   let b : @derivedPushforward _ _ p₂ (s W) (s Y₂) ⋙ (e Y₂).functor ≅
-      (e W).functor ⋙ dpush p₂ :=
+      (e W).functor ⋙ Scheme.Modules.derivedPushforward p₂ :=
     schemeDerivedPushforwardModelEquivIso p₂ (s W) (s Y₂) (t W) (t Y₂)
   let c : (derivedPullback p₁ ⋙ @derivedPushforward _ _ p₂ (s W) (s Y₂)) ⋙ (e Y₂).functor ≅
-      (e Y₁).functor ⋙ dpull p₁ ⋙ dpush p₂ :=
+      (e Y₁).functor ⋙ Scheme.Modules.derivedPullback p₁ ⋙ Scheme.Modules.derivedPushforward p₂ :=
     Functor.associator _ _ _ ≪≫ Functor.isoWhiskerLeft _ b ≪≫ (Functor.associator _ _ _).symm ≪≫
       Functor.isoWhiskerRight a _ ≪≫ Functor.associator _ _ _
   exact isEquivalenceOn_of_fullyFaithful (ObjectProperty.ι _ ⋙ (e Y₁).functor)
@@ -148,8 +149,8 @@ theorem isEquivalenceOn_fourierMukai_of_isClosedImmersion {S : Scheme.{u}} [Comp
       (quasiCoherentDerivedPullback' (s ≫ pullback.fst f₁ f₂) ⋙
         DerivedPushforward.qcqsRestrictedDerivedPushforward (s ≫ pullback.snd f₁ f₂))) :
     IsEquivalenceOn (boundedCoherentDerived Y₁) (boundedCoherentDerived Y₂)
-      (fourierMukai f₁ f₂ ((dpush s).obj (derivedUnitObject W))) :=
+      (fourierMukai f₁ f₂ ((Scheme.Modules.derivedPushforward s).obj (derivedUnitObject W))) :=
   Equivalence.isEquivalenceOn_of_natIso (fourierMukaiDerivedPushforwardUnitIso f₁ f₂ s).symm
-    (isEquivalenceOn_dpull_comp_dpush _ _ h)
+    (isEquivalenceOn_derivedPullback_comp_derivedPushforward _ _ h)
 
 end DCAG.IntegralTransform

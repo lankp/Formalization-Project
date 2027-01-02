@@ -268,7 +268,6 @@ noncomputable def presheafKerSubmodule {M N : PresheafOfModules.{v} R.obj} (f : 
   obj X := LinearMap.ker (f.app X).hom
   map {X Y} g := by
     intro x hx
-    change f.app Y (M.map g x) = 0
     exact (PresheafOfModules.naturality_apply f g x).trans
       (congrArg (N.map g) hx |>.trans (map_zero (N.map g).hom))
 

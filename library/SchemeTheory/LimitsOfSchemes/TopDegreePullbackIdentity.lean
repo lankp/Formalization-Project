@@ -35,9 +35,6 @@ open DerivedCategory
 
 universe u
 
-attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] RingedSpaceModuleAdjunction.preservesFiniteColimits_modulePullback
-
 section Generic
 
 variable {C₁ C₂ : Type*} [Category C₁] [Category C₂] [Abelian C₁] [Abelian C₂]

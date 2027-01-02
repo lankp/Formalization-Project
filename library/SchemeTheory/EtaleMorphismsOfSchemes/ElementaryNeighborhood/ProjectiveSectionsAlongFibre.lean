@@ -198,8 +198,6 @@ lemma componentSectionMap_smul {ι : Type u} (Y : ι → Scheme.{u})
   let res : Γ(M, ⊤) ⟶ Γ(M, O) := M.presheaf.map (homOfLE (le_top : O ≤ ⊤)).op
   let resR : Γ(∐ Y, ⊤) ⟶ Γ(∐ Y, O) := (∐ Y).presheaf.map (homOfLE (le_top : O ≤ ⊤)).op
   let e := componentSectionIso Y g₀ F i
-  change e.hom (res (h.appTop.hom r • x)) =
-    k.appTop.hom (b.appTop.hom r) • e.hom (res x)
   have hring : (j.appIso ⊤).hom (resR (h.appTop.hom r)) =
       k.appTop.hom (b.appTop.hom r) := by
     rw [← open_appTop_eq_restrict j]
@@ -305,7 +303,6 @@ private theorem projective_sections_affineBaseChange
     refine (isLocallyProjective_iff_exists_affineOpen_cover pushM).2
       ⟨PUnit, fun _ ↦ ⊤, TopologicalSpace.IsOpenCover.mk (by simp),
         fun _ ↦ isAffineOpen_top _, fun _ ↦ ?_⟩
-    change Module.Projective Γ(B, ⊤) Γ(M, ⊤)
     exact hproj
   exact Scheme.Modules.isLocallyProjective_of_iso
     (DCAG.AlgebraicGeometry.AffineBaseChangeIso.baseChangeIso
@@ -364,7 +361,6 @@ private theorem elementaryNeighborhood_finiteCommonAffineRefinement
       map_point := V.obj.map_point }
   have hAelementary : A.IsElementary := by
     rw [A.isElementary_iff]
-    change IsIso ((O.ι ≫ V.obj.toBase).residueFieldMap A.point)
     rw [Scheme.residueFieldMap_comp]
     exact IsIso.comp_isIso' ((V.obj.isElementary_iff).mp V.property) inferInstance
   refine ⟨A, hAelementary, hA, fun i hi ↦ ?_⟩

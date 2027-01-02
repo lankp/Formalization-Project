@@ -61,9 +61,7 @@ private theorem stabilizerFiber_dim_eq_localDim
     infer_instance
   let : Z.Over (Spec (.of k)) := ⟨f.fiberToSpecResidueField x⟩
   let : GrpObj (Z.asOver (Spec (.of k))) := by
-    change GrpObj (Over.mk (f.fiberToSpecResidueField x))
     let : GrpObj (Over.mk f) := by
-      change GrpObj (stabilizer G)
       exact (AlgebraicGeometry.stabilizerGroupStructure G).1
     exact Over.grpObjMkPullbackSnd
   have : LocallyOfFiniteType (Z ↘ Spec (.of k)) := by
@@ -99,8 +97,6 @@ private theorem stabilizerFiberToSourceFiber_isEmbedding
       (stabilizerFiberToSourceFiber G x ≫ G.source.left.fiberι x) := by
     rw [stabilizerFiberToSourceFiber_comp]
     have : IsImmersion (stabilizerArrow G) := AlgebraicGeometry.stabilizerArrow_isImmersion G
-    change Topology.IsEmbedding
-      ((stabilizerArrow G) ∘ ((stabilizer G).hom.fiberι x))
     exact (show Topology.IsEmbedding (stabilizerArrow G) from
       (AlgebraicGeometry.stabilizerArrow_isImmersion G).isEmbedding).comp
         (show IsPreimmersion ((stabilizer G).hom.fiberι x) from inferInstance).isEmbedding
@@ -123,7 +119,6 @@ private theorem stabilizerFiber_dim_le_sourceFiber_localDim
 private theorem stabilizer_hom_stabilizerOne {S : Scheme.{u}} (G : GroupoidScheme S)
     (x : G.objects.left) : (stabilizer G).hom ((stabilizerOne G).left x) = x := by
   have h := (stabilizerOne G).w
-  change (stabilizerOne G).left ≫ (stabilizer G).hom = 𝟙 _ at h
   exact congrArg (fun f ↦ f x) h
 
 private noncomputable def stabilizerFiberIdentityPoint
@@ -150,12 +145,10 @@ private theorem stabilizerFiberToSourceFiber_maps_identity
     DCAG.Flatness.fiberι_cast_asFiber _ a ha
   have hs : G.source.left (G.identity.left x) = x := by
     have he := congrArg Over.Hom.left G.source_identity
-    change G.identity.left ≫ G.source.left = 𝟙 _ at he
     exact congrArg (fun f ↦ f x) he
   let q : G.source.left.fiber x := hs ▸ G.source.left.asFiber (G.identity.left x)
   have hq : G.source.left.fiberι x q = G.identity.left x :=
     DCAG.Flatness.fiberι_cast_asFiber _ (G.identity.left x) hs
-  change stabilizerFiberToSourceFiber G x p = q
   apply (G.source.left.fiberι x).isEmbedding.injective
   change (stabilizerFiberToSourceFiber G x ≫ G.source.left.fiberι x) p =
     G.source.left.fiberι x q
@@ -213,7 +206,6 @@ private theorem restrictionMapArrows_isImmersion
   rw [D.restriction.mapArrows_eq]
   have heq : IsIso ((eqToHom D.restriction.arrows_eq).left) := by
     have h : IsIso ((Over.forget D.S).map (eqToHom D.restriction.arrows_eq)) := inferInstance
-    change IsIso ((Over.forget D.S).map (eqToHom D.restriction.arrows_eq))
     exact h
   have : IsIso ((eqToHom D.restriction.arrows_eq).left) := heq
   have : IsOpenImmersion (eqToHom D.restriction.arrows_eq).left := by
@@ -222,9 +214,6 @@ private theorem restrictionMapArrows_isImmersion
   have : IsImmersion
       (restrictionArrowsToArrows D.groupoid D.g).left :=
     restrictionArrowsToArrows_isImmersion D.groupoid D.g
-  change IsImmersion
-    ((eqToHom D.restriction.arrows_eq).left ≫
-      (restrictionArrowsToArrows D.groupoid D.g).left)
   exact IsImmersion.comp _ _
 
 private theorem exists_affine_open_nbhd_le {X : Scheme.{u}} (W : X.Opens) (x : X)
@@ -243,8 +232,6 @@ private theorem sourceFiberIdentity_has_finite_dimension_bound
   let k := G.objects.left.residueField x
   let f := G.source.left.fiberToSpecResidueField x
   have : LocallyOfFiniteType f := by
-    change LocallyOfFiniteType
-      (pullback.snd G.source.left (G.objects.left.fromSpecResidueField x))
     infer_instance
   exact exists_topologicalKrullDimAt_le (G.source.left.fiber x) k f
     (sourceFiberIdentity G x)
@@ -986,7 +973,6 @@ public theorem exists_affine_slice_dim_eq_stabilizer {S : Scheme.{u}}
     (G : GroupoidScheme S) (u : G.objects.left)
     (hu : AlgebraicGeometry.IsFiniteTypePoint u)
     [LocallyOfFinitePresentation G.source.left]
-    [LocallyOfFinitePresentation G.target.left]
     (hs : ∃ hf : ∀ y : G.objects.left,
       IsLocallyNoetherian (G.source.left.fiber y),
       Scheme.Hom.IsCohenMacaulay G.source.left hf)

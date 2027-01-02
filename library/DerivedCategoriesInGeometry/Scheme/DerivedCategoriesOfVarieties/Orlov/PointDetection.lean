@@ -32,8 +32,6 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.DerivedVarieties.Orlov
 
-attribute [local instance 100000] HasDerivedCategory.standard
-
 /-! ### Local algebra -/
 
 section Local

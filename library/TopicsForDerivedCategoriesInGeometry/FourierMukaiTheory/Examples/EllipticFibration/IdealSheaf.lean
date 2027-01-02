@@ -22,7 +22,6 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTr
 /-!
 # `C_g[-1]` is the ideal sheaf of a closed immersion
 
-
 For a closed immersion `g : X ⟶ Y` of algebraic spaces, let `𝓘 = ker(g^♯ : 𝒪_Y ⟶ g_*𝒪_X)` be its
 ideal sheaf (`structureMap g`, AxiomMath's `RingedToposHom.unitStructureMap` of the morphism of
 small étale ringed topoi, read in the model `modulePushforward` of `g_*`).  This file proves
@@ -44,7 +43,7 @@ theory for algebraic spaces* (GL26), §11.
 
 ## Implementation notes
 
-The proof uses AxiomMath's `smallEtaleDerivedModulePushforwardIso`,
+The proof uses AxiomMath's `derivedModulePushforwardIsoTotalRightDerived`,
 `rightDerivedIsoMapDerivedCategory` and `moduleSheafFunctor_map_unitStructureMap`.
 
 ## References
@@ -150,19 +149,6 @@ ringed topoi, recorded as AxiomMath records them
 
 variable (W : AlgebraicSpaces B S hS)
 
-/-- On the small étale site of an algebraic space, the presheaf of sets underlying a sheaf of rings
-is a sheaf. -/
-theorem hasSheafCompose_smallEtale_forget_ringCat :
-    (smallEtaleRingedTopos B S hS W).J.HasSheafCompose (forget RingCat.{u}) :=
-  inferInstanceAs ((SmallEtale.topology B S hS W.1).HasSheafCompose (forget RingCat.{u}))
-
-/-- On the small étale site of an algebraic space, a sheaf of commutative rings is a sheaf as a
-presheaf of rings. -/
-theorem hasSheafCompose_smallEtale_forget₂_commRingCat :
-    (smallEtaleRingedTopos B S hS W).J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u}) :=
-  inferInstanceAs
-    ((SmallEtale.topology B S hS W.1).HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u}))
-
 /-- On the small étale site of an algebraic space, the presheaf of sets underlying a sheaf of
 abelian groups is a sheaf. -/
 theorem hasSheafCompose_smallEtale_forget_addCommGrpCat :
@@ -189,9 +175,7 @@ theorem smallEtale_wEqualsLocallyBijective_addCommGrpCat :
 
 end Instances
 
-attribute [local instance 10000] hasSheafCompose_smallEtale_forget_ringCat
-  hasSheafCompose_smallEtale_forget₂_commRingCat hasSheafCompose_smallEtale_forget_addCommGrpCat
-  hasWeakSheafify_smallEtale_addCommGrpCat smallEtale_wEqualsLocallyBijective_addCommGrpCat
+attribute [local instance 10000] smallEtale_wEqualsLocallyBijective_addCommGrpCat
 
 /-! ### The closed immersion -/
 

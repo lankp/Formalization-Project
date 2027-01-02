@@ -144,7 +144,6 @@ lemma bijective_piToStalkSpecPushforwardAppHom
     change piToStalkSpecPushforwardAppHom X U (algebraMap _ _ a) = e (algebraMap _ _ a)
     rw [e.commutes]
     funext η
-    change toStalkSpecPushforwardAppHom η (Opposite.op U) (algebraMap _ _ a) = _
     exact IsLocalization.lift_eq _ a
   rw [hΦ]
   exact e.bijective

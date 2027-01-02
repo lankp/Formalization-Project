@@ -83,7 +83,6 @@ abbrev abelianSections (X : TopCat.{u}) (U : Opens X) :=
 /-- Sections over an open subset are an additive functor. -/
 instance abelianSections_additive (X : TopCat.{u}) (U : Opens X) :
     (abelianSections.{u, v} X U).Additive := by
-  change (sheafToPresheaf _ _ ⋙ (evaluation _ _).obj _).Additive
   infer_instance
 
 /-- The direct image of abelian sheaves. -/
@@ -212,7 +211,6 @@ instance abelianPushforward_preservesInjectiveObjects {X Y : TopCat.{u}} (f : X 
 /-- Sections over an open subset are a left exact functor. -/
 instance abelianSections_preservesFiniteLimits (X : TopCat.{u}) (U : Opens X) :
     PreservesFiniteLimits (abelianSections.{u, v} X U) := by
-  change PreservesFiniteLimits (sheafToPresheaf _ _ ⋙ (evaluation _ _).obj _)
   infer_instance
 
 section SecondEdgeMap

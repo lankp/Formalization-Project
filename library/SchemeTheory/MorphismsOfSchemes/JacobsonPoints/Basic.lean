@@ -76,10 +76,7 @@ private lemma isFiniteTypePoint_of_locallyOfFiniteType_specField
     rw [hg', ← hx]
     exact x.property
   · simpa only [hg'] using hx
-  · change let q := (Scheme.SpecToEquivOfField k' S) g'
-      let := q.2.hom.toAlgebra
-      Module.Finite (S.residueField q.1) k'
-    rw [hg']
+  · rw [hg']
     change Module.Finite k' k'
     infer_instance
 
@@ -98,7 +95,6 @@ theorem mapsTo_finiteTypePoints {T S : Scheme.{u}} (f : T ⟶ S)
     change f (T.fromSpecResidueField t (IsLocalRing.closedPoint (T.residueField t))) = f t
     congr 1
     exact Scheme.fromSpecResidueField_apply t _
-  change AlgebraicGeometry.IsFiniteTypePoint (f t)
   rwa [← heq]
 
 /-- A point that is closed in an affine open is a finite type point. -/
@@ -127,7 +123,6 @@ private theorem finiteTypePoint_of_closed_in_affineOpen {S : Scheme.{u}} {x : S}
     let := q.2.hom.toAlgebra
     Module.Finite (S.residueField q.1) (S.residueField x)
   rw [hspec]
-  change Module.Finite (S.residueField x) (S.residueField x)
   infer_instance
 
 /-- Every point of an affine open `V` specializes to a closed point of `V`. -/

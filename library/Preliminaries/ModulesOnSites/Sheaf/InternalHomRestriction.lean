@@ -145,9 +145,6 @@ noncomputable def internalHomOverIso
         funext α
         let α₁ : F.over V.unop.left ⟶ G.over V.unop.left :=
           (_root_.SheafOfModules.fullyFaithfulForget _).preimage α
-        change ((_root_.SheafOfModules.forget
-          (((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over U).over V.unop)).map
-            ((sliceModulesEquiv X U V.unop).functor.map α₁)) = _
         rfl
       rw [← he]
       exact (internalHomOverSectionEquiv X U V.unop F G).bijective

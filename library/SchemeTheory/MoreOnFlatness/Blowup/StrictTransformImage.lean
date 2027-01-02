@@ -130,8 +130,6 @@ private theorem preimage_compl_support_eq_exceptionalPullbackCompl {Z X : Scheme
     pullback.fst h (blowUpToBase I) ⁻¹ᵁ h ⁻¹ᵁ I.support.compl = exceptionalPullbackCompl h I := by
   rw [← Scheme.Hom.comp_preimage, pullback.condition]
   ext z
-  change blowUpToBase I (pullback.snd h (blowUpToBase I) z) ∉ I.support ↔
-    z ∉ exceptionalPullbackSet h I
   exact not_congr (Set.ext_iff.mp (exceptionalPullbackSet_eq_preimage_support _ _).symm z)
 
 /-- Let `k : V ⟶ Z` be quasi-compact and scheme-theoretically dominant with image in the open `W`,

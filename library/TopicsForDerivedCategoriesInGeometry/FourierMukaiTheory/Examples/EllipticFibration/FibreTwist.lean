@@ -79,8 +79,6 @@ open DCAG.Examples.SphericalTwist DCAG.IntegralTransform
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 section Restriction
 
 variable {D₀ : Type*} [Category D₀] [Preadditive D₀] [HasZeroObject D₀] [HasShift D₀ ℤ]

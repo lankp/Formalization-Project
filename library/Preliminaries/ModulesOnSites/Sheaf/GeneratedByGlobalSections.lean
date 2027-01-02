@@ -30,9 +30,9 @@ open CategoryTheory TopologicalSpace Limits Opposite
 variable {X : TopCat.{0}} (O_X : Sheaf (Opens.grothendieckTopology X) RingCat)
   (F : SheafOfModules.{0} O_X) {I : Type}
 
-/-- A faithful functor that preserves zero morphisms reflects zero objects. -/
+/-- A faithful functor reflects zero objects. -/
 theorem isZero_of_faithful {C D : Type*} [Category C] [Category D] [Limits.HasZeroMorphisms C]
-    [Limits.HasZeroMorphisms D] (G : C ⥤ D) [G.Faithful] [G.PreservesZeroMorphisms]
+    (G : C ⥤ D) [G.Faithful]
     {A : C} (h : IsZero (G.obj A)) : IsZero A := by
   rw [IsZero.iff_id_eq_zero]
   exact G.map_injective (h.eq_of_tgt _ _)

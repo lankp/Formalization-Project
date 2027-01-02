@@ -154,7 +154,6 @@ theorem exists_integral_closed_curve {k : Type u} [Field k] {X : Scheme.{u}} [Is
     topologicalKrullDimAt_eq_krullDimOfRing_stalk k I.subscheme (I.subschemeι ≫ p) y hyclosed,
     krullDimOfRing_stalk_eq_add_one_of_isImmediateSpecialization k I.subscheme
       (I.subschemeι ≫ p) _ y himmediate (Or.inl inferInstance)]
-  change ringKrullDim I.subscheme.functionField + 1 = 1
   rw [ringKrullDim_eq_zero_of_isField (Field.toIsField _), zero_add]
 
 end AlgebraicGeometry

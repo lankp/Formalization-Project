@@ -168,11 +168,9 @@ def isoOfPieceIso
   inv := invOfPieceIso e he
   hom_inv_id := by
     refine Hom.ext fun n ↦ ?_
-    change (e n).hom ≫ (e n).inv = 𝟙 _
     exact (e n).hom_inv_id
   inv_hom_id := by
     refine Hom.ext fun n ↦ ?_
-    change (e n).inv ≫ (e n).hom = 𝟙 _
     exact (e n).inv_hom_id
 
 /-- The forward map of `isoOfPieceIso` is the given family in each degree. -/

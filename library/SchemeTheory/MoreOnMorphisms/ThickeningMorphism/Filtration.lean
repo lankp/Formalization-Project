@@ -69,7 +69,6 @@ def baseStep {S S' : Scheme.{u}} (t : S ⟶ S') (i : ℕ) :
 /-- The inclusions `V(I ^ (i + 1)) ⟶ V(I ^ (i + 2)) ⟶ S'` compose to the inclusion in `S'`. -/
 lemma baseStep_comp_inclusion {S S' : Scheme.{u}} (t : S ⟶ S') (i : ℕ) :
     baseStep t i ≫ baseInclusion t (i + 1) = baseInclusion t i := by
-  change Scheme.IdealSheafData.inclusion _ ≫ _ = _
   exact Scheme.IdealSheafData.inclusion_subschemeι _
 
 /-- The square of an ideal is zero if and only if that of its inverse image under a bijective ring
@@ -190,11 +189,9 @@ lemma baseStep_firstOrder {S S' : Scheme.{u}} (t : S ⟶ S') (i : ℕ) :
     have hIJ : I ≤ J := fun _ ↦ Ideal.pow_le_pow_right (Nat.le_succ (i + 1))
     have hsq : J * J ≤ I := by
       intro U
-      change J.ideal U * J.ideal U ≤ I.ideal U
       dsimp [J, I]
       rw [← Submodule.pow_add _ (by lia)]
       exact Ideal.pow_le_pow_right (by lia)
-    change (Scheme.IdealSheafData.inclusion hIJ).ker ^ 2 = ⊥
     exact idealSheafInclusion_ker_sq I J hIJ hsq
 
 /-- The morphism `S ⟶ V(I)` is an isomorphism if `t` is a closed immersion. -/
@@ -223,7 +220,6 @@ lemma baseInitialMap_comp_inclusion {S S' : Scheme.{u}} (t : S ⟶ S') :
 /-- If `I ^ (n + 1) = 0`, then the inclusion of `V(I ^ (n + 1))` in `S'` is an isomorphism. -/
 lemma baseInclusion_isIso {S S' : Scheme.{u}} (t : S ⟶ S')
     {n : ℕ} (hn : t.ker ^ (n + 1) = ⊥) : IsIso (baseInclusion t n) := by
-  change IsIso ((t.ker ^ (n + 1)).subschemeι)
   rwa [Scheme.isIso_subschemeι_iff_eq_bot]
 
 end DCAG.Thickenings.PowerFiltration

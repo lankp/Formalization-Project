@@ -60,9 +60,6 @@ universe u
 
 namespace DCAG.Algebraization
 
-attribute [local instance] DCAG.SheafInternalHom.schemeMonoidalCategory
-  DCAG.SectionRingGeometric.schemeBraidedCategory
-
 variable {X : Scheme.{u}}
 
 /-- The tensor powers of an invertible module are finite locally free. -/

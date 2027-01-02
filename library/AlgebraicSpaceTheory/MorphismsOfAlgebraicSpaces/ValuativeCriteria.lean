@@ -247,7 +247,6 @@ private theorem exists_valuativeSquare_of_specializes {F : (BigFppfOver B S hS)�
   let i : siteObject B S hS p.contained (Spec.map (CommRingCat.ofHom
       (algebraMap A p.carrier)) ≫ m ≫ B.inclusion.map U.hom) ⟶ p.siteObject B S hS F :=
     Over.homMk (𝟙 (B.obj p.contained)) (ObjectProperty.hom_ext _ (by
-      change p.toBase = _
       rw [← Category.assoc, hm]
       exact (congrArg B.inclusion.map (Over.w u)).symm))
   have hu : yonedaEquiv.symm p.value ≫ f = yoneda.map u :=

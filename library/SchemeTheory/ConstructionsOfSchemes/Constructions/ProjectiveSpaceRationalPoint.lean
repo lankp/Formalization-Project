@@ -52,7 +52,6 @@ def allOnesPointAtUniverse (S : Scheme.{u}) (n : ℕ) : S ⟶ projectiveSpaceAtU
   let x : A := MvPolynomial.X 0
   let ε : A →+* R := MvPolynomial.eval₂Hom (RingHom.id R) (fun _ => 1)
   have hx : IsUnit (ε x) := by
-    change IsUnit (MvPolynomial.eval₂Hom (RingHom.id R) (fun _ => 1) (MvPolynomial.X 0))
     rw [MvPolynomial.eval₂Hom_X']
     exact isUnit_one
   let e : HomogeneousLocalization.Away 𝒜 x →+* R :=

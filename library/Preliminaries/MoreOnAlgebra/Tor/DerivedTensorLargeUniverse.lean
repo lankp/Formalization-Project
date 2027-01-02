@@ -66,8 +66,7 @@ universe u v w
 namespace CochainComplex.DerivedTensor
 
 -- Mathlib's monoidal structure requires the universe of `R`, and instance search fails at it.
-attribute [local instance] ModuleCat.liftedModuleMonoidalStruct
-  ModuleCat.liftedModuleMonoidal ModuleCat.liftedModuleMonoidalPreadditive
+attribute [local instance] ModuleCat.liftedModuleMonoidal
 
 open MonoidalCategory HomologicalComplex
 

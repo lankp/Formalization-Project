@@ -89,9 +89,9 @@ private theorem min_two_coheight_le_depth (F : X.Modules) [F.IsCoherent]
     exact (ringKrullDim_stalk_eq_coheight x).symm
   exact WithBot.coe_le_coe.mp ((min_le_min_left _ h.le).trans (hF x))
 
-/-- On a normal integral locally Noetherian scheme the stalk of a coherent module at a point of
+/-- On a normal locally Noetherian scheme the stalk of a coherent module at a point of
 codimension at most one is free, if it has nonzero depth when the codimension is one. -/
-private theorem free_stalk_of_coheight_le_one [IsLocallyNoetherian X] [IsIntegral X] [IsNormal X]
+private theorem free_stalk_of_coheight_le_one [IsLocallyNoetherian X] [IsNormal X]
     (F : X.Modules) {x : X} [Module.Finite (X.presheaf.stalk x) (F.presheaf.stalk x)]
     (hx : Order.coheight x ≤ 1)
     (hdepth : min (2 : ℕ∞) (Order.coheight x) ≤ Module.depth (X.presheaf.stalk x)

@@ -44,8 +44,6 @@ universe u
 
 namespace DCAG.Cohomology.GlueingComplexes
 
-attribute [local instance] HasDerivedCategory.standard
-
 section Coherence
 
 variable {W' W Wi U' U Ui : RingedSpace.{u, u}} (pW : W' ⟶ W) (tC : W ⟶ Wi) (pCi : W' ⟶ Wi)

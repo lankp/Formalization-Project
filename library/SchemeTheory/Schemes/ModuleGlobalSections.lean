@@ -42,7 +42,7 @@ instance sectionsOn_additive (X : Scheme.{u}) (U : X.Opens) : (sectionsOn X U).A
     (sectionsOn X U).obj F = ModuleCat.of Γ(X, U) Γ(F, U) := rfl
 
 /-- The sections functor sends a morphism of modules to its action on sections over `U`. -/
-@[simp] theorem sectionsOn_map_apply {X : Scheme.{u}} (U : X.Opens) {F G : X.Modules} (φ : F ⟶ G)
+theorem sectionsOn_map_apply {X : Scheme.{u}} (U : X.Opens) {F G : X.Modules} (φ : F ⟶ G)
     (x : Γ(F, U)) : ((sectionsOn X U).map φ).hom x = φ.app U x := rfl
 
 /-- The functor of global sections, with values in the modules over `Γ(X, ⊤)`.  An abbreviation, so

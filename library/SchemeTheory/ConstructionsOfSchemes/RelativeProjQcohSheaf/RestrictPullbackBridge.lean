@@ -37,8 +37,6 @@ namespace DCAG.AlgebraicGeometry.RelativeProjQcohSheaf
 open DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.LaurentPullback
 open DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.LaurentCongr
 
-attribute [local instance] DCAG.PullbackGradedAlgebra.monoidalCategory
-
 /-- The restriction along an open immersion `a` of the inverse image of a module along `f` is its
 inverse image along `a ≫ f`. -/
 def restrictPullbackFunctorCompIso {V T S : Scheme.{u}} (f : T ⟶ S) (a : V ⟶ T)

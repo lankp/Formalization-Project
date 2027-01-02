@@ -37,10 +37,6 @@ universe u v w y z
 attribute [local instance] GradedDPAlgebra.ring GradedDPAlgebra.algebra
   GradedDPAlgebra.graded GradedDPAlgebra.strict
 
-attribute [local instance] gradedLimitGradedAlgebra gradedLimitStrictlyGradedComm
-
-attribute [local instance] finiteVariable_directedSystem
-
 private abbrev ringEquivAlgebra {R : Type u} [CommRing R]
     (A : GradedDPAlgebra.{u, v} R) {C : Type w} [Ring C]
     (e : A.carrier ≃+* C) : Algebra R C :=

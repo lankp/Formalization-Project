@@ -86,7 +86,6 @@ theorem presheaf_of_etale_cover (Q : MorphismProperty Scheme.{u})
       (hf.isPullback (yoneda.map c ≫ g)) hQ
   have : Etale ((BigFppfOver.toScheme B S hS).map c) := hetale
   have : Surjective ((BigFppfOver.toScheme B S hS).map c) := hsurj
-  change Q ((BigFppfOver.toScheme B S hS).map (hf.snd g))
   refine MorphismProperty.IsLocalAtTarget.of_forall_pullbackSnd
     (K := Scheme.fppfPrecoverage)
     (Scheme.Hom.singleton_mem_fppfPrecoverage ((BigFppfOver.toScheme B S hS).map c)) ?_

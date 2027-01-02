@@ -117,15 +117,15 @@ private theorem overPullback_map_of_le {I : Type v} [Category.{v} I] (D : I ⥤ 
 end Chow
 
 /-- Let `D` be a cofiltered system of schemes with affine transition morphisms and limit `S`, and
-`f₀ : X₀ ⟶ Y₀` a morphism locally of finite type over a stage, with quasi-compact and
-quasi-separated schemes. If Chow's lemma holds for `f₀` and the base change of `f₀` to `S` is
-proper, then the base change of `f₀` to some later stage is proper ([Stacks, Tag 081F]). -/
+`f₀ : X₀ ⟶ Y₀` a morphism locally of finite type of quasi-compact and quasi-separated schemes over a
+quasi-separated stage. If Chow's lemma holds for `f₀` and the base change of `f₀` to `S` is proper,
+then the base change of `f₀` to some later stage is proper ([Stacks, Tag 081F]). -/
 theorem exists_isProper_baseChange_of_isLimit_of_hasChowModification
     {I : Type v} [Category.{v} I] [IsCofiltered I] [EssentiallySmall.{u} I]
     (D : I ⥤ Scheme.{u}) [∀ {i j : I} (g : i ⟶ j), IsAffineHom (D.map g)]
     (c : Cone D) (hc : IsLimit c) (i₀ : I)
     (X₀ Y₀ : Over (D.obj i₀)) (f₀ : X₀ ⟶ Y₀)
-    [CompactSpace (D.obj i₀)] [QuasiSeparatedSpace (D.obj i₀)]
+    [QuasiSeparatedSpace (D.obj i₀)]
     [CompactSpace X₀.left] [QuasiSeparatedSpace X₀.left]
     [CompactSpace Y₀.left] [QuasiSeparatedSpace Y₀.left]
     [LocallyOfFiniteType f₀.left]

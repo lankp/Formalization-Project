@@ -9,7 +9,7 @@ module
 
 public import Preliminaries.CommutativeAlgebra.DirectSum.RangeGrading
 public import Preliminaries.CommutativeAlgebra.GradedAlgebra.Veronese
-public import Preliminaries.CommutativeAlgebra.GradedAlgebra.VeroneseGrading
+public import Preliminaries.CommutativeAlgebra.GradedAlgebra.DegreeAction
 public import Preliminaries.ModulesOnSites.Sheaf.PullbackContinuousUnivLE
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TwistSectionRing
 public import Preliminaries.SheavesOfModules.TensorExactness
@@ -60,15 +60,7 @@ namespace DCAG.SectionRingProjMorphism.ToSpecZero
 
 section Monoidal
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-  DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
-  DCAG.SheafInternalHom.isMonoidal_localIso
-  DCAG.SheafInternalHom.isLocalization_sheafify DCAG.SheafInternalHom.monoidalCategory
-  DCAG.SheafInternalHom.sheafifyMonoidal DCAG.SheafInternalHom.braidedCategory
-  DCAG.SheafInternalHom.schemeMonoidalCategory
-  DCAG.SectionRingGeometric.schemeBraidedCategory
-  DCAG.SectionRingGeometric.schemePreadditive
-  DCAG.SectionRingGeometric.schemeTensorRightAdditive
+attribute [local instance] DCAG.SheafInternalHom.schemeMonoidalCategory
 
 /-- The isomorphism from the monoidal unit to the structure sheaf. -/
 noncomputable def unitTensorIso (X : Scheme.{u}) :

@@ -28,8 +28,6 @@ open DCAG.FlatDevissage
 open DCAG.SheafOfModules.Tensor (ringSheaf)
 open DCAG.TensorByBaseModule hiding ringSheaf
 
-attribute [local instance] AlgebraicGeometry.RingedSite.globalSectionsCommRing
-
 universe u v
 
 namespace AlgebraicGeometry.Space

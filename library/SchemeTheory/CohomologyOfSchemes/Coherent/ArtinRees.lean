@@ -81,10 +81,8 @@ theorem submodule_sections_localized {X : Scheme.{u}}
       (restrictₗ M (X.basicOpen_le f)) (H.toSubmodule.obj (.op U))).trans_le
       (Submodule.span_le.mpr ?_)
     rintro y ⟨x, hx, rfl⟩
-    change (M.val.map (homOfLE (X.basicOpen_le f)).op).hom x ∈ _
     exact H.toSubmodule.map_mem (homOfLE (X.basicOpen_le f)).op hx
   · intro y hy
-    change y ∈ H.toSubmodule.obj (.op (X.basicOpen f)) at hy
     obtain ⟨⟨x, s⟩, hs⟩ := hH.surj (⟨y, hy⟩ : Γ(H.toSheafOfModules, X.basicOpen f))
     exact ⟨x.1, x.2, s, IsLocalizedModule.mk'_eq_iff.mpr
       (congrArg (fun z ↦ (H.toSubmodule.ι.app (.op (X.basicOpen f))).hom z) hs.symm)⟩
@@ -154,9 +152,9 @@ private theorem idealPowSmulInf_basicOpen {X : Scheme.{u}}
       ((Submodule.localized'_smul _ _ _ _ _).trans
         congr($((Ideal.localized'_eq_map _ _ _).trans (map_sectionsIdeal_pow I U f a)) • $hinf))
 
-/-- The sections of a coherent sheaf over an affine open of a locally Noetherian scheme form a
-finite module over the ring of sections of the structure sheaf. -/
-lemma moduleFinite_sections {X : Scheme.{u}} [IsLocallyNoetherian X]
+/-- The sections of a coherent sheaf over an affine open form a finite module over the ring of
+sections of the structure sheaf. -/
+lemma moduleFinite_sections {X : Scheme.{u}}
     (F : X.Modules) [F.IsCoherent] (U : X.affineOpens) :
     Module.Finite Γ(X, U.1) Γ(F, U.1) := by
   have := (isQuasicoherent_isFiniteType_of_isCoherent F).1

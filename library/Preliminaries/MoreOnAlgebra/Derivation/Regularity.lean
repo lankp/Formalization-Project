@@ -86,7 +86,6 @@ private theorem nonempty_ringEquiv_localization_quotient {R : Type*} [CommRing R
   have hloc : IsLocalization (Algebra.algebraMapSubmonoid (R ⧸ I) p.primeCompl) (A ⧸ J) :=
     IsLocalization.of_surjective p.primeCompl A π Ideal.Quotient.mk_surjective
       (Ideal.Quotient.mk J) Ideal.Quotient.mk_surjective rfl (fun a ha ↦ by
-        change a ∈ (RingHom.ker π).map (algebraMap R A)
         rw [show RingHom.ker π = I from Ideal.mk_ker]
         exact Ideal.Quotient.eq_zero_iff_mem.mp ha)
   have hsub : Algebra.algebraMapSubmonoid (R ⧸ I) p.primeCompl = q.primeCompl := by
@@ -192,7 +191,7 @@ private theorem exists_smul_range_of_finite
 
 /-- A derivation with values in the fraction field that lie in `B` is a derivation of `B`. -/
 private theorem exists_derivation_of_range
-    {B K : Type*} [CommRing B] [IsDomain B] [Field K]
+    {B K : Type*} [CommRing B] [Field K]
     [Algebra B K] [IsFractionRing B K] (D : Derivation ℤ B K)
     (hD : ∀ b, D b ∈ Set.range (algebraMap B K)) :
     ∃ d : Derivation ℤ B B, ∀ b, algebraMap B K (d b) = D b := by
@@ -291,7 +290,7 @@ vanishes on some `F_i`. -/
 private theorem exists_derivation_apply_ne_zero_of_finite_extension
     {p : ℕ} [Fact p.Prime] {K L : Type*} [Field K] [Field L]
     [CharP K p] [CharP L p] [Algebra (ZMod p) K] [Algebra (ZMod p) L]
-    [Algebra K L] [FiniteDimensional K L] [IsScalarTower (ZMod p) K L]
+    [Algebra K L] [FiniteDimensional K L]
     {I : Type*} (F : I → IntermediateField (ZMod p) K)
     (hpow : ∀ i, (frobenius K p).fieldRange ≤ (F i).toSubfield)
     (hiInf : (frobenius K p).fieldRange = ⨅ i, (F i).toSubfield)
@@ -330,7 +329,7 @@ private theorem exists_derivation_apply_ne_zero_of_subring_family
     [CommRing A] [CommRing B] [IsDomain B] [Field K] [Field L]
     [CharP K p] [CharP L p] [Algebra (ZMod p) K] [Algebra (ZMod p) L]
     [Algebra A B] [Algebra A K] [Algebra A L] [Algebra B L] [Algebra K L]
-    [IsScalarTower A B L] [IsScalarTower A K L] [IsScalarTower (ZMod p) K L]
+    [IsScalarTower A B L] [IsScalarTower A K L]
     [IsFractionRing B L] [FiniteDimensional K L] [Algebra.FiniteType A B]
     {I : Type*} (S : I → Subring A) (F : I → IntermediateField (ZMod p) K)
     (hfin : ∀ i, Module.Finite (S i) A)
@@ -359,7 +358,7 @@ private theorem exists_derivation_apply_ne_zero_of_subring_family
 /-- A subalgebra that has a multiple by a power of `g` of every element has the same fraction field.
 -/
 private theorem isFractionRing_of_pow_smul_mem
-    {R B L : Type*} [CommRing R] [CommRing B] [IsDomain B] [Field L]
+    {R B L : Type*} [CommRing R] [CommRing B] [Field L]
     [Algebra R B] [Algebra B L] [IsFractionRing B L]
     (S : Subalgebra R B) (g : R) (hg : algebraMap R B g ≠ 0)
     (hS : ∀ b : B, ∃ n : ℕ, g ^ n • b ∈ S) : IsFractionRing S L := by
@@ -432,9 +431,6 @@ private theorem exists_derivation_apply_ne_zero_of_powerSeries_polynomial
     IntermediateField.adjoin (ZMod p) (algebraMap A (FractionRing A) '' (AJ J : Set A))
   have h := fractionFields_powerSeries_polynomial_subrings
     (p := p) (Subtype.val : T → k) hT n m
-  change (∀ J, (frobenius (FractionRing A) p).fieldRange ≤ (KJ J).toSubfield) ∧
-    (frobenius (FractionRing A) p).fieldRange = ⨅ J, (KJ J).toSubfield ∧
-    (∀ J J', ∃ J'', KJ J'' ≤ KJ J ⊓ KJ J') ∧ ∀ J, Module.Finite (AJ J) A at h
   exact exists_derivation_apply_ne_zero_of_subring_family AJ KJ h.2.2.2
     (fun J a ha ↦ IntermediateField.subset_adjoin (ZMod p) _ ⟨a, ha, rfl⟩)
     h.1 h.2.1 h.2.2.1 f hf
@@ -992,10 +988,8 @@ lemma isJ2_of_isNagataRing_of_krullDimLE_one (R : Type u) [CommRing R]
   refine ⟨C, ?_, ?_, ?_⟩
   · change Module.Finite R B
     exact Module.Finite.trans A B
-  · change IsJ0 B
-    exact isJ0_of_regular B
-  · change IsFractionRing B L
-    exact integralClosure.isFractionRing_of_finite_extension K L
+  · exact isJ0_of_regular B
+  · exact integralClosure.isFractionRing_of_finite_extension K L
 
 /-- A Dedekind domain of characteristic zero is J-2. See also [EGA, IV 6.12.6]. -/
 private lemma isJ2_of_isDedekindDomain_of_charZero (R : Type u) [CommRing R]

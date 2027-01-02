@@ -57,7 +57,6 @@ theorem IsSyntomicCovering.iso_comp {T : Scheme.{u}} {I : Type*} {X Y : I → Sc
     Set.eq_univ_iff_forall.mpr fun x ↦ ?_⟩
   obtain ⟨i, y, rfl⟩ := Set.mem_iUnion.mp (Set.eq_univ_iff_forall.mp hf.2 x)
   refine Set.mem_iUnion.mpr ⟨i, (e i).inv y, ?_⟩
-  change f i ((e i).hom ((e i).inv y)) = f i y
   simp
 
 /-- The set of members of a syntomic covering is a syntomic covering. -/
@@ -122,7 +121,6 @@ theorem BigSyntomicSite.exists_isCovering_tautologicallyEquivalent_of_sources_is
   obtain ⟨W', hW'cover, ht, hcomb⟩ := B.has_coveringRepresentative ⟨T, W⟩
     ((isSyntomicCovering_shrink U hU).iso_comp fun i ↦ (e i).symm)
   cases ht
-  change PreZeroHypercover.CombinatoriallyEquivalent W W'.2 at hcomb
   exact ⟨W'.2, hW'cover, PreZeroHypercover.tautologicallyEquivalent_trans _ _ _
     (PreZeroHypercover.tautologicallyEquivalent_trans _ _ _
       (tautologicallyEquivalent_shrink U) hSW)

@@ -35,8 +35,6 @@ open DCAG.Algebraization
 
 universe u
 
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.submoduleCompleteLattice
-
 namespace DCAG.Coherent
 
 section Annihilation

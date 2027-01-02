@@ -119,7 +119,6 @@ private lemma isPseudoCoherentFrom_restrictScalars_mvPolynomial_eval₂
         f.comp (MvPolynomial.isEmptyAlgEquiv R (Fin 0)).toRingEquiv.toRingHom := by
       ext r
       · simp only [RingHom.comp_apply, MvPolynomial.eval₂Hom_C]
-        change f r = f ((MvPolynomial.isEmptyAlgEquiv R (Fin 0)) (MvPolynomial.C r))
         congr 1
         exact ((MvPolynomial.isEmptyAlgEquiv R (Fin 0)).commutes r).symm
       · exact Fin.elim0 r

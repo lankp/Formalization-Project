@@ -125,10 +125,8 @@ end TorDescent
 
 section ChartModel
 
-attribute [local instance] HasDerivedCategory.standard etaleModulePullback_additive
-  preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
-  RingedSite.ovFunctorLimits RingedSite.ovFunctorColimits smallEtaleRingedSite_hasSheafify
-  smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] HasDerivedCategory.standard RingedSite.ovFunctorLimits
+  RingedSite.ovFunctorColimits
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
 
@@ -140,13 +138,6 @@ def chartModuleSliceReindexUnitRingStructureIso (V : SmallEtale B S hS X.1) :
       SheafOfModules.unit (ringStructureSheaf B S hS (chartSpace B S hS X V).1) :=
   (SheafOfModules.fullyFaithfulForget _).preimageIso
     (PresheafOfModules.isoMk (fun _ ↦ Iso.refl _) (by intro A A' a; ext; rfl))
-
-/-- The `𝒪_X`-modules on a slice of the small étale site form an abelian category. -/
-local instance (priority := high) modules_over_abelian''
-    (U : (smallEtaleRingedSite B S hS X.1 X.2).C) :
-    Abelian (SheafOfModules.{u}
-      ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).over U)) :=
-  SheafOfModules.instAbelian _
 
 /-- A strictly perfect complex isomorphic to the restriction of `E` to the slice at a chart `V`
 gives one isomorphic to the étale restriction of `E` to `h_V`. -/
@@ -230,13 +221,6 @@ section Represented
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (U : BigFppfOver B S hS)
 
 attribute [local instance 10000] HasDerivedCategory.standard
-
-attribute [local instance] SmallEtale.preservesFiniteLimits_associatedModule
-
-attribute [local instance 10000] SmallEtale.hasSheafify_smallEtale
-  SmallEtale.wEqualsLocallyBijective_smallEtale smallEtaleRingedSite_hasSheafify
-  smallEtaleRingedSite_wEqualsLocallyBijective smallEtaleRingedSite_hasSheafify_over
-  smallEtaleRingedSite_wEqualsLocallyBijective_over
 
 attribute [local instance 10000] smallEtaleModulesAbelianAtSchemeUniverse
   smallEtaleModulesHasDerivedCategory

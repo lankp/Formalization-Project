@@ -67,8 +67,6 @@ namespace DCAG.AlgebraicGeometry.BeilinsonCoherentCharacterization
 universe u
 
 attribute [local instance 100000] HasDerivedCategory.standard
-attribute [local instance] opensSheafTensorAdditive opensSheafTensorObjAdditive
-  opensHasMapBifunctorSheafTensor
 
 variable (k : Type u) [Field k] (n : ℕ)
 
@@ -140,7 +138,7 @@ abbrev tensorTwist (d : ℤ) :
 /-- Tensoring with a fixed object on the right commutes with the shifts: the `commShiftLeft`
 datum of the derived tensor product, stated at the ringed site of `ℙⁿ_k` so that instance search
 does not have to recover that site from its structure sheaf. -/
-instance tensorTwist_commShift (d : ℤ) : (tensorTwist k n d).CommShift ℤ :=
+instance instCommShiftTensorTwist (d : ℤ) : (tensorTwist k n d).CommShift ℤ :=
   (projDerivedTensor k n).commShiftLeft (twistSingle k n d)
 
 /-- Tensoring with a fixed object on the right is exact ([Stacks, Tag 06YU]). -/

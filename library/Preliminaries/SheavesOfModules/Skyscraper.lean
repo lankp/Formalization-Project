@@ -124,8 +124,6 @@ end Construction
 
 section Functor
 
-attribute [local instance] skyscraperModule
-
 variable {M N : ModuleCat.{u} (TopCat.Presheaf.stalk (C := RingCat.{u}) (X := X) O.obj x)}
 
 /-- The morphism of presheaves `skyscraperAb` of a linear map. -/
@@ -159,8 +157,6 @@ def skyscraperFunctor :
 end Functor
 
 section Stalk
-
-attribute [local instance] skyscraperModule
 
 variable (M : ModuleCat.{u} (TopCat.Presheaf.stalk (C := RingCat.{u}) (X := X) O.obj x))
 
@@ -244,8 +240,6 @@ def skyscraperStalkIso : skyscraperFunctor O x ⋙ stalkFunctor O x ≅ 𝟭 _ :
 end Stalk
 
 section Exactness
-
-attribute [local instance] skyscraperModule
 
 /-- The functor of the sections over `U` of the skyscraper sheaf. -/
 def skyscraperEval (U : (Opens X)ᵒᵖ) :

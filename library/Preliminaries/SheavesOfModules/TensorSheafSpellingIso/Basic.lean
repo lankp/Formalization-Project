@@ -74,8 +74,6 @@ noncomputable def sheafifyMonoidal : (DCAG.SheafOfModules.sheafifyFunctor 𝒪 h
     (DCAG.SheafOfModules.sheafifyUnitIso 𝒪 h𝒪)).Monoidal
   infer_instance
 
-attribute [local instance] sheafifyMonoidal
-
 /-- The monoidal product of sheaves of modules is the tensor product sheaf. -/
 def tensorSheafIsoMonoidal (F G : SheafOfModules.{w}
   (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪)) :

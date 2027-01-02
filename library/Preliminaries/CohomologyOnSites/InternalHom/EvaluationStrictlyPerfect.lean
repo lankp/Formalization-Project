@@ -55,11 +55,6 @@ universe u
 
 namespace AlgebraicGeometry.RingedSite
 
-attribute [local instance] ringSheafSectionsCommRing presheafOfModulesMonoidalCategory
-  curriedTensorPreservesZeroMorphisms curriedTensorObjPreservesZeroMorphisms
-  curriedTensorAdditive curriedTensorObjAdditive hasFiniteBiproducts_sheafOfModules
-  DCAG.hasSheafCompose_forget₂_commRingCat
-
 variable (X : RingedSite.{u, u, u})
   (I I' : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
 
@@ -151,8 +146,7 @@ theorem evaluationMap_quasiIso_of_isFiniteFreeSummand
 quasi-isomorphism for a strictly perfect complex `P`. -/
 theorem quasiIso_evaluationMap_of_isStrictlyPerfect
     (P I I' : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
-    (hP : IsStrictlyPerfect (ringSheaf X.O) P)
-    [I.IsKInjective] [I'.IsKInjective] :
+    (hP : IsStrictlyPerfect (ringSheaf X.O) P) :
     QuasiIso (evaluationMap X P I I') :=
   evaluationMap_quasiIso_of_isFiniteFreeSummand X I I' P hP.bounded
     (fun i ↦ IsDirectSummandOfFiniteFree.isFiniteFreeSummand X (hP.termDirectSummand i))

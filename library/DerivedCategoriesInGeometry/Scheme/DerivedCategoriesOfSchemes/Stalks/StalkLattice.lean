@@ -43,10 +43,12 @@ derived tensor product, stalk, specialization, lattice
 
 public section
 
+open AlgebraicGeometry.Scheme.Modules (derivedPullback)
 open CategoryTheory CategoryTheory.Limits DerivedCategory RingTheory.TorProducts
   CochainComplex.DerivedTensor CochainComplex.DerivedExtensionScalars
 open DCAG.ModuleSkyscraper (modulesStalkFunctor)
-open DCAG.AlgebraicGeometry DCAG.Cohomology DCAG.Duality
+open DCAG.AlgebraicGeometry DCAG.Cohomology
+open DCAG.Duality hiding derivedPullback
 open DCAG.TorAmplitudeTriangle (DerivedCat)
 
 universe u
@@ -95,7 +97,7 @@ private theorem exists_extendClass_pullbackStalkClass_eq
     (hp : Function.Surjective (ρ'.comp (p.stalkMap x).hom))
     (z : (homologyFunctor (ModuleCat.{u} K) 0).obj
       ((totalDerivedExtensionScalars.{u, u, u} ρ').functor.obj ((derivedStalkFunctor x).obj
-        ((dpull p).obj ((singleFunctor Y.Modules 0).obj M))))) :
+        ((derivedPullback p).obj ((singleFunctor Y.Modules 0).obj M))))) :
     ∃ m, extendClass ρ' _ 0 (p.pullbackStalkClass x M m) = z := by
   have hz := (p.span_range_extendClass_pullbackStalkClass x M ρ').ge (Submodule.mem_top (x := z))
   induction hz using Submodule.span_induction with
@@ -116,7 +118,7 @@ private theorem exists_extendClass_pullbackStalkClass_eq
 private theorem exists_linearMap_image_range_extendClass {V : Type u} [AddCommGroup V] [Module R V]
     [Module K V] [IsScalarTower R K V]
     (j : (modulesStalkFunctor Y (p x)).obj M →ₛₗ[ρ'.comp (p.stalkMap x).hom] V) :
-    let F := (dpull p).obj ((singleFunctor Y.Modules 0).obj M)
+    let F := (derivedPullback p).obj ((singleFunctor Y.Modules 0).obj M)
     ∃ b : (homologyFunctor (ModuleCat.{u} K) 0).obj
         ((totalDerivedExtensionScalars.{u, u, u} (algebraMap R K)).functor.obj
           ((totalDerivedExtensionScalars.{u, u, u} ρ).functor.obj
@@ -150,7 +152,8 @@ private theorem exists_linearMap_image_range_extendClass {V : Type u} [AddCommGr
 
 /-- The base change of the stalk of `Lp^*M` is an isomorphism, for quasi-coherent `M`. -/
 private theorem isIso_derivedStalkBaseChange_pullback [M.IsQuasicoherent] :
-    IsIso ((derivedStalkBaseChange h hρ).app ((dpull p).obj ((singleFunctor Y.Modules 0).obj M))) :=
+    IsIso ((derivedStalkBaseChange h hρ).app
+      ((derivedPullback p).obj ((singleFunctor Y.Modules 0).obj M))) :=
   isIso_derivedStalkBaseChange_app h hρ _
     (ProjectionFormulaQCohCoproducts.isDQCoh_derivedPullback_obj p _
       (TopDegreeBaseChange.isDQCoh_singleFunctor M inferInstance))
@@ -158,7 +161,7 @@ private theorem isIso_derivedStalkBaseChange_pullback [M.IsQuasicoherent] :
 /-- The complex `(Lp^*M)_v ⊗ᴸ R` has no cohomology in positive degrees. -/
 private theorem isLE_extendScalars_derivedStalk_pullback :
     ((totalDerivedExtensionScalars.{u, u, u} ρ).functor.obj ((derivedStalkFunctor v).obj
-      ((dpull p).obj ((singleFunctor Y.Modules 0).obj M)))).IsLE 0 :=
+      ((derivedPullback p).obj ((singleFunctor Y.Modules 0).obj M)))).IsLE 0 :=
   have := p.isLE_derivedStalk_pullback v M
   (totalDerivedExtensionScalars.{u, u, u} ρ).maps_t_le _ 0
 
@@ -167,7 +170,7 @@ private theorem isIso_derivedStalkTensorBaseChange_pullback [M.IsQuasicoherent]
     {E : DerivedCategory W.Modules}
     (hE : ∀ i, ((homologyFunctor W.Modules i).obj E).IsQuasicoherent) :
     IsIso (derivedStalkTensorBaseChange h hρ E
-      ((dpull p).obj ((singleFunctor Y.Modules 0).obj M))) :=
+      ((derivedPullback p).obj ((singleFunctor Y.Modules 0).obj M))) :=
   isIso_derivedStalkTensorBaseChange h hρ
     (ProjectionFormulaQCohCoproducts.isDQCoh_derivedTensor_obj W E _ hE
       (ProjectionFormulaQCohCoproducts.isDQCoh_derivedPullback_obj p _
@@ -181,7 +184,7 @@ private theorem isZero_homology_extendScalars_derivedStalk [M.IsQuasicoherent]
     IsZero ((homologyFunctor (ModuleCat.{u} K) i).obj
       ((totalDerivedExtensionScalars.{u, u, u} (algebraMap R K)).functor.obj
         ((totalDerivedExtensionScalars.{u, u, u} ρ).functor.obj ((derivedStalkFunctor v).obj
-          ((dpull p).obj ((singleFunctor Y.Modules 0).obj M)))))) :=
+          ((derivedPullback p).obj ((singleFunctor Y.Modules 0).obj M)))))) :=
   have := isIso_derivedStalkBaseChange_pullback h hρ p M
   (p.isZero_homology_extendScalars_pullback x M ρ' (.of_bijective hp) hi).of_iso
     ((homologyFunctor (ModuleCat.{u} K) i).mapIso (asIso ((derivedStalkBaseChange h hρ).app _)))
@@ -210,9 +213,11 @@ private theorem map_product_eq_product [((derivedStalkFunctor x).obj E).IsLE n]
     [M₁.IsQuasicoherent] [M₂.IsQuasicoherent]
     (hE : ∀ i, ((homologyFunctor W.Modules i).obj E).IsQuasicoherent)
     (θ : ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor
-        W.toRingedSpace.sheaf).obj E).obj ((dpull p₁).obj ((singleFunctor Y₁.Modules 0).obj M₁)) ≅
+        W.toRingedSpace.sheaf).obj E).obj
+          ((derivedPullback p₁).obj ((singleFunctor Y₁.Modules 0).obj M₁)) ≅
       ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor
-        W.toRingedSpace.sheaf).obj E).obj ((dpull p₂).obj ((singleFunctor Y₂.Modules 0).obj M₂)))
+        W.toRingedSpace.sheaf).obj E).obj
+          ((derivedPullback p₂).obj ((singleFunctor Y₂.Modules 0).obj M₂)))
     {m₁ : (modulesStalkFunctor Y₁ (p₁ x)).obj M₁} {m₂ : (modulesStalkFunctor Y₂ (p₂ x)).obj M₂}
     (hθ : ∀ e, (homologyFunctor (ModuleCat.{u} (W.presheaf.stalk x)) (n + 0)).map
         ((derivedStalkFunctor x).map θ.hom) (p₁.stalkProduct x E M₁ n e m₁) =
@@ -236,7 +241,7 @@ private theorem map_product_eq_product [((derivedStalkFunctor x).obj E).IsLE n]
   obtain ⟨c, hc⟩ := exists_homologyMap_derivedStalkTensorBaseChange_product h hρ n
   let H := homologyFunctor (ModuleCat.{u} K) (n + 0)
   let Φ₂ := (H.map (derivedStalkTensorBaseChange h hρ E
-    ((dpull p₂).obj ((singleFunctor _ 0).obj M₂)))).hom
+    ((derivedPullback p₂).obj ((singleFunctor _ 0).obj M₂)))).hom
   let Θ := (derivedTensorBaseChangeIso (algebraMap R K)
       (totalDerivedExtensionScalars.{u, u, u} (algebraMap R K)) _ _).hom ≫
     (totalDerivedExtensionScalars.{u, u, u} (algebraMap R K)).functor.map
@@ -282,9 +287,11 @@ theorem span_range_stalkSpecialization_eq [IsLocallyNoetherian W] [IsDomain R]
     (hp₂ : Function.Bijective (ρ'.comp (p₂.stalkMap x).hom))
     [M₁.IsQuasicoherent] [M₂.IsQuasicoherent]
     (θ : ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor
-        W.toRingedSpace.sheaf).obj E).obj ((dpull p₁).obj ((singleFunctor Y₁.Modules 0).obj M₁)) ≅
+        W.toRingedSpace.sheaf).obj E).obj
+          ((derivedPullback p₁).obj ((singleFunctor Y₁.Modules 0).obj M₁)) ≅
       ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor
-        W.toRingedSpace.sheaf).obj E).obj ((dpull p₂).obj ((singleFunctor Y₂.Modules 0).obj M₂)))
+        W.toRingedSpace.sheaf).obj E).obj
+          ((derivedPullback p₂).obj ((singleFunctor Y₂.Modules 0).obj M₂)))
     {V : Type u} [AddCommGroup V] [Module R V] [Module K V] [IsScalarTower R K V]
     (j₁ : (modulesStalkFunctor Y₁ (p₁ x)).obj M₁ →ₛₗ[ρ'.comp (p₁.stalkMap x).hom] V)
     (j₂ : (modulesStalkFunctor Y₂ (p₂ x)).obj M₂ →ₛₗ[ρ'.comp (p₂.stalkMap x).hom] V)
@@ -312,8 +319,8 @@ theorem span_range_stalkSpecialization_eq [IsLocallyNoetherian W] [IsDomain R]
   obtain ⟨b₁, hb₁, hb₁'⟩ := exists_linearMap_image_range_extendClass h hρ p₁ M₁ j₁
   obtain ⟨b₂, hb₂, hb₂'⟩ := exists_linearMap_image_range_extendClass h hρ p₂ M₂ j₂
   let H := homologyFunctor (ModuleCat.{u} K) 0
-  let N₁ := H.map (β.app ((dpull p₁).obj ((singleFunctor _ 0).obj M₁)))
-  let N₂ := H.map (β.app ((dpull p₂).obj ((singleFunctor _ 0).obj M₂)))
+  let N₁ := H.map (β.app ((derivedPullback p₁).obj ((singleFunctor _ 0).obj M₁)))
+  let N₂ := H.map (β.app ((derivedPullback p₂).obj ((singleFunctor _ 0).obj M₂)))
   choose m hm using fun w ↦ exists_extendClass_pullbackStalkClass_eq p₁ M₁ hp₁.2 (N₁ w)
   choose Ψ hΨ using fun w ↦ (ConcreteCategory.bijective_of_isIso N₂).2
     (extendClass ρ' _ 0 (p₂.pullbackStalkClass x M₂ (ψ (m w))))

@@ -6,7 +6,7 @@ Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import SchemeTheory.ConstructionsOfSchemes.GradedLocalization.ModuleMaps
+public import Preliminaries.CommutativeAlgebra.GradedAlgebra.DegreeAction
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.ModuleSheaf.Comparison
 
 /-!
@@ -38,9 +38,6 @@ point of `U` is the image of a point of `Proj ℬ`.
 
 open CategoryTheory AlgebraicGeometry TopologicalSpace Opposite HomogeneousIdeal
 open AlgebraicGeometry.ProjectiveSpectrum.Proj
-open DCAG.GradedLocalization
-open scoped DCAG.GradedLocalization
-
 universe u
 
 attribute [local instance_reducible] ProjectiveSpectrum.top

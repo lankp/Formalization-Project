@@ -521,7 +521,6 @@ theorem imagesEventuallyEqual_of_isLocallyInjective
   refine ⟨m, g ≫ j.hom, ?_⟩
   apply sheaf_eq_of_cover J G hG (E.pullback₁ (D.map g)) (pullback_cover_mem J E hE _)
   intro k
-  change E.I₀ at k
   have h'' := congrArg (η.app _) (pullback_snd_eq_of_factor F (E.f k) (D.map g)
     (D.map (l k).hom) (D.map (a k)) (by rw [← D.map_comp, ha k]) (hl k))
   change G.map (pullback.fst (D.map g) (E.f k)).op
@@ -590,10 +589,8 @@ theorem imagesEventuallyEqual_id_of_isLocallySurjective
       simpa only [← Functor.map_comp_apply, ← op_comp, ← pullback.condition]
         using congrArg (G.map (pullback.fst (c.π.app i) (E.f k)).op) hxy)
   refine ⟨j.left, j.hom, ?_⟩
-  change G.map (D.map j.hom).op x = G.map (D.map j.hom).op y
   apply sheaf_eq_of_cover J G hG (E.pullback₁ (D.map j.hom)) (pullback_cover_mem J E hE _)
   intro k
-  change E.I₀ at k
   change G.map (pullback.fst (D.map j.hom) (E.f k)).op
     (G.map (D.map j.hom).op x) = G.map (pullback.fst (D.map j.hom) (E.f k)).op
     (G.map (D.map j.hom).op y)
@@ -665,7 +662,6 @@ theorem pullback_family_compatible
     Presieve.Arrows.PullbackCompatible G (E.pullback₁ f).f
       (fun k ↦ G.map (pullback.snd f (E.f k)).op (y k)) := by
   intro k l
-  change E.I₀ at k l
   let a := pullback.fst (pullback.fst f (E.f k)) (pullback.fst f (E.f l))
   let b := pullback.snd (pullback.fst f (E.f k)) (pullback.fst f (E.f l))
   have hab : (a ≫ pullback.snd f (E.f k)) ≫ E.f k =
@@ -708,8 +704,7 @@ theorem exists_local_sections_at_stage
     pullback_cover_mem J E hE _, fun k ↦ ?_⟩
   · have := hEaff k
     exact isAffine_obj_pullback T (D.map j.hom) (E.f k)
-  · change E.I₀ at k
-    let b : pullback (c.π.app i) (E.f k) ⟶ pullback (D.map j.hom) (E.f k) :=
+  · let b : pullback (c.π.app i) (E.f k) ⟶ pullback (D.map j.hom) (E.f k) :=
       ((Over.pullback (E.f k)).map ((c.overPost i).π.app j)).left
     have hh : G.map (pullback.fst (c.π.app i) (E.f k)).op x = G.map b.op (η.app _ (y k)) :=
       (ha k).symm.trans ((congrArg (η.app _) (hy k).symm).trans (η.naturality_apply b.op (y k)))
@@ -767,7 +762,6 @@ theorem exists_sheaf_section_at_stage
   obtain ⟨m, s, hs⟩ := exists_glued_section_at_stage T J hG hinj D c hc hD hC x E hEaff hE z hz
   refine ⟨m.left, s, sheaf_eq_of_cover J G hG (E.pullback₁ (c.π.app i))
     (pullback_cover_mem J E hE _) fun k ↦ ?_⟩
-  change E.I₀ at k
   let b : pullback (c.π.app i) (E.f k) ⟶ pullback (D.map m.hom) (E.f k) :=
     ((Over.pullback (E.f k)).map ((c.overPost i).π.app m)).left
   have hb : b ≫ pullback.fst (D.map m.hom) (E.f k) =

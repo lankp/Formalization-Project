@@ -53,8 +53,6 @@ open DCAG.AlgebraicSpace
 
 open DCAG.BaseChange DCAG.Mates
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **Base change of a flat direct image**: for a cartesian square `W = X ×_Z Y` with `g : X ⟶ Z`

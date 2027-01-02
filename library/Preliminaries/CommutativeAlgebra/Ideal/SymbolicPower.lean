@@ -51,5 +51,4 @@ theorem comap_map_eq_of_flat_isPrime {R S : Type*} [CommRing R] [CommRing S] (φ
   rw [← Ideal.Quotient.eq_zero_iff_mem]
   apply hinj
   rw [map_zero]
-  change Ideal.Quotient.mk (Ideal.map (algebraMap R S) p) (φ x) = 0
   exact (Ideal.Quotient.eq_zero_iff_mem).mpr hx

@@ -82,7 +82,7 @@ theorem IsLocalRing.subsingleton_primeSpectrum_quotient {R : Type*} [CommRing R]
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] hasInjectiveResolutions_modules enoughInjectives_modules
+attribute [local instance] hasInjectiveResolutions_modules
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
@@ -193,8 +193,6 @@ private theorem specMap_lift_comp_idealQuotientSpecMap
       (show Γ(Spec (.of (etaleLocalRingModel Y y)), ⊤) from b))
   rw [CommRingCat.comp_apply, CommRingCat.comp_apply, Iso.hom_inv_id_apply] at h2
   rw [CommRingCat.comp_apply, CommRingCat.comp_apply] at h1
-  change (Spec.map (CommRingCat.ofHom ψ)).appTop _ =
-    (Spec.map (CommRingCat.ofHom (etaleLocalRingModelEval Y y))).appTop b
   exact h1.symm.trans h2
 
 /-- For an ideal `J` in the maximal ideal of `R`, the point `Spec κ(ȳ) ⟶ U₀` of the chosen

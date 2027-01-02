@@ -53,7 +53,7 @@ theorem linear_restrictScalars (R S : Type u) [CommRing R] [CommRing S] [Algebra
 
 variable (R : Type u) [CommRing R] (W : Over (Spec (.of R))) (d : ℕ)
 
-attribute [local instance] AlgebraicGeometry.modulesLinear baseSectionsAlgebra
+attribute [local instance] baseSectionsAlgebra
 
 /-- The endofunctor `M ↦ H^d(X, T(M))` of `ModuleCat R`, for a functor `T` from `R`-modules to
 quasi-coherent modules. -/

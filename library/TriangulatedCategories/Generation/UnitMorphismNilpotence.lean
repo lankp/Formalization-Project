@@ -382,7 +382,6 @@ theorem map_subtype_whiskerRight_unitAction (J : Ideal R) :
   have h₀ : ModuleCat.ofHom J.subtype ≫ ModuleCat.ofHom J.mkQ = 0 := by
     ext x
     exact (Submodule.Quotient.mk_eq_zero _).2 x.2
-  change _ ◁ Q.map (ModuleCat.ofHom J.mkQ) ≫ _ = 0
   rw [whisker_exchange_assoc, unitAction_naturality, map_whiskerRight_unitAction_assoc,
     ← Q.map_comp, h₀, Q.map_zero, comp_zero, comp_zero]
 
@@ -396,7 +395,6 @@ theorem map_smul_whiskerRight_unitAction (J : Ideal R) (r : R) :
   rw [← sub_eq_zero]
   refine eq_zero_of_map_whiskerLeft_comp t htens hQle hQ (shortExact_ideal J) (hQle _)
     (hQge _) _ ?_
-  change _ ◁ Q.map (ModuleCat.ofHom J.mkQ) ≫ _ = 0
   rw [Preadditive.comp_sub, sub_eq_zero, whisker_exchange_assoc, unitAction_naturality,
     unitAction_naturality_assoc, map_whiskerRight_unitAction_self_assoc, ← Q.map_comp,
     ← Q.map_comp, Linear.smul_comp, Linear.comp_smul, Category.id_comp, Category.comp_id]

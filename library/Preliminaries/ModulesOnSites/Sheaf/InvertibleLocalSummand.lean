@@ -106,7 +106,6 @@ noncomputable def toLocalImage (ψ : K ⟶ A.val) : K ⟶ (localImage ψ).toPres
     exact Subtype.ext (PresheafOfModules.naturality_apply ψ f x)
 
 /-- `toLocalImage ψ` followed by the inclusion of the local image is `ψ`. -/
-@[simp]
 lemma toLocalImage_ι (ψ : K ⟶ A.val) :
     toLocalImage ψ ≫ (localImage ψ).ι.val = ψ := by
   ext X x

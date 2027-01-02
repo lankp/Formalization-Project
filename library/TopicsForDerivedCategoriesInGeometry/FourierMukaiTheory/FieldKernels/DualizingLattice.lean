@@ -38,7 +38,8 @@ dualizing sheaf, discrete valuation ring, Fourier--Mukai partner
 
 @[expose] public noncomputable section
 
-open AlgebraicGeometry CategoryTheory Limits DCAG.Duality TopologicalSpace
+open AlgebraicGeometry CategoryTheory Limits TopologicalSpace
+open DCAG.Duality hiding derivedPullback derivedPushforward
 open AlgebraicGeometry.Scheme.Modules
 open DCAG.DerivedTensor.RingedSite DCAG.ModuleSkyscraper
 
@@ -292,8 +293,8 @@ omit [AlgebraicGeometry.IsIntegral Y₁] [AlgebraicGeometry.IsProper f₁] [IsOp
 $-s(\xi)$, where it is the residue field. -/
 private theorem nonempty_homology_linearEquiv_and_isZero
     (hL : DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
-    (e : (dpull (baseChangeInclusion f₁ f₂ i)).obj E ≅
-      (dpush (φ.graphSection f₂ w)).obj (locallyConstantShift L s)) :
+    (e : (derivedPullback (baseChangeInclusion f₁ f₂ i)).obj E ≅
+      (derivedPushforward (φ.graphSection f₂ w)).obj (locallyConstantShift L s)) :
     let v := graphMap w (genericPoint U)
     let O := (pullback f₁ f₂).presheaf.stalk v
     Nonempty ((DerivedCategory.homologyFunctor (ModuleCat.{u} O) (-s (genericPoint U))).obj
@@ -302,7 +303,7 @@ private theorem nonempty_homology_linearEquiv_and_isZero
         ((derivedStalkFunctor v).obj E)) := by
   obtain ⟨c⟩ := nonempty_locallyConstantShift_iso_of_forall_eq L s
     fun z ↦ s.isLocallyConstant.apply_eq_of_preconnectedSpace z (genericPoint U)
-  let e' := e ≪≫ (dpush (φ.graphSection f₂ w)).mapIso c
+  let e' := e ≪≫ (derivedPushforward (φ.graphSection f₂ w)).mapIso c
   exact ⟨nonempty_homology_derivedStalk_graphMap_linearEquiv w (genericPoint U)
     (Field.toIsField U.functionField) hL e', fun n hn ↦
       isZero_homology_derivedStalk_graphMap w (genericPoint U) hL e' (ne_of_gt hn)⟩
@@ -331,13 +332,13 @@ Cohen--Macaulay and equidimensional. -/
 @[paper Lan26n "lem:dvr"]
 theorem span_image_stalkImage_eq (hE : boundedCoherentDerived (pullback f₁ f₂) E)
     (hL : DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
-    (e : (dpull (baseChangeInclusion f₁ f₂ i)).obj E ≅
-      (dpush (φ.graphSection f₂ w)).obj (locallyConstantShift L s))
+    (e : (derivedPullback (baseChangeInclusion f₁ f₂ i)).obj E ≅
+      (derivedPushforward (φ.graphSection f₂ w)).obj (locallyConstantShift L s))
     (θ : ((derivedTensorProductFunctor (pullback f₁ f₂).toRingedSpace.sheaf).obj E).obj
-        ((dpull (pullback.fst f₁ f₂)).obj
+        ((derivedPullback (pullback.fst f₁ f₂)).obj
           ((DerivedCategory.singleFunctor _ 0).obj (dualizingSheaf f₁))) ≅
       ((derivedTensorProductFunctor (pullback f₁ f₂).toRingedSpace.sheaf).obj E).obj
-        ((dpull (pullback.snd f₁ f₂)).obj
+        ((derivedPullback (pullback.snd f₁ f₂)).obj
           ((DerivedCategory.singleFunctor _ 0).obj (dualizingSheaf f₂))))
     {ψ} (hψ : IsInducedStalkEquiv w θ (-s (genericPoint U)) ψ)
     {R : Type u} [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] [Algebra R Y₁.functionField]

@@ -169,7 +169,6 @@ noncomputable def tmulPairingPre (s : GeneratorSections X L U) (t : GeneratorSec
             (leOfHom ((Over.forget U).map f.unop)) b).symm))
 
 /-- The pairing `tmulPairingPre` sends `a ⊗ b` to the product of the coordinates of `a` and `b`. -/
-@[simp]
 theorem tmulPairingPre_tmul (s : GeneratorSections X L U) (t : GeneratorSections X M U)
     (A : (Over U)ᵒᵖ) (a : (ov U L).val.obj A) (b : (ov U M).val.obj A) :
     PresheafOfModules.Hom.app (tmulPairingPre s t) A (a ⊗ₜ b) =
@@ -231,7 +230,6 @@ theorem unit_comp_tmulPairingDesc (s : GeneratorSections X L U)
 
 /-- The pairing `tmulPairingDesc` sends the image of `a ⊗ b` to the product of the coordinates of
 `a` and `b`. -/
-@[simp]
 theorem tmulPairingDesc_unit (s : GeneratorSections X L U) (t : GeneratorSections X M U)
     (A : (Over U)ᵒᵖ) (a : (ov U L).val.obj A) (b : (ov U M).val.obj A) :
     (tmulPairingDesc s t).val.app A

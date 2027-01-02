@@ -155,7 +155,6 @@ noncomputable def sectionsOverEquiv (M : SheafOfModules.{u} R) (V : C) :
       rw [← PresheafOfModules.map_comp_apply, ← op_comp, Over.w]
   left_inv s := by
     ext Z
-    change M.val.map (Z.unop.hom.op) (s.val (op (Over.mk (𝟙 V)))) = _
     exact s.property ((Over.homMk Z.unop.hom (by simp) : Z.unop ⟶ Over.mk (𝟙 V))).op
   right_inv x := by
     exact ConcreteCategory.congr_hom (M.val.map_id (op V)) x
@@ -261,7 +260,7 @@ variable [HasSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrp
 
 /-- The tautological sections of the free sheaf of modules on the slice site over `V` restrict
 to the tautological sections of the restriction of the free sheaf of modules. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 lemma ιFree_mapFreeIso_over_hom {I : Type u} (V : C) (i : I) :
     ιFree i ≫ (mapFreeIso (overFunctor R V) I (unitOverIso V)).hom =
       (overFunctor R V).map (ιFree i) := by

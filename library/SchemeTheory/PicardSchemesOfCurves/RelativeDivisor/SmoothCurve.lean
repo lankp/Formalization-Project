@@ -113,7 +113,7 @@ noncomputable def comapFiberιSubschemeIso (f : X ⟶ S) (I : X.IdealSheafData) 
 fibres of `X ⟶ S` are discrete. -/
 @[ega "II 6.1.7" "partial"]
 theorem discreteTopology_subscheme_comap_fiberι (f : X ⟶ S) (I : X.IdealSheafData)
-    [LocallyOfFiniteType (I.subschemeι ≫ f)] [LocallyQuasiFinite (I.subschemeι ≫ f)] (s : S) :
+    [LocallyQuasiFinite (I.subschemeι ≫ f)] (s : S) :
     DiscreteTopology (I.comap (f.fiberι s)).subscheme :=
   have : DiscreteTopology ((I.subschemeι ≫ f).fiber s) := inferInstance
   (comapFiberιSubschemeIso f I s).hom.homeomorph.symm.discreteTopology

@@ -369,7 +369,6 @@ private theorem evenPolynomial_monomial_mem_evenPart
     (d : ℕ) [Fact (Even d)] (n : ℕ) {a : A} (ha : a ∈ evenPart 𝒜) :
     EvenVariableAlgebra.monomial n a ∈
       evenPart (EvenVariableAlgebra.grade 𝒜 d) := by
-  change a ∈ (⨆ k : ℕ, 𝒜 (2 * k)) at ha
   refine monomial_mem_of_mem_iSup n _ _ (fun k a hk ↦ ?_) ha
   obtain ⟨q, hq⟩ := Fact.out (p := Even d)
   have hdegree : 2 * k + n * d = 2 * (k + n * q) := by
@@ -398,12 +397,10 @@ private theorem evenPolynomial_monomial_mem_positiveEvenPart
   by_cases hn : n = 0
   · subst n
     have hpos := hzeroBase rfl
-    change a ∈ (⨆ k : ℕ, 𝒜 (2 * (k + 1))) at hpos
     refine monomial_mem_of_mem_iSup 0 _ _ (fun k a hk ↦ ?_) hpos
     apply Submodule.mem_iSup_of_mem k
     simpa using EvenVariableAlgebra.monomial_mem_grade 𝒜 d 0 (2 * (k + 1)) hk
-  · change a ∈ (⨆ k : ℕ, 𝒜 (2 * k)) at haEven
-    refine monomial_mem_of_mem_iSup n _ _ (fun k a hk ↦ ?_) haEven
+  · refine monomial_mem_of_mem_iSup n _ _ (fun k a hk ↦ ?_) haEven
     obtain ⟨q, hq⟩ := Fact.out (p := Even d)
     have hdegree : 2 * k + n * d = 2 * (k + n * q) := by
       rw [hq]

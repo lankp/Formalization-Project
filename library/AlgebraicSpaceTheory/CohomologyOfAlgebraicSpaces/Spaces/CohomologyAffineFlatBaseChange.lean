@@ -39,8 +39,6 @@ universe v w u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] hasInjectiveResolutions_modules
-
 /-- Let `M` be an `A`-module by `φ : A ⟶ G` and `N` an `R`-module by `ψ : R ⟶ G'`.  An additive
 isomorphism `M ⊗_A R ≅ N` that commutes with the multiplication by `R` is an isomorphism
 `R ⊗_A M ≅ N` of `R`-modules. -/

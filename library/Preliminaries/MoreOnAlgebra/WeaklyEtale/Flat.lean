@@ -93,7 +93,6 @@ noncomputable def actPAlg : B →ₐ[A] Module.End A (N ⊗[A] P) where
 /-- The actions `actNAlg` and `actPAlg` commute. -/
 lemma actNAlg_commute_actPAlg (x y : B) :
     Commute (actNAlg A B N P x) (actPAlg A B N P y) := by
-  change actNAlg A B N P x * actPAlg A B N P y = actPAlg A B N P y * actNAlg A B N P x
   refine LinearMap.ext fun t ↦ ?_
   simp only [actNAlg, actPAlg, AlgHom.coe_mk, RingHom.coe_mk, MonoidHom.coe_mk,
     OneHom.coe_mk, Module.End.mul_apply]
@@ -218,7 +217,6 @@ noncomputable def phiAdd :
     intro r x b
     let := alg
     simp only [phiOuter, phiInner, AddMonoidHom.mk'_apply]
-    change b • qmap A B N P (r • x) = (r • b) • qmap A B N P x
     rw [show (r • x) = actAlg A B N P r x from rfl, qmap_actAlg A B alg hμ N P r x]
     rw [Algebra.smul_def, smul_smul, mul_comm b ((algebraMap (B ⊗[A] B) B) r)])
 
@@ -241,8 +239,6 @@ noncomputable def psiInner (n : N) :
   letI := alg; letI := moduleBB A B N P
   AddMonoidHom.mk' (fun p ↦ (n ⊗ₜ[A] p) ⊗ₜ[B ⊗[A] B] (1:B))
     (fun p₁ p₂ ↦ by
-      change (n ⊗ₜ[A] (p₁ + p₂)) ⊗ₜ[B ⊗[A] B] (1:B)
-        = (n ⊗ₜ[A] p₁) ⊗ₜ[B ⊗[A] B] (1:B) + (n ⊗ₜ[A] p₂) ⊗ₜ[B ⊗[A] B] (1:B)
       rw [TensorProduct.tmul_add, TensorProduct.add_tmul])
 
 /-- The outer additive map `n ↦ psiInner n` used to build `psiAdd`. -/

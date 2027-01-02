@@ -139,7 +139,6 @@ private theorem exists_monicRelationQuotient_succ_algEquiv {R : Type u} [CommRin
   set hCoeff := monicRelationPolynomialCoeffEquiv tail with hCoeffDef
   have hgen : (hCoeff : Polynomial Q →+* Polynomial A ⧸ I₀) q =
       Ideal.Quotient.mkₐ R I₀ f := by
-    change Ideal.polynomialQuotientEquivQuotientPolynomial J _ = _
     exact Ideal.polynomialQuotientEquivQuotientPolynomial_map_mk J f
   have heqCoeff : Ideal.map (hCoeff : Polynomial Q →+* Polynomial A ⧸ I₀)
       (Ideal.span {q}) = Ideal.map (Ideal.Quotient.mkₐ R I₀) I₁ := by
@@ -195,7 +194,6 @@ private theorem isFiniteLocallyFree_spec_algebraMap {A B : Type u} [CommRing A] 
     rw [RingHom.flat_algebraMap_iff]
     infer_instance
   · rw [LocallyOfFinitePresentation.SpecMap_iff]
-    change (algebraMap A B).FinitePresentation
     let _ : Module.FinitePresentation A B := Module.finitePresentation_of_projective A B
     exact RingHom.finitePresentation_algebraMap.mpr
       (Algebra.FinitePresentation.of_finitePresentation A B)

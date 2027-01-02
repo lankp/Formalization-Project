@@ -19,8 +19,8 @@ commutes with the shift, by the identity in each degree.
 ## Main definitions
 
 * `DifferentialGradedModule.degreeZeroComplexShiftIso`: the isomorphism for a module
-* `DifferentialGradedModule.degreeZeroComponentFunctor_commShift`: the compatibility of the functor
-  with the shift
+* `DifferentialGradedModule.instCommShiftDegreeZeroComponentFunctor`: the compatibility of the
+  functor with the shift
 
 ## References
 
@@ -41,7 +41,7 @@ open DifferentialGradedAlgebra
 variable {R : Type u} [CommRing R] {A : Type u} [Ring A] [Algebra R A]
   {S : Type u} [Ring S] [Algebra R S] [IsOppositeAlgebra R S A]
 
-attribute [local instance] degreeZeroOppositeModule degreeZeroComponentModule
+attribute [local instance] degreeZeroComponentModule
 
 /-- The differential of the complex of homogeneous components is the differential of the
 differential graded module. -/
@@ -120,7 +120,7 @@ def degreeZeroComponentShiftNatIso (k : ℤ) :
     rfl)
 
 /-- The functor to complexes of `A`-modules commutes with the shift. -/
-instance degreeZeroComponentFunctor_commShift :
+instance instCommShiftDegreeZeroComponentFunctor :
     (degreeZeroComponentFunctor R A).CommShift ℤ where
   commShiftIso := degreeZeroComponentShiftNatIso
   commShiftIso_zero := by

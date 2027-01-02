@@ -59,8 +59,6 @@ theorem modulePullbackIso_isEquivalence {X Y : RingedSpace.{u, u}} (e : X ≅ Y)
 
 namespace RelativeMayerVietoris
 
-attribute [local instance] preservesBinaryBiproducts_of_preservesBinaryProducts
-
 /-! ### Pushforward and pullback along an isomorphism -/
 
 /-- For an isomorphism `e` of ringed spaces, `e^* ⋙ e_*` is isomorphic to the identity. -/

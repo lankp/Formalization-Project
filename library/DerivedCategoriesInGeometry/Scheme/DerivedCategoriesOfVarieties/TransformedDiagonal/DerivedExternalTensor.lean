@@ -33,9 +33,6 @@ For schemes `X` and `Y` over `S`, the derived external tensor product `K ⊠ L =
 
 @[expose] public noncomputable section
 
--- The locally small models of the derived categories.
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 open CategoryTheory CategoryTheory.Limits
 
 universe w w₁ w₂ w₃ u

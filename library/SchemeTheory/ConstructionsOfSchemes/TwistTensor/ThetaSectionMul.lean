@@ -51,13 +51,8 @@ universe u w
 
 namespace DCAG.AlgebraicGeometry.ThetaMul
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-  DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
-  DCAG.SheafInternalHom.isMonoidal_localIso
-  DCAG.SheafInternalHom.isLocalization_sheafify DCAG.SheafInternalHom.monoidalCategory
-  DCAG.SheafInternalHom.sheafifyMonoidal DCAG.SheafInternalHom.braidedCategory
+attribute [local instance] DCAG.SheafInternalHom.monoidalCategory
   DCAG.SheafInternalHom.schemeMonoidalCategory
-  DCAG.SectionRingGeometric.schemeBraidedCategory
 
 variable (X : Scheme.{u}) (L : X.Modules) [IsInvertibleModule X L]
 

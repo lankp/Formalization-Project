@@ -154,8 +154,6 @@ theorem isIso_appTop_cartesianProjection {X Y : AlgebraicSpaces B S hS} (f : X �
         ((smallEtaleRingedToposHom B S hS f).fSharp.hom.app (op V)))
       infer_instance
     have i2 : IsIso ((chartProjectionSharpDirectImage B S hS f hf).hom.app (op V)) := by
-      change IsIso ((sheafToPresheaf (SmallEtale.topology B S hS Y.1) RingCat.{u} ⋙
-        (evaluation _ _).obj (op V)).map (chartProjectionSharpDirectImage B S hS f hf))
       infer_instance
     exact IsIso.comp_isIso' i1 i2
   change IsIso ((forget₂ CommRingCat.{u} RingCat.{u}).map
@@ -165,7 +163,7 @@ theorem isIso_appTop_cartesianProjection {X Y : AlgebraicSpaces B S hS} (f : X �
 /-- Given pullback squares over `z` with bottom maps `u₀` and `u₁ = F j ≫ u₀`, the comparison map
 between the tops exists and makes the left square cartesian. -/
 private theorem exists_hom_isPullback_of_isPullback_comp {C D : Type*} [Category C] [Category D]
-    (F : C ⥤ D) [F.Full] [F.Faithful] {T₀ T₁ V₀ V₁ : C} {Z W : D} {z : Z ⟶ W}
+    (F : C ⥤ D) [F.Full] {T₀ T₁ V₀ V₁ : C} {Z W : D} {z : Z ⟶ W}
     {u₀ : F.obj V₀ ⟶ W} {u₁ : F.obj V₁ ⟶ W} {a₀ : F.obj T₀ ⟶ Z} {a₁ : F.obj T₁ ⟶ Z}
     (b₁ : T₁ ⟶ V₁) (j : V₁ ⟶ V₀) (hj : F.map j ≫ u₀ = u₁) {b₀ : T₀ ⟶ V₀}
     (h₀ : IsPullback a₀ (F.map b₀) z u₀) (h₁ : IsPullback a₁ (F.map b₁) z u₁) :

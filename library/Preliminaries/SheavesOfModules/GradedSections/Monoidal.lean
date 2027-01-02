@@ -203,7 +203,6 @@ noncomputable instance instGRing : DirectSum.GRing (powSections L) where
   intCast n := n • 𝟙 (𝟙_ C)
   intCast_ofNat n := by simp
   intCast_negSucc_ofNat n := by
-    change (Int.negSucc n) • 𝟙 (𝟙_ C) = _
     rw [Int.negSucc_eq, neg_smul]
     norm_cast
 

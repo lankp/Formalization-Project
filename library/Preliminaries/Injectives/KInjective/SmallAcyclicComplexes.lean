@@ -123,11 +123,11 @@ private theorem exists_small_epi {M N : C} (π : M ⟶ N) [Epi π] :
   rw [← imageSubobject_arrow_comp q, Category.assoc] at hqπ
   exact epi_of_epi (factorThruImageSubobject q) _
 
-/-- An exact sequence `X₁ ⟶ X₂ ⟶ X₃` and a square from `d : Y ⟶ Z` to `X₂ ⟶ X₃` with vertical
-monomorphisms: there is an exact sequence `X ⟶ Y ⟶ Z` with a monomorphism `X ⟶ X₁` compatible with
-these, and `X` has size at most `cardFn (size Y)`. -/
+/-- An exact sequence `X₁ ⟶ X₂ ⟶ X₃` and a square from `d : Y ⟶ Z` to `X₂ ⟶ X₃` with a monomorphism
+`Y ⟶ X₂`: there is an exact sequence `X ⟶ Y ⟶ Z` with a monomorphism `X ⟶ X₁` compatible with these,
+and `X` has size at most `cardFn (size Y)`. -/
 private lemma exists_small_extension (T : ShortComplex C) (hT : T.Exact)
-    {Y Z : C} (d : Y ⟶ Z) (i : Y ⟶ T.X₂) (j : Z ⟶ T.X₃) [Mono i] [Mono j]
+    {Y Z : C} (d : Y ⟶ Z) (i : Y ⟶ T.X₂) (j : Z ⟶ T.X₃) [Mono i]
     (comm : i ≫ T.g = d ≫ j) :
     ∃ (X : C) (δ : X ⟶ Y) (a : X ⟶ T.X₁) (hδ : δ ≫ d = 0),
       Mono a ∧ a ≫ T.f = δ ≫ i ∧ (ShortComplex.mk δ d hδ).Exact ∧
@@ -153,7 +153,6 @@ private lemma exists_small_extension (T : ShortComplex C) (hT : T.Exact)
     have h : kernel.lift d δ hδ = S.arrow ≫ e := by
       apply (cancel_mono (kernel.ι d)).1
       simp [δ]
-    change Epi (kernel.lift d δ hδ)
     rw [h]
     exact hS
   · exact hsize.trans (cardFn_mono (size_mono (kernel.ι d)))
@@ -192,7 +191,7 @@ private noncomputable def extendStage {K : ChainComplex C ℕ} (hK : K.Acyclic)
     (K.exactAt_iff' (n + 2) (n + 1) n (by simp) (by simp)).1 (hK (n + 1))
   obtain ⟨X, d, i, hz, hm, hc, he, hb⟩ :=
     @exists_small_extension C _ _ _ (K.sc' (n + 2) (n + 1) n) hT
-      S.X₁ S.X₀ S.d S.i₁ S.i₀ S.mono_i₁ S.mono_i₀ S.comm
+      S.X₁ S.X₀ S.d S.i₁ S.i₀ S.mono_i₁ S.comm
   refine ⟨{
     X := X
     d := d
@@ -279,8 +278,6 @@ private noncomputable def initialStage (K : ChainComplex C ℕ)
 
 private lemma initialStage_epi (K : ChainComplex C ℕ) (ψ : separator C ⟶ K.X 1) :
     Epi (initialStage K ψ).d := by
-  change Epi (image.map (Arrow.homMk' (f := ψ) (g := ψ ≫ K.d 1 0)
-    (𝟙 _) (K.d 1 0) (by simp)))
   let sq := Arrow.homMk' (f := ψ) (g := ψ ≫ K.d 1 0) (𝟙 _) (K.d 1 0) (by simp)
   have h : factorThruImage ψ ≫ image.map sq = factorThruImage (ψ ≫ K.d 1 0) := by
     have h := image.factor_map sq

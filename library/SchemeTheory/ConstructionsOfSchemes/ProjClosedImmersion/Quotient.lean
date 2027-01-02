@@ -109,8 +109,6 @@ noncomputable instance instDecompositionQuotientGrading :
     obtain ⟨w, rfl⟩ := (DirectSum.map_surjective (quotientGradingMk I)).mpr
       (surjective_quotientGradingMk I) z
     rw [coe_map_quotientGradingMk]
-    change DirectSum.map (quotientGradingMk I)
-      (DirectSum.decompose 𝒜 (DirectSum.coeAddMonoidHom 𝒜 w)) = _
     exact congrArg (DirectSum.map (quotientGradingMk I)) ((DirectSum.decompose 𝒜).right_inv w)
 
 /-- The quotient of a graded ring by a homogeneous ideal is a graded ring. -/

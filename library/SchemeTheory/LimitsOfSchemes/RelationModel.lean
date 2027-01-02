@@ -463,7 +463,7 @@ lemma EventuallyBelow.and {j : I} {P Q : ∀ ⦃k : I⦄, (k ⟶ j) → Prop}
 omit [∀ i, CompactSpace (D.obj i)] [∀ i, QuasiSeparatedSpace (D.obj i)] in
 /-- Two morphisms of schemes of finite presentation over a stage which agree after base change to
 the limit agree after base change along every sufficiently late transition morphism. -/
-lemma eventuallyBelow_map_eq [∀ i, CompactSpace (D.obj i)] [∀ i, QuasiSeparatedSpace (D.obj i)]
+lemma eventuallyBelow_map_eq [∀ i, CompactSpace (D.obj i)]
     (hc : IsLimit c) {j : I} {X Y : Over (D.obj j)} (hX : FinitePresentation X.hom)
     (hY : FinitePresentation Y.hom) {f g : X ⟶ Y}
     (h : (Over.pullback (c.π.app j)).map f = (Over.pullback (c.π.app j)).map g) :
@@ -589,6 +589,7 @@ theorem exists_restrict_isAffineHom_W₀ (hc : IsLimit c) [IsAffineHom W.hom] :
   obtain ⟨k, a, ha⟩ := exists_isAffineHom_of_isLimit D c hc M.stage M.W₀ _ M.toTerminalW₀
   exact ⟨k, a, prop_of_map_homMk @IsAffineHom _ ha⟩
 
+omit [∀ i, QuasiSeparatedSpace (D.obj i)] in
 /-- If `W` is flat over the limit, the model of `W` is flat over a later stage. -/
 theorem exists_restrict_flat_W₀ (hc : IsLimit c) [Flat W.hom] :
     ∃ (k : I) (a : k ⟶ M.stage), Flat (M.restrict a).W₀.hom := by
@@ -658,6 +659,7 @@ private lemma exists_restrict_comp (hc : IsLimit c) (m : pullback t s ⟶ R) :
   rw [ePullback_restrict_hom, Functor.map_comp, Category.assoc, hg, Iso.trans_hom,
     Category.assoc, Category.assoc, Category.assoc]
 
+omit [∀ i, QuasiSeparatedSpace (D.obj i)] in
 /-- Models of the structure morphisms of a groupoid relation satisfy its equations over a later
 stage. -/
 private lemma exists_isGroupoidRelation_restrict (hc : IsLimit c) {refl : W ⟶ R} {symm : R ⟶ R}

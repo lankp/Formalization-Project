@@ -45,8 +45,7 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [local instance] etaleModulePullback_additive
-  preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
+attribute [local instance] etaleModulePullback_additive preservesFiniteColimits_etaleModulePullback
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : AlgebraicSpaces B S hS}

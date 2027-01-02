@@ -161,8 +161,6 @@ namespace AlgebraicGeometry.Space
 
 open Opposite
 
-attribute [local instance] HasDerivedCategory.standard
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F)
 

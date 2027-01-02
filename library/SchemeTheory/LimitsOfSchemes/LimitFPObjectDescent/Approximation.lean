@@ -141,7 +141,7 @@ noncomputable def finiteTypeSchemeApproximation (X : Scheme.{u})
     indexType := Q.indexType
     stages := D
     projection := c.π
-    limit := (Functor.Initial.isLimitWhiskerEquiv e.inverse c₀).symm Q.ambientCone_isLimit
+    limit := (Functor.Initial.isLimitWhiskerEquiv e.inverse c₀).symm Q.isLimitAmbientCone
     transition_affine g := Q.transition_affine (e.inverse.map g)
     stage_locallyOfFiniteType i := Q.locallyOfFiniteType (e.inverse.obj i)
     stage_quasiCompact i := Q.quasiCompact (e.inverse.obj i) }

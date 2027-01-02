@@ -66,7 +66,6 @@ public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 
 open CategoryTheory
 open scoped TensorProduct
-attribute [local instance] HasDerivedCategory.standard
 
 universe u
 

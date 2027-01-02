@@ -50,7 +50,6 @@ def pushforwardModulesIso : pushforwardModules f ≅ pushforwardModules g :=
     t.toTwoMorphism.pushforwardModulesMap.naturality φ
 
 /-- `pushforwardModulesIso` is the 2-isomorphism on the sheaves of sets. -/
-@[simp]
 theorem moduleSheafFunctor_map_pushforwardModulesIso_hom_app :
     (Sheaf.moduleSheafFunctor ((DCAG.SheafOfModules.Tensor.ringSheaf (J := Y.J) Y.O))).map
         (t.pushforwardModulesIso.hom.app F) =

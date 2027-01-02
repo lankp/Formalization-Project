@@ -66,7 +66,6 @@ theorem isEssentialMono_comp {A B C : 𝒜} (i : A ⟶ B) (j : B ⟶ C) [Mono i]
   let P : Subobject B := (Subobject.pullback j).obj X
   have hPX : (Subobject.map j).obj P = X ⊓ Subobject.mk j := by
     rw [inf_comm]
-    change (Subobject.map j).obj P = (Subobject.inf.obj (Quotient.mk'' (MonoOver.mk j))).obj X
     exact (Subobject.inf_eq_map_pullback' (MonoOver.mk j) X).symm
   have hP : P ≠ ⊥ := fun h ↦ hj X hX (by rw [← hPX, h, Subobject.map_bot])
   rw [show X ⊓ Subobject.mk (i ≫ j) =

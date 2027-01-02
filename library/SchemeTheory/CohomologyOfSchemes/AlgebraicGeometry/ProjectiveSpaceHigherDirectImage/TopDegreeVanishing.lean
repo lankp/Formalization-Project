@@ -42,7 +42,6 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.ProjectiveSpaceHigherDirectImage
 
-attribute [local instance] MvPolynomial.gradedAlgebra
 attribute [local instance 2000] HasDerivedCategory.standard
 
 /-- `Rⁿ f_* 𝒪(d) = 0` for `d > -n - 1`, where `f : ℙⁿ_S ⟶ S` is the structure morphism and

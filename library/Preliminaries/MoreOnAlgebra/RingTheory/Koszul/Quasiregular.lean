@@ -97,7 +97,6 @@ private lemma relation_coefficient_mem
   induction z using TensorProduct.inductionOn with
   | add z w hz hw => simpa only [map_add] using Submodule.add_mem _ hz hw
   | tmul z m =>
-    change (e (Koszul.d (Koszul.seqDual f) 1 z)) i • m ∈ _
     apply Submodule.smul_mem_smul
     · apply coordinate_mem_of_mem_relSpan i I hI
       rw [← Koszul.map_range_d_one]
@@ -116,10 +115,6 @@ private noncomputable def tensorComplexIso
       obtain rfl : j + 1 = i := hij
       rw [Koszul.seqComplexTensor_d, Koszul.seqComplexTensor_d]
       apply ModuleCat.hom_ext
-      change (LinearMap.rTensor M (Koszul.d (Koszul.seqDual g) j)) ∘ₗ
-          LinearMap.rTensor M (e.hom.f (j + 1)).hom =
-        LinearMap.rTensor M (e.hom.f j).hom ∘ₗ
-          LinearMap.rTensor M (Koszul.d (Koszul.seqDual f) j)
       refine (LinearMap.rTensor_comp M _ _).symm.trans
         ((congrArg (LinearMap.rTensor M) ?_).trans (LinearMap.rTensor_comp M _ _))
       have h := e.hom.comm (j + 1) j
@@ -170,7 +165,6 @@ private lemma isH1RegularOn_update_pow
       simp [g, e]
     · have he : e j ≠ Fin.last r := by simpa [e, Equiv.swap_apply_eq_iff] using hj
       rw [Function.update_of_ne hj]
-      change f j = Fin.snoc (Fin.init g) _ (e j)
       have hlt : (e j).val < r := Fin.val_lt_last he
       simp [Fin.snoc, hlt, Fin.init, g, e]
 

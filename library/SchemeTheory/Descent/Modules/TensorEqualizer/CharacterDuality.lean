@@ -82,7 +82,6 @@ theorem exact_of_characterModule_dual_exact
     obtain ⟨φ, hφ⟩ : ψ ∈ LinearMap.range (CharacterModule.dual g) := by
       rwa [← h.linearMap_ker_eq, LinearMap.mem_ker]
     have hev := congrArg (fun c : CharacterModule N ↦ c x) hφ
-    change χ (q x) = 0
     change φ (g x) = χ (q x) at hev
     rw [hx, map_zero] at hev
     exact hev.symm

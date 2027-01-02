@@ -83,11 +83,9 @@ def toPresheaf : Cᵒᵖ ⥤ CommRingCat.{w} where
     CommRingCat.ofHom ((F.map i).hom.restrict (G.obj U) (G.obj V) fun x hx ↦ G.map i x hx)
   map_id U := by
     ext x
-    change (F.map (𝟙 U)).hom x.val = x.val
     simp
   map_comp i j := by
     ext x
-    change (F.map (i ≫ j)).hom x.val = (F.map j).hom ((F.map i).hom x.val)
     simp
 
 /-- The inclusion of a subpresheaf of rings. -/

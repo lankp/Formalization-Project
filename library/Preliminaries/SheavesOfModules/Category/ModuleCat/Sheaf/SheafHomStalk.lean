@@ -647,8 +647,6 @@ theorem injective_sheafHomStalkLinearMap_of_localGenerators (H : SheafHom Rc F G
   set φ := H.sectionsEquiv (V ⊓ LP.nhd) (resLE H.obj hV₀V s)
   have hzeroφ : stalkLinearMap φ hxV₀ = 0 := by
     rw [← sheafHomStalkMap_germ H (V ⊓ LP.nhd) hxV₀ (resLE H.obj hV₀V s)]
-    change sheafHomStalkLinearMap H x
-      (germAt H.obj (V ⊓ LP.nhd) x hxV₀ (resLE H.obj hV₀V s)) = 0
     rw [hgerm]
     exact hσ
   obtain ⟨V₁, fV₁, hxV₁, hgens⟩ := exists_res_gens_eq_zero LP hV₀U hxV₀ φ hzeroφ

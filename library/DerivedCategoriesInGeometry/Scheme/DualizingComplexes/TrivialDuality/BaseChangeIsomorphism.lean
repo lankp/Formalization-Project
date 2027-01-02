@@ -44,7 +44,6 @@ universe uR uA uRp v w
 namespace Dualizing
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] Algebra.TensorProduct.rightAlgebra
 attribute [local instance] extendScalarsAdditiveOfRingHom
 
 /-- If `A` is perfect as an `R`-module, then so is `A` in degree zero as an object of `D(R)` in a

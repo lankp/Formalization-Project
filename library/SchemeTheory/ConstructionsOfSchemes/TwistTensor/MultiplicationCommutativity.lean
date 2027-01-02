@@ -19,8 +19,6 @@ for the multiplication maps `𝒪(a) ⊗ 𝒪(b) ⟶ 𝒪(a + b)`.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.TwistTensor.braidedCategoryProj`: the symmetry of the tensor product of
-  sheaves of modules on `Proj S`.
 * `DCAG.AlgebraicGeometry.TwistTensor.twistUnit`: the unit `𝒪_X ⟶ 𝒪(0)`.
 
 ## Main results
@@ -54,14 +52,6 @@ variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClas
 attribute [local instance_reducible] ProjectiveSpectrum.top
 
 attribute [local instance] monoidalCategoryProj
-
-/-- The symmetry of the tensor product of sheaves of modules on `Proj S` ([Stacks, Tag 01CA]). -/
-@[instance_reducible]
-def braidedCategoryProj : BraidedCategory (SheafOfModules.{u} (projStructureRing 𝒮)) :=
-  DCAG.SheafOfModules.Strict.braidedCategory
-    (ProjectiveSpectrum.Proj.structureSheaf 𝒮).obj (isSheaf_structureRingPresheaf 𝒮)
-
-attribute [local instance] braidedCategoryProj
 
 /-- The unit `𝒪_X ⟶ 𝒪(0)` of the multiplication of the twists: the inverse of
 `DCAG.AlgebraicGeometry.ProjEulerSequence.twistingSheafZeroIsoUnit`. -/

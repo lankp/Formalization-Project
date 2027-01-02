@@ -91,7 +91,6 @@ lemma lTensor_injective_of_exact_of_isTorsionFree
   apply LinearMap.lTensor_injective_of_exact_of_flat g.rangeRestrict
     g.surjective_rangeRestrict f hf
   intro x
-  change (g.rangeRestrict x = 0) ↔ x ∈ Set.range f
   rw [Subtype.ext_iff]
   exact h x
 
@@ -379,12 +378,10 @@ def extDeltaFunctor : DeltaFunctor B Ab.{w} where
     AddCommGrpCat.ofHom ((hS.map_of_exact F).extClass.postcomp X (rfl : n + 1 = n + 1))
   map_g_δ hS n := by
     ext e
-    change Ext X _ n at e
     exact (Ext.comp_assoc_of_second_deg_zero e _ _ rfl).trans
       ((congrArg (e.comp · rfl) (hS.map_of_exact F).comp_extClass).trans (e.comp_zero _ _ _ rfl))
   δ_map_f hS n := by
     ext e
-    change Ext X _ n at e
     exact (Ext.comp_assoc_of_third_deg_zero e _ _ rfl).trans
       ((congrArg (e.comp · rfl) (hS.map_of_exact F).extClass_comp).trans (e.comp_zero _ _ _ rfl))
   mono_map_f hS := by
@@ -398,7 +395,6 @@ def extDeltaFunctor : DeltaFunctor B Ab.{w} where
     exact Ext.covariant_sequence_exact₁' X (hS.map_of_exact F) n (n + 1) rfl
   δ_naturality hS hT φ n := by
     ext e
-    change Ext X _ n at e
     exact comp_extClass_naturality (hS.map_of_exact F) (hT.map_of_exact F)
       (F.mapShortComplex.map φ) e
 
@@ -661,9 +657,6 @@ def globalSectionsRepresentation {C : Type u₁} [Category.{v'} C] (J : Grothend
   ext element
   change ((constantSheaf J Ab.{max u₁ m}).obj (AddCommGrpCat.of (ULift.{max u₁ m} ℤ)) ⟶ F)
     at element
-  change ((constantSheafΓAdj J Ab.{max u₁ m}).homEquiv _ G (element ≫ map)) (ULift.up (1 : ℤ)) =
-    ((Sheaf.Γ J Ab.{max u₁ m}).map map)
-      (((constantSheafΓAdj J Ab.{max u₁ m}).homEquiv _ F element) (ULift.up (1 : ℤ)))
   exact ConcreteCategory.congr_hom
     (Adjunction.homEquiv_naturality_right _ element map) (ULift.up (1 : ℤ))
 

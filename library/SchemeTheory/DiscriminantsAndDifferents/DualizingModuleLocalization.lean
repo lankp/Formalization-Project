@@ -23,7 +23,7 @@ the relative dualizing module `B_g ⊗_B ω_{B/A}`.
   dualizing module to an away localization of the target is the relative dualizing module of the
   localized factorization.
 * `DCAG.Discriminant.targetLocalizationMap`: the canonical map from the relative dualizing module
-  into its scalar extension along an away localization of the target.
+  into its scalar extension to an algebra over the target.
 
 ## Main results
 
@@ -81,14 +81,12 @@ noncomputable def dualizingTensorLocalizationEquiv
     (TensorProduct.AlgebraTensorModule.cancelBaseChange C B Bg Bg (Module.Dual A C))).trans
     (dualizingModuleCommEquiv (locFact (Bg := Bg) g F)).symm
 
-/-- The canonical map from the relative dualizing module into its scalar extension along an away
-localization of the target. -/
+/-- The canonical map from the relative dualizing module into its scalar extension to an algebra
+over the target. -/
 def targetLocalizationMap
     {A : Type u} {B : Type v} {Bg : Type w}
     [CommRing A] [CommRing B] [CommRing Bg]
-    [Algebra A B] [Algebra B Bg] [Algebra A Bg] [IsScalarTower A B Bg]
-    (g : B) [IsLocalization.Away g Bg]
-    (F : FiniteOpenFactorization.{u, v, x} A B) :
+    [Algebra A B] [Algebra B Bg] (F : FiniteOpenFactorization.{u, v, x} A B) :
     dualizingModule F →ₗ[B] Bg ⊗[B] (dualizingModule F) :=
   TensorProduct.mk B Bg (dualizingModule F) 1
 
@@ -97,10 +95,9 @@ localization of the target exhibits that scalar extension as the localized modul
 theorem targetLocalizationMap_isLocalized
     {A : Type u} {B : Type v} {Bg : Type w}
     [CommRing A] [CommRing B] [CommRing Bg]
-    [Algebra A B] [Algebra B Bg] [Algebra A Bg] [IsScalarTower A B Bg]
-    (g : B) [IsLocalization.Away g Bg]
+    [Algebra A B] [Algebra B Bg] (g : B) [IsLocalization.Away g Bg]
     (F : FiniteOpenFactorization.{u, v, x} A B) :
-    IsLocalizedModule (Submonoid.powers g) (targetLocalizationMap (Bg := Bg) g F) :=
+    IsLocalizedModule (Submonoid.powers g) (targetLocalizationMap (Bg := Bg) F) :=
   IsLocalization.tensorProduct_isLocalizedModule
     (R := B) (S := Submonoid.powers g) (A := Bg) (M := dualizingModule F)
 

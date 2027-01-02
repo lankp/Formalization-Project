@@ -169,19 +169,16 @@ noncomputable instance {S : Scheme.{u}} {G : GroupoidScheme S} :
     Category (EquivariantScheme G) where
   id_comp f := by
     apply Hom.ext
-    change (Hom.comp (Hom.id _) f).hom = f.hom
     apply Comma.hom_ext
     · exact Category.id_comp _
     · rfl
   comp_id f := by
     apply Hom.ext
-    change (Hom.comp f (Hom.id _)).hom = f.hom
     apply Comma.hom_ext
     · exact Category.comp_id _
     · rfl
   assoc f g h := by
     apply Hom.ext
-    change (Hom.comp (Hom.comp f g) h).hom = (Hom.comp f (Hom.comp g h)).hom
     apply Comma.hom_ext
     · exact Category.assoc _ _ _
     · rfl

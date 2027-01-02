@@ -248,14 +248,13 @@ theorem qcoh_iff_isDQCoh (E : Std X) :
     fun h i ↦ (AlgebraicGeometry.PerfectApproximation.isQuasicoherent_homology_standard_iff
       ((comparison X).functor.obj E) i).1 (h i)⟩
 
-/-- A complex with coherent cohomology on a locally Noetherian scheme has quasi-coherent
-cohomology. -/
-theorem qcoh_of_isCoherent [IsLocallyNoetherian X] (E : Std X)
+/-- A complex with coherent cohomology on a scheme has quasi-coherent cohomology. -/
+theorem qcoh_of_isCoherent (E : Std X)
     (h : ∀ i : ℤ, ((DerivedCategory.homologyFunctor X.Modules i).obj E).IsCoherent) : qcoh X E :=
   (qcoh_iff_isDQCoh E).2 (isQuasicoherent_homology_of_isCoherent E h)
 
-/-- On a locally Noetherian scheme, `D^+_Coh(𝒪_X)` is contained in `D_QCoh(𝒪_X)`. -/
-theorem plusCoh_le_qcoh [IsLocallyNoetherian X] : plusCoh X ≤ qcoh X :=
+/-- `D^+_Coh(𝒪_X)` is contained in `D_QCoh(𝒪_X)`. -/
+theorem plusCoh_le_qcoh : plusCoh X ≤ qcoh X :=
   fun E h => qcoh_of_isCoherent E h.2
 
 /-- The biduality morphism `M ⟶ R𝓗om(R𝓗om(M, K), K)` ([Stacks, Tag 0A89]). -/

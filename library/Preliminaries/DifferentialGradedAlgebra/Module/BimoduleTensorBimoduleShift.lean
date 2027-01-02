@@ -135,7 +135,6 @@ def tensorShiftTwistBalanced
   toLinearMap := tensorShiftTwistBilinear B C W N NS k e
   map_grading p q x y := by
     rw [tensorShiftTwistBilinear_apply]
-    change _ ∈ (tensorObj N W).grading (p + q + k)
     rw [Units.smul_def]
     apply Submodule.smul_mem (((tensorObj N W).grading (p + q + k)).restrictScalars ℤ)
     change (tensorPure N W).toLinearMap (x : W.M) (e.hom.toFun (y : NS.rightModule.M)) ∈

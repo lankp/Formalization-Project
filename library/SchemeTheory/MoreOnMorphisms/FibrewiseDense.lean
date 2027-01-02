@@ -98,8 +98,6 @@ end Annihilator
 
 section Tuple
 
-attribute [local instance] Algebra.TensorProduct.rightAlgebra
-
 variable {A B N K : Type u} [CommRing A] [CommRing B] [Algebra A B]
   [AddCommGroup N] [Module B N] [Module A N] [IsScalarTower A B N] [CommRing K] [Algebra A K]
 
@@ -256,8 +254,6 @@ private theorem exists_ne_zero_smul_eq_zero_of_injective_lTensor_fractionRing
     (x : M) (hx : φ x = 0) : ∃ c : A, c ≠ 0 ∧ c • x = 0 := by
   have h0 : (TensorProduct.mk A (FractionRing A) M 1) x = 0 := by
     refine hgen ?_
-    change LinearMap.lTensor (FractionRing A) φ ((1 : FractionRing A) ⊗ₜ x) =
-      LinearMap.lTensor (FractionRing A) φ 0
     simp [hx]
   obtain ⟨c, hc⟩ := IsLocalizedModule.exists_of_eq
     (S := nonZeroDivisors A) (f := TensorProduct.mk A (FractionRing A) M 1)

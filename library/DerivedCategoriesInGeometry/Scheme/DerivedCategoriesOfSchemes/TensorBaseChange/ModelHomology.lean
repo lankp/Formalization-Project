@@ -605,8 +605,6 @@ end Comparison
 
 section Homology
 
-attribute [local instance] comp_preservesFiniteLimits comp_preservesFiniteColimits
-
 /-- The cohomology comparison of `G` at the derived image of a complex, after the factorization of
 `G` through the derived category, is the termwise cohomology comparison of `G`. -/
 private theorem homologyFunctor_map_mapDerivedCategoryFactors_inv_comp

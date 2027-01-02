@@ -54,7 +54,6 @@ instance BigFppfSite.isClosedUnderLimitsOfShape_of_isEmpty (B : BigFppfSite.{u})
     ObjectProperty.IsClosedUnderLimitsOfShape (schemeSizeBelow B.cutoff) J := by
   apply ObjectProperty.IsClosedUnderLimitsOfShape.mk'
   rintro _ ⟨F, _⟩
-  change (limit F).size < B.cutoff
   exact ((Scheme.size_congr ((isLimitEquivIsTerminalOfIsEmpty Scheme (limit.cone F)
     (limit.isLimit F)).uniqueUpToIso terminalIsTerminal)).trans size_terminal).trans_lt
       B.aleph0_lt_cutoff

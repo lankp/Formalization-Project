@@ -49,9 +49,7 @@ namespace DCAG.SheafOfModules.DerivedTensorProduct
 
 universe u d
 
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-  RingedSite.ovFunctorLimits RingedSite.ovFunctorColimits
-  RingedSite.overMapLimits RingedSite.overMapColimits RingedSite.iterHasSheafify RingedSite.iterWEq
+attribute [local instance] RingedSite.overMapLimits RingedSite.overMapColimits
   RingedSite.iterHasSheafifyAll RingedSite.iterWEqAll
 
 /-- If the cohomology of `K|_V` is bounded above by `a`, then so is that of `K|_W` for `W ⟶ V`. -/
@@ -144,15 +142,13 @@ theorem exists_isKFlat_restrictComplex (K : RingedSite.DerivedModules.{u + 1, u,
 variable [hSliceDerived : ∀ U : X.C,
     HasDerivedCategory.{d} (RingedSite.Modules.{u + 1, u, u} (X.over U))]
 
-attribute [local instance] RingedSite.sliceHasDerivedCategory sliceDerived
+attribute [local instance] RingedSite.sliceHasDerivedCategory
 
 variable [∀ U : X.C, (sheafTensor.{u + 1, u, u, u, u} (X.over U).O).Additive]
   [∀ (U : X.C) M, ((sheafTensor.{u + 1, u, u, u, u} (X.over U).O).obj M).Additive]
   [∀ (U : X.C) (K L : CochainComplex (RingedSite.Modules.{u + 1, u, u} (X.over U)) ℤ),
     HomologicalComplex.HasMapBifunctor K L
       (sheafTensor.{u + 1, u, u, u, u} (X.over U).O) (ComplexShape.up ℤ)]
-
-attribute [local instance] sliceTensorAdditive sliceTensorObjAdditive sliceHasMapBifunctor
 
 omit [HasDerivedCategory.{d} (RingedSite.Modules.{u + 1, u, u} X)] in
 /-- Suppose that `A|_W` and `B|_W` are K-flat with cohomology in the degrees `≤ a` and `≤ b`, and

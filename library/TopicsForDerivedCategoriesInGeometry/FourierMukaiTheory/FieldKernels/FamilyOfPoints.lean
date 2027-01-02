@@ -45,6 +45,7 @@ morphism, the invertible sheaf and the isomorphism are glued.
 
 @[expose] public section
 
+open AlgebraicGeometry.Scheme.Modules (derivedPullback derivedPushforward)
 open AlgebraicGeometry CategoryTheory Limits
 open DCAG.EtaleFrobenius (derivedStructureSheaf)
 open DCAG.AlgebraicGeometry.TwistMapsInvertible
@@ -73,14 +74,14 @@ theorem isPullback_fibreInclusion {z : Z} (hz : IsClosed ({z} : Set Z)) :
 
 /-- The direct image to the base field of the structure sheaf of a closed point. -/
 def pushforwardSkyscraperIso [LocallyOfFiniteType b] {y : Y} (hy : IsClosed ({y} : Set Y)) :
-    (dpush b).obj (skyscraperObj Y y) ≅ derivedStructureSheaf (Spec (.of k)) :=
+    (derivedPushforward b).obj (skyscraperObj Y y) ≅ derivedStructureSheaf (Spec (.of k)) :=
   let q := Y.fromSpecResidueField y ≫ b
   have : IsIso q := by
     rw [show q = _ from (SpecMap_residueFieldIsoBase_inv b y hy).symm]
     infer_instance
   (Scheme.Modules.derivedPushforwardFactorIso (Y.fromSpecResidueField y) b q rfl).app
       (derivedStructureSheaf (Spec (Y.residueField y))) ≪≫
-    (dpush q).mapIso (DCAG.Cohomology.DerivedProjectionFormula.derivedPullbackUnitIso
+    (derivedPushforward q).mapIso (DCAG.Cohomology.DerivedProjectionFormula.derivedPullbackUnitIso
       q.toLRSHom.toShHom).symm ≪≫
     ((Scheme.Modules.derivedUnitIso q).app (derivedStructureSheaf (Spec (.of k)))).symm
 
@@ -91,7 +92,7 @@ theorem derivedSupp_inter_preimage_fst [QuasiCompact a] [LocallyOfFiniteType b] 
     (hz : IsClosed ({z} : Set Z)) :
     Scheme.Modules.derivedSupp E ∩ pullback.fst a b ⁻¹' {z} =
       fibreInclusion a b hz ''
-        Scheme.Modules.derivedSupp ((dpull (fibreInclusion a b hz)).obj E) := by
+        Scheme.Modules.derivedSupp ((derivedPullback (fibreInclusion a b hz)).obj E) := by
   have hnoeth {W : Scheme.{u}} (c : W ⟶ Spec (.of k)) [LocallyOfFiniteType c] [QuasiCompact c] :
       IsNoetherian W :=
     { toIsLocallyNoetherian := LocallyOfFiniteType.isLocallyNoetherian c
@@ -115,8 +116,9 @@ theorem derivedSupp_inter_preimage_fst [QuasiCompact a] [LocallyOfFiniteType b] 
 def fibrePushforwardIso [QuasiCompact b] [QuasiSeparated b]
     {E : DerivedCategory (pullback a b).Modules} (hE : boundedCoherentDerived _ E) {z : Z}
     (hz : IsClosed ({z} : Set Z)) :
-    (dpull (pointOfClosedPoint a z hz)).obj ((dpush (pullback.fst a b)).obj E) ≅
-      (dpush b).obj ((dpull (fibreInclusion a b hz)).obj E) := by
+    (derivedPullback (pointOfClosedPoint a z hz)).obj
+      ((derivedPushforward (pullback.fst a b)).obj E) ≅
+      (derivedPushforward b).obj ((derivedPullback (fibreInclusion a b hz)).obj E) := by
   have := torIndependent_of_flat_left (pullback.fst a b) (pointOfClosedPoint a z hz)
   have := derivedBaseChangeIsIsoOnQuasicoherent (fibreInclusion a b hz) b (pullback.fst a b)
     (pointOfClosedPoint a z hz) (isPullback_fibreInclusion a b hz) inferInstance inferInstance
@@ -129,7 +131,8 @@ section Family
 variable [QuasiCompact a] [IsProper b] {E : DerivedCategory (pullback a b).Modules}
   (hE : boundedCoherentDerived _ E) (y : {z : Z // IsClosed ({z} : Set Z)} → Y)
   (hy : ∀ z, IsClosed ({y z} : Set Y)) (m : {z : Z // IsClosed ({z} : Set Z)} → ℤ)
-  (h : ∀ z, Nonempty ((dpull (fibreInclusion a b z.2)).obj E ≅ (skyscraperObj Y (y z))⟦m z⟧))
+  (h : ∀ z, Nonempty ((derivedPullback (fibreInclusion a b z.2)).obj E ≅
+    (skyscraperObj Y (y z))⟦m z⟧))
 
 include hE hy h
 
@@ -159,12 +162,13 @@ theorem isFinite_annihilatorIdeal_cohomologySum (c d : ℤ) :
 omit [QuasiCompact a] in
 /-- $L\iota_z^*R(p_1)_*E \cong \mathcal{O}[m_z]$. -/
 theorem nonempty_fibre_iso_single (z : {z : Z // IsClosed ({z} : Set Z)}) :
-    Nonempty ((dpull (pointOfClosedPoint a z.1 z.2)).obj ((dpush (pullback.fst a b)).obj E) ≅
+    Nonempty ((derivedPullback (pointOfClosedPoint a z.1 z.2)).obj
+      ((derivedPushforward (pullback.fst a b)).obj E) ≅
       (DerivedCategory.singleFunctor (Spec (.of k)).Modules (-m z)).obj
         (SheafOfModules.unit (Spec (.of k)).ringCatSheaf)) := by
-  let e₁ := fibrePushforwardIso a b hE z.2 ≪≫ (dpush b).mapIso (h z).some
-  let e₂ : (dpush b).obj ((skyscraperObj Y (y z))⟦m z⟧) ≅
-      ((dpush b).obj (skyscraperObj Y (y z)))⟦m z⟧ :=
+  let e₁ := fibrePushforwardIso a b hE z.2 ≪≫ (derivedPushforward b).mapIso (h z).some
+  let e₂ : (derivedPushforward b).obj ((skyscraperObj Y (y z))⟦m z⟧) ≅
+      ((derivedPushforward b).obj (skyscraperObj Y (y z)))⟦m z⟧ :=
     (Functor.commShiftIso (Scheme.Modules.derivedPushforward b) (m z)).app _
   exact ⟨e₁ ≪≫ e₂ ≪≫ (shiftFunctor _ (m z)).mapIso (pushforwardSkyscraperIso b (hy z)) ≪≫
     ((DerivedCategory.singleFunctors (Spec (.of k)).Modules).shiftIso (m z) (-m z) 0
@@ -177,10 +181,10 @@ theorem exists_locallyConstant_homology :
     ∃ s : LocallyConstant Z ℤ, (∀ z, s z.1 = m z) ∧
       (∀ x, ∃ W : Z.Opens, x ∈ W ∧ Nonempty (Scheme.Modules.restrict
           ((DerivedCategory.homologyFunctor Z.Modules (-s x)).obj
-            ((dpush (pullback.fst a b)).obj E)) W.ι ≅
+            ((derivedPushforward (pullback.fst a b)).obj E)) W.ι ≅
         SheafOfModules.unit W.toScheme.ringCatSheaf)) ∧
       ∀ j, SheafOfModules.supp ((DerivedCategory.homologyFunctor Z.Modules j).obj
-        ((dpush (pullback.fst a b)).obj E)) ⊆ s ⁻¹' {-j} := by
+        ((derivedPushforward (pullback.fst a b)).obj E)) ⊆ s ⁻¹' {-j} := by
   have := LocallyOfFiniteType.jacobsonSpace a
   have := LocallyOfFiniteType.isLocallyNoetherian a
   have : IsNoetherian Z := { toCompactSpace := QuasiCompact.compactSpace_of_compactSpace a }
@@ -206,7 +210,7 @@ theorem exists_single_iso_pushforward_graph [IsProper b] (F : (pullback a b).Mod
     ∃ (g : Z ⟶ Y) (w : g ≫ b = a),
       SheafOfModules.supp F ⊆ Set.range (pullback.lift (f := a) (g := b) (𝟙 Z) g (by simp [w])) ∧
       Nonempty ((DerivedCategory.singleFunctor (pullback a b).Modules 0).obj F ≅
-        (dpush (pullback.lift (f := a) (g := b) (𝟙 Z) g (by simp [w]))).obj
+        (derivedPushforward (pullback.lift (f := a) (g := b) (𝟙 Z) g (by simp [w]))).obj
           ((DerivedCategory.singleFunctor Z.Modules 0).obj
             ((Scheme.Modules.pushforward (pullback.fst a b)).obj F))) := by
   obtain ⟨h, h₁, ⟨e⟩⟩ := Scheme.Modules.exists_section_iso_pushforward_of_invertible_pushforward
@@ -231,7 +235,8 @@ $i \neq -m$, and $(p_1)_*\mathcal{H}^{-m}(E)$ is an invertible sheaf. -/
 theorem isZero_homology_and_isInvertible_pushforward_of_const [QuasiCompact a] [IsProper b]
     {E : DerivedCategory (pullback a b).Modules} (hE : boundedCoherentDerived _ E)
     (y : {z : Z // IsClosed ({z} : Set Z)} → Y) (hy : ∀ z, IsClosed ({y z} : Set Y)) (m : ℤ)
-    (h : ∀ z, Nonempty ((dpull (fibreInclusion a b z.2)).obj E ≅ (skyscraperObj Y (y z))⟦m⟧)) :
+    (h : ∀ z, Nonempty ((derivedPullback (fibreInclusion a b z.2)).obj E ≅
+      (skyscraperObj Y (y z))⟦m⟧)) :
     (∀ i : ℤ, i ≠ -m → IsZero ((DerivedCategory.homologyFunctor _ i).obj E)) ∧
       DCAG.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property
         ((Scheme.Modules.pushforward (pullback.fst a b)).obj
@@ -264,8 +269,9 @@ theorem nonempty_iso_derivedPushforward_shift {W X : Scheme.{u}} (f : W ⟶ X)
     (hzero : ∀ i : ℤ, i ≠ -m → IsZero ((DerivedCategory.homologyFunctor _ i).obj E))
     {L : W.Modules} (u : (DerivedCategory.singleFunctor X.Modules 0).obj
       ((DerivedCategory.homologyFunctor _ (-m)).obj E) ≅
-        (dpush f).obj ((DerivedCategory.singleFunctor W.Modules 0).obj L)) :
-    Nonempty (E ≅ (dpush f).obj (((DerivedCategory.singleFunctor W.Modules 0).obj L)⟦m⟧)) := by
+        (derivedPushforward f).obj ((DerivedCategory.singleFunctor W.Modules 0).obj L)) :
+    Nonempty (E ≅ (derivedPushforward f).obj
+      (((DerivedCategory.singleFunctor W.Modules 0).obj L)⟦m⟧)) := by
   have : E.IsGE (-m) := (DerivedCategory.isGE_iff _ _).2 fun i hi ↦ hzero i hi.ne
   have : E.IsLE (-m) := (DerivedCategory.isLE_iff _ _).2 fun i hi ↦ hzero i hi.ne'
   obtain ⟨N, ⟨v⟩⟩ := E.exists_iso_singleFunctor_obj_of_isGE_of_isLE (-m)
@@ -282,11 +288,12 @@ $E \cong R(\operatorname{id}_Z, g)_*\mathcal{L}[m]$. -/
 theorem exists_iso_pushforward_graph_of_const [QuasiCompact a] [IsProper b]
     {E : DerivedCategory (pullback a b).Modules} (hE : boundedCoherentDerived _ E)
     (y : {z : Z // IsClosed ({z} : Set Z)} → Y) (hy : ∀ z, IsClosed ({y z} : Set Y)) (m : ℤ)
-    (h : ∀ z, Nonempty ((dpull (fibreInclusion a b z.2)).obj E ≅ (skyscraperObj Y (y z))⟦m⟧)) :
+    (h : ∀ z, Nonempty ((derivedPullback (fibreInclusion a b z.2)).obj E ≅
+      (skyscraperObj Y (y z))⟦m⟧)) :
     ∃ (g : Z ⟶ Y) (w : g ≫ b = a) (L : Z.Modules),
       DCAG.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property L ∧
       (∀ z, g z.1 = y z) ∧
-      Nonempty (E ≅ (dpush (pullback.lift (f := a) (g := b) (𝟙 Z) g (by simp [w]))).obj
+      Nonempty (E ≅ (derivedPushforward (pullback.lift (f := a) (g := b) (𝟙 Z) g (by simp [w]))).obj
         (((DerivedCategory.singleFunctor Z.Modules 0).obj L)⟦m⟧)) := by
   obtain ⟨hzero, hL⟩ := isZero_homology_and_isInvertible_pushforward_of_const a b hE y hy m h
   -- the direct sum of the cohomology sheaves is the one in degree `-m`
@@ -358,10 +365,10 @@ omit [IsAlgClosed k] [LocallyOfFiniteType a] in
 $U \times_k Y$, for an open subscheme $U$ of $Z$. -/
 def pullbackPushforwardGraphIso {g : Z ⟶ Y} (w : g ≫ b = a) {g' : U ⟶ Y} (w' : g' ≫ b = j ≫ a)
     (h : j ≫ g = g') (K : DerivedCategory Z.Modules) :
-    (dpull (baseChangeInclusion a b j)).obj
-        ((dpush (pullback.lift (f := a) (g := b) (𝟙 Z) g (by simp [w]))).obj K) ≅
-      (dpush (pullback.lift (f := j ≫ a) (g := b) (𝟙 U) g' (by simp [w']))).obj
-        ((dpull j).obj K) :=
+    (derivedPullback (baseChangeInclusion a b j)).obj
+        ((derivedPushforward (pullback.lift (f := a) (g := b) (𝟙 Z) g (by simp [w]))).obj K) ≅
+      (derivedPushforward (pullback.lift (f := j ≫ a) (g := b) (𝟙 U) g' (by simp [w']))).obj
+        ((derivedPullback j).obj K) :=
   (derivedPushforwardRestrictIsoCanonical _ _ _ _
     (isPullback_toShHom_of_isOpenImmersion _ _ _ _ (isPullback_graph a b j w w' h))).app K
 
@@ -378,8 +385,8 @@ theorem range_baseChangeInclusion :
 $D^b_{\mathrm{coh}}$. -/
 theorem boundedCoherentDerived_derivedPullback_of_isOpenImmersion {V X : Scheme.{u}} (f : V ⟶ X)
     [IsOpenImmersion f] [IsLocallyNoetherian X] {E : DerivedCategory X.Modules}
-    (hE : boundedCoherentDerived X E) : boundedCoherentDerived V ((dpull f).obj E) := by
-  let e : (dpull f).obj E ≅ (Scheme.Modules.restrictFunctor f).mapDerivedCategory.obj E :=
+    (hE : boundedCoherentDerived X E) : boundedCoherentDerived V ((derivedPullback f).obj E) := by
+  let e : (derivedPullback f).obj E ≅ (Scheme.Modules.restrictFunctor f).mapDerivedCategory.obj E :=
     (Scheme.Modules.derivedPullbackIsoMapDerivedCategoryRestrict f).app E
   have : (boundedCoherentDerived V).IsClosedUnderIsomorphisms :=
     DerivedCategoryB.derivedCategoryBBounded_isClosedUnderIsomorphisms _
@@ -390,8 +397,9 @@ theorem boundedCoherentDerived_derivedPullback_of_isOpenImmersion {V X : Scheme.
 fibre over $z$ as a point of $Z$. -/
 def fibreRestrictionIso (E : DerivedCategory (pullback a b).Modules) {z : U}
     (hz : IsClosed ({z} : Set U)) :
-    (dpull (fibreInclusion (j ≫ a) b hz)).obj ((dpull (baseChangeInclusion a b j)).obj E) ≅
-      (dpull (fibreInclusion a b (isClosed_singleton_of_isOpenImmersion a j hz))).obj E :=
+    (derivedPullback (fibreInclusion (j ≫ a) b hz)).obj
+      ((derivedPullback (baseChangeInclusion a b j)).obj E) ≅
+      (derivedPullback (fibreInclusion a b (isClosed_singleton_of_isOpenImmersion a j hz))).obj E :=
   (Scheme.Modules.derivedPullbackFactorIso _ _ _
     (fibreInclusion_comp_baseChangeInclusion a b j hz)).app E
 
@@ -401,13 +409,14 @@ theorem exists_iso_pushforward_graph_of_isOpenImmersion [QuasiCompact a] [IsProp
     {E : DerivedCategory (pullback a b).Modules} (hE : boundedCoherentDerived _ E)
     (y : {z : Z // IsClosed ({z} : Set Z)} → Y) (hy : ∀ z, IsClosed ({y z} : Set Y))
     (m : {z : Z // IsClosed ({z} : Set Z)} → ℤ)
-    (h : ∀ z, Nonempty ((dpull (fibreInclusion a b z.2)).obj E ≅ (skyscraperObj Y (y z))⟦m z⟧))
+    (h : ∀ z, Nonempty ((derivedPullback (fibreInclusion a b z.2)).obj E ≅
+      (skyscraperObj Y (y z))⟦m z⟧))
     (i : ℤ) (hm : ∀ z, z.1 ∈ Set.range j → m z = i) :
     ∃ (g : U ⟶ Y) (w : g ≫ b = j ≫ a) (L : U.Modules),
       DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L ∧
       (∀ (z : U) (hz : IsClosed ({j z} : Set Z)), g z = y ⟨j z, hz⟩) ∧
-      Nonempty ((dpull (baseChangeInclusion a b j)).obj E ≅
-        (dpush (pullback.lift (f := j ≫ a) (g := b) (𝟙 U) g (by simp [w]))).obj
+      Nonempty ((derivedPullback (baseChangeInclusion a b j)).obj E ≅
+        (derivedPushforward (pullback.lift (f := j ≫ a) (g := b) (𝟙 U) g (by simp [w]))).obj
           (((DerivedCategory.singleFunctor U.Modules 0).obj L)⟦i⟧)) := by
   have : IsNoetherian Z :=
     { toIsLocallyNoetherian := LocallyOfFiniteType.isLocallyNoetherian a
@@ -415,8 +424,8 @@ theorem exists_iso_pushforward_graph_of_isOpenImmersion [QuasiCompact a] [IsProp
   have := LocallyOfFiniteType.isLocallyNoetherian (pullback.fst a b)
   let c (z : {z : U // IsClosed ({z} : Set U)}) : {z : Z // IsClosed ({z} : Set Z)} :=
     ⟨j z.1, isClosed_singleton_of_isOpenImmersion a j z.2⟩
-  have h' (z) : Nonempty ((dpull (fibreInclusion (j ≫ a) b z.2)).obj
-      ((dpull (baseChangeInclusion a b j)).obj E) ≅ (skyscraperObj Y (y (c z)))⟦i⟧) := by
+  have h' (z) : Nonempty ((derivedPullback (fibreInclusion (j ≫ a) b z.2)).obj
+      ((derivedPullback (baseChangeInclusion a b j)).obj E) ≅ (skyscraperObj Y (y (c z)))⟦i⟧) := by
     rw [← hm (c z) ⟨_, rfl⟩]
     exact ⟨fibreRestrictionIso a b j E z.2 ≪≫ (h (c z)).some⟩
   obtain ⟨g, w, L, hL, hg, e⟩ := exists_iso_pushforward_graph_of_const (j ≫ a) b
@@ -433,7 +442,8 @@ end Reduction
 private noncomputable def levelSetShiftIso {Z : Scheme.{u}} (s : LocallyConstant Z ℤ)
     (i : Set.range s) {L₀ : Z.Modules} {L : (Scheme.Modules.levelSet s i).toScheme.Modules}
     (e : Scheme.Modules.restrict L₀ (Scheme.Modules.levelSet s i).ι ≅ L) :
-    (dpull (Scheme.Modules.levelSet s i).ι).obj (Scheme.Modules.locallyConstantShift L₀ s) ≅
+    (derivedPullback (Scheme.Modules.levelSet s i).ι).obj
+      (Scheme.Modules.locallyConstantShift L₀ s) ≅
       ((DerivedCategory.singleFunctor _ 0).obj L)⟦i.1⟧ :=
   (Scheme.Modules.nonempty_derivedPullback_locallyConstantShift_iso L₀ s i).some ≪≫
     (shiftFunctor _ i.1).mapIso ((DerivedCategory.singleFunctor _ 0).mapIso e)
@@ -460,11 +470,12 @@ theorem exists_iso_pushforward_graph [QuasiCompact a] [IsProper b]
     {E : DerivedCategory (pullback a b).Modules} (hE : boundedCoherentDerived _ E)
     (y : {z : Z // IsClosed ({z} : Set Z)} → Y) (hy : ∀ z, IsClosed ({y z} : Set Y))
     (m : {z : Z // IsClosed ({z} : Set Z)} → ℤ)
-    (h : ∀ z, Nonempty ((dpull (fibreInclusion a b z.2)).obj E ≅ (skyscraperObj Y (y z))⟦m z⟧)) :
+    (h : ∀ z, Nonempty ((derivedPullback (fibreInclusion a b z.2)).obj E ≅
+      (skyscraperObj Y (y z))⟦m z⟧)) :
     ∃ (g : Z ⟶ Y) (w : g ≫ b = a) (L : Z.Modules) (s : LocallyConstant Z ℤ),
       DCAG.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property L ∧
       (∀ z, g z.1 = y z ∧ s z.1 = m z) ∧
-      Nonempty (E ≅ (dpush (pullback.lift (f := a) (g := b) (𝟙 Z) g (by simp [w]))).obj
+      Nonempty (E ≅ (derivedPushforward (pullback.lift (f := a) (g := b) (𝟙 Z) g (by simp [w]))).obj
         (Scheme.Modules.locallyConstantShift L s)) := by
   obtain ⟨s, hs, -, -⟩ := exists_locallyConstant_homology a b hE y hy m h
   have := QuasiCompact.compactSpace_of_compactSpace a
@@ -494,7 +505,7 @@ theorem exists_iso_pushforward_graph [QuasiCompact a] [IsProper b]
       (fun i ↦ baseChangeInclusion a b (U i).ι) (fun x ↦ ?_) (fun i i' hi ↦ ?_) fun i ↦ ?_
     · simpa only [range_baseChangeInclusion, Set.mem_preimage] using hU (pullback.fst a b x)
     · simpa only [range_baseChangeInclusion] using (hd i i' hi).preimage _
-    · exact ⟨(e i).some ≪≫ (dpush _).mapIso (levelSetShiftIso s i (hL₀ i).some).symm ≪≫
+    · exact ⟨(e i).some ≪≫ (derivedPushforward _).mapIso (levelSetShiftIso s i (hL₀ i).some).symm ≪≫
         (pullbackPushforwardGraphIso a b (U i).ι w₀ (w i) (hg₀ i) _).symm⟩
 
 end DCAG.FieldKernels

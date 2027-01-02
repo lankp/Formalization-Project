@@ -207,7 +207,6 @@ private lemma flat_comp_of_principal_kernel
       (hmul (Ideal.span {b}))).restrictScalars A).symm
   have hflat' : ((Ideal.Quotient.mk (Ideal.span {b})).comp f).Flat := by
     rw [← halg]
-    change (algebraMap A (B ⧸ Ideal.span {b})).Flat
     exact RingHom.flat_algebraMap_iff.mpr inferInstance
   let E := quotientEquivOfSurjectiveOfKer q hq (Ideal.span {b}) hker
   have hEq : q.comp f = E.toRingHom.comp ((Ideal.Quotient.mk (Ideal.span {b})).comp f) := by
@@ -351,7 +350,6 @@ private theorem trdeg_zero_of_isIso_residueFieldMap {X Y : Scheme.{u}}
   let _ := (f.residueFieldMap x).hom.toAlgebra
   have hsurj : Function.Surjective
       (algebraMap (Y.residueField (f x)) (X.residueField x)) := by
-    change Function.Surjective (f.residueFieldMap x).hom
     exact (ConcreteCategory.bijective_of_isIso (f.residueFieldMap x)).surjective
   rw [trdeg_eq_zero_iff, Algebra.isAlgebraic_def]
   intro z

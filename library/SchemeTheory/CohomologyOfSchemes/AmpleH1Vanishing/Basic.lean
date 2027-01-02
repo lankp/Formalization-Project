@@ -126,8 +126,6 @@ theorem epi_globalSections_map_tensorLeft_g (X : Scheme.{u})
 /-- If `Γ(X, L ⊗ A) ⟶ Γ(X, L ⊗ B)` is surjective, then so is `Γ(X, A ⊗ L) ⟶ Γ(X, B ⊗ L)`. -/
 theorem epi_tensorRight_map_of_tensorLeft (X : Scheme.{u})
     (L : _root_.SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf)))
-    [DCAG.SheafOfModules.IsInvertible X.presheaf
-      (structureSheafRing X.toRingedSpace).property L]
     {A B : _root_.SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf))} (φ : A ⟶ B)
     (h : Epi ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.sheaf).obj (L)) ⋙
       AlgebraicGeometry.moduleGlobalSections X).map φ)) :
@@ -174,8 +172,7 @@ theorem epi_tensorRight_globalSections_map_structureComorphism
 `𝒪_X ⟶ i_* 𝒪_Z` of the immersion. -/
 theorem unit_app_unit_comp {Z X : Scheme.{u}} (i : Z ⟶ X)
     [(_root_.SheafOfModules.pushforward
-      (RingedSpaceModuleAdjunction.structureSheafHom i.toLRSHom.toShHom)).IsRightAdjoint]
-    [(Opens.map i.toLRSHom.toShHom.hom.base).Final] :
+      (RingedSpaceModuleAdjunction.structureSheafHom i.toLRSHom.toShHom)).IsRightAdjoint] :
     (RingedSpaceModuleAdjunction.modulePullbackPushforwardAdjunction i.toLRSHom.toShHom).unit.app
         (_root_.SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf))) ≫
       (RingedSpaceModuleAdjunction.modulePushforward i.toLRSHom.toShHom).map

@@ -117,11 +117,11 @@ variable {V Xb P U A : Scheme.{u}} (π₁ : Xb ⟶ V) (π₂ : P ⟶ V) (u : U �
 noncomputable abbrev graph : U ⟶ pullback π₁ π₂ := pullback.lift u (i ≫ a) h
 
 /-- The graph followed by the first projection is `u`. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 theorem graph_fst : graph π₁ π₂ u a i h ≫ pullback.fst π₁ π₂ = u := pullback.lift_fst _ _ _
 
 /-- The graph followed by the second projection is `i ≫ a`. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 theorem graph_snd : graph π₁ π₂ u a i h ≫ pullback.snd π₁ π₂ = i ≫ a := pullback.lift_snd _ _ _
 
 /-- The graph as a morphism to the inverse image of `U` under the first projection. -/
@@ -203,12 +203,12 @@ noncomputable abbrev closureSnd : (graph π₁ π₂ u a i h).image ⟶ P :=
   (graph π₁ π₂ u a i h).imageι ≫ pullback.snd π₁ π₂
 
 /-- On `U`, the first projection of the closure of the graph is `u`. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 theorem toImage_closureFst : (graph π₁ π₂ u a i h).toImage ≫ closureFst π₁ π₂ u a i h = u :=
   (Scheme.Hom.toImage_imageι_assoc ..).trans (graph_fst ..)
 
 /-- On `U`, the second projection of the closure of the graph is `i ≫ a`. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 theorem toImage_closureSnd :
     (graph π₁ π₂ u a i h).toImage ≫ closureSnd π₁ π₂ u a i h = i ≫ a :=
   (Scheme.Hom.toImage_imageι_assoc ..).trans (graph_snd ..)

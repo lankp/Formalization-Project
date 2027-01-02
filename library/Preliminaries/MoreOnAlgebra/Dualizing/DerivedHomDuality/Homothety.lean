@@ -229,7 +229,6 @@ section Capstone
 universe v
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] RingHomInvPair.of_ringEquiv RingHomInvPair.of_ringEquiv_symm
 
 open DCAG.PseudoCoherence
 

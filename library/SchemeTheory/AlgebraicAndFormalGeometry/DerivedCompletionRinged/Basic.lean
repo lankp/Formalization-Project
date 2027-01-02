@@ -23,8 +23,6 @@ import Preliminaries.SitesAndSheaves.AbelianSheafificationExistence
 open CategoryTheory CategoryTheory.Limits
 open scoped IsMulCommutative
 
-attribute [local instance] HasDerivedCategory.standard
-
 universe u v w
 
 namespace AlgebraicGeometry.RingedSite

@@ -46,8 +46,6 @@ variable (X : Scheme.{u})
   [IsInvertible X.presheaf
     (structureSheafRing X.toRingedSpace).property L]
 
-attribute [local instance] DCAG.SheafOfModules.tensorRightEquiv
-
 /-- Multiplication by `sⁿ` is bijective from the sections of `F` to those of `F ⊗ L^{⊗ n}` over an
 open subset of `X_s`. -/
 theorem bijective_twistHom_app (s : L.sections) (F : X.Modules) (n : ℕ) {W : X.Opens}

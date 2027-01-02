@@ -66,20 +66,15 @@ def restrictedScalarAction (N : ModuleCat.{w} A) :
   toFun a := restrictHom R A (ModuleCat.ofHom (LinearMap.lsmul A N a))
   map_one' := by
     ext x
-    change (1 : A) • (show N from x) = (show N from x)
     exact one_smul A _
   map_mul' a b := by
     ext x
-    change (a * b) • (show N from x) = a • b • (show N from x)
     exact mul_smul a b _
   map_zero' := by
     ext x
-    change (0 : A) • (show N from x) = 0
     exact zero_smul A _
   map_add' a b := by
     ext x
-    change (a + b) • (show N from x) =
-      a • (show N from x) + b • (show N from x)
     exact add_smul a b _
   commutes' r := by
     ext x
@@ -169,8 +164,6 @@ instance sourceTensor_isScalarTower (N : ModuleCat.{w} A) :
     | tmul n a =>
       rw [show algebraMap R (A ⊗[R] A) r = algebraMap R A r ⊗ₜ[R] 1 from rfl,
         sourceTensor_smul_tmul, one_mul]
-      change (restrictedScalarAction R A N (algebraMap R A r) n) ⊗ₜ[R] a =
-        (r • n) ⊗ₜ[R] a
       congr 1)
 
 /-- The actions of `R` and `A ⊗[R] A` on `A ⊗[R] N` are compatible. -/
@@ -184,7 +177,6 @@ instance targetTensor_isScalarTower (N : ModuleCat.{w} A) :
         targetTensor_smul_tmul]
       rw [show restrictedScalarAction R A N 1 n = n from
         LinearMap.congr_fun ((restrictedScalarAction R A N).map_one) n]
-      change ((algebraMap R A r) * a) ⊗ₜ[R] n = r • (a ⊗ₜ[R] n)
       exact congrArg (fun z : A ↦ z ⊗ₜ[R] n) (Algebra.smul_def r a).symm)
 
 /-- The pullback `φ₀₁` of an isomorphism `N ⊗[R] A ≃ A ⊗[R] N` to the triple tensor product. -/

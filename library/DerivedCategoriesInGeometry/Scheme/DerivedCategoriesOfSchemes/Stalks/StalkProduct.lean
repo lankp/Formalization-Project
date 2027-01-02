@@ -39,6 +39,7 @@ derived tensor product, stalk, derived pullback
 
 @[expose] public noncomputable section
 
+open AlgebraicGeometry.Scheme.Modules (derivedPullback)
 open CategoryTheory DerivedCategory RingTheory.TorProducts
   CochainComplex.DerivedTensor CochainComplex.DerivedExtensionScalars
 open DCAG.ModuleSkyscraper (modulesStalkFunctor)
@@ -82,7 +83,8 @@ theorem bijective_tensorStalkProduct (E : DerivedCategory W.Modules) {M : Y.Modu
         ((derivedStalkFunctor v).obj E)))).symm ≪≫ₗ TensorProduct.congr (.refl _ _) e
   refine (Function.Bijective.of_comp_iff _ j.bijective).mp ?_
   exact ((homologyFunctor (ModuleCat.{u} (W.presheaf.stalk v)) (n + 0)).mapIso
-    (derivedStalkTensorIso W v E ((dpull p).obj ((singleFunctor Y.Modules 0).obj M))).symm)
+    (derivedStalkTensorIso W v E
+      ((derivedPullback p).obj ((singleFunctor Y.Modules 0).obj M))).symm)
       |>.toLinearEquiv.bijective.comp
         (bijective_product_of_isFreeGenerator _ n (p.isFreeGenerator_pullbackStalkClass v e))
 
@@ -95,13 +97,13 @@ theorem isZero_homology_stalk_derivedTensor (E : DerivedCategory W.Modules) {M :
     Limits.IsZero ((homologyFunctor (ModuleCat.{u} (W.presheaf.stalk v)) n).obj
       ((derivedStalkFunctor v).obj
         (((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor W.toRingedSpace.sheaf).obj
-          E).obj ((dpull p).obj ((singleFunctor Y.Modules 0).obj M))))) := by
+          E).obj ((derivedPullback p).obj ((singleFunctor Y.Modules 0).obj M))))) := by
   have := ModuleCat.subsingleton_of_isZero h
   have hb := bijective_product_of_isFreeGenerator ((derivedStalkFunctor v).obj E) n
     (p.isFreeGenerator_pullbackStalkClass v e)
   have h' := (ModuleCat.isZero_iff_subsingleton.mpr hb.surjective.subsingleton).of_iso
     ((homologyFunctor (ModuleCat.{u} (W.presheaf.stalk v)) (n + 0)).mapIso
-      (derivedStalkTensorIso W v E ((dpull p).obj ((singleFunctor Y.Modules 0).obj M))))
+      (derivedStalkTensorIso W v E ((derivedPullback p).obj ((singleFunctor Y.Modules 0).obj M))))
   rwa [add_zero] at h'
 
 /-- If the local rings of `Y` and of `Y'` act on `Hⁿ(E_v)` compatibly along `σ`, then they do so on
@@ -115,7 +117,8 @@ private theorem smul_tensorStalkProduct {Y Y' : Scheme.{u}} (p : W ⟶ Y) (p' : 
       (p.stalkMap v).hom c • p'.tensorStalkProduct v E M n z) =
         p'.tensorStalkProduct v E M n (σ c • z) := by
   let μ := (product ((derivedStalkFunctor v).obj E)
-    ((derivedStalkFunctor v).obj ((dpull p').obj ((singleFunctor Y'.Modules 0).obj M))) n 0).compr₂
+    ((derivedStalkFunctor v).obj ((derivedPullback p').obj ((singleFunctor Y'.Modules 0).obj M))) n
+      0).compr₂
       ((homologyFunctor (ModuleCat.{u} (W.presheaf.stalk v)) (n + 0)).map
         (derivedStalkTensorIso W v E _).inv).hom
   induction z using TensorProduct.inductionOn with
@@ -148,9 +151,9 @@ theorem existsUnique_addEquiv_stalkProduct {Y₁ Y₂ : Scheme.{u}} (p₁ : W �
     (e₂ : Y₂.presheaf.stalk (p₂ v) ≃ₗ[Y₂.presheaf.stalk (p₂ v)]
       (modulesStalkFunctor Y₂ (p₂ v)).obj M₂)
     (θ : ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor W.toRingedSpace.sheaf).obj
-        E).obj ((dpull p₁).obj ((singleFunctor Y₁.Modules 0).obj M₁)) ≅
+        E).obj ((derivedPullback p₁).obj ((singleFunctor Y₁.Modules 0).obj M₁)) ≅
       ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor W.toRingedSpace.sheaf).obj
-        E).obj ((dpull p₂).obj ((singleFunctor Y₂.Modules 0).obj M₂))) :
+        E).obj ((derivedPullback p₂).obj ((singleFunctor Y₂.Modules 0).obj M₂))) :
     ∃! ψ : (modulesStalkFunctor Y₁ (p₁ v)).obj M₁ ≃+ (modulesStalkFunctor Y₂ (p₂ v)).obj M₂,
       (∀ c m, ψ (c • m) = σ c • ψ m) ∧
       ∀ e m, (homologyFunctor (ModuleCat.{u} (W.presheaf.stalk v)) (n + 0)).map

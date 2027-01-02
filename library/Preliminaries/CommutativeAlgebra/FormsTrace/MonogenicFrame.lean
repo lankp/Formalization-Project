@@ -35,7 +35,7 @@ public import Preliminaries.CommutativeAlgebra.Flat.MittagLeffler
 public import Preliminaries.CommutativeAlgebra.Flat.NonZeroDivisors
 public import Preliminaries.CommutativeAlgebra.Flat.ProjectiveOfIntegralFibresQuotient
 public import Preliminaries.CommutativeAlgebra.Flat.UniversallyExact
-public import Preliminaries.CommutativeAlgebra.GradedAlgebra.VeroneseGrading
+public import Preliminaries.CommutativeAlgebra.GradedAlgebra.DegreeAction
 public import Preliminaries.CommutativeAlgebra.Henselian.Criteria
 public import Preliminaries.CommutativeAlgebra.Henselian.EtaleLifting.IndEtale
 public import Preliminaries.CommutativeAlgebra.Henselian.QuasiFinite

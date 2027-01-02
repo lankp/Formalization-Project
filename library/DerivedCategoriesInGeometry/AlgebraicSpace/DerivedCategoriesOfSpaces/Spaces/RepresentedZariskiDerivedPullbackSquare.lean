@@ -99,8 +99,6 @@ def representedZariskiPullbackModulesCompIso :
 
 section Derived
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 /-- The derived pullback along the morphism of Zariski ringed topoi of `g` exists. -/
 instance hasLeftDerivedFunctor_pullbackOnHomotopy_representedSchemeMap :
     (pullbackOnHomotopy

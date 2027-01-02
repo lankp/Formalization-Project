@@ -332,8 +332,6 @@ private theorem henselization_maximalIdeal_fg_and_quotient_equiv.{u, v}
     rw [Ideal.map_pow, hm]
   refine ⟨(RingEquiv.ofBijective _ (hq n)).trans
     (Ideal.quotientEquivAlgOfEq Rh hn).toRingEquiv, fun x ↦ ?_⟩
-  change (Ideal.quotientEquivAlgOfEq Rh hn)
-    (Ideal.Quotient.mk _ (algebraMap R Rh x)) = _
   exact Ideal.quotientEquivAlgOfEq_mk Rh hn _
 
 private theorem flat_of_henselization_of_flat.{u, w, z}
@@ -463,8 +461,6 @@ private noncomputable def completionLinearEquivOfQuotients
       e m (AdicCompletion.transitionMap I M hmn x) =
         AdicCompletion.transitionMap J S hmn (e n x) := by
     obtain ⟨x, rfl⟩ := Submodule.mkQ_surjective _ x
-    change e m (Submodule.Quotient.mk x) =
-      AdicCompletion.transitionMap J S hmn (e n (Submodule.Quotient.mk x))
     simp [he]
   exact {
     toFun := fun x ↦ ⟨fun n ↦ e n (x.val n), fun hmn ↦ by

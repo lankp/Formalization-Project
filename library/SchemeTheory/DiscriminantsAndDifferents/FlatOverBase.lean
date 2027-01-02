@@ -67,8 +67,6 @@ theorem flat_atPrime_of_isBaseChange {A B C M N : Type*} [CommRing A] [CommRing 
 
 namespace DCAG.Discriminant
 
-attribute [local instance] algebraDualModule
-
 /-- For a finite flat algebra over a Noetherian ring the relative dualizing module is the dual of
 the algebra. -/
 private lemma dualizingModule_flat_of_finite_flat
@@ -139,8 +137,7 @@ over the base ring. -/
 @[stacks 0BVE]
 lemma dualizingModule_flat
     {A : Type u} {B : Type v} [CommRing A] [CommRing B] [Algebra A B]
-    [IsNoetherianRing A] [IsNoetherianRing B] [Algebra.FiniteType A B]
-    [Algebra.QuasiFinite A B] [Module.Flat A B]
+    [IsNoetherianRing A] [Algebra.FiniteType A B] [Algebra.QuasiFinite A B] [Module.Flat A B]
     (F : FiniteOpenFactorization.{u, v, w} A B) :
     letI : Module A (dualizingModule F) :=
       Module.compHom (dualizingModule F) (algebraMap A B)

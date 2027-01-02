@@ -36,8 +36,6 @@ namespace DCAG.Cohomology.ClosedImmersion
 
 universe u
 
-attribute [local instance] HasDerivedCategory.standard
-
 variable {Z X : Scheme.{u}} (v : Z ⟶ X)
 
 /-- For a closed immersion `v : Z ⟶ X` and a sheaf of modules `G` on `Z`, the isomorphism `Hⁿ(Z, G)

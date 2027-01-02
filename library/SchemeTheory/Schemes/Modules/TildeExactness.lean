@@ -50,7 +50,6 @@ private instance sheafOfModulesFunctorAdditive (R : CommRingCat.{u}) :
     (sheafOfModulesFunctor R).Additive where
   map_add := by
     intro X Y f g
-    change tilde.map (f + g) = tilde.map f + tilde.map g
     exact tilde.map_add f g
 
 /-- The map that `M ↦ M̃` induces on the stalks at `y` is the localization at `y`. -/

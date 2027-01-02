@@ -69,7 +69,6 @@ Let `f : X ⟶ Spec k` be a proper morphism to the spectrum of a field and
 
 @[expose] public noncomputable section
 
-attribute [local instance] ModuleCat.hasDerivedCategory
 attribute [local instance] SheafOfModules.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
@@ -193,7 +192,6 @@ private theorem nonempty_shift_iso_of_derivedTensor_iso {X : Scheme.{u}}
   let U := (DerivedCategory.singleFunctor X.Modules 0).obj (SheafOfModules.unit X.ringCatSheaf)
   let M : MonoidalCategory (DerivedCategory X.Modules) := Scheme.Modules.canonicalDerivedMonoidal X
   have hT (A B : DerivedCategory X.Modules) : A ⊗ B = (T.obj A).obj B := by
-    change _ = ((derivedTensor X).obj A).obj B
     exact congrArg (fun F ↦ (F.obj A).obj B) (curriedTensor_canonicalDerivedMonoidal_eq X)
   have hU : 𝟙_ (DerivedCategory X.Modules) = U := tensorUnit_canonicalDerivedMonoidal_eq X
   let hcs : (T.obj ω).CommShift ℤ :=

@@ -66,7 +66,7 @@ field extension is geometrically regular at every point above `x`. -/
 private lemma isGeometricallyRegularAt_baseChange_of_isGeometricallyRegularAt
     (k k' : Type u) [Field k] [Field k'] [Algebra k k']
     [Algebra.EssFiniteType k k']
-    (X : Scheme.{u}) [IsLocallyNoetherian X]
+    (X : Scheme.{u})
     (f : X ⟶ Spec (.of k)) (x : X)
     (x' : (pullback f (Spec.map (ofHom (algebraMap k k'))) : Scheme.{u}))
     (hx' : pullback.fst f (Spec.map (ofHom (algebraMap k k'))) x' = x)
@@ -87,11 +87,10 @@ private lemma isGeometricallyRegularAt_baseChange_of_isGeometricallyRegularAt
   have : IsRegularLocalRing ((pullback f μ).presheaf.stalk (e.hom z)) := h L (e.hom z) hz'
   exact IsRegularLocalRing.of_ringEquiv (asIso (e.hom.stalkMap z)).commRingCatIsoToRingEquiv
 
-/-- If the base change of a scheme along a finitely generated field extension is geometrically
+/-- If the base change of a locally Noetherian scheme along a field extension is geometrically
 regular at a point above `x`, then the scheme is geometrically regular at `x`. -/
 private lemma isGeometricallyRegularAt_of_baseChange
     (k k' : Type u) [Field k] [Field k'] [Algebra k k']
-    [Algebra.EssFiniteType k k']
     (X : Scheme.{u}) [IsLocallyNoetherian X]
     (f : X ⟶ Spec (.of k)) (x : X)
     (x' : (pullback f (Spec.map (ofHom (algebraMap k k'))) : Scheme.{u}))

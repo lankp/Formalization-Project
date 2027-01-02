@@ -56,8 +56,6 @@ theorem AlgebraicGeometry.isIntegral_of_isRegular {X : Scheme.{u}} [IrreducibleS
 
 namespace DCAG.Curves.InseparableGenus
 
-attribute [local instance] MvPolynomial.gradedAlgebra
-
 /-- The coordinate ring `k[x, y] ⧸ (x² - y³ + a)` of the plane cubic `T₁²T₀ - T₂³ + aT₀³ = 0` on
 `D₊(T₀)`.  An abbreviation, so that the properties of quotient rings apply. -/
 @[ega "IV 6.7.5"]

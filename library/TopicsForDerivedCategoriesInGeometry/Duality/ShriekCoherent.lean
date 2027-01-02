@@ -66,8 +66,6 @@ open DCAG.AlgebraicSpace
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **An affine étale chart surjective on points** of a quasi-compact algebraic space

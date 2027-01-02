@@ -41,12 +41,7 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-attribute [local instance 10000] HasDerivedCategory.standard smallEtaleRingedSite_hasSheafify
-  smallEtaleRingedSite_wEqualsLocallyBijective smallEtaleRingedSite_hasSheafify_over
-  smallEtaleRingedSite_wEqualsLocallyBijective_over
-
-attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
-  preservesFiniteColimits_etaleModulePullback
+attribute [local instance 10000] HasDerivedCategory.standard
 
 /-- Let `c : Y ⟶ X` be an étale morphism from a representable algebraic space, and let `E` in
 `D(𝒪_X)` restrict to the object that `E₀` in the derived category of the scheme gives.  If `Hⁱ(E₀) =

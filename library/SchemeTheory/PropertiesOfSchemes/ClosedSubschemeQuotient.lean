@@ -48,10 +48,6 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite Topological
 
 universe u
 
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.mono_submodule_ι
-  DCAG.Algebraization.sectionsModuleΓ DCAG.Algebraization.sectionsModuleΓSheaf
-  DCAG.Algebraization.sectionsSMulCommClassΓ
-
 namespace DCAG.ClosedSubscheme
 
 variable {X : Scheme.{u}} (I : X.IdealSheafData)

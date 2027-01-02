@@ -150,9 +150,9 @@ instance quasicoherentDerivedModuleAdjunction_commShift (f : X ⟶ Y)
     (hiCs := (inferInstance : (QcohDerived B S hS Y).ι.CommShift ℤ))
     (hiDs := (inferInstance : (QcohDerived B S hS X).ι.CommShift ℤ))
     (hLs := commShiftQuasicoherentDerivedModulePullback f)
-    (hRs := commShift_quasicoherentDerivedPushforward B S hS f hfqc hfqs)
+    (hRs := instCommShiftQuasicoherentDerivedPushforward B S hS f hfqc hfqs)
     (hL's := instCommShiftSmallEtaleDerivedModulePullback B S hS f)
-    (hR's := derivedModulePushforward_commShift B S hS f)
+    (hR's := instCommShiftDerivedModulePushforward B S hS f)
     (hadj := smallEtaleDerivedModuleAdjunction_commShift B S hS f)
     (h1 := @NatTrans.CommShift.of_iso_inv _ _ _ _ _ _
       (quasicoherentDerivedModulePullbackCompιIso f) ℤ _ _ _
@@ -178,16 +178,6 @@ theorem quasicoherentPullbackComparisonData_projectionFormulaMap_hom (f : X ⟶ 
       smallEtaleProjectionFormulaMapSnd f K.obj E.obj := by
   refine (ι_map_quasicoherentDerivedModuleAdjunction_homEquiv B S hS f hfqc hfqs _ _ _).trans ?_
   have h2 := ι_map_quasicoherentDerivedModuleAdjunction_counit_app B S hS f hfqc hfqs E
-  change (smallEtaleDerivedModuleAdjunction B S hS f).homEquiv _ _
-      ((smallEtaleDerivedPullbackTensorIso f).hom.app (K.obj, _) ≫
-        ((smallEtaleDerivedTensor B S hS X).map (𝟙 _)).app _ ≫
-          ((smallEtaleDerivedTensor B S hS X).obj _).map
-            ((quasicoherentDerivedModuleAdjunction B S hS f hfqc hfqs).counit.app E).hom) =
-    (smallEtaleDerivedModuleAdjunction B S hS f).homEquiv _ _
-      ((smallEtaleDerivedPullbackTensorIso f).hom.app (K.obj, _) ≫
-        ((smallEtaleDerivedTensor B S hS X).map (𝟙 _)).app _ ≫
-          ((smallEtaleDerivedTensor B S hS X).obj _).map
-            ((smallEtaleDerivedModuleAdjunction B S hS f).counit.app E.obj))
   exact congrArg ((smallEtaleDerivedModuleAdjunction B S hS f).homEquiv _ _)
     (congrArg (_ ≫ ·) (congrArg (_ ≫ ·)
       (congrArg (((smallEtaleDerivedTensor B S hS X).obj _).map) h2)))
@@ -216,16 +206,7 @@ def quasicoherentDerivedTensorRightUnitor (X : AlgebraicSpaces B S hS) :
     (fun h => ObjectProperty.hom_ext _
       ((smallEtaleDerivedTensorProduct B S hS X).unitComplexNatIso.hom.naturality h.hom))
 
-/-- The functor `- ⊗ T` on `D(𝒪_X)` commutes with the shift. -/
-@[instance_reducible]
-private def commShiftSmallEtaleDerivedTensorFlipObj (X : AlgebraicSpaces B S hS)
-    (T : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
-    ((smallEtaleDerivedTensor B S hS X).flip.obj T).CommShift ℤ :=
-  (smallEtaleDerivedTensorProduct B S hS X).commShiftLeft T
-
 section
-
-attribute [local instance] commShiftSmallEtaleDerivedTensorFlipObj
 
 /-- The isomorphism `K ⊗ 𝒪_X ≅ K` on `D(𝒪_X)`, restricted to `D_QCoh(𝒪_X)`, commutes with the
 shift. -/

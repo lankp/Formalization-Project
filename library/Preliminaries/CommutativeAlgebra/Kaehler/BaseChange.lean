@@ -78,8 +78,6 @@ add_to_ega "0 20.5.5" KaehlerDifferential.tensorKaehlerEquivBase
 
 open TensorProduct
 
-attribute [local instance] Algebra.TensorProduct.rightAlgebra
-
 open scoped TensorProduct
 
 namespace DCAG.KaehlerDifferential.TowerSplitting

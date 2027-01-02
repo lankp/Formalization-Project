@@ -47,8 +47,6 @@ universe v₁ v₂ v₃ v₄ u₁ u₂ u₃ u₄ w₁ w₂ w₃ w₄
 
 namespace CategoryTheory
 
-attribute [local instance] HasDerivedCategory.standard
-
 section Bridges
 
 variable {C₁ : Type u₁} [Category.{v₁} C₁] [Abelian C₁] [HasDerivedCategory.{w₁} C₁]
@@ -72,9 +70,6 @@ theorem Functor.mapDerivedCategoryComp_eq (F : C₁ ⥤ C₂) (G : C₂ ⥤ C₃
 end Bridges
 
 section Coherence
-
-attribute [local instance] CategoryTheory.Limits.comp_preservesFiniteLimits
-  CategoryTheory.Limits.comp_preservesFiniteColimits
 
 variable {C₁ : Type u₁} [Category.{v₁} C₁] [Abelian C₁] [HasDerivedCategory.{w₁} C₁]
   {C₂ : Type u₂} [Category.{v₂} C₂] [Abelian C₂] [HasDerivedCategory.{w₂} C₂]
@@ -203,9 +198,6 @@ end GlueMap
 
 section DerivedComparison
 
-attribute [local instance] CategoryTheory.Limits.comp_preservesFiniteLimits
-  CategoryTheory.Limits.comp_preservesFiniteColimits
-
 variable {C₁ : Type u₁} [Category.{v₁} C₁] [Abelian C₁] [HasDerivedCategory.{w₁} C₁]
   {C₂ : Type u₂} [Category.{v₂} C₂] [Abelian C₂] [HasDerivedCategory.{w₂} C₂]
   {C₃ : Type u₃} [Category.{v₃} C₃] [Abelian C₃] [HasDerivedCategory.{w₃} C₃]
@@ -320,9 +312,6 @@ theorem NatTrans.mapDerivedCategoryComp_whiskerLeft (H : C₁ ⥤ C₂) [H.Addit
 
 end DerivedComparison
 section DerivedFactorComparison
-
-attribute [local instance] CategoryTheory.Limits.comp_preservesFiniteLimits
-  CategoryTheory.Limits.comp_preservesFiniteColimits
 
 variable {A : Type u₁} [Category.{v₁} A] [Abelian A] [HasDerivedCategory.{w₁} A]
   {D : Type u₂} [Category.{v₂} D] [Abelian D] [HasDerivedCategory.{w₂} D]

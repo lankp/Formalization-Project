@@ -120,8 +120,6 @@ theorem rightAdjointBaseChange_eq [IsIso (twoSquare adjf adjf' eg ef)] :
   apply (mateEquiv adjg adjg').injective
   rw [rightAdjointBaseChange, Equiv.apply_symm_apply]
   refine Eq.trans ?_ (iterated_mateEquiv_conjugateEquiv adja adja' adjg' adjg _).symm
-  change inv (rightAdjointSquare adjf adjf' adjg adjg' eg ef adja adja') =
-    conjugateEquiv (adja.comp adjg) (adjg'.comp adja') (inv (twoSquare adjf adjf' eg ef))
   rw [← cancel_epi (rightAdjointSquare adjf adjf' adjg adjg' eg ef adja adja'),
     IsIso.hom_inv_id, rightAdjointSquare_natTrans_eq]
   exact (conjugateEquiv_comm _ _ (IsIso.inv_hom_id _)).symm

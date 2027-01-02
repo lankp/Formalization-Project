@@ -51,8 +51,6 @@ theorem CategoryTheory.Functor.totalRightDerived_eq_of_eq {C D H : Type*} [Categ
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
-
 attribute [local instance] HasDerivedCategory.standard
 
 attribute [local instance] isGrothendieckAbelian_modules

@@ -39,16 +39,11 @@ variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
   [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u}]
   [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-attribute [local instance] DCAG.SheafOfModules.monoidalSpace'
-  DCAG.SheafOfModules.symmetricSpace' DCAG.SheafOfModules.monoidalPreadditiveSpace'
-  DCAG.SheafOfModules.monoidalClosedSpace'
-
 variable [(Tensor.sheafTensor.{u, u, u, u, u} Rc).Additive]
   [∀ M, ((Tensor.sheafTensor.{u, u, u, u, u} Rc).obj M).Additive]
   [∀ (K₁ K₂ : CochainComplex (SheafOfModules.{u} (Tensor.ringSheaf.{u, u, u} Rc)) ℤ),
     HomologicalComplex.HasMapBifunctor K₁ K₂ (Tensor.sheafTensor Rc) (ComplexShape.up ℤ)]
 
-attribute [local instance 10000] CochainComplex.symmetricCategory
 attribute [local instance 100000] monoidalCategoryStructComplexesAC
 
 omit [(Tensor.sheafTensor.{u, u, u, u, u} Rc).Additive]

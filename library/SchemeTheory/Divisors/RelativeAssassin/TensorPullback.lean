@@ -141,7 +141,6 @@ private lemma maximalIdeal_eq_of_maximalIdeal_associated_quotient
   by_contra hne
   have hplt : p < IsLocalRing.maximalIdeal R := lt_of_le_of_ne hpmax hne
   have hnot : ¬ IsLocalRing.maximalIdeal R ≤ p := not_le_of_gt hplt
-  change ¬ (IsLocalRing.maximalIdeal R : Set R) ⊆ (p : Set R) at hnot
   obtain ⟨r, hrmax, hrp⟩ := Set.not_subset.mp hnot
   obtain ⟨_, z, hz⟩ := mem_strictlyAssociatedPrimes_iff_colon_singleton.mp hq
   have hrkill : algebraMap R S r • z = 0 := by
@@ -404,7 +403,6 @@ the restriction of `F` to the fiber over each associated point of `G`. -/
   ega "IV 3.3.6" "⊇ only, one factor ="]
 theorem relativeAssassin_subset_associatedPoints_tensor_pullback
     {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules) (G : S.Modules)
-    [F.IsQuasicoherent] [G.IsQuasicoherent]
     (hF : IsFlatOver f.toLRSHom.toShHom F) :
     (⋃ s ∈ DCAG.Divisors.associatedPoints G,
       f.fiberι s ''
@@ -439,7 +437,6 @@ those of the restrictions of `F` to the fibers over the associated points of `G`
   ega "IV 3.3.6" "one factor = base"]
 theorem associatedPoints_tensor_pullback_eq_relativeAssassin
     {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules) (G : S.Modules)
-    [F.IsQuasicoherent] [G.IsQuasicoherent]
     (hF : IsFlatOver f.toLRSHom.toShHom F)
     [IsLocallyNoetherian S] :
     DCAG.Divisors.associatedPoints

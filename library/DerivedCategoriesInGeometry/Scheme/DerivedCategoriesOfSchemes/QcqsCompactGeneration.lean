@@ -402,7 +402,6 @@ theorem exists_isCompactObject_restrict_iso_biprod_shift {r : ℕ} (f : Fin r �
     fun _ ↦ G
   have hG₀ : ∀ i, IsCompactObject.{u} (G₀ i) := fun _ ↦ hG
   have hgen' : (ofObj G₀).IsWeakTriangulatedGenerator := by
-    change (ofObj fun _ : PUnit.{u + 1} ↦ G).IsWeakTriangulatedGenerator
     rw [CategoryTheory.ObjectProperty.ofObj_const_eq_singleton]
     exact hgen
   exact exists_isCompactObject_iso_biprod_shift

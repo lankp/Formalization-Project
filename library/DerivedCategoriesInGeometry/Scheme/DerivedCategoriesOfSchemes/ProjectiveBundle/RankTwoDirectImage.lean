@@ -56,7 +56,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-attribute [local instance] schemeModulesMonoidal schemeModulesSymmetric
+attribute [local instance] schemeModulesMonoidal
 
 variable {X Y : Scheme.{u}} (f : Y ⟶ X)
 

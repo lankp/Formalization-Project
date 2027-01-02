@@ -107,7 +107,6 @@ theorem injective_toSheafify_imageOpenPresheaf
   obtain ⟨q, hq⟩ : p ∈ Set.range ⇑U.ι := hp
   obtain ⟨W, g, hg, w, hw⟩ := exists_mem_arrows_mem_range B S hS hcov q
   refine ⟨imageOpen B S hS W, homOfLE (imageOpen_le_imageOpen B S hS g), hg, w, ?_⟩
-  change (W.obj.hom.hom) w = p
   rw [BigEtaleOver.hom_hom_eq B S hS g.hom]
   change U.ι.base ((toScheme B S hS).map g w) = p
   rw [hw, hq]

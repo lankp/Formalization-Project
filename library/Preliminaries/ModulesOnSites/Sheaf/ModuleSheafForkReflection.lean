@@ -99,7 +99,6 @@ noncomputable def forkModuleSheafLift (s : Fork φ ψ) :
 
 omit [J.HasSheafCompose (forget RingCat.{w})] in
 /-- `forkModuleSheafLift` followed by `ι` is the given arrow. -/
-@[simp]
 lemma forkModuleSheafLift_comp (s : Fork φ ψ) :
     forkModuleSheafLift w h s ≫ (Sheaf.moduleSheafFunctor R).map ι =
       (Sheaf.moduleSheafFunctor R).map s.ι :=
@@ -133,7 +132,6 @@ noncomputable def forkLift (s : Fork φ ψ) : s.pt ⟶ E :=
     ⟨forkModuleSheafLift w h s, forkModuleSheafLift_add w h s, forkModuleSheafLift_smul w h s⟩
 
 /-- The morphism of sheaves of sets of `forkLift` is `forkModuleSheafLift`. -/
-@[simp]
 lemma moduleSheafFunctor_map_forkLift (s : Fork φ ψ) :
     (Sheaf.moduleSheafFunctor R).map (forkLift w h s) = forkModuleSheafLift w h s := rfl
 

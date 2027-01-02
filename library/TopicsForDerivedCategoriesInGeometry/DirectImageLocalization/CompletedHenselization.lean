@@ -55,9 +55,6 @@ namespace DCAG.DirectImageLocalization
 
 open DCAG.AlgebraicSpace DCAG.IntegralTransform
 
-attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] pointTopology
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {T T' : BigFppfOver B S hS} {c : T' ⟶ T} {Y : AlgebraicSpaces B S hS}
   {f : Y ⟶ yonedaSpace B S hS T}

@@ -51,8 +51,6 @@ namespace DCAG.Duality
 
 open DCAG.AlgebraicSpace
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {U W X V Y Z : AlgebraicSpaces B S hS} {u' : U ⟶ W} {e : U ⟶ V} {v' : V ⟶ Y} {u : W ⟶ X}
   {f : W ⟶ Y} {g : X ⟶ Z} {v : Y ⟶ Z}
@@ -101,5 +99,3 @@ theorem isIso_pullQc_map_upperTimesBaseChange_app (sq : IsPullback u f g v)
     (Functor.map_isIso _ ((quasicoherentDerivedModulePullbackCompIso v' v).app E).hom)) h₁
 
 end DCAG.Duality
-
-#print axioms DCAG.Duality.isIso_pullQc_map_upperTimesBaseChange_app

@@ -31,8 +31,6 @@ open DCAG.SheafOfModules.Tensor (ringSheaf)
 open DCAG.Cohomology.SiteModules
 open DCAG.FlatDevissage
 
-attribute [local instance] AlgebraicGeometry.RingedSite.globalSectionsCommRing
-
 universe v w u
 
 namespace DCAG.FlatDevissage
@@ -71,7 +69,7 @@ variable (D : BaseChangeDiagram B S hS)
 /-- If `g` is flat, then the homomorphism `A ⟶ B` is flat. -/
 theorem flat_appTop_baseChartHom (hg : IsFlat B S hS D.g.hom)
     (V₀ : SmallEtale B S hS D.Y.1) [IsIso V₀.obj.hom] [IsAffine (chartScheme V₀)]
-    (V₀' : SmallEtale B S hS D.Y'.1) [IsIso V₀'.obj.hom] [IsAffine (chartScheme V₀')] :
+    (V₀' : SmallEtale B S hS D.Y'.1) [IsAffine (chartScheme V₀')] :
     ((BigFppfOver.toScheme B S hS).map (baseChartHom B S hS D.g V₀ V₀')).appTop.hom.Flat := by
   have : Flat ((BigFppfOver.toScheme B S hS).map (baseChartHom B S hS D.g V₀ V₀')) :=
     hg ((SmallEtale.toOver B S hS D.Y'.1).obj V₀') ((SmallEtale.toOver B S hS D.Y.1).obj V₀)
@@ -82,7 +80,7 @@ theorem flat_appTop_baseChartHom (hg : IsFlat B S hS D.g.hom)
 /-- If `g` is flat, then `B` is a flat `A`-module. -/
 theorem flat_baseModule (hg : IsFlat B S hS D.g.hom)
     (V₀ : SmallEtale B S hS D.Y.1) [IsIso V₀.obj.hom] [IsAffine (chartScheme V₀)]
-    (V₀' : SmallEtale B S hS D.Y'.1) [IsIso V₀'.obj.hom] [IsAffine (chartScheme V₀')] :
+    (V₀' : SmallEtale B S hS D.Y'.1) [IsAffine (chartScheme V₀')] :
     Module.Flat (baseChartRing B S hS D.Y V₀) (D.baseModule V₀ V₀') :=
   D.flat_appTop_baseChartHom hg V₀ V₀'
 
@@ -137,7 +135,7 @@ def affineCohomologyBaseChangeIso
     (D.baseModule V₀ V₀')
   exact tensorLeftObjIso (cohomologyTensorFunctorUnitIso B S hS D.f hV₀ D.F i).symm
         (D.baseModule V₀ V₀') ≪≫
-      asIso ((cohomologyTensorComparison B S hS D.f hV₀ hXqc hXqs D.F i).app
+      asIso ((cohomologyTensorComparison B S hS D.f hV₀ D.F i).app
         (D.baseModule V₀ V₀')) ≪≫
       (cohomologyFunctorOverBaseChart B S hS D.f hV₀ i).mapIso
         (D.pushforwardTensorChartIso hg' V₀ V₀' hV₀) ≪≫

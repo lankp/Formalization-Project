@@ -56,7 +56,7 @@ attribute [local instance 2000] abelianSmallEtaleModules
 /-- The derived pullback along a morphism of algebraic spaces commutes with shifts. -/
 instance instCommShiftSmallEtaleDerivedModulePullback {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) : (smallEtaleDerivedModulePullback B S hS f).CommShift ℤ :=
-  derivedPullback_commShift (X := smallEtaleRingedTopos B S hS X)
+  instCommShiftDerivedPullback (X := smallEtaleRingedTopos B S hS X)
     (Y := smallEtaleRingedTopos B S hS Y) (smallEtaleRingedToposHom B S hS f)
 
 /-- Each morphism of the derived category of `𝒪_Y`-modules is isomorphic to one given by a morphism

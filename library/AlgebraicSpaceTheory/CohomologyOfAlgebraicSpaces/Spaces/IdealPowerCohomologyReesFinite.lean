@@ -42,8 +42,6 @@ namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-attribute [local instance] hasInjectiveResolutions_modules
-
 variable {X : AlgebraicSpaces B S hS} {A : Type u} [CommRing A]
   (φ : A →+* ↥(GlobalSectionRing
     ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))))
@@ -689,8 +687,6 @@ end AlgebraicGeometry.Space
 /-! ### Finiteness over an affine base -/
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance] hasInjectiveResolutions_modules
 
 section OverAffine
 

@@ -125,7 +125,6 @@ theorem intProjective :
     (f.hom (ULift.up 1 : ULift.{v} ℤ))
   let g : ULift.{v} ℤ →+ E := uliftZMultiplesHom E y
   have h1 : e.hom (g (ULift.up 1)) = f.hom (ULift.up 1) := by
-    change e.hom ((uliftZMultiplesHom E y) (ULift.up 1)) = f.hom (ULift.up 1)
     rw [uliftZMultiplesHom_apply_apply]
     rw [show AddEquiv.ulift (ULift.up 1 : ULift.{v} ℤ) = (1 : ℤ) from rfl,
       one_smul]
@@ -188,15 +187,12 @@ private theorem mv_zero_of_restrict_zero_of_surjective
   have hxker : T.g.hom x = 0 := by
     change S.toBiprod F q x = 0
     rw [S.toBiprod_apply, hx₂, hx₃]
-    change (AddCommGrpCat.biprodIsoProd _ _).inv (0, 0) = 0
     exact map_zero _
   obtain ⟨y, hfy⟩ := (ShortComplex.ab_exact_iff _).mp hExact x hxker
   obtain ⟨z, hz⟩ := hres y
   have hfrom : S.fromBiprod F (q - 1)
       ((AddCommGrpCat.biprodIsoProd _ _).inv ⟨z, 0⟩) = y := by
     rw [S.fromBiprod_biprodIsoProd_inv_apply]
-    change ((F.cohomologyPresheaf (q - 1)).map S.toSquare.f₁₂.op).hom z -
-      ((F.cohomologyPresheaf (q - 1)).map S.toSquare.f₁₃.op).hom 0 = y
     have hz' : ((F.cohomologyPresheaf (q - 1)).map S.toSquare.f₁₂.op).hom z = y := hz
     rw [hz']
     simp
@@ -270,8 +266,6 @@ private lemma globalSections_epi_of_isProfiniteStacks
     NatTrans.naturality_apply f₁.hom (homOfLE (hVU j)).op (ULift.up (a j)),
     show f₁.hom.app (op (U (x j))) (ULift.up (a j)) = ULift.up ((G.obj.map (i (x j)).op) t) from
       congrArg ULift.up (ha j)]
-  change ULift.up ((G.obj.map (homOfLE (hVU j)).op) ((G.obj.map (i (x j)).op) t)) =
-    ULift.up ((G.obj.map (homOfLE le_top).op) t)
   exact congrArg ULift.up (Functor.map_comp_apply G.obj _ _ t).symm
 
 /-- The cohomology of an abelian sheaf on a profinite space is zero in positive degrees. -/

@@ -169,8 +169,7 @@ variable {C : Type u} [SmallCategory C] {J : GrothendieckTopology C}
   [J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasWeakSheafify J AddCommGrpCat.{u}]
 
 attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-  DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
-  isMonoidal_localIso isLocalization_sheafify monoidalCategory sheafifyMonoidal
+  DCAG.SheafOfModules.symmetricCategoryPresheafOfModules monoidalCategory sheafifyMonoidal
 
 /-- Presheaves of modules over the structure sheaf of rings are monoidal closed. -/
 noncomputable local instance presheafMonoidalClosed :

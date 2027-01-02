@@ -77,7 +77,6 @@ theorem isIso_fromNormalization_of_isIso_appTop {T : Scheme.{u}} (h : X ⟶ T) [
     [IsAffine T] (hΓ : IsIso h.appTop) : IsIso h.fromNormalization := by
   have : IsIso h.toNormalization.appTop := by
     have h₀ := Scheme.Hom.isIso_toNormalization_app h (isAffineOpen_top T)
-    change IsIso (h.toNormalization.app ⊤)
     rwa [Scheme.Hom.preimage_top] at h₀
   have : IsIso (h.fromNormalization.appTop ≫ h.toNormalization.appTop) := by
     rw [← Scheme.Hom.comp_appTop, Scheme.Hom.toNormalization_fromNormalization]

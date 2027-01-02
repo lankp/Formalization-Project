@@ -88,10 +88,6 @@ section Transfer
 
 variable {X Y : RingedSpace.{u, u}} (h : X ⟶ Y)
 
-attribute [local instance 10000] DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorAdditive
-  DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorObjAdditive
-  DCAG.Topology.SheafTensorAdditiveOnOpens.hasMapBifunctorSheafTensor
-
 /-- The morphism `h^* SheafHom(E, F) ⟶ SheafHom(h^* E, h^* F)` is natural in `E`. -/
 theorem pullbackHomComplexMap_naturality_source
     {E E' : CochainComplex

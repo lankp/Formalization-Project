@@ -150,9 +150,6 @@ theorem supportOfSheaf_abelianEtaleExtensionByZero_subset
   have h' := hG h
   rwa [Set.mem_preimage, ← geometricPointMap_image, geometricPointMap_liftGeometricPoint] at h'
 
-attribute [local instance] smallEtaleRingedSite_hasSheafify_addCommGrpCat
-  smallEtaleRingedSite_wEqualsLocallyBijective_addCommGrpCat
-
 /-- Let `f : X ⟶ Y` be étale.  If the support of an `𝒪_X`-module `M` lies in the preimage of `T ⊆
 |Y|`, then the support of `f_! M` lies in `T`. -/
 theorem supportOfSheaf_toSheaf_etaleModuleLowerShriek_subset

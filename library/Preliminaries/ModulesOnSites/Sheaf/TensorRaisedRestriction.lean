@@ -64,7 +64,6 @@ noncomputable def presheafTensorRestrictIso (O : Cᵒᵖ ⥤ CommRingCat.{w}) (V
 noncomputable def tensorOverRaisedIso (R : Sheaf J CommRingCat.{w}) (V : C)
     [HasWeakSheafify J AddCommGrpCat.{z}]
     [J.WEqualsLocallyBijective AddCommGrpCat.{z}]
-    [(J.over V).HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [HasWeakSheafify (J.over V) AddCommGrpCat.{z}]
     [(J.over V).WEqualsLocallyBijective AddCommGrpCat.{z}]
     (A B : SheafOfModules.{z} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) R)) :

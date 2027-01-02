@@ -47,8 +47,6 @@ theorem geometricallyReduced_fiber_set_eq_preimage_of_isPullback
     {y' : Y' | GeometricallyReduced (f'.fiberToSpecResidueField y')} =
       g ⁻¹' {y : Y | GeometricallyReduced (f.fiberToSpecResidueField y)} := by
   ext y'
-  change GeometricallyReduced (f'.fiberToSpecResidueField y') ↔
-    GeometricallyReduced (f.fiberToSpecResidueField (g y'))
   let : Algebra (Y.residueField (g y')) (Y'.residueField y') :=
     (g.residueFieldMap y').hom.toAlgebra
   let hp := isPullback_fiberToSpecResidueField_of_isPullback h y'

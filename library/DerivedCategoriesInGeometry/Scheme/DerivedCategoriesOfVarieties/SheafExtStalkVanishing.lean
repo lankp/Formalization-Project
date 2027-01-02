@@ -132,7 +132,7 @@ theorem hasProjectiveDimensionLE_stalk (y : X) [IsRegularLocalRing (X.presheaf.s
   exact (IsRegularLocalRing.exists_leftResolution_free_finite_and_hasProjectiveDimensionLE hd').2 M
 
 /-- A projective quotient of a finite free module over the stalk ring at `y` has a finite basis. -/
-theorem exists_basis_of_projective [IsLocallyNoetherian X] {y : X}
+theorem exists_basis_of_projective {y : X}
     {F M : ModuleCat.{u} (TopCat.Presheaf.stalk (C := RingCat.{u}) X.ringCatSheaf.obj y)}
     {ι : Type u} [Finite ι]
     (b : Module.Basis ι (TopCat.Presheaf.stalk (C := RingCat.{u}) X.ringCatSheaf.obj y) F)

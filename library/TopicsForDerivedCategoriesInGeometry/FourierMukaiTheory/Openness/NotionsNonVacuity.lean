@@ -54,8 +54,6 @@ open DCAG.CategoricalPreliminaries DCAG.Openness DCAG.RelativelyPerfect
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 /-! ### Restriction of functors -/
 
 section Categorical

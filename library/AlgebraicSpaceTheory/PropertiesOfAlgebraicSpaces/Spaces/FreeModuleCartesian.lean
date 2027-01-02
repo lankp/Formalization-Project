@@ -97,7 +97,6 @@ theorem smul_mapRange_eq_finsuppScalarRight {R A : Type u} [CommRing R] [CommRin
   let _ := φ.toAlgebra
   refine Finsupp.ext fun i ↦ ?_
   rw [TensorProduct.finsuppScalarRight_apply_tmul_apply]
-  change b * φ (p i) = p i • b
   exact mul_comm b (φ (p i))
 
 /-! ### Base change of free modules -/

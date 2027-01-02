@@ -236,7 +236,6 @@ theorem w_deltaU (M N : SheafOfModules.{u} (structureSheafRing X)) :
 /-- A morphism of sheaves of modules whose underlying morphism of presheaves of abelian groups is
 locally bijective is an isomorphism. -/
 theorem isIso_of_W {C : Type u} [Category.{u} C] {J : GrothendieckTopology C}
-    [HasWeakSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
     {R : Sheaf J RingCat.{u}} {A B : SheafOfModules.{u} R} (e : A ⟶ B)
     (he : J.W ((PresheafOfModules.toPresheaf R.obj).map e.val)) : IsIso e :=
   (isIso_iff_of_reflects_iso e (SheafOfModules.toSheaf R)).mp

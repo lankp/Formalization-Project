@@ -123,7 +123,6 @@ theorem affineLocalNorm_eq_norm_of_free {X Y : Scheme.{u}} (f : X ⟶ Y)
   let := (module_finite_and_projective_sections f U).1
   let := (module_finite_and_projective_sections f U).2
   intro _ _ s
-  change Algebra.projectiveNorm Γ(Y, U.1) s = _
   exact Algebra.projectiveNorm_eq_norm_of_free _ s
 
 /-- The norm on affine opens is compatible with an arbitrary base change. -/

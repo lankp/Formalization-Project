@@ -85,7 +85,6 @@ theorem ideal_smul_top {A B N : Type*} [CommRing A] [CommRing B] [Algebra A B]
     obtain ⟨y, hy, rfl⟩ := hw
     refine Submodule.smul_induction_on hy ?_ ?_
     · intro r hr n _
-      change (TensorProduct.mk A B N 1) (r • n) ∈ _
       rw [map_smul, ← algebraMap_smul B r ((TensorProduct.mk A B N 1) n)]
       exact Submodule.smul_mem_smul (Ideal.mem_map_of_mem _ hr) Submodule.mem_top
     · intro x y hx hy

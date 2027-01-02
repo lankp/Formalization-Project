@@ -88,7 +88,6 @@ def ringToGamma :
     { toFun := fun r ↦ r
       map_add' := fun _ _ ↦ rfl
       map_smul' := fun r s ↦ by
-        change r * s = (Y.presheaf.map (homOfLE le_top).op).hom r * s
         exact congrArg (· * s) (globalRes_top r).symm }
 
 variable {Y}

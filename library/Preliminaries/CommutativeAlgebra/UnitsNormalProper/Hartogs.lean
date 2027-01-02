@@ -59,9 +59,9 @@ theorem exists_algebraMap_eq_of_forall_height_eq_one {R : Type u} [CommRing R] [
     exact ⟨a, s, hs, by rw [← hzas, mul_assoc, mul_inv_cancel₀ hs0, mul_one]⟩
   exact Algebra.mem_bot.mp hmem
 
-/-- The local ring of a normal integral locally Noetherian scheme at a point of codimension one
-is a discrete valuation ring. -/
-theorem isDiscreteValuationRing_stalk {X : Scheme.{u}} [IsIntegral X] [IsLocallyNoetherian X]
+/-- The local ring of a normal locally Noetherian scheme at a point of codimension one is a discrete
+valuation ring. -/
+theorem isDiscreteValuationRing_stalk {X : Scheme.{u}} [IsLocallyNoetherian X]
     [AlgebraicGeometry.IsNormal X] {x : X} (hx : coheight x = 1) :
     IsDiscreteValuationRing (X.presheaf.stalk x) := by
   have hdim : ringKrullDim (X.presheaf.stalk x) = 1 := by

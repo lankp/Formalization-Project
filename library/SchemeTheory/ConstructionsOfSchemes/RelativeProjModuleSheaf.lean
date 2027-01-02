@@ -47,13 +47,11 @@ isomorphisms are locally directed glueing data, and `ℳ~` is the glued sheaf.
 open CategoryTheory AlgebraicGeometry TopologicalSpace Opposite HomogeneousIdeal
 open AlgebraicGeometry.ProjectiveSpectrum.Proj
 open DCAG.ProjModuleComparison DCAG.SheafOfModules DCAG.GradedLocalization
-open scoped DCAG.GradedLocalization
 
 universe u
 
 attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local instance] DCAG.RelativeProj.Situation.sectionModuleDecomposition
 
 namespace DCAG.ProjModuleComparison
 

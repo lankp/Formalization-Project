@@ -25,8 +25,6 @@ namespace DCAG.TorAmplitude
 
 universe u v w q₁ q₂
 
-attribute [local instance] HasDerivedCategory.standard
-
 /-! ### Moving a ring map into the common module universe -/
 
 /-- Extension of scalars along a map of rings in two independent universes is additive: it is a

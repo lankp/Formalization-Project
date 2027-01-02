@@ -115,8 +115,6 @@ end DCAG.ProjQuotientChartIdeal
 
 namespace DCAG.Curves.InseparableGenus
 
-attribute [local instance] MvPolynomial.gradedAlgebra
-
 open DCAG.ProjQuotientChartIdeal
 
 /-! ### The homogeneous ideal of the cubic -/

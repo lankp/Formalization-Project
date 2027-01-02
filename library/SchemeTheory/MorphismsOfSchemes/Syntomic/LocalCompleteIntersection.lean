@@ -85,7 +85,6 @@ private lemma bijective_algebraMap_specGlobalSections (k : Type u) [Field k] :
     Function.Bijective
       (CommRingCat.ofHom (RingHom.id k) ≫ (Scheme.ΓSpecIso (.of k)).inv).hom := by
   have hinv := ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso (.of k)).inv
-  change Function.Bijective (((Scheme.ΓSpecIso (.of k)).inv).hom.comp (RingHom.id k))
   exact hinv.comp Function.bijective_id
 
 /-- For an open `U` of a scheme over a field `k`, the ring `Γ(X, U)` is syntomic over the global
@@ -110,8 +109,6 @@ private theorem syntomic_sections_iff_isLocalCompleteIntersection
     apply IsScalarTower.of_algebraMap_eq
     intro a
     rw [hk, hK]
-    change ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U hU).hom a =
-      (f.appLE ⊤ U hU).hom (eK.hom a)
     exact CommRingCat.comp_apply (Scheme.ΓSpecIso (.of k)).inv _ a
   have hbij : Function.Bijective (algebraMap k K) :=
     bijective_algebraMap_specGlobalSections k
@@ -140,7 +137,7 @@ private theorem isScalarTower_sections_stalk (k : Type u) [Field k] (X : Scheme.
 
 /-- The local rings of a local complete intersection over a field are complete intersections. -/
 private theorem stalk_completeIntersection_of_lci (k : Type u) [Field k] (X : Scheme.{u})
-    (f : X ⟶ Spec (.of k)) [LocallyOfFiniteType f] (U : X.affineOpens) (x : X)
+    (f : X ⟶ Spec (.of k)) (U : X.affineOpens) (x : X)
     (hx : x ∈ U.1) :
     letI : Algebra k Γ(X, U.1) :=
       ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 (by simp)).hom.toAlgebra
@@ -177,7 +174,7 @@ private lemma eq_top_of_mem_spec_field (k : Type u) [Field k] {V : (Spec (.of k)
 
 /-- The local rings of a local complete intersection over a field are complete intersections. -/
 private theorem isCompleteIntersection_stalk (k : Type u) [Field k] (X : Scheme.{u})
-    (f : X ⟶ Spec (.of k)) [LocallyOfFiniteType f] (hf : IsLocalCompleteIntersectionOverField f)
+    (f : X ⟶ Spec (.of k)) (hf : IsLocalCompleteIntersectionOverField f)
     (x : X) :
     letI : Algebra k (X.presheaf.stalk x) :=
       ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ X.presheaf.germ ⊤ x (by simp)).hom.toAlgebra

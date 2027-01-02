@@ -51,8 +51,6 @@ universe v u w a
 
 namespace DCAG.TensorSheafWorld
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-
 section Bridge
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
@@ -258,7 +256,6 @@ noncomputable def mulPresheaf (i j : ℤ) :
 
 /-- On local sections, `mulPresheaf A i j` sends `x ⊗ₜ y` to the product
 `(A.mul i j).app U x y`. -/
-@[simp]
 theorem mulPresheaf_tmul (i j : ℤ) (U : Cᵒᵖ) (x : (A.piece i).val.obj U)
     (y : (A.piece j).val.obj U) :
     PresheafOfModules.Hom.app (mulPresheaf A i j) U (x ⊗ₜ y) = (A.mul i j).app U x y :=
@@ -275,7 +272,6 @@ noncomputable def mulSheaf (i j : ℤ) :
 
 /-- On the image of a local section `x ⊗ₜ y` under the sheafification unit, `mulSheaf A i j` is
 the product `(A.mul i j).app U x y`. -/
-@[simp]
 theorem mulSheaf_unit (i j : ℤ) (U : Cᵒᵖ) (x : (A.piece i).val.obj U)
     (y : (A.piece j).val.obj U) :
     (mulSheaf A i j).val.app U

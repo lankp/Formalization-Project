@@ -142,7 +142,6 @@ variable {X : RingedSpace.{u}} {L : SheafOfModules.{u} (structureSheaf X.sheaf)}
 /-- Two restrictions are the restriction to the smaller open set. -/
 theorem res_res {W W' W'' : Opens X} (h : W' ⟶ W) (h' : W'' ⟶ W') (h'' : W'' ⟶ W)
     (u : L.val.obj (op W)) : res h' (res h u) = res h'' u := by
-  change L.val.presheaf.map h'.op (L.val.presheaf.map h.op u) = L.val.presheaf.map h''.op u
   have e : L.val.presheaf.map h.op ≫ L.val.presheaf.map h'.op = L.val.presheaf.map h''.op :=
     (L.val.presheaf.map_comp h.op h'.op).symm
   exact (ConcreteCategory.comp_apply (L.val.presheaf.map h.op)
@@ -447,7 +446,6 @@ theorem surjective_smul_of_cover {ι : Type u} (s : L.sections) (C : ι → Open
       res_res (iCW j) (homOfLE (inf_le_right : C i ⊓ C j ≤ C j)) hiW l]
   obtain ⟨A, hA⟩ := exists_res_eq_ring C W iCW hcover a hcompat
   refine ⟨A, eq_of_res_eq C W iCW hcover _ l fun i ↦ ?_⟩
-  change res (iCW i) (A • s.eval (op W)) = res (iCW i) l
   rw [res_smul_eval, hA i, ha' i]
 
 variable [IsInvertible X.sheaf.obj (structureSheaf X.sheaf).property L]

@@ -230,7 +230,7 @@ variable {C : Type u} [SmallCategory C] (J : GrothendieckTopology C)
   [HasWeakSheafify J AddCommGrpCat.{u}]
 
 /-- The monoidal structure on presheaves of `A₁`-modules. -/
-noncomputable local instance :
+noncomputable local instance instMonoidalCategoryPresheafOfModulesRingPresheaf :
     MonoidalCategory (PresheafOfModules.{u} (ringPresheaf
       A₁)) := inferInstance
 
@@ -313,7 +313,8 @@ lemma forget_map_ringModSheafHom :
       ringModHom θ :=
   (SheafOfModules.fullyFaithfulForget (commRingSheaf J A₁ h₁)).map_preimage _
 
-omit [J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
+omit [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  [HasWeakSheafify J AddCommGrpCat.{u}] in
 /-- If `θ` is injective on sections over every object, then `ringModSheafHom` is a
 monomorphism. -/
 lemma mono_ringModSheafHom (hθ : ∀ V : Cᵒᵖ, Function.Injective (θ.app V).hom) :

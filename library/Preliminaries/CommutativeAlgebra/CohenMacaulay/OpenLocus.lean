@@ -718,5 +718,4 @@ theorem Algebra.isOpen_setOf_isMaximalCohenMacaulay_fiber_and_dense_fiber
       rw [← Topology.IsInducing.subtypeVal.specializes_iff]
       exact (PrimeSpectrum.le_iff_specializes _ _).mp hmx
     refine closure_mono (Set.singleton_subset_iff.mpr ?_) (specializes_iff_mem_closure.mp hsp)
-    change Module.IsMaximalCohenMacaulay _ _
     exact isMaximalCohenMacaulay_fiberRing_of_mem_minimalPrimes R m (by rwa [hmp])

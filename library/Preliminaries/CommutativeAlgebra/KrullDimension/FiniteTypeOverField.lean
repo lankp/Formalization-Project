@@ -191,12 +191,11 @@ private lemma ringKrullDim_eq_height_of_isMaximal (k : Type u) [Field k] (T : Ty
   rw [h₁, ← h₂ 𝔪 (Localization.AtPrime 𝔪),
     IsLocalization.AtPrime.ringKrullDim_eq_height 𝔪 (Localization.AtPrime 𝔪)]
 
-/-- Let `S` be a quotient of a regular ring `R` of finite Krull dimension, along `f`, and let `t` be
-a chain of primes of `S` all of whose steps are covering pairs, running from the zero ideal to a
-prime whose preimage in `R` has the largest possible height, `dim R`. Then the length of `t` is
-`dim S`. -/
+/-- Let `S` be a quotient of a regular ring `R`, along `f`, and let `t` be a chain of primes of `S`
+all of whose steps are covering pairs, running from the zero ideal to a prime whose preimage in `R`
+has the largest possible height, `dim R`. Then the length of `t` is `dim S`. -/
 private lemma length_eq_ringKrullDim_of_covBy {R : Type*} {S : Type*} [CommRing R] [CommRing S]
-    [IsRegularRing R] [FiniteRingKrullDim R] (f : R →+* S) (hf : Function.Surjective f)
+    [IsRegularRing R] (f : R →+* S) (hf : Function.Surjective f)
     (t : RelSeries {(p, q) : PrimeSpectrum S × PrimeSpectrum S | p ⋖ q})
     (hhead : t.head.asIdeal = ⊥)
     (hlast : ((PrimeSpectrum.comap f t.last).asIdeal.height : WithBot ℕ∞) = ringKrullDim R) :

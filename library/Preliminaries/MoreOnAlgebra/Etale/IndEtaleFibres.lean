@@ -155,9 +155,6 @@ theorem Ring.DirectLimit.exists_ringHom_baseChange_right {B : Type*} [CommRing B
     G i →ₐ[A] K ⊗[A] G i) : G i →+* K ⊗[A] G i)) fun i j h ↦ ?_).comp e.toRingHom,
     fun i w ↦ ?_⟩
   · ext w
-    change (Algebra.TensorProduct.includeRight : G j →ₐ[A] K ⊗[A] G j) (f i j h w)
-        = Algebra.TensorProduct.map (AlgHom.id K K) (f i j h)
-            ((Algebra.TensorProduct.includeRight : G i →ₐ[A] K ⊗[A] G i) w)
     simp [Algebra.TensorProduct.includeRight_apply, Algebra.TensorProduct.includeRight_apply,
       Algebra.TensorProduct.map_tmul]
   · simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, he,
@@ -432,7 +429,6 @@ private theorem Ideal.algebraMap_residueField_mem_range {A : Type u} {B : Type v
   let Φ_A : p.ResidueField ⊗[A] B →ₐ[A] (q:Ideal B).ResidueField := Algebra.TensorProduct.lift φ1 φ2
     (fun _ _ ↦ mul_comm _ _)
   refine ⟨Algebra.TensorProduct.includeRight b, ?_⟩
-  change Φ_A ((1 : p.ResidueField) ⊗ₜ[A] b) = _
   exact (Algebra.TensorProduct.lift_tmul ..).trans
     ((congrArg (· * φ2 b) (map_one φ1)).trans (one_mul _))
 
@@ -452,7 +448,6 @@ private theorem Ideal.fiber_residue_algebraMap_comp {A : Type u} {B : Type v} [C
     (fun _ _ ↦ mul_comm _ _)
   intro r
   rw [Algebra.TensorProduct.algebraMap_apply]
-  change Φ_A (r ⊗ₜ[A] 1) = _
   exact (Algebra.TensorProduct.lift_tmul ..).trans
     ((congrArg (φ1 r * ·) (map_one φ2)).trans (mul_one _))
 
@@ -502,7 +497,6 @@ theorem Ideal.isNoetherianRing_fiber {A : Type u} [CommRing A] (p : Ideal A) [p.
     IsLocalization.isNoetherianRing (Algebra.algebraMapSubmonoid B p.primeCompl) _ inferInstance
   have hsurj : Function.Surjective
       ⇑(IsScalarTower.toAlgHom A (Localization.AtPrime p) p.ResidueField) := by
-    change Function.Surjective (IsLocalRing.residue (Localization.AtPrime p))
     exact IsLocalRing.residue_surjective
   have hmap : Function.Surjective
       ⇑(Algebra.TensorProduct.map (S := A)

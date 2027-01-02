@@ -63,9 +63,6 @@ theorem geometricEval_comp_of_relativelyRepresentable
     refine Eq.trans ?_ (colimit.ι_desc
       (geometricEvalCocone B S hS Y.1 (geometricPointMap f.hom x)) N).symm
     refine CommRingCat.hom_ext (RingHom.ext fun z ↦ ULift.ext ?_)
-    change geometricEval B S hS X.1 x
-        (φ (etaleLocalRingGerm B S hS Y.1 (geometricPointMap f.hom x) (op N.unop) z.down)) =
-      geometricEvalApp B S hS Y.1 N.unop z.down
     exact (key N.unop z.down).trans
       (geometricEval_etaleLocalRingGerm B S hS Y.1 (geometricPointMap f.hom x) N.unop z.down)
   refine RingHom.ext fun t ↦ ?_

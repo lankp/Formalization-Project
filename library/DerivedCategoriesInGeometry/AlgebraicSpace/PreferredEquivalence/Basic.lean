@@ -88,12 +88,6 @@ namespace DCAG.PreferredEquivalence
 
 universe u
 
-attribute [local instance] HasDerivedCategory.standard
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
-attribute [local instance] pointTopology
-
 open DCAG.AlgebraicSpace
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -323,9 +317,6 @@ theorem pec_iff_exists_tStructure
 
 section LemmaA8
 
-attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
-  preservesFiniteColimits_etaleModulePullback
-
 variable {X : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
   {Uo : Subfunctor X.1} {fV : V ⟶ X.1}
 
@@ -433,7 +424,6 @@ theorem exists_compact_generator_le_zero_and_pullZ
   exact ⟨P, (CategoricalPreliminaries.isCompactObject_iff_isCompactAb _).1 hPc, hPg, hP0,
     (CategoricalPreliminaries.isCompactObject_iff_isCompactAb _).1 hc, hg⟩
 
-attribute [local instance] locallySmall_dqcZ in
 /-- The gluing step in the proof of GL26 **Lemma A.8** (`lem:etale_nbhd_preferred_class`).  Let
 `j : U ⟶ X` be a quasi-compact open immersion of quasi-compact quasi-separated algebraic spaces and
 `W ⊆ |X|` closed with quasi-compact complement.  If `U` satisfies P.E.C. and the standard

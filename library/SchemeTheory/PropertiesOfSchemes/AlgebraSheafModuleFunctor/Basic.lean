@@ -122,13 +122,10 @@ def underlyingModuleFunctor (X : Scheme.{u}) : AlgebraSheaf X ⥤ X.Modules wher
   map_id A := by
     apply SheafOfModules.hom_ext
     refine PresheafOfModules.hom_ext fun U ↦ ModuleCat.hom_ext (LinearMap.ext fun x ↦ ?_)
-    change (ringSheafMap (𝟙 A)).hom.app U x = x
     exact congrArg (fun φ ↦ φ.hom.app U x) (ringSheafMap_id A)
   map_comp {A B C} f g := by
     apply SheafOfModules.hom_ext
     refine PresheafOfModules.hom_ext fun U ↦ ModuleCat.hom_ext (LinearMap.ext fun x ↦ ?_)
-    change (ringSheafMap (f ≫ g)).hom.app U x =
-      (ringSheafMap g).hom.app U ((ringSheafMap f).hom.app U x)
     exact congrArg (fun φ ↦ φ.hom.app U x) (ringSheafMap_comp f g)
 
 /-- Quasi-coherence of a sheaf of algebras is invariant under isomorphisms. -/

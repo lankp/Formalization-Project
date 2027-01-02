@@ -84,10 +84,8 @@ variable (X : RingedSite.{u, u, u})
       (ComplexShape.up ℤ)]
 
 attribute [local instance] _root_.SheafOfModules.monoidalCategorySheafTensor
-  _root_.SheafOfModules.symmetricCategorySheafTensor
   _root_.SheafOfModules.monoidalPreadditiveSheafTensor
   _root_.SheafOfModules.monoidalClosedSheafTensor
-  _root_.SheafOfModules.preservesColimit_tensorRight_sheafTensor
 
 /-- Tensoring a morphism of complexes with the identity of the structure sheaf in degree zero,
 with its type **ascribed** at the total-tensor-complex spelling

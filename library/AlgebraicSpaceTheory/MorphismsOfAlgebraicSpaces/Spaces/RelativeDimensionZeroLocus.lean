@@ -43,8 +43,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] pointTopology
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {E F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 

@@ -64,12 +64,10 @@ def schemeSpaceFunctor : BigFppfOver B S hS ⥤ AlgebraicSpaces B S hS where
   map_comp _ _ := ObjectProperty.hom_ext _ (yoneda.map_comp _ _)
 
 /-- On objects, `schemeSpaceFunctor` is the Yoneda embedding. -/
-@[simp]
 theorem schemeSpaceFunctor_obj_val (U : BigFppfOver B S hS) :
     ((schemeSpaceFunctor B S hS).obj U).1 = yoneda.obj U := rfl
 
 /-- On morphisms, `schemeSpaceFunctor` is the Yoneda embedding. -/
-@[simp]
 theorem schemeSpaceFunctor_map_hom {U V : BigFppfOver B S hS} (g : U ⟶ V) :
     ((schemeSpaceFunctor B S hS).map g).hom = yoneda.map g := rfl
 

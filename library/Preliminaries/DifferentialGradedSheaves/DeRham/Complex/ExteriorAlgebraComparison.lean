@@ -41,7 +41,6 @@ leaves it square-zero. -/
 theorem SquareZero.comp {κ : N ⟶ B.piece 1} (hκ : SquareZero κ) (c : M ⟶ N) :
     SquareZero (c ≫ κ) := by
   intro U s
-  change (B.mul 1 1).app U (κ.val.app U (c.val.app U s)) (κ.val.app U (c.val.app U s)) = 0
   exact hκ U (c.val.app U s)
 
 /-- The exterior algebras of two isomorphic sheaves of modules are isomorphic in every degree,

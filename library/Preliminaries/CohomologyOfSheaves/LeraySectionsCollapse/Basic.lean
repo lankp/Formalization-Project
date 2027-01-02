@@ -57,9 +57,8 @@ theorem rightAcyclic_secF_of_rightAcyclic_evaluation {Z : Type u} [TopologicalSp
 section Pushforward
 
 -- Instance search finds these too slowly for the statements below.
-attribute [local instance] _root_.DCAG.Cohomology.PushforwardAcyclic.sheafOfModules_abelian
-  _root_.DCAG.SchemeCohomology.sheafOfModules_abelian
-  _root_.DCAG.Cohomology.enoughInjectives_sheafOfModules_ringCatSheaf
+attribute [local instance] _root_.DCAG.Cohomology.PushforwardAcyclic.instAbelianSheafOfModules
+  _root_.DCAG.SchemeCohomology.instAbelianSheafOfModules
 
 /-- For a morphism $f : X \to Y$ of ringed spaces and an injective $\mathcal{O}_X$-module $I$, the
 direct image $f_*I$ is right acyclic for $\Gamma(V, -)$ with values in abelian groups, for every

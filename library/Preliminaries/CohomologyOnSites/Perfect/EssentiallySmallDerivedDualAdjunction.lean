@@ -143,9 +143,8 @@ variable (X : RingedSite.{c, u, u}) [EssentiallySmall.{u} X.C]
 
 attribute [local instance] continuous_equivSmallModel_symm_functor
   cocontinuous_equivSmallModel_symm_functor continuous_equivSmallModel_symm_inverse
-  smallModelSheafTensorAdditive smallModelSheafTensorObjAdditive smallModelHasMapBifunctor
+  smallModelSheafTensorAdditive smallModelSheafTensorObjAdditive
   smallModelRingedSiteSheafTensorAdditive smallModelRingedSiteSheafTensorObjAdditive
-  smallModelRingedSiteHasMapBifunctor
 
 /-- Restriction to the small model is compatible with the total tensor complex of a K-flat complex
 and `L`. -/

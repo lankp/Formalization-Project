@@ -50,8 +50,6 @@ universe u w
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] pointTopology
-
 /-- If $A$ is the equalizer of two maps from $D$ to $E$, and $A$ and $E$ have at most one element,
 so has $D$. -/
 private theorem subsingleton_of_isLimit_fork {A D E : Type w} (left : A ⟶ D)

@@ -74,7 +74,6 @@ theorem isPullbackDefined_of_isFlat {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
       (presheafSurjective_iff_isSurjective_yoneda B S hS X.1 X.2 U p).1 hpSurj,
       I, R, j, e, hI, hmap, ?_⟩
   rw [← hran]
-  change (D.1.preimage f.hom).preimage p = _
   rw [← Subfunctor.preimage_comp, hcomm]
 
 end AlgebraicGeometry.Space

@@ -93,9 +93,6 @@ theorem rank_add_of_shortExact (S : ShortComplex X.Modules) (hS : S.ShortExact)
   have hT : T.ShortExact := ShortComplex.ShortExact.mk
     ((ShortComplex.ShortExact.moduleCat_exact_iff_function_exact T).2 hfg)
   have he := ModuleCat.free_shortExact_rank_add hT
-  change Module.rank R (abStalk (X := X.toRingedSpace) S.X₂ x) =
-    Module.rank R (abStalk (X := X.toRingedSpace) S.X₁ x) +
-      Module.rank R (abStalk (X := X.toRingedSpace) S.X₃ x) at he
   rw [rank_stalk_of_isFiniteLocallyFreeOfRank S.X₁ r₁ x,
     rank_stalk_of_isFiniteLocallyFreeOfRank S.X₂ r₂ x,
     rank_stalk_of_isFiniteLocallyFreeOfRank S.X₃ r₃ x] at he

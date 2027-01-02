@@ -52,8 +52,6 @@ universe u u₁ u₂ u₃
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] pointTopology
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
 
@@ -177,9 +175,7 @@ private theorem relocalize_sigmaDesc_isLocallySurjective (J : GrothendieckTopolo
   constructor
   intro A p
   change {p : Σ ψ : A.left ⟶ V, G.obj (Opposite.op (Over.mk ψ)) // p.1 ≫ f = A.hom} at p
-  change Sieve.overEquiv A _ ∈ J A.left
   have h := hα.imageSieve_mem p.val.2
-  change Sieve.overEquiv (Over.mk p.val.1) _ ∈ J A.left at h
   refine J.superset_covering ?_ h
   intro T g hg
   rw [Sieve.overEquiv_iff] at hg ⊢

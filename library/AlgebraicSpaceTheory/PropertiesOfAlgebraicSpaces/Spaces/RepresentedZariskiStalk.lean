@@ -35,8 +35,6 @@ geometric point `x̄` of `X` lying over the point `x` of `X_0`, the stalk of `ε
 
 @[expose] public noncomputable section
 
-attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
-
 open CategoryTheory CategoryTheory.Limits Opposite
 
 namespace AlgebraicGeometry

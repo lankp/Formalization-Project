@@ -80,7 +80,7 @@ variable (A : Type u) [Category.{v} A] [Abelian A] [MonoidalCategory A]
   [∀ X₁ X₂ X₃ : GradedObject ℤ A, GradedObject.HasGoodTensor₁₂Tensor X₁ X₂ X₃]
   [∀ X₁ X₂ X₃ : GradedObject ℤ A, GradedObject.HasGoodTensorTensor₂₃ X₁ X₂ X₃]
 
-attribute [local instance] homotopyMonoidal homotopyBraided
+attribute [local instance] homotopyMonoidal
 
 /-- For a complex `P`, the isomorphism `[P] ⊗ [L] ≅ [P ⊗ L]` in `K(A)`, natural in the complex
 `L`, with components `homotopyMu`. -/
@@ -259,9 +259,7 @@ namespace DCAG.SheafOfModules.DerivedMonoidal
 
 attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
   SheafOfModules.symmetricCategorySheafTensor SheafOfModules.monoidalPreadditiveSheafTensor
-  SheafOfModules.monoidalClosedSheafTensor
-  SheafOfModules.preservesColimit_tensorRight_sheafTensor
-  CochainComplex.symmetricCategory
+  SheafOfModules.monoidalClosedSheafTensor CochainComplex.symmetricCategory
 
 universe d
 

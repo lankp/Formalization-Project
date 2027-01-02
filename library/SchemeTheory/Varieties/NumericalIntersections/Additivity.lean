@@ -188,8 +188,6 @@ theorem isInvertible_update (N : Fin d → X.Modules)
 
 end Twists
 
-attribute [local instance] isInvertible_update
-
 /-! ### Pullback and the tensor product -/
 
 /-- The pullback of a tensor product of `𝒪_X`-modules along a morphism of schemes is the tensor

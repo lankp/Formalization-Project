@@ -48,10 +48,9 @@ namespace DCAG.RelativeVeryAmple
 
 
 
-/-- The invertible module `L` on `X` is the pullback of an invertible module ample relative to `P ⟶
-S` under an immersion `X ⟶ P` over `S`, for some scheme `P` over `S`. -/
-def HasRelativeTwistImmersion {X S : Scheme.{u}} (f : X ⟶ S) (L : X.Modules)
-    [IsInvertibleModule X L] : Prop :=
+/-- The module `L` on `X` is the pullback of an invertible module ample relative to `P ⟶ S` under an
+immersion `X ⟶ P` over `S`, for some scheme `P` over `S`. -/
+def HasRelativeTwistImmersion {X S : Scheme.{u}} (f : X ⟶ S) (L : X.Modules) : Prop :=
   ∃ (P : Scheme.{u}) (p : P ⟶ S) (M : P.Modules) (hM : IsInvertibleModule P M) (i : X ⟶ P),
     letI : IsInvertibleModule P M := hM
     IsImmersion i ∧ i ≫ p = f ∧ DCAG.RelativeAmple.IsRelativelyAmple p M ∧

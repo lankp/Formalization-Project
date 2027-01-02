@@ -78,8 +78,6 @@ private lemma smulEndomorphism_naturality {Y : Scheme.{u}} {G H : Y.Modules} (φ
   apply Scheme.Modules.hom_ext
   intro U
   ext s
-  change φ.app U (Y.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op a • s) =
-    Y.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op a • φ.app U s
   exact Scheme.Modules.Hom.app_smul φ _ _
 
 /-! ### The common kernel of finitely many multiplications -/
@@ -264,8 +262,6 @@ private lemma locally_annihilated_of_restrict [I.IsQuasicoherent] (U : X.affineO
   have hz := smul_eq_zero_of_restrict_basicOpen I F i U f (F.presheaf.map (b ≫ w).op s) hsB
     (I.presheaf.map b.op r)
   refine ⟨X.basicOpen f, hfW, hxf, ?_⟩
-  change F.presheaf.map b.op ((show Γ(X, W) from i.app W r) • F.presheaf.map w.op s) =
-    F.presheaf.map b.op 0
   rw [F.map_smul, map_zero, ← F.presheaf.map_comp_apply]
   rwa [← app_map_eq I i b r]
 
@@ -303,11 +299,8 @@ private lemma restrictedSmulEndomorphism_app (U : X.Opens) (a : Γ(X, U))
     U.toScheme.presheaf.map (homOfLE (le_top : V ≤ ⊤)).op
       (X.presheaf.map (eqToHom U.ι_image_top).op a)
   have h := Scheme.Modules.smul_restrictAppIso_hom_apply U.ι F V r s
-  change r • s = (U.ι.appIso V).inv r • (show Γ(F, U.ι ''ᵁ V) from s) at h
   refine h.trans ?_
   rw [Scheme.Opens.ι_appIso]
-  change X.presheaf.map (U.ι.opensFunctor.map (homOfLE (le_top : V ≤ ⊤))).op
-    (X.presheaf.map (eqToHom U.ι_image_top).op a) • (show Γ(F, U.ι ''ᵁ V) from s) = _
   exact congrArg (· • (show Γ(F, U.ι ''ᵁ V) from s)) (X.presheaf.map_comp_apply _ _ a).symm
 
 /-- Over `U`, the sections of `I` over `U` annihilate the annihilator of `I`. -/
@@ -317,7 +310,6 @@ private lemma restrict_annihilatorSubsheaf_comp_smul [Mono i] (U : X.Opens) (a :
   apply Scheme.Modules.hom_ext
   intro V
   ext s
-  change (restrictedSmulEndomorphism F U (i.app U a)).app V s.val = 0
   refine (restrictedSmulEndomorphism_app F U (i.app U a) V s.val).trans ?_
   have hz := (mem_annihilatorSubsheaf_iff I F i (U.ι ''ᵁ V) s.val).mp s.property
     (U.ι ''ᵁ V) (𝟙 _) (I.presheaf.map (homOfLE (U.ι_image_le V)).op a)
@@ -489,7 +481,6 @@ theorem mem_range_stalk_annihilatorSubsheaf_iff [Mono i] [I.IsQuasicoherent]
   refine ⟨germ_smul_eq_zero_of_mem_range_stalk I F i x s, fun h ↦ ?_⟩
   obtain ⟨U, hx, hU, t, ht⟩ := TopCat.Presheaf.exists_mem_germ_eq_of_isBasis
     X.isBasis_affineOpens F.presheaf x s
-  change X.Opens at U
   have : Module.Finite Γ(X, U) Γ(I, U) :=
     DCAG.AlgebraicGeometry.CoherentFinite.finite_sections I hU
   obtain ⟨n, q, hq⟩ := Module.Finite.exists_fin' Γ(X, U) Γ(I, U)
@@ -505,7 +496,6 @@ theorem mem_range_stalk_annihilatorSubsheaf_iff [Mono i] [I.IsQuasicoherent]
     (X.basicOpen f) x hxf ⟨t', ht'⟩, ?_⟩
   refine (TopCat.Presheaf.stalkFunctor_map_germ_apply (X.basicOpen f) x hxf
     (Scheme.Modules.Hom.mapPresheaf (annihilatorSubsheaf I F i).ι) ⟨t', ht'⟩).trans ?_
-  change F.presheaf.germ (X.basicOpen f) x hxf t' = s
   exact (TopCat.Presheaf.germ_res_apply F.presheaf v x hxf t).trans ht
 
 end AlgebraicGeometry

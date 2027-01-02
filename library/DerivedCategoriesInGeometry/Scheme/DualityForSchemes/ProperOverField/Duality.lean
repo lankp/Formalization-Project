@@ -185,9 +185,6 @@ theorem bijective_homologyFunctor_map_comp_traceOverField (L : quasiCoherentDeri
     ((H⁰).map ((derivedGlobalSectionsOverLerayIso f).hom.app L.obj))
   convert h₅.comp (h₄.comp (h₃.comp (h₂.comp h₁))) using 1
   funext g
-  change (H⁰).map ((derivedGlobalSectionsOver f).map g) ≫ traceOverField f =
-    (H⁰).map ((derivedGlobalSectionsOverLerayIso f).hom.app L.obj) ≫
-      ((H⁰).map (G.map ((derivedPushforward f).map g ≫ ε.hom) ≫ sI.hom) ≫ c)
   rw [traceOverField]
   exact comp_map_comp_eq G (H⁰) ((derivedGlobalSectionsOver f).map g)
     ((derivedGlobalSectionsOverLerayIso f).hom.app L.obj)

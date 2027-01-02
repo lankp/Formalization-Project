@@ -42,7 +42,7 @@ universe u v w
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [local instance] toRangeFamily_isIso complexOfSubmodulesι_mono
+attribute [local instance] complexOfSubmodulesι_mono
 
 /-- The image of a morphism has at most the size of its source. -/
 private lemma mk_rangeFamily_le

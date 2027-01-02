@@ -115,8 +115,7 @@ lemma exists_mono_baseChange_of_mono_limitBaseChange
     (X₀ Y₀ : Over (S.obj i₀)) (f₀ : X₀ ⟶ Y₀)
     [CompactSpace (S.obj i₀)] [QuasiSeparatedSpace (S.obj i₀)]
     [CompactSpace X₀.left] [QuasiSeparatedSpace X₀.left]
-    [CompactSpace Y₀.left] [QuasiSeparatedSpace Y₀.left]
-    [LocallyOfFiniteType f₀.left]
+    [QuasiSeparatedSpace Y₀.left] [LocallyOfFiniteType f₀.left]
     [Mono ((Over.pullback (c.π.app i₀)).map f₀).left] :
     ∃ (i : I) (g : i ⟶ i₀), Mono ((Over.pullback (S.map g)).map f₀).left := by
   have : QuasiSeparated f₀.left := QuasiSeparated.of_comp f₀.left Y₀.hom

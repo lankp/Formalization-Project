@@ -54,8 +54,6 @@ namespace PseudoCoherence
 
 universe u
 
-attribute [local instance] HasDerivedCategory.standard
-
 /-- Let `P` be a K-flat complex. The cohomology of `P ⊗ P(M)`, for the chosen projective resolution
 `P(M)` of `M`, is that of the complex `P ⊗ M`. -/
 def derivedTensorHomologyIsoTermwise {R : Type u} [CommRing R]

@@ -94,7 +94,7 @@ private lemma isIso_of_isIso_comp_of_isIso_comp {D : Type*} [Category D]
 
 /-- If `f ∈ satClosure W`, then `W.Q.map f` is an isomorphism. -/
 private lemma isIso_Q_map_of_satClosure
-    (W : MorphismProperty C) [W.IsMultiplicative]
+    (W : MorphismProperty C)
     {X Y : C} (f : X ⟶ Y) (hf : W.satClosure f) :
     IsIso (W.Q.map f) := by
   obtain ⟨⟨_, g, hg⟩, ⟨_, h, hh⟩⟩ := hf

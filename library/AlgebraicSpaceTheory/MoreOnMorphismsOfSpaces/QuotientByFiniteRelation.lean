@@ -94,7 +94,6 @@ theorem exists_iso_quotientSheaf_of_descent [HasSheafify J (Type u)] (F : C ⥤ 
     toQuotientSheaf_quotientSheafDesc J F j ⟨G, hG⟩ _ hk
   have hpq : (⟨p ≫ q⟩ : quotientSheaf J F j ⟶ quotientSheaf J F j) = 𝟙 (quotientSheaf J F j) :=
     (quotientSheafDesc_unique J F j _ _ (sourceMap_toQuotientSheaf J F j) ⟨p ≫ q⟩ (by
-      change toQuotientSheaf J F j ≫ p ≫ q = _
       rw [← Category.assoc, hp, Category.assoc, hq, hchart, IsIso.inv_hom_id_assoc])).trans
     (quotientSheafDesc_unique J F j _ _ (sourceMap_toQuotientSheaf J F j) (𝟙 _)
       (Category.comp_id _)).symm

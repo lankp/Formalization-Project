@@ -31,11 +31,6 @@ large `i`.
 * [Stacks Project, Tag 0GFH](https://stacks.math.columbia.edu/tag/0GFH)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for `R`-modules.
-attribute [local instance] ModuleCat.hasDerivedCategory
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Pretriangulated

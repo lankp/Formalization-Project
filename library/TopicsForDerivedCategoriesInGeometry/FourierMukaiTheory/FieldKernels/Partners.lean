@@ -39,8 +39,6 @@ universe u
 
 namespace DCAG.FieldKernels
 
-attribute [local instance 100000] HasDerivedCategory.standard
-
 variable {k : Type u} [Field k] {Y₁ Y₂ : Scheme.{u}} {f₁ : Y₁ ⟶ Spec (.of k)}
   {f₂ : Y₂ ⟶ Spec (.of k)} [IsProper f₁] [IsProper f₂]
 

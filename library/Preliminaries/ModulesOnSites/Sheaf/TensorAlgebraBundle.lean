@@ -353,7 +353,6 @@ noncomputable def symPowMulSections (i j : ℕ) (X : Cᵒᵖ) :
   map_add' x x' := AddMonoidHom.ext fun y => Subtype.ext (by simp [add_mul])
 
 /-- `PresheafOfModules.symPowMulSections` is the product in the symmetric algebra. -/
-@[simp]
 theorem symPowMulSections_coe (i j : ℕ) (X : Cᵒᵖ)
     (x : SymPow.symmetricPower i ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X))
     (y : SymPow.symmetricPower j ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X)) :
@@ -374,7 +373,6 @@ theorem symPow_ext {n : ℕ} {X : Cᵒᵖ} {x y : (symPow n F).obj X}
     x = y := Subtype.ext h
 
 /-- `PresheafOfModules.symPowMulApp` is the product in the symmetric algebra. -/
-@[simp]
 theorem symPowMulApp_coe (i j : ℕ) (X : Cᵒᵖ) (x : (symPow i F).obj X)
     (y : (symPow j F).obj X) :
     (symPowSections (i + j) F X (symPowMulApp F i j X x y) :
@@ -443,7 +441,6 @@ noncomputable def symPowGen : F ⟶ symPow 1 F where
     (SymmetricAlgebra.mapₛₗ_ι ((O ⋙ forget₂ _ RingCat).map f).hom (F.restrictₛₗ f) m).symm)
 
 /-- `PresheafOfModules.symPowGen` sends a section `m` to `SymmetricAlgebra.ι _ _ m`. -/
-@[simp]
 theorem symPowGen_coe (X : Cᵒᵖ) (m : F.obj X) :
     (symPowSections 1 F X (PresheafOfModules.Hom.app (symPowGen F) X m) :
       SymmetricAlgebra ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X)) =

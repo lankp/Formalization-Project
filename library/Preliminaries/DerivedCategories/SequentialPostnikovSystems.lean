@@ -189,7 +189,7 @@ variable {D : Type u'} [Category.{v'} D] [HasZeroObject D] [Preadditive D] [HasS
 
 /-- The image of a sequential Postnikov system under an exact functor. -/
 def SequentialPostnikovSystem.map {X : ℕ → C} {d : ∀ n, X (n + 1) ⟶ X n}
-    (P : SequentialPostnikovSystem X d) (F : C ⥤ D) [F.Additive] [F.CommShift ℤ]
+    (P : SequentialPostnikovSystem X d) (F : C ⥤ D) [F.CommShift ℤ]
     [F.IsTriangulated] :
     SequentialPostnikovSystem (fun n ↦ F.obj (X n)) (fun n ↦ F.map (d n)) where
   obj n := F.obj (P.obj n)
@@ -202,7 +202,7 @@ def SequentialPostnikovSystem.map {X : ℕ → C} {d : ∀ n, X (n + 1) ⟶ X n}
 
 /-- An exact functor is compatible with the morphisms `Yₙ⟦n⟧ ⟶ Yₙ₊₁⟦n + 1⟧`. -/
 private theorem map_sequenceStep {X : ℕ → C} {d : ∀ n, X (n + 1) ⟶ X n}
-    (P : SequentialPostnikovSystem X d) (F : C ⥤ D) [F.Additive] [F.CommShift ℤ]
+    (P : SequentialPostnikovSystem X d) (F : C ⥤ D) [F.CommShift ℤ]
     [F.IsTriangulated] (n : ℕ) :
     F.map (P.sequenceStep n) ≫ (F.commShiftIso ((n + 1 : ℕ) : ℤ)).hom.app (P.obj (n + 1)) =
       (F.commShiftIso (n : ℤ)).hom.app (P.obj n) ≫ (P.map F).sequenceStep n := by
@@ -218,7 +218,7 @@ private theorem map_sequenceStep {X : ℕ → C} {d : ∀ n, X (n + 1) ⟶ X n}
 /-- The image under an exact functor of the sequence `n ↦ Yₙ⟦n⟧` is the sequence of the image. -/
 noncomputable def SequentialPostnikovSystem.sequenceMapIso {X : ℕ → C}
     {d : ∀ n, X (n + 1) ⟶ X n}
-    (P : SequentialPostnikovSystem X d) (F : C ⥤ D) [F.Additive] [F.CommShift ℤ]
+    (P : SequentialPostnikovSystem X d) (F : C ⥤ D) [F.CommShift ℤ]
     [F.IsTriangulated] :
     P.sequence ⋙ F ≅ (P.map F).sequence :=
   NatIso.ofComponents (fun n ↦ (F.commShiftIso (n : ℤ)).app (P.obj n))
@@ -233,7 +233,7 @@ noncomputable def SequentialPostnikovSystem.sequenceMapIso {X : ℕ → C}
 /-- The components of `SequentialPostnikovSystem.sequenceMapIso` are the isomorphisms of the functor
 with the shift. -/
 @[simp] theorem SequentialPostnikovSystem.sequenceMapIso_hom_app {X : ℕ → C}
-    {d : ∀ n, X (n + 1) ⟶ X n} (P : SequentialPostnikovSystem X d) (F : C ⥤ D) [F.Additive]
+    {d : ∀ n, X (n + 1) ⟶ X n} (P : SequentialPostnikovSystem X d) (F : C ⥤ D)
     [F.CommShift ℤ] [F.IsTriangulated] (n : ℕ) :
     (P.sequenceMapIso F).hom.app n = (F.commShiftIso (n : ℤ)).hom.app (P.obj n) :=
   rfl

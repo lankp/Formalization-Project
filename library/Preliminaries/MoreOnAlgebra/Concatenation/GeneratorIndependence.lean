@@ -184,7 +184,6 @@ private theorem homogeneousSource_injective_of_eq_span (f g : Fin c → R)
     exact (canonicalMapOverIdeal_range I f rfl n).trans
       (canonicalMapOverIdeal_range I g h.symm n).symm
   have : Module.Finite R S := Module.Finite.of_fg (homogeneousSource_fg f n)
-  change Function.Injective a
   exact injective_of_range_eq_of_injective (R := R) (A := S) (B := targetOverIdeal I) a b hr hb
 
 private theorem canonicalMap_injective_of_eq_span (f g : Fin c → R)
@@ -398,7 +397,6 @@ private theorem homology_isZero_of_change_matrix
     rw [← Matrix.toLin'_mul, Matrix.adjugate_mul, map_smul, Matrix.toLin'_one]
   have hB : (Koszul.seqDual f).comp b = s • Koszul.seqDual g := by
     rw [← hA, LinearMap.comp_assoc]
-    change (Koszul.seqDual g).comp (a.comp b) = _
     rw [hab, LinearMap.comp_smul, LinearMap.comp_id]
   apply (isZero_homology_iff f n).2
   intro z hz

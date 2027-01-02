@@ -43,9 +43,6 @@ namespace DividedPowers.TateResolution
 universe u v z
 
 attribute [local instance] GradedDPAlgebra.ring GradedDPAlgebra.algebra
-  GradedDPAlgebra.graded GradedDPAlgebra.strict
-
-attribute [local instance] gradedLimitGradedAlgebra gradedLimitStrictlyGradedComm
 
 variable {R : Type u} [CommRing R]
 

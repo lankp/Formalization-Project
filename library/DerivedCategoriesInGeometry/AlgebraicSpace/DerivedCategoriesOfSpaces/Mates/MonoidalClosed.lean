@@ -72,8 +72,6 @@ open DCAG.AlgebraicSpace
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- In the monoidal category `monoidalDqc`, the functor `- ⊗ E` is `tensorQcRight E`, the functor `-

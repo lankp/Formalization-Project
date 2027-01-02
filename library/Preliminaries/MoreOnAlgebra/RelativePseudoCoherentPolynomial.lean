@@ -41,8 +41,6 @@ universe u
 
 namespace PseudoCoherence
 
-attribute [local instance] HasDerivedCategory.standard
-
 /-- Adjoining finitely many variables preserves relative pseudo-coherence. If `A` is a
 finite-type `R`-algebra that is pseudo-coherent relative to `R`, then so is `A[y₁, …, yₙ]`. -/
 theorem isModuleRelativelyPseudoCoherent_mvPolynomial_of_relative

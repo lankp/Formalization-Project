@@ -96,9 +96,7 @@ theorem exists_isAffine_isQuasiSplitAt_of_quasiSplittingSituation
     (hP : C.Contains (pullback D.groupoid.source D.groupoid.target).left)
     (hK : C.Contains (Spec (D.groupoid.objects.left.residueField D.u)))
     [IsAffine D.groupoid.objects.left]
-    [Flat D.groupoid.source.left] [LocallyOfFinitePresentation D.groupoid.source.left]
-    [Flat D.groupoid.target.left] [LocallyOfFinitePresentation D.groupoid.target.left]
-    :
+    [Flat D.groupoid.source.left] [LocallyOfFinitePresentation D.groupoid.source.left] :
     ∃ (U' : Over D.S) (gp : U' ⟶ D.groupoid.objects)
       (R' : AlgebraicGeometry.GroupoidScheme.Restriction D.groupoid gp)
       (U'' : Over D.S) (j : U'' ⟶ R'.groupoid.objects) (u'' : U''.left),

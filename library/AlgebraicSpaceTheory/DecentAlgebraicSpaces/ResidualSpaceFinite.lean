@@ -80,9 +80,6 @@ namespace DCAG.AlgebraicSpace
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] pointTopology
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- Let `Y` be a decent, locally Noetherian algebraic space, `f` a morphism locally of finite type

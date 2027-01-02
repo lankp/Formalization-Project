@@ -43,8 +43,6 @@ variable (A : Type u) [Category.{v} A] [Abelian A] [MonoidalCategory A]
   [∀ X₁ X₂ X₃ : GradedObject ℤ A, GradedObject.HasGoodTensor₁₂Tensor X₁ X₂ X₃]
   [∀ X₁ X₂ X₃ : GradedObject ℤ A, GradedObject.HasGoodTensorTensor₂₃ X₁ X₂ X₃]
 
-attribute [local instance] homotopyMonoidal homotopyBraided
-
 variable [HasDerivedCategory.{w} A] [BraidedCategory (CochainComplex A ℤ)]
   (hres : ∀ G : CochainComplex A ℤ, ∃ (P : CochainComplex A ℤ) (f : P ⟶ G),
     KFlat (curriedTensor A) P ∧ QuasiIso f)

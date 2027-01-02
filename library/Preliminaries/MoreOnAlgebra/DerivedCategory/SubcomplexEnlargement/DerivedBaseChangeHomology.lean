@@ -530,7 +530,6 @@ private lemma mk_freeResolutionComplex_term_le
   let Λ := ModuleCat.projectiveResolution R
   let ι := (isProjective (ModuleCat.{u} R)).ι
   have hfree (N : ModuleCat.{u} R) (hN : #N ≤ κ) : #(ι.obj (Λ.F.obj N)) ≤ κ := by
-    change #(N →₀ R) ≤ κ
     exact mk_finsupp_le_of_le hκ (by simpa using hN) (by simpa using hR)
   have hker {N P : ModuleCat.{u} R} (g : N ⟶ P) : #(kernel g : ModuleCat.{u} R) ≤ #N :=
     mk_le_of_injective ((ModuleCat.mono_iff_injective (kernel.ι g)).mp inferInstance)
@@ -658,7 +657,6 @@ lemma mk_derivedBaseChange_homology_le_ulift
   let K' := F.objPreimage K
   let eK := F.objObjPreimageIso K
   have hK' (j : ℤ) : #(K'.X j) ≤ κ := by
-    change #((F.obj K').X j) ≤ κ
     exact (mk_congr ((HomologicalComplex.eval _ _ j).mapIso eK).toLinearEquiv.toEquiv).le.trans
       (hK j)
   have hT' := mk_derivedBaseChange_homology_le (f.ulift.{max v w, max u w}) T' α'

@@ -33,9 +33,6 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [local instance] hasProductsOfShape_nat_modules_ringUniverse
-  enoughInjectives_modules_ringUniverse isGrothendieckAbelian_modules_ringUniverse
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
 
 /-- **A uniform lower bound for `Rf_*(E ⊗^L 𝒢^•) ⊗^L ℱ`** over the quasi-coherent
@@ -86,7 +83,7 @@ theorem exists_hasTorAmplitude_derivedModulePushforward_tensor
     (b : ℤ) (hb : ∀ i : ℤ, b < i → IsZero ((DerivedCategory.homologyFunctor
       (Modules.{u, u} B S hS Y.1 Y.2) i).obj ((derivedModulePushforward B S hS f).obj
         (((smallEtaleDerivedTensor B S hS X).obj E).obj (DerivedCategory.Q.obj G))))) :
-    ∃ m : ℤ, DCAG.SheafOfModules.DerivedTensorProduct.HasTorAmplitude
+    ∃ m : ℤ, DCAG.SheafOfModules.DerivedTensorProduct.HasTorAmplitude.{u + 1, u, u}
       (smallEtaleDerivedTensorProduct B S hS Y) ((derivedModulePushforward B S hS f).obj
         (((smallEtaleDerivedTensor B S hS X).obj E).obj (DerivedCategory.Q.obj G))) m b := by
   obtain ⟨m, hm⟩ := exists_isGE_smallEtaleDerivedTensor_pushforward_tensor f hfqc hfqs hX E hE G

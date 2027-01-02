@@ -258,7 +258,6 @@ noncomputable def generatedPresheafIdeal (ℬ : AlgebraSheaf.{u, u} B S hS X.1 X
   map {V W} h := by
     refine Ideal.span_le.mpr ?_
     rintro _ ⟨e, rfl⟩
-    change ℬ.right.obj.map h (g.val.app V e) ∈ Ideal.span (imageSet ℬ g W)
     refine Ideal.subset_span ⟨G.val.map h e, ?_⟩
     exact congrArg (fun φ ↦ (ConcreteCategory.hom φ : _ → _) e) (g.val.naturality h)
 

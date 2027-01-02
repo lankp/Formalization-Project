@@ -46,9 +46,6 @@ def schemeRingedSite (X : Scheme.{u}) : RingedSite.{u, u, u} where
 
 section
 
-attribute [local instance] _root_.SheafOfModules.monoidalCategory
-  _root_.SheafOfModules.symmetricCategory SheafOfModules.monoidalClosed
-
 /-- Sheaves of modules on an open subset of a scheme have finite biproducts. -/
 instance hasFiniteBiproductsOver (X : Scheme.{u}) (U : X.Opens) :
     HasFiniteBiproducts

@@ -75,7 +75,6 @@ namespace DCAG.DerivedQCoh
 open DCAG.Koszul.PowerLift
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] Scheme.Modules.restrictFunctor_preservesFiniteLimits
 
 /-! ### The scalar: restriction of a global section along an open immersion -/
 

@@ -95,12 +95,7 @@ theorem affineFiberPoint_comap
     simp only [Category.assoc, pullbackSpecIso_hom_snd,
       Limits.pullback.congrHom_hom, Limits.pullback.map, Limits.pullback.lift_snd]
     simp only [Limits.pullback.lift_snd, Category.comp_id]
-    change (Limits.pullbackSymmetry f ((Spec (.of R)).fromSpecResidueField p)).hom ≫
-      Limits.pullback.snd ((Spec (.of R)).fromSpecResidueField p) f =
-        Limits.pullback.fst f ((Spec (.of R)).fromSpecResidueField p)
     exact Limits.pullbackSymmetry_hom_comp_snd f _
-  change (PrimeSpectrum.comap (Algebra.TensorProduct.includeRight :
-    T →ₐ[R] p.asIdeal.Fiber T).toRingHom (e.hom.base (f.asFiber q))).asIdeal = q.asIdeal
   have hq : (Spec.map (CommRingCat.ofHom
       (Algebra.TensorProduct.includeRight : T →ₐ[R] p.asIdeal.Fiber T).toRingHom)).base
         (e.hom.base (f.asFiber q)) = (f.fiberι (f q)).base (f.asFiber q) :=

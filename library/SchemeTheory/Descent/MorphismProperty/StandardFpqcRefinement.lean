@@ -49,8 +49,6 @@ lemma exists_comap_appTop_eq {R : Scheme.{u}} [IsAffine R] {I : Type v}
     (Scheme.isoSpec_hom_naturality (g i))
   rw [Scheme.Hom.comp_base, TopCat.coe_comp, Function.comp_apply, Scheme.Hom.comp_apply,
     Spec.map_base] at hnat
-  change PrimeSpectrum.comap ((g i).appTop.hom) ((T i).isoSpec.hom.base z) =
-    R.isoSpec.hom.base ((g i).base z) at hnat
   rw [hz] at hnat
   have hp : R.isoSpec.hom.base (R.isoSpec.inv.base p) = p :=
     Scheme.inv_hom_apply R.isoSpec p

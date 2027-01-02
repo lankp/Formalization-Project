@@ -121,8 +121,6 @@ namespace DCAG.DerivedRingIso
 universe w₂ w₁ u
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] CategoryTheory.Limits.comp_preservesFiniteLimits
-  CategoryTheory.Limits.comp_preservesFiniteColimits
 
 section DerivedEquivalence
 

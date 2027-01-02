@@ -43,8 +43,6 @@ namespace AlgebraicGeometry.Space
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {f : X ⟶ Y}
 
-attribute [local instance] pointTopology
-
 /-- The quasi-finite locus of a locally quasi-finite morphism is the whole source. -/
 private theorem quasiFiniteLocusSubspace_eq_top (hX : IsAlgebraicSpace B S hS X)
     (hY : IsAlgebraicSpace B S hS Y) (hf : IsLocallyQuasiFinite B S hS f) :

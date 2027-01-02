@@ -618,7 +618,7 @@ noncomputable def baseChangeOverSystem (Dsys : Iᵒᵖ ⥤ (BigFppfOver B S hS)�
     refine pullback.hom_ext ?_ ?_ <;> simp
 
 /-- The transition morphisms of the base change lie over those of the system. -/
-@[reassoc (attr := simp)]
+@[simp, reassoc]
 theorem baseChangeOverSystem_map_fst (Dsys : Iᵒᵖ ⥤ (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (t : Dsys ⟶ (Functor.const Iᵒᵖ).obj Y) (u : T ⟶ Y) {j k : Iᵒᵖ} (φ : j ⟶ k) :
     (baseChangeOverSystem B S hS Dsys t u).map φ ≫ pullback.fst (t.app k) u =
@@ -626,7 +626,7 @@ theorem baseChangeOverSystem_map_fst (Dsys : Iᵒᵖ ⥤ (BigFppfOver B S hS)ᵒ
   pullback.lift_fst _ _ _
 
 /-- The transition morphisms of the base change are morphisms over `T`. -/
-@[reassoc (attr := simp)]
+@[simp, reassoc]
 theorem baseChangeOverSystem_map_snd (Dsys : Iᵒᵖ ⥤ (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (t : Dsys ⟶ (Functor.const Iᵒᵖ).obj Y) (u : T ⟶ Y) {j k : Iᵒᵖ} (φ : j ⟶ k) :
     (baseChangeOverSystem B S hS Dsys t u).map φ ≫ pullback.snd (t.app k) u =

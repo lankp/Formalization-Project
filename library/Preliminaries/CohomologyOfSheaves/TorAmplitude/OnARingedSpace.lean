@@ -115,7 +115,7 @@ def derTensor (X : RingedSpace.{u, u}) [HasDerivedCategory.{d} (OXMod.{u, u} X)]
 /-- The derived tensor product on `D(O_X)` as a derived tensor product of the ringed site of `X`. -/
 def derTensorSite (X : RingedSpace.{u, u}) [HasDerivedCategory.{d} (OXMod.{u, u} X)] :
     DCAG.SheafOfModules.DerivedTensorProduct.{u, u, u, d} X.toRingedSite :=
-  DCAG.SheafOfModules.DerivedTensorProduct.ofRingedSiteDerivedTensorProduct (derTensor X)
+  DCAG.SheafOfModules.DerivedTensorProduct.ofRingedSiteDerivedTensorProduct.{u, d} (derTensor X)
 
 /-- `derTensorSite X` has the bifunctor of `derTensor X`. -/
 @[simp]

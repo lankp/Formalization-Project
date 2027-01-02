@@ -94,7 +94,7 @@ def sheafTensorUnitIsoRight (M : SheafOfModules.{w} (ringSheaf R)) :
   (sheafification R).mapIso (ρ_ M.val) ≪≫ (asIso (sheafificationForgetAdjunction R).counit).app M
 
 /-- The isomorphism `M ⊗ O ≅ M` is natural. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 theorem sheafTensorUnitIsoRight_naturality {M M' : SheafOfModules.{w} (ringSheaf R)}
     (f : M ⟶ M') :
     ((sheafTensor R).map f).app (SheafOfModules.unit (ringSheaf R)) ≫
@@ -259,7 +259,6 @@ theorem isStrictlyPerfect_tensorComplex
     · apply ((hK.bounded.prod hL.bounded).preimage
         (f := fun i : {pq : ℤ × ℤ | pq.1 + pq.2 = n} ↦ i.1) Subtype.val_injective.injOn).subset
       rintro ⟨⟨p, q⟩, hpq⟩ h
-      change p ∈ s ∧ q ∈ t
       by_contra hh
       exact h (hz p q hh)
     · rintro ⟨⟨p, q⟩, hpq⟩

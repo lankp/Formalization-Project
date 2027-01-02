@@ -52,8 +52,6 @@ theorem algebraMap_restrict {U V : (Spec R).Opens} (i : V ⟶ U) (r : R) :
     (Spec R).presheaf.map i.op (algebraMap R Γ(Spec R, U) r) =
       algebraMap R Γ(Spec R, V) r := by
   rw [IsAffineOpen.algebraMap_Spec_obj, IsAffineOpen.algebraMap_Spec_obj]
-  change ((Scheme.ΓSpecIso R).inv ≫ (Spec R).presheaf.map (homOfLE le_top).op ≫
-    (Spec R).presheaf.map i.op).hom r = _
   exact congrArg (fun q ↦ ((Scheme.ΓSpecIso R).inv ≫ q).hom r)
     ((Spec R).presheaf.map_comp (homOfLE le_top).op i.op).symm
 

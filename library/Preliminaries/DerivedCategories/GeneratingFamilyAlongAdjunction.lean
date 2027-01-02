@@ -103,7 +103,7 @@ theorem exists_generating_family_of_adjunction {Λ : B ⥤ A} {Ψ : A ⥤ B} (ad
 /-- An equivalence of categories maps a family with the two properties of
 `exists_generating_family_of_adjunction` to such a family. -/
 theorem exists_generating_family_of_equivalence (e : B ≌ A)
-    [e.functor.PreservesZeroMorphisms] [e.inverse.PreservesZeroMorphisms]
+    [e.inverse.PreservesZeroMorphisms]
     {ι : Type w} (E : ι → B)
     (hE : ∀ L : B, ¬ IsZero L → ∃ (i : ι) (f : E i ⟶ L), f ≠ 0)
     (hE' : ∀ (L : ℕ → B) (i : ι) (α : E i ⟶ ∐ L),

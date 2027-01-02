@@ -53,11 +53,11 @@ private theorem restrict_isQuasicoherent_and_isFiniteType {X U : Scheme.{u}} (j 
   ⟨Scheme.Modules.isQuasicoherent_restrictFunctor j F,
     DCAG.AlgebraicGeometry.CoherentTFAE.isFiniteType_restrict j F⟩
 
-/-- A quasi-coherent module is flat over `S` at `x` if and only if its direct image along a closed
-immersion `i` over `S` is flat over `S` at `i x`. -/
+/-- A module is flat over `S` at `x` if and only if its direct image along a closed immersion `i`
+over `S` is flat over `S` at `i x`. -/
 private theorem isFlatOverAt_pushforward_iff_of_isClosedImmersion {X Y S : Scheme.{u}}
     (i : X ⟶ Y) (p : Y ⟶ S) (f : X ⟶ S) (hcomp : i ≫ p = f) [IsClosedImmersion i]
-    (F : X.Modules) [F.IsQuasicoherent] (x : X) :
+    (F : X.Modules) (x : X) :
     IsFlatOverAt f.toLRSHom.toShHom F x ↔
       IsFlatOverAt p.toLRSHom.toShHom ((Scheme.Modules.pushforward i).obj F) (i x) :=
   isFlatOverAt_pushforward_iff i p f hcomp F x (by

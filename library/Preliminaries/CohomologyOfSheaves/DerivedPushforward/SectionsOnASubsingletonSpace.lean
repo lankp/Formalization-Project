@@ -74,8 +74,6 @@ universe v u
 
 namespace DCAG.Cohomology.SubsingletonSections
 
-attribute [local instance] HasDerivedCategory.standard
-
 /-! ### Restriction of scalars -/
 
 /-- Restriction of scalars along a homomorphism of rings preserves finite limits. This is an

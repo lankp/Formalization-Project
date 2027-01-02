@@ -141,7 +141,6 @@ theorem multEndoHom_naturality (U : C) (f : (ringPresheaf O).obj (op U))
   change (fRestr O U f Y) • (ρ.hom x) = ρ.hom ((fRestr O U f X) • x)
   rw [map_smul]
   congr 1
-  change (fRestr O U f Y) = ((ORestr O U).map g).hom (fRestr O U f X)
   rw [fRestr, fRestr]
   change ((ringPresheaf O).map Y.unop.hom.op).hom f
       = ((ringPresheaf O).map ((Over.forget U).map g.unop).op).hom
@@ -394,8 +393,6 @@ theorem toUnderlying_isCompatible
       (fun Y f hf ↦ toUnderlying O F G (φ ⟨Y, f, hf⟩) :
         Presieve.FamilyOfElements (presheafHom F.presheaf G.presheaf) (S : Sieve U).arrows) := by
   intro Y₁ Y₂ Z g₁ g₂ f₁ f₂ hf₁ hf₂ hcomm
-  change (presheafHom F.presheaf G.presheaf).map g₁.op (toUnderlying O F G (φ ⟨Y₁, f₁, hf₁⟩))
-     = (presheafHom F.presheaf G.presheaf).map g₂.op (toUnderlying O F G (φ ⟨Y₂, f₂, hf₂⟩))
   rw [toUnderlying_restr, toUnderlying_restr]
   exact congrArg (toUnderlying O F G) (hφ (I₁ := ⟨Y₁, f₁, hf₁⟩) (I₂ := ⟨Y₂, f₂, hf₂⟩)
     (GrothendieckTopology.Cover.Arrow.Relation.mk Z g₁ g₂ hcomm))

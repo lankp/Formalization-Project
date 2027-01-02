@@ -35,7 +35,7 @@ universe w v u
 
 namespace CochainComplex.KFlatMonoidal
 
-attribute [local instance] homotopyMonoidal homotopyBraided
+attribute [local instance] homotopyMonoidal
 
 variable (A : Type u) [Category.{v} A] [Abelian A] [MonoidalCategory A]
   [(curriedTensor A).Additive] [∀ X : A, ((curriedTensor A).obj X).Additive]

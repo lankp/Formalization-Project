@@ -156,8 +156,6 @@ private theorem evalSpan_map_basicOpen (X : Scheme.{u}) (L : X.Modules)
     (L.presheaf.map (homOfLE le_top).op s)
   have hres : Scheme.Modules.restrictionLinearMap L (homOfLE (X.basicOpen_le f))
       (L.presheaf.map (homOfLE le_top).op s) = L.presheaf.map (homOfLE le_top).op s := by
-    change L.presheaf.map (homOfLE (X.basicOpen_le f)).op
-      (L.presheaf.map (homOfLE le_top).op s) = _
     exact congrArg (fun k => (ConcreteCategory.hom k) s)
       (((L.presheaf.map_comp (homOfLE le_top).op (homOfLE (X.basicOpen_le f)).op).symm.trans
         (congrArg L.presheaf.map (Subsingleton.elim _ _))) :

@@ -46,7 +46,6 @@ lemma sectionOfTop_val (M : _root_.PresheafOfModules.{w} R) (m : M.obj (op ⊤))
   rfl
 
 /-- The value of `sectionOfTop M m` on the whole space is `m`. -/
-@[simp]
 lemma sectionOfTop_val_top (M : _root_.PresheafOfModules.{w} R) (m : M.obj (op ⊤)) :
     (sectionOfTop M m).val (op ⊤) = m := by
   rw [sectionOfTop_val, M.congr_map_apply (Subsingleton.elim _ (𝟙 (op (⊤ : Opens Z)))) m]

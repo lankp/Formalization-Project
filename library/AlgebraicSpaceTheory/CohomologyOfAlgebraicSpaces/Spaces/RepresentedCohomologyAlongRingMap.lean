@@ -237,7 +237,7 @@ def representedCohomologyAssociatedModuleIsoAlong
             ((BigFppfOver.toScheme B S hS).obj U).ringCatSheaf (op ⊤)).rightDerived
               n).obj F)) := by
   let _ : Abelian (SheafOfModules.{u} (representedSchemeStructureSheaf B S hS U)) :=
-    _root_.AlgebraicGeometry.SmallEtale.abelian_sheafOfModules_structureSheaf
+    _root_.AlgebraicGeometry.SmallEtale.instAbelianSheafOfModulesStructureSheaf
       (associatedBigEtaleSite B) _ U.left.property
   have : EnoughInjectives (SheafOfModules.{u} (representedSchemeStructureSheaf B S hS U)) :=
     _root_.AlgebraicGeometry.SmallEtale.enoughInjectives_sheafOfModules_structureSheaf

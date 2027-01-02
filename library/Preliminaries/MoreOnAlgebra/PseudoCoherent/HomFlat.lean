@@ -672,15 +672,6 @@ private theorem lift_mk₀_tmul (hc : Function.Injective (extRestrictPrecomp η 
   ext x
   exact hq x
 
-/-- `extTensorPostcomp` is bijective if the comparison of Ext with the tensor factor is, for
-isomorphisms `t` and `u`. -/
-private theorem extTensorPostcomp_bijective (i : ℕ)
-    (t : ModuleCat.of R (Y ⊗[R] K) ≅ (ModuleCat.restrictScalars (algebraMap R S)).obj Y')
-    (u : S ≃ₗ[R] K) (h : Function.Bijective (canonicalExtTensorComparison R X Y K i)) :
-    Function.Bijective (extTensorPostcomp X t.hom u.toLinearMap i) :=
-  ((postcomp_iso_bijective X t i).comp h).comp
-    (TensorProduct.congr (LinearEquiv.refl R (Ext X Y i)) u).bijective
-
 end Comparison
 
 section Lift
@@ -769,8 +760,6 @@ private theorem uliftExtLinearEquiv₀_lift_eq
 
 end Proof
 
-set_option maxHeartbeats 400000 in
--- Scalar restriction and lifted tensor products require substantial typeclass elaboration.
 /-- Stacks 087R. The canonical Ext base-change map is bijective in degree zero for finitely
 presented modules, below the pseudo-coherence cutoff, and in every degree for finite modules
 over a Noetherian ring. -/
@@ -827,22 +816,24 @@ theorem baseChange_ext_bijective_of_pseudoCoherent
       (ModuleCat.restrictScalars (algebraMap R S)).map e.hom
   refine ⟨η, te.hom, he, ht, fun t' ht' ↦ ModuleCat.hom_ext (TensorProduct.ext'
     fun n s ↦ (ht' n.down s.down).trans (ht n.down s.down).symm), fun i ↦ ?_⟩
-  have hc : Function.Bijective (extRestrictPrecomp.{uR, uS, max uM uN} η SN i) :=
+  intro c a
+  have hc : Function.Bijective c :=
     baseChangeComparison_bijective (algebraMap R S)
       (RingHom.flat_algebraMap_iff.mpr inferInstance) RM SM SN e η rfl i
-  obtain ⟨β, hβ, huniq, hb⟩ := exists_lift_of_bijective hc (extTensorPostcomp.{uR, uS, max uM uN}
-    RM te.hom ULift.moduleEquiv.symm.toLinearMap i)
+  obtain ⟨β, hβ, huniq, hb⟩ := exists_lift_of_bijective hc a
   have hbij (h : Function.Bijective (canonicalExtTensorComparison R RM RN L i)) :
       Function.Bijective β :=
-    hb (extTensorPostcomp_bijective.{uR, uS, max uM uN} i te ULift.moduleEquiv.symm h)
-  refine ⟨β, hβ, huniq, lift_tmul_mul.{uR, uS, max uM uN} η te.hom
-      ULift.moduleEquiv.symm.toLinearMap i hc.injective (DFunLike.congr_fun hβ) fun n r s ↦
-        (ht n.down (r * s)).trans (congrArg (r • ·) (ht n.down s)).symm, ?_, ?_,
+    hb (((postcomp_iso_bijective RM te i).comp h).comp
+      (TensorProduct.congr (LinearEquiv.refl R (Ext RM RN i)) ULift.moduleEquiv.symm).bijective)
+  have hβ' (x : Ext RM RN i ⊗[R] S) : extRestrictPrecomp.{uR, uS, max uM uN} η SN i (β x) =
+      extTensorPostcomp.{uR, uS, max uM uN} RM te.hom ULift.moduleEquiv.symm.toLinearMap i x :=
+    DFunLike.congr_fun hβ x
+  refine ⟨β, hβ, huniq, lift_tmul_mul.{uR, uS, max uM uN} η te.hom _ i hc.injective hβ'
+      fun n r s ↦ (ht n.down (r * s)).trans (congrArg (r • ·) (ht n.down s)).symm, ?_, ?_,
     fun d hM hi ↦ hbij ((canonicalExtTensorComparison_bijective R M N S).2 d hM i hi),
     fun _ _ ↦ hbij (canonicalExtTensorComparison_bijective_of_isNoetherianRing R RM RN L i)⟩
   · rintro rfl x
-    exact uliftExtLinearEquiv₀_lift_eq R S M N η te.hom he ht hc.injective
-      (DFunLike.congr_fun hβ) x
+    exact uliftExtLinearEquiv₀_lift_eq R S M N η te.hom he ht hc.injective hβ' x
   · rintro rfl hM
     exact hbij (canonicalExtTensorComparison_zero_bijective R RM RN L
       (rTensorHomToHomRTensor_bijective_of_finitePresentation R RM RN L

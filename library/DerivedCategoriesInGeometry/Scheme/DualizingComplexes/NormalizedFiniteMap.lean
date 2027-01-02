@@ -76,11 +76,7 @@ theorem exists_residueField_retraction
   let X_A₀ := ModuleCat.of A kA
   let X_B₀ := ModuleCat.of A kB
   refine ⟨by
-    change (ModuleCat.uliftFunctor.{v} A).obj X_A₀ ⟶
-      (ModuleCat.uliftFunctor.{v} A).obj X_B₀
     exact (ModuleCat.uliftFunctor.{v} A).map (ModuleCat.ofHom i), by
-    change (ModuleCat.uliftFunctor.{v} A).obj X_B₀ ⟶
-      (ModuleCat.uliftFunctor.{v} A).obj X_A₀
     exact (ModuleCat.uliftFunctor.{v} A).map (ModuleCat.ofHom r), ?_⟩
   ext x
   exact ULift.ext (LinearMap.congr_fun hsplit x.down)

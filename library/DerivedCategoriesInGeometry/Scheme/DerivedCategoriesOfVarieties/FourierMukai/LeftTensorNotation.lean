@@ -35,8 +35,8 @@ transformation in the second variable, and `L p^*𝒪_W ≅ 𝒪_V`.
 
 * `AlgebraicGeometry.dprojectionFormulaRight`: the map `(R p_* E) ⊗^𝐋 - ⟶ L p^* ⋙ (E ⊗^𝐋 -) ⋙ R p_*`
   of the projection formula ([Stacks, Tag 0B53]).
-* `AlgebraicGeometry.dtenRSwapIso`: `- ⊗^𝐋 A ≅ A ⊗^𝐋 -`.
-* `AlgebraicGeometry.dpullStructureSheafIso`: `L p^*(𝒪_W[0]) ≅ 𝒪_V[0]`.
+* `AlgebraicGeometry.derivedTensorSwapIso`: `- ⊗^𝐋 A ≅ A ⊗^𝐋 -`.
+* `AlgebraicGeometry.derivedPullbackStructureSheafIso`: `L p^*(𝒪_W[0]) ≅ 𝒪_V[0]`.
 
 ## Notation
 
@@ -50,8 +50,9 @@ transformation in the second variable, and `L p^*𝒪_W ≅ 𝒪_V`.
 
 @[expose] public noncomputable section
 
+open AlgebraicGeometry.Scheme.Modules (derivedPullback derivedPushforward derivedTensor)
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
-open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces
+open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces hiding derivedPullback derivedPushforward
 open DCAG.DerivedTensor.RingedSite
 
 universe u
@@ -68,13 +69,14 @@ variable {V W : Scheme.{u}}
 scoped syntax (name := dtenLeftStx) "dtenLeft " term:max (ppSpace term:max)? : term
 
 macro_rules (kind := dtenLeftStx)
-  | `(dtenLeft $W $A) => `((AlgebraicGeometry.TorFormula.derivedTensor $W).obj $A)
-  | `(dtenLeft $W) => `((AlgebraicGeometry.TorFormula.derivedTensor $W).obj)
+  | `(dtenLeft $W $A) => `((AlgebraicGeometry.Scheme.Modules.derivedTensor $W).obj $A)
+  | `(dtenLeft $W) => `((AlgebraicGeometry.Scheme.Modules.derivedTensor $W).obj)
 
 /-- The map `(R p_* E) ⊗^𝐋 A ⟶ R p_*(E ⊗^𝐋 L p^*A)` of the projection formula [Stacks, Tag 0B53], as
 a natural transformation in `A`. -/
 def dprojectionFormulaRight (p : V ⟶ W) (E : DerivedCategory V.Modules) :
-    dtenLeft W ((dpush p).obj E) ⟶ dpull p ⋙ dtenLeft V E ⋙ dpush p where
+    dtenLeft W ((derivedPushforward p).obj E) ⟶
+      derivedPullback p ⋙ dtenLeft V E ⋙ derivedPushforward p where
   app A := DCAG.Cohomology.DerivedProjectionFormula.projectionFormulaMap
     p.toLRSHom.toShHom E A
   naturality _ _ a :=
@@ -83,8 +85,8 @@ def dprojectionFormulaRight (p : V ⟶ W) (E : DerivedCategory V.Modules) :
 
 /-- The derived pullback of the structure sheaf in degree zero is the structure sheaf in degree
 zero. -/
-def dpullStructureSheafIso (p : V ⟶ W) :
-    (dpull p).obj ((DerivedCategory.singleFunctor W.Modules 0).obj
+def derivedPullbackStructureSheafIso (p : V ⟶ W) :
+    (derivedPullback p).obj ((DerivedCategory.singleFunctor W.Modules 0).obj
         (SheafOfModules.unit W.ringCatSheaf)) ≅
       (DerivedCategory.singleFunctor V.Modules 0).obj (SheafOfModules.unit V.ringCatSheaf) :=
   DCAG.Cohomology.derivedPullbackSingleIso p.toLRSHom.toShHom _
@@ -99,7 +101,8 @@ section Monoidal
 variable (W : Scheme.{u})
 
 /-- The derived tensor product is commutative: `- ⊗^𝐋 A ≅ A ⊗^𝐋 -` [Stacks, Tag 0FPB]. -/
-def dtenRSwapIso (A : DerivedCategory W.Modules) : dtenR W A ≅ dtenLeft W A :=
+def derivedTensorSwapIso (A : DerivedCategory W.Modules) : (derivedTensor W).flip.obj A ≅
+    dtenLeft W A :=
   letI : MonoidalCategory (DerivedCategory W.Modules) :=
     DCAG.SheafOfModules.DerivedMonoidal.canonicalDerivedMonoidal W.toRingedSpace.sheaf
   letI : SymmetricCategory (DerivedCategory W.Modules) :=

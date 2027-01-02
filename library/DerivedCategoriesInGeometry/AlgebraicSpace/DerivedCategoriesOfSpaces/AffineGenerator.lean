@@ -83,9 +83,7 @@ attribute [local instance] HasDerivedCategory.standard
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hX : IsAlgebraicSpace B S hS X)
 
-attribute [local instance] hasProductsOfShape_nat_modules_ringUniverse
-  enoughInjectives_modules_ringUniverse isGrothendieckAbelian_modules_ringUniverse
-  DCAG.SmallDerivedCategory.hasColimitsOfShape_discrete_derivedCategory
+attribute [local instance] isGrothendieckAbelian_modules_ringUniverse
 
 variable {B S hS X hX}
 

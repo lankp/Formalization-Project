@@ -58,7 +58,6 @@ theorem algebraMap_quotientMap_eq_zero_iff (I : Ideal B) (U : Submonoid B)
     exact ⟨u, hu, (hquot (u * x)).mp (by rwa [map_mul])⟩
   · rintro ⟨u, hu, hux⟩
     refine ⟨⟨algebraMap B (B ⧸ I) u, u, hu, rfl⟩, ?_⟩
-    change algebraMap B (B ⧸ I) u * algebraMap B (B ⧸ I) x = 0
     rwa [← map_mul, hquot]
 
 /-- Every element of `L/IL` becomes the image of an element of `B` after multiplication by the
@@ -160,7 +159,6 @@ lemma map_partialIdeal {r : ℕ} (f : Fin r → B) (k : ℕ)
     (L : Type*) [CommRing L] [Algebra B L] :
     (partialIdeal f k).map (algebraMap B L) =
       Ideal.ofList ((List.ofFn fun i ↦ algebraMap B L (f i)).take k) := by
-  change Ideal.map (algebraMap B L) (Ideal.ofList ((List.ofFn f).take k)) = _
   rw [Ideal.map_ofList]
   congr 1
   rw [List.map_take, List.map_ofFn]
@@ -325,12 +323,12 @@ private theorem exists_mul_mem_partialIdeal_of_isRegular {q : Ideal B} [q.IsPrim
     by simp
   exact (isSMulRegular_ofList_take_iff f k _ hklt).mp (hregT.regular_mod_prev k.val hklt)
 
-/-- Let `A → B` be flat and of finite presentation, let `q` be a prime of `B` and let
-`f₁, …, f_r ∈ q`.  If `f₁, …, f_r` is a regular sequence in the localization `B_q` and every
-partial quotient `B_q/(f₁, …, f_k)` is flat over `A`, then `f₁, …, f_r` is a weakly regular
-sequence in `B_g` for some `g ∉ q`. See also [EGA, IV 11.3.8]. -/
+/-- Let `A → B` be of finite presentation, let `q` be a prime of `B` and let `f₁, …, f_r ∈ q`. If
+`f₁, …, f_r` is a regular sequence in the localization `B_q` and every partial quotient
+`B_q/(f₁, …, f_k)` is flat over `A`, then `f₁, …, f_r` is a weakly regular sequence in `B_g` for
+some `g ∉ q`. See also [EGA, IV 11.3.8]. -/
 theorem exists_notMem_isWeaklyRegular_away_of_isRegular_atPrime
-    [Module.Flat A B] [Algebra.FinitePresentation A B]
+    [Algebra.FinitePresentation A B]
     (q : Ideal B) [q.IsPrime] {r : ℕ} (f : Fin r → B) (hq : ∀ i, f i ∈ q)
     (hregT : IsRegular (Localization.AtPrime q)
       (List.ofFn fun i ↦ algebraMap B (Localization.AtPrime q) (f i)))

@@ -396,8 +396,6 @@ end DCAG.SheafOfModules.DerivedTensorProduct
 
 namespace DCAG.SheafOfModules.DerivedTensorProduct
 
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-
 variable {X : RingedSite.{u, u, u}} [HasSheafify X.J AddCommGrpCat.{u}]
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   [HasDerivedCategory.{d} (RingedSite.Modules.{u, u, u} X)]

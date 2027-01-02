@@ -209,9 +209,6 @@ private noncomputable def tensorPresheafIso :
       exact ((map_add _ (ULift.up x) (ULift.up y)).trans (congrArg₂ (· + ·) hx hy)).trans
         (map_add _ _ _).symm
     | tmul a m =>
-      change (tensorULiftIso θ M V).hom
-        (ULift.up ((DCAG.PresheafOfModules.ChangeOfRings.cofMap θ.hom M.val f)
-          (a ⊗ₜ[O₁.obj.obj U] m))) = _
       exact congrArg (fun z ↦ (ConcreteCategory.hom (tensorULiftIso θ M V).hom) (ULift.up z))
         (DCAG.PresheafOfModules.ChangeOfRings.cofMap_tmul θ.hom M.val f a m)
   · intro M N φ
@@ -223,9 +220,6 @@ private noncomputable def tensorPresheafIso :
       exact ((map_add _ (ULift.up x) (ULift.up y)).trans (congrArg₂ (· + ·) hx hy)).trans
         (map_add _ _ _).symm
     | tmul a m =>
-      change (tensorULiftIso θ N U).hom
-        (ULift.up ((DCAG.PresheafOfModules.ChangeOfRings.cofHomApp θ.hom φ.val U)
-          (a ⊗ₜ[O₁.obj.obj U] m))) = _
       exact congrArg (fun z ↦ (ConcreteCategory.hom (tensorULiftIso θ N U).hom) (ULift.up z))
         (DCAG.PresheafOfModules.ChangeOfRings.cofHomApp_tmul θ.hom φ.val U a m)
 

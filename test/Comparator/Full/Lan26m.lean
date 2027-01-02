@@ -672,7 +672,7 @@ end
 
 section
 
-attribute [-instance] modules_abelian
+attribute [-instance] instAbelianModules
 
 /-- **Reminder 6.2**, by
 `DCAG.DirectImageLocalization.exists_isFlat_isStrictlyLE_representative`. -/

@@ -102,12 +102,12 @@ noncomputable def comp
   quasiCompact := A₂.quasiCompact
   inclusion_isOpenImmersion := fun j ↦ by exact isOpenImmersion_comp_inclusion A₁ A₂ j
   transition_isPullback := fun {j j'} f ↦ by exact isPullback_comp_inclusion A₁ A₂ f
-  ambientCone_isLimit := A₂.ambientCone_isLimit
-  openCone_isLimit :=
+  isLimitAmbientCone := A₂.isLimitAmbientCone
+  isLimitOpenCone :=
     have : A₂.index.monotone.dual.functor.Initial :=
       initial_dual_functor_of_cofinal A₂.index hcofinal
     ((Functor.Initial.isLimitWhiskerEquiv A₂.index.monotone.dual.functor _).symm
-      A₁.openCone_isLimit).ofIsoLimit (Cone.ext ε.symm fun j ↦ by simp)
+      A₁.isLimitOpenCone).ofIsoLimit (Cone.ext ε.symm fun j ↦ by simp)
   inclusion_compatibility := fun j ↦ by
     simp only [NatTrans.comp_app, Functor.whiskerLeft_app, Category.assoc]
     rw [← reassoc_of% (A₁.inclusion_compatibility (A₂.index.monotone.dual.functor.obj j)),

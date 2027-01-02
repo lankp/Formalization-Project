@@ -287,7 +287,6 @@ private theorem contains_toScheme_opens
     (T : AlgebraicGeometry.BigFppfOver B S hS)
     (V : Scheme.Opens ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T)) :
     B.Contains V.toScheme := by
-  change V.toScheme.size < B.cutoff
   exact (Scheme.size_coe_opens_le _ V).trans_lt T.left.2
 
 private noncomputable def siteObjectOfSchemeOpen
@@ -320,7 +319,6 @@ private theorem siteObjectOfSchemeOpenInclusion_map
       (siteObjectOfSchemeOpenInclusion B S hS T V) = V.ι := by
   have hV := contains_toScheme_opens B S hS T V
   let vhom : B.inclusion.obj (B.obj hV) ⟶ B.inclusion.obj T.left := V.ι
-  change B.inclusion.map (B.inclusion.preimage vhom) = vhom
   exact B.inclusion.map_preimage vhom
 
 private theorem exists_siteMap_factor_schemeOpen
@@ -1096,7 +1094,6 @@ theorem isOpenImmersion_diagonal_finiteOpenSubspacePresheaf
   let a := (finiteOpenSubspacePresheaf B S hS f).baseMap
   let Q : MorphismProperty Scheme.{u} := @AlgebraicGeometry.IsOpenImmersion.{u}
   let P := MorphismProperty.inverseImage Q (AlgebraicGeometry.BigFppfOver.toScheme B S hS)
-  change P.presheaf (pullback.diagonal a)
   apply MorphismProperty.relative.of_exists (P := P) (F := yoneda)
   intro T g
   let fin := finiteOpenSubspacePresheaf B S hS f

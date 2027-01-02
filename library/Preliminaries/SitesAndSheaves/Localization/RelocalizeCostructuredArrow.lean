@@ -183,8 +183,6 @@ def relocalizeChartCounitIso :
       refine Eq.trans ?_ h1.symm
       refine Subtype.ext ?_
       refine (sigmaMk_eq_self G _ _ rfl).trans ?_
-      change _ = (⟨chartFactor f G A, yonedaEquiv ((relocalizeChartInv f G).obj A).hom⟩ :
-        Σ χ : A.left.left ⟶ V, G.obj (op (Over.mk χ)))
       exact congrArg (Sigma.mk _) h2.symm))
     (by
       intro X Y k

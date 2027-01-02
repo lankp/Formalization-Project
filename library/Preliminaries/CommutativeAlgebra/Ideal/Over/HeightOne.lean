@@ -95,7 +95,7 @@ over `κ(m)`, and `S ⧸ mS` is finite over `κ(m)`. -/
 @[stacks 031F]
 theorem _root_.Ideal.isMaximal_and_finite_primesOver_and_module_finite_quotient
     (R S K L : Type*) [CommRing R] [IsDomain R] [IsNoetherianRing R] [Ring.KrullDimLE 1 R]
-    [CommRing S] [IsDomain S] [Algebra R S]
+    [CommRing S] [Algebra R S]
     [Field K] [Algebra R K] [IsFractionRing R K]
     [Field L] [Algebra S L] [IsFractionRing S L]
     [Algebra K L] [FiniteDimensional K L] [Algebra R L] [IsScalarTower R K L]

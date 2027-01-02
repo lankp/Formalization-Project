@@ -275,7 +275,6 @@ private lemma isClosedImmersion_pullbackMap_of_intersectionToProduct {X : Scheme
       (𝟙 _) (𝟙 _) (terminal.from X) (by simp) (by simp)) := by
   let f : pullback U.ι V.ι ⟶ pullback (U.ι ≫ terminal.from X) (V.ι ≫ terminal.from X) :=
     pullback.map _ _ _ _ (𝟙 _) (𝟙 _) (terminal.from X) (by simp) (by simp)
-  change IsClosedImmersion f
   let eP := prodIsoPullback U.toScheme V.toScheme
   let eC := pullback.congrHom (terminal.comp_from U.ι).symm (terminal.comp_from V.ι).symm
   have he : (isPullback_opens_inf U V).isoPullback.hom ≫ f =
@@ -477,7 +476,6 @@ lemma exists_isSeparated_stage
   refine ⟨k, isSeparated_of_intersectionToProduct (fun x ↦ D.map q ⁻¹ᵁ U x) ?_ ?_⟩
   · change ⨆ x, D.map q ⁻¹ᵁ U x = ⊤
     rw [← Scheme.Hom.preimage_iSup]
-    change D.map q ⁻¹ᵁ (⨆ x, (cover.f x).opensRange) = ⊤
     rw [cover.iSup_opensRange, Scheme.Hom.preimage_top]
   · intro x y
     have he : r (x, y) ≫ e (x, y) = q := Subsingleton.elim _ _

@@ -61,7 +61,6 @@ variable {C : Type u} [SmallCategory.{u} C] {J : GrothendieckTopology C}
 
 attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
   SheafOfModules.symmetricCategorySheafTensor SheafOfModules.monoidalPreadditiveSheafTensor
-  CochainComplex.symmetricCategory
 
 /-! ### The monoidal structure -/
 

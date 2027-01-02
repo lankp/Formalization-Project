@@ -45,11 +45,9 @@ open DCAG.BaseChange
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
 -- The zero morphisms of `D^b_coh` are those of its preadditive structure, as in the lemmas on
 -- additive functors.
 attribute [-instance] ObjectProperty.instHasZeroMorphismsFullSubcategory
-attribute [local instance] shiftFunctorSignedCommShift
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {S' Y : AlgebraicSpaces B S hS}
 

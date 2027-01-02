@@ -173,9 +173,6 @@ instance preservesFiniteColimits_representedAssociatedModule :
 end Exact
 
 attribute [local instance] AlgebraicGeometry.preservesFiniteLimits_modulesPullback_of_flat
-  AlgebraicGeometry.preservesFiniteColimits_modulesPullback
-    AlgebraicGeometry.Scheme.Modules.instAdditivePullback
-  preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
 
 attribute [local instance 10000] HasDerivedCategory.standard
 

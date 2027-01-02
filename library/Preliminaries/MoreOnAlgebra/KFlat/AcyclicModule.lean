@@ -45,9 +45,6 @@ universe u v uR uS
 
 section SameRing
 
-attribute [local instance] ModuleCat.liftedModuleMonoidalStruct ModuleCat.liftedModuleMonoidal
-  ModuleCat.liftedModuleMonoidalPreadditive ModuleCat.liftedModuleSymmetric
-
 variable {R : Type u} [CommRing R]
 
 /-- A K-flat complex of `R`-modules is K-flat in the left variable of the tensor product:

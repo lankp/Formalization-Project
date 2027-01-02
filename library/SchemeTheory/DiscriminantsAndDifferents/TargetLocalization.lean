@@ -37,8 +37,6 @@ universe u v w x y z t q s
 open Topology
 open scoped TensorProduct
 
-attribute [local instance] algebraDualModule
-
 /-- Localizing the relative dualizing module away from an element of the target gives the relative
 dualizing module of the localized target. -/
 @[stacks 0BT2 "part (2)"]
@@ -54,7 +52,7 @@ noncomputable def localizedModuleDualizingModuleEquiv
     (hM : IsLocalizedModule (Submonoid.powers g) localizationMap) :
     M ≃ₗ[Bg] dualizingModule G := by
   let FLoc : FiniteOpenFactorization.{u, w, y} A Bg := locFact (Bg := Bg) g F
-  let locMap := targetLocalizationMap (Bg := Bg) g F
+  let locMap := targetLocalizationMap (Bg := Bg) F
   letI : IsLocalizedModule (Submonoid.powers g) locMap :=
     targetLocalizationMap_isLocalized g F
   let eLocB := IsLocalizedModule.linearEquiv

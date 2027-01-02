@@ -63,7 +63,6 @@ theorem isFlatOver_of_isFiniteLocallyFree {X S : Scheme.{u}} (f : X ⟶ S) [Flat
     exact hEflatAt
   have hf : IsFlatAt f.toLRSHom.toShHom x := (Flat.iff_flat_stalkMap f).mp inferInstance x
   have hcomp := IsFlatOverAt.comp (𝟙 X.toRingedSpace) f.toLRSHom.toShHom E x hId hf
-  change IsFlatOverAt f.toLRSHom.toShHom E x
   simpa using hcomp
 
 end AlgebraicGeometry.VectorBundleCodimensionOne

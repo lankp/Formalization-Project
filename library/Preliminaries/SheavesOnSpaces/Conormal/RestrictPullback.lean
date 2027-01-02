@@ -55,8 +55,6 @@ theorem _root_.CategoryTheory.SheafOfModules.isIso_of_isIso_toPresheaf_app {C : 
   rwa [← isIso_iff_of_reflects_iso _ (SheafOfModules.forget.{u} R ⋙
     PresheafOfModules.toPresheaf _), NatTrans.isIso_iff_isIso_app]
 
-attribute [local instance] isContinuous_restrictOpensInclusion
-
 section Restrict
 
 variable (X : RingedSpace.{u, u}) (U : Opens X.carrier)

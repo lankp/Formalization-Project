@@ -243,10 +243,11 @@ theorem isZero_homology_sheafHomComplex_unitResolution {r : ℕ}
 
 /-- The chosen K-injective model of `𝒪_X/J`: the one from which the self-Ext algebra
 `𝓔xt^•(𝒪_X/J, 𝒪_X/J)` is formed. -/
-abbrev quotientModel (i : Z ⟶ X) [IsClosedImmersion i] :
+abbrev quotientModel (i : Z ⟶ X) :
     CochainComplex (SheafOfModules.{u} (structureSheafRing X.toRingedSpace)) ℤ :=
   koszulQuotientModel (Y := X.toRingedSpace) (idealOf i)
 
+omit [IsClosedImmersion i] in
 /-- A morphism from the resolution of `𝒪_X` to the model of `𝒪_X/J` lying over the quotient
 map. -/
 theorem exists_unitResolution_hom :

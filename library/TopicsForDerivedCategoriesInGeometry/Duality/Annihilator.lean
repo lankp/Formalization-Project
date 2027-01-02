@@ -49,10 +49,6 @@ open DCAG.IntegralTransform
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {V X : AlgebraicSpaces B S hS} (v : V ⟶ X)
   (hv : IsOpenImmersion B S hS v.hom) (hvqc : IsQuasiCompact B S hS v.hom)
@@ -106,5 +102,3 @@ theorem exists_annihilator {P E : D B S hS X} (hP : AlgebraicSpace.IsPseudoCoher
   exact h1.symm
 
 end DCAG.Duality
-
-#print axioms DCAG.Duality.exists_annihilator

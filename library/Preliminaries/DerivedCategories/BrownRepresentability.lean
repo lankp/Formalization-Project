@@ -25,7 +25,7 @@ import Preliminaries.Tags.EgaSgaAttribute
 /-!
 # Brown representability
 
-Let `D` be a compactly generated triangulated category.
+Let `D` be a compactly generated pretriangulated category.
 
 ## Main results
 
@@ -201,10 +201,10 @@ end
 section
 
 variable {D : Type u} [Category.{v} D] [HasZeroObject D] [Preadditive D] [HasShift D ℤ]
-  [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D] [IsTriangulated D]
+  [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
   [HasCoproducts.{v} D]
 
-/-- (Brown representability) Let `D` be a triangulated category with coproducts, and let `E i` be
+/-- (Brown representability) Let `D` be a pretriangulated category with coproducts, and let `E i` be
 compact objects such that only zero objects are right orthogonal to all their shifts. Then every
 cohomological functor `Dᵒᵖ ⥤ Ab` that maps coproducts to products is representable. -/
 @[stacks 0A8F]
@@ -288,7 +288,7 @@ variable {D : Type u} {D' : Type u'} [Category.{v} D] [Category.{v} D']
   [∀ n : ℤ, (shiftFunctor D n).Additive] [∀ n : ℤ, (shiftFunctor D' n).Additive]
   [Pretriangulated D] [Pretriangulated D']
 
-variable [IsTriangulated D] [HasCoproducts.{v} D]
+variable [HasCoproducts.{v} D]
 
 /-- Let `D` be compactly generated and let the exact functor `F` preserve coproducts. Then the right
 adjoint of `F` is defined at every object. -/
@@ -307,9 +307,9 @@ private lemma rightAdjointObjIsDefined_of_compactlyGenerated
     E hE (F.op ⋙ preadditiveYoneda.obj Y)
   exact rightAdjointObjIsDefined_of_iso_preadditiveYoneda e.symm
 
-/-- Let `D` be a triangulated category with coproducts, and let `E i` be compact objects such that
-only zero objects are right orthogonal to all their shifts. Then every exact functor `F : D ⥤ D'`
-that preserves coproducts has an exact right adjoint. -/
+/-- Let `D` be a pretriangulated category with coproducts, and let `E i` be compact objects such
+that only zero objects are right orthogonal to all their shifts. Then every exact functor
+`F : D ⥤ D'` that preserves coproducts has an exact right adjoint. -/
 @[stacks 0A8G, sga "4 XVII 2.2.13.1" "Triangulated case"]
 theorem exists_isTriangulated_rightAdjoint_of_compactlyGenerated
     (F : D ⥤ D') [F.CommShift ℤ] [F.IsTriangulated]
@@ -332,7 +332,7 @@ variable {D : Type u} {D' : Type u'} [Category.{v} D] [Category.{v} D']
   [HasZeroObject D] [HasZeroObject D'] [Preadditive D] [Preadditive D']
   [HasShift D ℤ] [HasShift D' ℤ]
   [∀ n : ℤ, (shiftFunctor D n).Additive] [∀ n : ℤ, (shiftFunctor D' n).Additive]
-  [Pretriangulated D] [Pretriangulated D'] [IsTriangulated D] [HasCoproducts.{max w v} D]
+  [Pretriangulated D] [Pretriangulated D'] [HasCoproducts.{max w v} D]
 
 /-- Under the hypotheses of
 `exists_isTriangulated_rightAdjoint_of_generating_of_factorsThroughSigma` the right adjoint of `F`
@@ -352,7 +352,7 @@ private lemma rightAdjointObjIsDefined_of_generating_of_factorsThroughSigma
     E hE hE' (F.op ⋙ preadditiveYoneda.obj Y)
   exact rightAdjointObjIsDefined_of_iso_preadditiveYoneda e
 
-/-- Let `D` be a triangulated category with coproducts, and let `E i` be objects such that every
+/-- Let `D` be a pretriangulated category with coproducts, and let `E i` be objects such that every
 nonzero object has a nonzero morphism from some `E i`, and every morphism from some `E i` to a
 countable coproduct `∐ X n` factors through a coproduct of morphisms `E (j n) ⟶ X n`. Then every
 exact functor `F : D ⥤ D'` that preserves coproducts has an exact right adjoint. -/

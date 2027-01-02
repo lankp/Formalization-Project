@@ -11,6 +11,7 @@ public import Mathlib.CategoryTheory.Limits.Shapes.Countable
 public import Mathlib.CategoryTheory.Monoidal.Cartesian.FunctorCategory
 public import Mathlib.CategoryTheory.Monoidal.Internal.Types.CommGrp_
 public import Mathlib.CategoryTheory.Sites.Limits
+public import Preliminaries.SitesAndSheaves.Topos.CartesianSheaves
 public import Preliminaries.SitesAndSheaves.Topos.MorphismOfTopoi
 public import Preliminaries.Tags.EgaSgaAttribute
 
@@ -185,14 +186,11 @@ end Pullback
 
 variable (J : GrothendieckTopology C)
 
-/-- The cartesian monoidal structure on sheaves of types given by finite products. -/
-noncomputable local instance : CartesianMonoidalCategory (Sheaf J (Type w)) :=
-  .ofHasFiniteProducts
-/-- The braiding on sheaves of types induced by the cartesian monoidal structure. -/
-noncomputable local instance : BraidedCategory (Sheaf J (Type w)) :=
-  .ofCartesianMonoidalCategory
+open scoped DCAG.SheafLimitsProd
+
 /-- The inclusion of sheaves of types into presheaves of types is braided monoidal. -/
-noncomputable local instance : (sheafToPresheaf J (Type w)).Braided :=
+noncomputable local instance instBraidedSheafTypeFunctorOppositeSheafToPresheaf :
+    (sheafToPresheaf J (Type w)).Braided :=
   .ofChosenFiniteProducts _
 
 /-- The commutative group object in sheaves of sets given by an abelian sheaf. -/
@@ -353,12 +351,7 @@ variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
   {J : GrothendieckTopology C} {K : GrothendieckTopology D}
   (f : MorphismOfTopoi (Sheaf J (Type w)) (Sheaf K (Type w')))
 
-/-- The cartesian monoidal structure on sheaves of types given by finite products. -/
-noncomputable local instance : CartesianMonoidalCategory (Sheaf J (Type w)) :=
-  .ofHasFiniteProducts
-/-- The braiding on sheaves of types induced by the cartesian monoidal structure. -/
-noncomputable local instance : BraidedCategory (Sheaf J (Type w)) :=
-  .ofCartesianMonoidalCategory
+open scoped DCAG.SheafLimitsProd
 
 /-- The inverse image functor of a morphism of topoi preserves finite limits. -/
 noncomputable local instance : PreservesFiniteLimits f.inverseImage :=

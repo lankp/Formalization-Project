@@ -81,10 +81,6 @@ attribute [local instance_reducible] ProjectiveSpectrum.top
 
 namespace DCAG.ProjModuleComparison
 
-/-- The natural numbers act on `ℤ` by translation. -/
-local instance instVAddNatIntModule : VAdd ℕ ℤ where
-  vadd n z := (n : ℤ) + z
-
 variable {A B : Type u} {M N : Type u} {σ τ μ ν : Type u}
   [CommRing A] [CommRing B]
   [AddCommGroup M] [Module A M] [AddCommGroup N] [Module B N]

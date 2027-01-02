@@ -62,8 +62,6 @@ universe u
 
 namespace DCAG.Cohomology.Leray
 
-attribute [local instance] HasDerivedCategory.standard
-
 attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
 
 /-- Sheaves of abelian groups on a topological space. -/

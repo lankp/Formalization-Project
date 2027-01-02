@@ -120,7 +120,6 @@ private lemma finitePresentationRel_localized_of_isLocalized
     eM.extendScalarsOfIsLocalization (Submonoid.powers g) (Localization.Away g)
   let eAR : Localization.Away g ≃ₐ[R] B := eA.restrictScalars R
   refine finitePresentationRel_of_semilinearEquiv eAR.symm eML.symm.toAddEquiv (fun b n ↦ ?_) h
-  change eML.symm (b • n) = eA.symm b • eML.symm n
   conv_lhs => rw [← eA.apply_symm_apply b]
   exact eML.symm.map_smul (eA.symm b) n
 
@@ -403,7 +402,6 @@ private lemma of_affineSections
       intro x hx
       obtain ⟨W, hW, hxW, hWle⟩ :=
         exists_isAffineOpen_mem_and_subset (U := f ⁻¹ᵁ (V : S.Opens)) hx
-      change (W : X.Opens) ≤ f ⁻¹ᵁ (V : S.Opens) at hWle
       exact Opens.mem_iSup.mpr ⟨⟨⟨W, hW⟩, hWle⟩, hxW⟩
     exact ⟨I, U, hU, fun i ↦ i.1.property,
       fun i ↦ h (U i) i.1.property (V : S.Opens) V.property i.2⟩

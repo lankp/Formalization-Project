@@ -103,9 +103,6 @@ theorem precomp_postcomp_comm (L' L M M' : CochainComplex C ℤ) (g : L' ⟶ L) 
       DCAG.HomComplex.TensorHomMap.precomp Rr L' L M g ≫
         DCAG.HomComplex.TensorHomMap.postcomp Rr L' M M' h := by
   refine HomologicalComplex.hom_ext _ _ fun n ↦ ModuleCat.hom_ext <| LinearMap.ext fun z ↦ ?_
-  change Cochain.comp (Cochain.ofHom g)
-      (Cochain.comp z (Cochain.ofHom h) (add_zero n)) (zero_add n) =
-    Cochain.comp (Cochain.comp (Cochain.ofHom g) z (zero_add n)) (Cochain.ofHom h) (add_zero n)
   exact (Cochain.comp_assoc_of_first_is_zero_cochain (Cochain.ofHom g) z
     (Cochain.ofHom h) (add_zero n)).symm
 
@@ -156,12 +153,6 @@ theorem homComplexRestrictScalarsIso₂_naturality_left
             (ComplexShape.up ℤ)).map a) := by
   refine HomologicalComplex.hom_ext _ _ fun n ↦ ModuleCat.hom_ext <| LinearMap.ext fun z ↦ ?_
   dsimp only [homComplexRestrictScalarsIso₂]
-  change Cochain.map (Cochain.comp (Cochain.ofHom a) z (zero_add n))
-      (ModuleCat.restrictScalars.{v} e.toRingHom) =
-    Cochain.comp
-      (Cochain.ofHom (((ModuleCat.restrictScalars.{v} e.toRingHom).mapHomologicalComplex
-        (ComplexShape.up ℤ)).map a))
-      (Cochain.map z (ModuleCat.restrictScalars.{v} e.toRingHom)) (zero_add n)
   have h1 : Cochain.map (Cochain.ofHom a) (ModuleCat.restrictScalars.{v} e.toRingHom) =
       Cochain.ofHom (((ModuleCat.restrictScalars.{v} e.toRingHom).mapHomologicalComplex
         (ComplexShape.up ℤ)).map a) :=

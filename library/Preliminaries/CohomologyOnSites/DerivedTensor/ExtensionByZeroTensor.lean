@@ -132,8 +132,6 @@ end DCAG.DerivedTensor.RingedSite
 
 namespace DCAG.DerivedTensor.ExtensionByZero
 
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-
 variable (X : RingedSite.{u, u, u}) (U : X.C)
   [HasSheafify X.J AddCommGrpCat.{u}]
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]

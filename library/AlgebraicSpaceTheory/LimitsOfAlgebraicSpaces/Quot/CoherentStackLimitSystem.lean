@@ -82,16 +82,6 @@ noncomputable def isLimitAffineYonedaMapCone {I : Type u} [Category.{u} I] [IsCo
 
 /-! ### The base changes along a system of test schemes -/
 
-/-- The inclusion of algebraic spaces into presheaves preserves fibre products. -/
-private theorem preservesPullback_algebraicSpaces_ι {Y Z T : AlgebraicSpaces B S hS}
-    (a : Y ⟶ T) (b : Z ⟶ T) :
-    PreservesLimit (cospan a b) (ObjectProperty.ι (IsAlgebraicSpace B S hS)) :=
-  have h := AlgebraicSpaces.isPullback_fiberProduct B S hS a b
-  preservesLimit_of_preserves_limit_cone h.isLimit <|
-    (isLimitMapConePullbackConeEquiv _ h.w).symm (IsPullback.of_hasPullback a.hom b.hom).isLimit
-
-attribute [local instance] preservesPullback_algebraicSpaces_ι
-
 variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) {I : Type u} [Category.{u} I]
   (E : I ⥤ SchemesOver Y)
 

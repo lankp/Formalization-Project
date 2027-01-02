@@ -60,8 +60,7 @@ section Tensor
 
 variable {R : Type u} [CommRing R] (N : CochainComplex (ModuleCat.{max u v} R) ℤ)
 
-attribute [local instance] ModuleCat.liftedModuleMonoidalStruct
-  ModuleCat.liftedModuleMonoidal ModuleCat.liftedModuleMonoidalPreadditive
+attribute [local instance] ModuleCat.liftedModuleMonoidal
 
 /-- Tensoring with `N` on the left is tensoring with `N` on the right. -/
 def tensorFlipNatIso : CochainComplex.tleftCochain N ≅ tensorRightLarge.{u, v} N :=

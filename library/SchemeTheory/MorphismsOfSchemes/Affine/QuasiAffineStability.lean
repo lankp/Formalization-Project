@@ -116,7 +116,6 @@ instance hasAffineProperty_isQuasiAffineHom :
       · exact fun _ _ _ ↦ id
     · intro X Y _ f r H
       have : X.IsQuasiAffine := H
-      change Scheme.IsQuasiAffine _
       rw [Scheme.preimage_basicOpen_top]
       exact X.isQuasiAffine_basicOpen _
     · intro X Y _ f S hS hS'

@@ -247,9 +247,6 @@ private theorem isCompleteIntersection_fiber_primeIdealOf_iff {X S : Scheme.{u}}
     refine IsScalarTower.of_algebraMap_eq fun r ↦ ?_
     change f.stalkMap x (S.presheaf.germ V.1 (f x) (hUV hxU) r) = _
     rw [Scheme.Hom.germ_stalkMap_apply f V.1 x (hUV hxU) r]
-    change X.presheaf.germ (f ⁻¹ᵁ V.1) x (hUV hxU) (f.app V.1 r) =
-      X.presheaf.germ U.1 x hxU
-        ((X.presheaf.map (homOfLE hUV).op).hom (f.app V.1 r))
     exact (X.presheaf.germ_res_apply (homOfLE hUV) x hxU (f.app V.1 r)).symm
   exact isCompleteIntersection_fiber_iff (V.2.primeIdealOf xV).asIdeal (U.2.primeIdealOf xU).asIdeal
 

@@ -92,7 +92,6 @@ private theorem leftTot_coe (N : Bimodule A B) {n q : ℤ} (a : A.grading n)
 private theorem leftTot_op_smul_coe (N : Bimodule A B) {n : ℤ} (a : A.grading n) (b : B.A)
     (y : N.rightModule.M) :
     leftTot N (a : A.A) (MulOpposite.op b • y) = MulOpposite.op b • leftTot N (a : A.A) y := by
-  change leftActionTotal A B N.rightModule N.leftAction.1 (a : A.A) _ = _
   induction b using DirectSum.Decomposition.inductionOn B.grading with
   | zero => simp
   | @homogeneous r b =>
@@ -209,9 +208,6 @@ private theorem tensorFiberEquiv_tmul (M : DifferentialGradedModule A) (N : Bimo
       DirectSum.of (fun pq : ℤ × ℤ ↦ M.grading pq.1 ⊗[R]
         N.rightModule.grading pq.2) (p, q) (x ⊗ₜ[R] y) by
     simpa only [DirectSum.lof_eq_of] using hTensor]
-  change DirectSum.sigmaFiberAddEquiv (fun pq : ℤ × ℤ ↦ pq.1 + pq.2)
-      (DirectSum.of (fun pq : ℤ × ℤ ↦ M.grading pq.1 ⊗[R] N.rightModule.grading pq.2)
-        (p, q) (x ⊗ₜ[R] y)) = _
   exact DirectSum.sigmaFiberAddEquiv_of
     (β := fun pq : ℤ × ℤ ↦ M.grading pq.1 ⊗[R] N.rightModule.grading pq.2)
     (fun pq : ℤ × ℤ ↦ pq.1 + pq.2) (p, q) (x ⊗ₜ[R] y)
@@ -348,10 +344,6 @@ private theorem tensorQuotientProjection_of (M : DifferentialGradedModule A)
     (N : Bimodule A B) (n : ℤ) (x : tensorComponents M N n) :
     tensorQuotientProjection M N (DirectSum.of (tensorComponents M N) n x) =
       DirectSum.of (fun i : ℤ ↦ tensorQuotientPiece M N i) n (Submodule.Quotient.mk x) := by
-  change DirectSum.toModule R ℤ (tensorQuotientTotal M N)
-      (fun i ↦ DirectSum.lof R ℤ (fun j : ℤ ↦ tensorQuotientPiece M N j) i ∘ₗ
-        (tensorBalanceRelationsAt M N i).mkQ)
-      (DirectSum.of (tensorComponents M N) n x) = _
   rw [← DirectSum.lof_eq_of R ℤ (tensorComponents M N) n x]
   exact DirectSum.toModule_lof ..
 
@@ -441,8 +433,6 @@ private theorem tensorQuotientInverse_of (M : DifferentialGradedModule A) (N : B
     (k : ℤ) (z : tensorComponents M N k) :
     tensorQuotientInverse M N (DirectSum.of _ k (Submodule.Quotient.mk z)) =
       (tensorBalanceRelations M N).mkQ (tensorComponentInclusion M N k z) := by
-  change DirectSum.toModule R ℤ _ (tensorQuotientInversePiece M N)
-    (DirectSum.lof R ℤ _ k (Submodule.Quotient.mk z)) = _
   exact DirectSum.toModule_lof ..
 
 private theorem tensorQuotientInverse_pure (M : DifferentialGradedModule A)
@@ -519,8 +509,6 @@ private theorem tensorQuotientLift_tmul (M : DifferentialGradedModule A) (N : Bi
     tensorQuotientLift M N t h (tensorQuotientRawMap M N (x ⊗ₜ[R] y)) = t x y := by
   have hinv := LinearMap.congr_fun (tensorQuotientInverse_map M N)
     ((tensorBalanceRelations M N).mkQ (x ⊗ₜ[R] y))
-  change tensorQuotientInverse M N (tensorQuotientRawMap M N (x ⊗ₜ[R] y)) =
-    (tensorBalanceRelations M N).mkQ (x ⊗ₜ[R] y) at hinv
   exact (congrArg _ hinv).trans (TensorProduct.lift.tmul x y)
 
 private noncomputable def tensorComponentDifferentialPair (M : DifferentialGradedModule A)
@@ -1143,8 +1131,6 @@ noncomputable def tensorCompFunctorQuotientIso (N : Bimodule A B) :
   let H := (homotopyCategoryEquivalence B).inverse
   refine (Functor.isoWhiskerLeft (E.inverse ⋙ F.onComp) (complexesQuotientSquareIso B)) ≪≫ ?_
   refine (eqToIso ?_) ≪≫ Functor.isoWhiskerRight (modulesHomotopySquareIso A).symm (F.onK ⋙ H)
-  change (E.inverse ⋙ F.onComp) ⋙ DGCategory.compToK (dgCategory.{u, u, u} B) ⋙ H =
-    (E.inverse ⋙ DGCategory.compToK (dgCategory.{u, u, u} A)) ⋙ F.onK ⋙ H
   simpa only [Functor.assoc] using congrArg (fun G ↦ E.inverse ⋙ G ⋙ H)
     (DGCategory.compToK_comp_onK F).symm
 

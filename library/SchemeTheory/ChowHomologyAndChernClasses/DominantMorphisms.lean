@@ -63,7 +63,6 @@ theorem isDominant_Spec_map_of_injective {R S : CommRingCat.{u}} [IsDomain R] [I
   refine ((tfae_isDominant_of_isIntegral (Spec.map φ)).out 1 2).mpr ?_
   rw [genericPoint_eq_bot_of_affine R, genericPoint_eq_bot_of_affine S]
   refine PrimeSpectrum.ext ?_
-  change Ideal.comap φ.hom (⊥ : PrimeSpectrum S).asIdeal = (⊥ : PrimeSpectrum R).asIdeal
   ext x
   change φ.hom x ∈ (⊥ : Ideal S) ↔ x ∈ (⊥ : Ideal R)
   simp [map_eq_zero_iff _ hφ]

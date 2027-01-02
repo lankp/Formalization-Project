@@ -207,7 +207,6 @@ noncomputable def tensorPowRestrict (n : ℕ)
 
 /-- As an element of the tensor algebra, the restriction of a homogeneous section is its image
 under `TensorAlgebra.mapₛₗ` of the restriction map of `F`. -/
-@[simp]
 theorem tensorPowRestrict_coe (n : ℕ)
     (F : PresheafOfModules.{max w a} (O ⋙ forget₂ _ RingCat)) {X Y : Cᵒᵖ} (f : X ⟶ Y)
     (x : TensorAlgebra.gradedPiece ((O ⋙ forget₂ _ RingCat).obj X) n (F.obj X)) :
@@ -380,7 +379,6 @@ noncomputable def tensorPowMulSections (i j : ℕ) (X : Cᵒᵖ) :
 
 /-- As an element of the tensor algebra, the product of two homogeneous sections is their product
 in `TensorAlgebra (O X) (F X)`. -/
-@[simp]
 theorem tensorPowMulSections_coe (i j : ℕ) (X : Cᵒᵖ)
     (x : TensorAlgebra.gradedPiece ((O ⋙ forget₂ _ RingCat).obj X) i (F.obj X))
     (y : TensorAlgebra.gradedPiece ((O ⋙ forget₂ _ RingCat).obj X) j (F.obj X)) :
@@ -435,7 +433,6 @@ noncomputable def tensorPowGen : F ⟶ tensorPow 1 F where
 
 /-- The degree-one generator of the sectionwise tensor algebra sends a section `m` to
 `TensorAlgebra.ι m`. -/
-@[simp]
 theorem tensorPowGen_coe (X : Cᵒᵖ) (m : F.obj X) :
     (tensorPowSections 1 F X (PresheafOfModules.Hom.app (tensorPowGen F) X m) :
       TensorAlgebra ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X)) = TensorAlgebra.ι _ m := rfl
@@ -528,7 +525,6 @@ noncomputable def extPowGen : F ⟶ extPow 1 F where
 
 /-- The degree-one generator of the sectionwise exterior algebra sends a section `m` to
 `ExteriorAlgebra.ι m`. -/
-@[simp]
 theorem extPowGen_coe (X : Cᵒᵖ) (m : F.obj X) :
     (extPowSections 1 F X (PresheafOfModules.Hom.app (extPowGen F) X m) :
       ExteriorAlgebra ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X)) =

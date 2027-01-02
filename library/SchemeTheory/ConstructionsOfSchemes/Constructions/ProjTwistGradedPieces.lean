@@ -37,10 +37,6 @@ universe u v w t
 
 open DirectSum
 
-/-- The grading action used for a naturally graded ring acting on an integer-graded module. -/
-local instance : VAdd ℕ ℤ where
-  vadd n z := (n : ℤ) + z
-
 variable {S : Type u} {M : Type v} {σ : Type w} {τ : Type t}
   [CommRing S] [AddCommGroup M] [Module S M]
   [SetLike σ S] [AddSubgroupClass σ S] (𝒜 : ℕ → σ) [GradedRing 𝒜]

@@ -207,11 +207,7 @@ end CategoryTheory
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] hasInjectiveResolutions_modules enoughInjectives_modules
-  isGrothendieckAbelian_modules etaleModulePullback_additive
-  preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
-
-attribute [local instance 5000] modulePushforward_additive
+attribute [local instance] hasInjectiveResolutions_modules isGrothendieckAbelian_modules
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 

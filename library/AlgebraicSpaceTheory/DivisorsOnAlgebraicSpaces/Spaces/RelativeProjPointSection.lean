@@ -110,7 +110,6 @@ theorem sectionOfPoint_eq_comp_projComparison (T : BigFppfOver B S hS) (f : yone
       ⟨s' ≫ ρ.projComparison hc f r, hs⟩ := by
     rw [← Equiv.eq_symm_apply]
     apply Subtype.ext
-    change u = yoneda.map (s' ≫ ρ.projComparison hc f r) ≫ ρ.projToQuadrupleSpace hc hX f
     exact h2.symm.trans (((congrArg (yoneda.map s' ≫ ·)
       (ρ.projToQuadrupleSpace_comp hc hX f r)).symm.trans (Category.assoc _ _ _).symm).trans
         (congrArg (· ≫ ρ.projToQuadrupleSpace hc hX f) (Functor.map_comp _ _ _).symm))

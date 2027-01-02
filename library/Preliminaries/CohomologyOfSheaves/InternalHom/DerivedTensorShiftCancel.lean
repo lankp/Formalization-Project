@@ -39,8 +39,6 @@ namespace DCAG.SheafOfModules.DerivedMonoidal
 
 attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
   SheafOfModules.symmetricCategorySheafTensor SheafOfModules.monoidalPreadditiveSheafTensor
-  SheafOfModules.monoidalClosedSheafTensor
-  SheafOfModules.preservesColimit_tensorRight_sheafTensor
   CochainComplex.symmetricCategory
 
 universe d

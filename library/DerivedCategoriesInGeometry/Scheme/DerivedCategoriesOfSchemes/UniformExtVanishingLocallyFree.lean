@@ -70,7 +70,6 @@ universe u
 namespace DCAG.DerivedQCoh
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] Scheme.Modules.restrictFunctor_preservesFiniteLimits
 
 /-! ### Morphisms out of a bounded complex -/
 

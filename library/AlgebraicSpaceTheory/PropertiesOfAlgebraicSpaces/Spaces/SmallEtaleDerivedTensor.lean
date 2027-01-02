@@ -69,7 +69,7 @@ theorem hasMapBifunctor_sheafTensor_smallEtaleRingedTopos (X : AlgebraicSpaces B
 /-- The derived tensor product on `D(𝒪_X)`. -/
 abbrev smallEtaleDerivedTensorProduct (X : AlgebraicSpaces B S hS) :
     DCAG.SheafOfModules.DerivedTensorProduct (smallEtaleRingedSite B S hS X.1 X.2) :=
-  DCAG.SheafOfModules.canonicalDerivedTensorProduct _
+  DCAG.SheafOfModules.canonicalDerivedTensorProduct.{u + 1, u} _
 
 /-- The bifunctor `K ⊗ L` of the derived tensor product on `D(𝒪_X)`. -/
 abbrev smallEtaleDerivedTensor (X : AlgebraicSpaces B S hS) :

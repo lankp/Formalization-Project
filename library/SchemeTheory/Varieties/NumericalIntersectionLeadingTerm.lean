@@ -78,7 +78,6 @@ universe u
 namespace AlgebraicGeometry
 
 attribute [local instance] twistedSheaf_isCoherent isCoherent_pushforward_of_isClosedImmersion
-  DCAG.AlgebraicGeometry.CoherenceCriteria.structureSheaf_isCoherent
 
 /-! ### Krull dimension of subspaces -/
 
@@ -646,7 +645,6 @@ private theorem isIso_unitToPushforwardObjUnit {Y Z : Scheme.{u}} (e : Y ⟶ Z) 
     IsIso (_root_.SheafOfModules.unitToPushforwardObjUnit e.toRingCatSheafHom) := by
   refine (Scheme.Modules.Hom.isIso_iff_isIso_app).2 fun V ↦ ?_
   rw [ConcreteCategory.isIso_iff_bijective]
-  change Function.Bijective (e.app V).hom
   exact (ConcreteCategory.isIso_iff_bijective (e.app V)).mp inferInstance
 
 /-- The direct image of the structure sheaf along a closed immersion is the direct image of the

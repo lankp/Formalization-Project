@@ -64,8 +64,6 @@ theorem mono_ιStupidTrunc [e.IsTruncGE] : Mono (ιStupidTrunc K e) := by
     infer_instance
   · exact (K.isZero_stupidTrunc_X e i' (by simpa using hi')).mono _
 
-attribute [local instance] mono_ιStupidTrunc
-
 /-- A morphism from a complex that is strictly supported on `e` factors through the stupid
 truncation along `e`. -/
 noncomputable def liftStupidTrunc [e.IsRelIff]

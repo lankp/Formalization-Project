@@ -116,8 +116,6 @@ theorem rightUnitorCoherence_of_kFlat
 
 section Formulas
 
-attribute [local instance] DCAG.Cohomology.DerivedPullbackTensor.kFlatQPair_isLocalization
-
 /-- At a pair of K-flat objects of the homotopy category, the comparison
 `Lf^*(K ⊗^L L) ⟶ Lf^* K ⊗^L Lf^* L` is given by the comparison `modelComparison` of complexes. -/
 theorem derivedPullbackTensorIso_hom_app_q_models

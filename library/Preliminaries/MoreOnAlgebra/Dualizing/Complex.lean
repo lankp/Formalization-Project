@@ -843,8 +843,8 @@ private theorem finite_homology_lift {A : Type u} [CommRing A] [IsNoetherianRing
   exact Module.Finite.equiv eU.toLinearEquiv.symm
 
 /-- The universe lift of a dualizing complex is pseudo-coherent. -/
-private theorem lifted_pseudoCoherent {A : Type u} {B : Type w} [CommRing A] [CommRing B]
-    [IsNoetherianRing A] (K : DerivedCategory (ModuleCat.{v} A))
+private theorem lifted_pseudoCoherent {A : Type u} [CommRing A] [IsNoetherianRing A]
+    (K : DerivedCategory (ModuleCat.{v} A))
     (hK : IsDualizingComplex K) :
     DCAG.PseudoCoherence.IsPseudoCoherent
       ((ModuleCat.uliftFunctor.{max u w} A).mapDerivedCategory.obj K) := by
@@ -905,7 +905,7 @@ private theorem finiteCohomology_localization {A : Type u} {B : Type w}
 /-- The derived extension of scalars along a localization is computed by the extension of scalars of
 any complex. -/
 private theorem localized_extension_model {A : Type u} {B : Type w}
-    [CommRing A] [CommRing B] [Algebra A B] [IsNoetherianRing A]
+    [CommRing A] [CommRing B] [Algebra A B]
     (S : Submonoid A) [IsLocalization S B]
     (J : CochainComplex (ModuleCat.{max v u w} A) ℤ) :
     IsIso ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, w, v}
@@ -1054,7 +1054,7 @@ private theorem nonempty_derivedHom_self_localization_iso {A : Type u} {B : Type
     inferInstanceAs (D.functor.IsLeftDerivedFunctor D.comparison _)
   have := DCAG.DerivedHom.BaseChangeIso.isIso_derivedHomBaseChange.{u, w, max v u w}
     (algebraMap A B) D.functor α KU KU
-    (Or.inr (Or.inr (Or.inl ⟨hf, lifted_pseudoCoherent (B := B) K hK, exists_isGE_lift K hK⟩)))
+    (Or.inr (Or.inr (Or.inl ⟨hf, lifted_pseudoCoherent.{u, v, w} K hK, exists_isGE_lift K hK⟩)))
   exact ⟨asIso (DCAG.DerivedHom.ExtensionOfScalars.derivedHomBaseChange.{u, w, max v u w}
     (algebraMap A B) D.functor α KU KU)⟩
 

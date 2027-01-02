@@ -70,20 +70,6 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.AffineTripleSections
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-  DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
-  DCAG.SheafInternalHom.isMonoidal_localIso
-  DCAG.SheafInternalHom.isLocalization_sheafify DCAG.SheafInternalHom.monoidalCategory
-  DCAG.SheafInternalHom.sheafifyMonoidal DCAG.SheafInternalHom.braidedCategory
-  DCAG.SheafInternalHom.schemeMonoidalCategory
-  DCAG.SectionRingGeometric.schemeBraidedCategory
-
-attribute [local instance] DCAG.Algebraization.sectionsModuleΓ
-  DCAG.Algebraization.sectionsModuleΓSheaf DCAG.Algebraization.sectionsSMulCommClassΓ
-  DCAG.Algebraization.sectionsModuleΓPresheaf
-  DCAG.Algebraization.sectionsModuleΓSheafPresheaf
-  DCAG.Algebraization.sectionsModuleΓSheafVal
-
 variable {T S : Scheme.{u}} (B : SheafGradedAlgebra S) {d : ℕ} {L : T.Modules}
   [DCAG.Ample.IsInvertibleModule T L] (ψ : VeroneseSections (B.grading (⊤ : S.Opens)) d L)
   (hgen : (⨆ g : B.grading (⊤ : S.Opens) d,

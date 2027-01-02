@@ -39,8 +39,9 @@ complex along a flat proper morphism of finite presentation.
 
 ## Main results
 
-* `AlgebraicGeometry.isPerfect_dtenR`: `A ⊗^𝐋 B` is perfect if `A` and `B` are.
-* `AlgebraicGeometry.isPerfect_dpush_of_perfect_of_isProper`: `R p_* E` is perfect if `E` is, for
+* `AlgebraicGeometry.isPerfect_derivedTensor`: `A ⊗^𝐋 B` is perfect if `A` and `B` are.
+* `AlgebraicGeometry.isPerfect_derivedPushforward_of_perfect_of_isProper`: `R p_* E` is perfect if
+`E` is, for
   `p` flat, proper and of finite presentation over a Noetherian base.
 
 ## References
@@ -51,8 +52,9 @@ complex along a flat proper morphism of finite presentation.
 
 @[expose] public noncomputable section
 
+open AlgebraicGeometry.Scheme.Modules (derivedPushforward derivedTensor)
 open CategoryTheory CategoryTheory.Limits
-open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces
+open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces hiding derivedPushforward
 open DCAG.Cohomology.PerfectComplexes (IsPerfect)
 
 universe u
@@ -63,17 +65,18 @@ attribute [local instance 100000] HasDerivedCategory.standard
 
 /-- The derived tensor product of two perfect complexes on a scheme is perfect [Stacks, Tag 09J5].
 -/
-theorem isPerfect_dtenR {W : Scheme.{u}} (A B : DerivedCategory W.Modules)
+theorem isPerfect_derivedTensor {W : Scheme.{u}} (A B : DerivedCategory W.Modules)
     (hA : IsPerfect (X := W.toRingedSpace) A) (hB : IsPerfect (X := W.toRingedSpace) B) :
-    IsPerfect (X := W.toRingedSpace) ((dtenR W B).obj A) :=
+    IsPerfect (X := W.toRingedSpace) (((derivedTensor W).flip.obj B).obj A) :=
   RingedSpace.isPerfect_canonicalDerivedTensorProduct _ A B hA hB
 
 /-- Let `p : V ⟶ W` be flat, proper and of finite presentation, with `W` Noetherian. The derived
 direct image of a perfect complex along `p` is perfect [Stacks, Tag 0B6G]. -/
-theorem isPerfect_dpush_of_perfect_of_isProper {V W : Scheme.{u}} (p : V ⟶ W) [IsNoetherian W]
+theorem isPerfect_derivedPushforward_of_perfect_of_isProper {V W : Scheme.{u}} (p : V ⟶
+    W) [IsNoetherian W]
     [Flat p] [LocallyOfFinitePresentation p] [IsProper p] (E : DerivedCategory V.Modules)
     (hE : IsPerfect (X := V.toRingedSpace) E) :
-    IsPerfect (X := W.toRingedSpace) ((dpush p).obj E) :=
+    IsPerfect (X := W.toRingedSpace) ((derivedPushforward p).obj E) :=
   DCAG.AlgebraicGeometry.PerfectProperDirectImage.isPerfect_derivedPushforward_of_isPerfect p E hE
 
 end AlgebraicGeometry

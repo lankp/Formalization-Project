@@ -44,7 +44,6 @@ The derived categories are the locally small ones of
 
 -- The locally small derived categories of modules, of sheaves of modules and of `𝒪_X`-modules.
 attribute [local instance] ModuleCat.hasDerivedCategory
-attribute [local instance] SheafOfModules.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 @[expose] public noncomputable section

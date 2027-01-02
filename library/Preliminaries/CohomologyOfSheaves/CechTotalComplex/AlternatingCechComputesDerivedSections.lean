@@ -50,8 +50,6 @@ attribute [local instance] additive_sheafOfModulesEvaluation
 variable [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat]
   [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat]
 
-attribute [local instance] HasDerivedCategory.standard
-
 variable (R : Sheaf (Opens.grothendieckTopology X) RingCat.{u})
 
 /-- Let `(X, O_X)` be a ringed space, `U` a finite open cover of `X` and `F` a complex of

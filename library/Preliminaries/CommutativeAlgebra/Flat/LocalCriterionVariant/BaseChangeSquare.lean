@@ -229,8 +229,8 @@ private theorem flat_quotient_baseChange {R R' S S' M M' : Type*} [CommRing R] [
           (Algebra.TensorProduct.includeRight : R' →ₐ[R] S ⊗[R] R').toRingHom =
         algebraMap R' S')
     (T : Submonoid (S ⊗[R] R')) [IsLocalization T S'] [AddCommGroup M] [Module R M] [Module S M]
-    [IsScalarTower R S M] [AddCommGroup M'] [Module R M'] [Module S M'] [Module R' M']
-    [Module S' M'] [IsScalarTower R S M'] [IsScalarTower R R' M'] [IsScalarTower S S' M']
+    [IsScalarTower R S M] [AddCommGroup M'] [Module S M'] [Module R' M']
+    [Module S' M'] [IsScalarTower S S' M']
     [IsScalarTower R' S' M'] (I : Ideal R) (f : M →ₗ[S] M') (hf : IsBaseChange S' f)
     (hflat : Module.Flat (R ⧸ I) (M ⧸ (I • (⊤ : Submodule R M)))) :
     Module.Flat (R' ⧸ I.map (algebraMap R R'))

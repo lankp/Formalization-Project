@@ -308,7 +308,7 @@ private theorem exists_derivation_formalFiber_extends
 /-- If `D f ≠ 0` for a derivation `D` of `B`, then some derivation of the generic formal fibre at
 `q` maps `f` to a unit. -/
 private theorem exists_derivation_formalFiber_isUnit
-    {B : Type*} [CommRing B] [IsDomain B] (q : Ideal B) [q.IsPrime]
+    {B : Type*} [CommRing B] (q : Ideal B) [q.IsPrime]
     (M : Type*) [Field M] [Algebra B M] [IsFractionRing B M]
     (D : Derivation ℤ B B) (f : B) (hf : D f ≠ 0) :
     ∃ E : Derivation ℤ
@@ -454,8 +454,6 @@ private theorem isRegularRing_tensor_adjoinRoot_of_isUnit_derivation
     (algebraMap R T f) D hD ((Polynomial.X : Polynomial ℤ) ^ n)
   have : IsRegularRing (AdjoinRoot
       ((Polynomial.X ^ n - Polynomial.C f).map (algebraMap R T))) := by
-    change IsRegularRing (Polynomial T ⧸ Ideal.span
-      {(Polynomial.X ^ n - Polynomial.C f).map (algebraMap R T)})
     have hP : (Polynomial.X ^ n - Polynomial.C f).map (algebraMap R T) =
         (Polynomial.X : Polynomial T) ^ n - Polynomial.C (algebraMap R T f) := by simp
     have hZ : ((Polynomial.X : Polynomial ℤ) ^ n).map (algebraMap ℤ T) =
@@ -561,7 +559,6 @@ private theorem isGeometricallyRegular_formalFiber_of_finite_isPurelyInseparable
   let e : T ≃ₐ[K] K ⊗[A] C :=
     { (Algebra.TensorProduct.comm A C K).toRingEquiv with
       commutes' := fun k ↦ by
-        change (Algebra.TensorProduct.comm A C K) (1 ⊗ₜ[A] k) = k ⊗ₜ[A] 1
         exact Algebra.TensorProduct.comm_tmul A 1 k }
   constructor
   apply (Algebra.forall_isRegularRing_tensorProduct_essFiniteType_iff_finite_isPurelyInseparable
@@ -966,7 +963,6 @@ private theorem isGeometricallyRegular_genericFormalFiber_of_finite
     (R := A) (S := B) (⊥ : Ideal B) p bot_le).1
   have hbot : Ideal.under A (⊥ : Ideal B) = ⊥ := by
     ext x
-    change algebraMap A B x = 0 ↔ x = 0
     exact ⟨fun hx ↦ hinj (hx.trans (map_zero _).symm), fun hx ↦ hx ▸ map_zero _⟩
   have hfraction : ∀ (q : Ideal A) [q.IsPrime], q = ⊥ → IsFractionRing A q.ResidueField := by
     rintro q _ rfl

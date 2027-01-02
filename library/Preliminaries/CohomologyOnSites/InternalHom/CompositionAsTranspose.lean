@@ -43,9 +43,6 @@ namespace AlgebraicGeometry.RingedSite
 
 universe u
 
-attribute [local instance] ringSheafSectionsCommRing presheafOfModulesMonoidalCategory
-  ringSheafOverSectionsCommRing
-
 variable (X : RingedSite.{u, u, u}) [HasWeakSheafify X.J AddCommGrpCat.{u}]
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   (K L M : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)

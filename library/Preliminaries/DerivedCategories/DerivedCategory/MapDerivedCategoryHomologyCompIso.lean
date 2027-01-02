@@ -31,9 +31,6 @@ universe w₁ w₂ w₃ v₁ v₂ v₃ u₁ u₂ u₃
 
 open CategoryTheory Category Limits
 
-attribute [local instance] CategoryTheory.Limits.comp_preservesFiniteLimits
-  CategoryTheory.Limits.comp_preservesFiniteColimits
-
 namespace CategoryTheory.Functor
 
 /-! ### Formal cancellations -/

@@ -50,7 +50,7 @@ variable {C₁ : Type*} [Category* C₁] [Preadditive C₁] {C₂ : Type*} [Cate
 
 /-- The functors that an additive functor induces on complexes and on homotopy categories commute
 with the quotient functors. -/
-instance catCommSq_mapHomologicalComplex :
+instance instCatCommSqMapHomologicalComplex :
     CatCommSq (F.mapHomologicalComplex (ComplexShape.up ℤ))
       (HomotopyCategory.quotient C₁ (ComplexShape.up ℤ))
       (HomotopyCategory.quotient C₂ (ComplexShape.up ℤ))

@@ -47,10 +47,6 @@ open RingedSpaceModuleAdjunction
 open DCAG.Cohomology.HigherDirectImage
 open DCAG.Cohomology.CechSheaf DCAG.Cohomology.CechDerived
 
-attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] ModuleCat.hasLimitsOfSize
-attribute [local instance] AddCommGrpCat.hasLimitsOfSize
-
 universe u
 
 namespace DCAG.LocalCohomology

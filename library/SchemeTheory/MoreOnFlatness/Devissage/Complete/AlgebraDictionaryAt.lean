@@ -96,7 +96,7 @@ private theorem asIdeal_isoSpec_hom_eq_iff_inv {Z : Scheme.{u}} [IsAffine Z] (z 
 /-- Let `π` be a morphism of affine schemes. A prime ideal `p` contracts to that of a point `y` of
 the target if and only if the point of `p` lies over `y`. -/
 theorem comap_asIdeal_isoSpec_hom_eq_iff {Z Y : Scheme.{u}} [IsAffine Z] [IsAffine Y]
-    (π : Z ⟶ Y) (y : Y) (qY : Ideal Γ(Y, ⊤)) [qY.IsPrime]
+    (π : Z ⟶ Y) (y : Y) (qY : Ideal Γ(Y, ⊤))
     (hqY : (Y.isoSpec.hom y).asIdeal = qY) (p : Ideal Γ(Z, ⊤)) [hp : p.IsPrime] :
     p.comap π.appTop.hom = qY ↔ π (Z.isoSpec.inv ⟨p, hp⟩) = y := by
   have key : Spec.map π.appTop (⟨p, hp⟩ : Spec Γ(Z, ⊤)) =
@@ -118,7 +118,7 @@ theorem comap_asIdeal_isoSpec_hom_eq_iff {Z Y : Scheme.{u}} [IsAffine Z] [IsAffi
 theorem comap_asIdeal_isoSpec_hom {Z Y : Scheme.{u}} [IsAffine Z] [IsAffine Y]
     (π : Z ⟶ Y) (z : Z) (y : Y) (hzy : π z = y)
     (qZ : Ideal Γ(Z, ⊤)) [hqZp : qZ.IsPrime] (hqZ : (Z.isoSpec.hom z).asIdeal = qZ)
-    (qY : Ideal Γ(Y, ⊤)) [qY.IsPrime] (hqY : (Y.isoSpec.hom y).asIdeal = qY) :
+    (qY : Ideal Γ(Y, ⊤)) (hqY : (Y.isoSpec.hom y).asIdeal = qY) :
     qZ.comap π.appTop.hom = qY := by
   refine (comap_asIdeal_isoSpec_hom_eq_iff π y qY hqY qZ).2 ?_
   rw [(asIdeal_isoSpec_hom_eq_iff_inv z qZ).1 hqZ]
@@ -128,8 +128,8 @@ theorem comap_asIdeal_isoSpec_hom {Z Y : Scheme.{u}} [IsAffine Z] [IsAffine Y]
 that of `y`. -/
 theorem eq_of_comap_asIdeal_isoSpec_hom_eq {Z Y : Scheme.{u}} [IsAffine Z] [IsAffine Y]
     (π : Z ⟶ Y) (z : Z) (y : Y) (hfib : π ⁻¹' {y} = {z})
-    (qZ : Ideal Γ(Z, ⊤)) [qZ.IsPrime] (hqZ : (Z.isoSpec.hom z).asIdeal = qZ)
-    (qY : Ideal Γ(Y, ⊤)) [qY.IsPrime] (hqY : (Y.isoSpec.hom y).asIdeal = qY)
+    (qZ : Ideal Γ(Z, ⊤)) (hqZ : (Z.isoSpec.hom z).asIdeal = qZ)
+    (qY : Ideal Γ(Y, ⊤)) (hqY : (Y.isoSpec.hom y).asIdeal = qY)
     (p : Ideal Γ(Z, ⊤)) [hp : p.IsPrime] (h : p.comap π.appTop.hom = qY) : p = qZ := by
   have hmem : Z.isoSpec.inv (⟨p, hp⟩ : Spec Γ(Z, ⊤)) ∈ π ⁻¹' {y} :=
     (comap_asIdeal_isoSpec_hom_eq_iff π y qY hqY p).1 h
@@ -275,7 +275,7 @@ variable {X S : Scheme.{u}} {f : X ⟶ S} {F : X.Modules} {x : X}
 /-- The prime ideal of `z` contracts to that of `y`. -/
 theorem comap_upperPrime_appTop (D : OneStepDevissageAt f F x)
     (qZ : Ideal Γ(D.toOneStepDevissage.Z, ⊤)) [qZ.IsPrime]
-    (qY : Ideal Γ(D.toOneStepDevissage.Y, ⊤)) [qY.IsPrime]
+    (qY : Ideal Γ(D.toOneStepDevissage.Y, ⊤))
     (hqZ : letI := D.toOneStepDevissage.affine_Z
       (D.toOneStepDevissage.Z.isoSpec.hom D.z).asIdeal = qZ)
     (hqY : letI := D.toOneStepDevissage.affine_Y
@@ -288,8 +288,7 @@ theorem comap_upperPrime_appTop (D : OneStepDevissageAt f F x)
 /-- The prime ideal of `z` is the only one that contracts to that of `y` ([Stacks, Tag 05HZ], (2)).
 -/
 theorem upperPrime_unique (D : OneStepDevissageAt f F x)
-    (qZ : Ideal Γ(D.toOneStepDevissage.Z, ⊤)) [qZ.IsPrime]
-    (qY : Ideal Γ(D.toOneStepDevissage.Y, ⊤)) [qY.IsPrime]
+    (qZ : Ideal Γ(D.toOneStepDevissage.Z, ⊤)) (qY : Ideal Γ(D.toOneStepDevissage.Y, ⊤))
     (hqZ : letI := D.toOneStepDevissage.affine_Z
       (D.toOneStepDevissage.Z.isoSpec.hom D.z).asIdeal = qZ)
     (hqY : letI := D.toOneStepDevissage.affine_Y
@@ -307,7 +306,7 @@ theorem comap_lowerPrime_appTop (D : OneStepDevissageAt f F x)
     (qY : Ideal Γ(D.toOneStepDevissage.Y, ⊤)) [qY.IsPrime]
     (hqY : letI := D.toOneStepDevissage.affine_Y
       (D.toOneStepDevissage.Y.isoSpec.hom D.y).asIdeal = qY)
-    (r : Ideal Γ(S, ⊤)) [r.IsPrime]
+    (r : Ideal Γ(S, ⊤))
     (hr : letI := D.toOneStepDevissage.affine_S
       (S.isoSpec.hom (f x)).asIdeal = r) :
     qY.comap D.toOneStepDevissage.g.appTop.hom = r :=

@@ -50,10 +50,8 @@ private theorem exists_affine_etale_surjective_of_compactSpace
   let a' : B.obj hA ⟶ U.left := B.inclusion.preimage a
   have ha' : B.inclusion.map a' = a := B.inclusion.map_preimage (X := B.obj hA) (Y := U.left) a
   refine ⟨Over.mk (a' ≫ U.hom), Over.homMk a', inferInstanceAs (IsAffine (∐ 𝒰.X)), ?_, ?_⟩
-  · change Surjective (B.inclusion.map a')
-    exact ha' ▸ Surjective.sigmaDesc_of_union_range_eq_univ 𝒰.iUnion_range
-  · change Etale (B.inclusion.map a')
-    exact ha' ▸ Etale.sigmaDesc _
+  · exact ha' ▸ Surjective.sigmaDesc_of_union_range_eq_univ 𝒰.iUnion_range
+  · exact ha' ▸ Etale.sigmaDesc _
 
 /-- **Stacks 03H6.** An algebraic space is quasi-compact if and only if it has a surjective étale
 morphism from an affine scheme. -/

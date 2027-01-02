@@ -215,7 +215,7 @@ def pushforwardCoheratorIso : qE ⋙ QX ≅ QV ⋙ q :=
 
 /-- An additive functor out of a Grothendieck abelian category has a right derived functor. -/
 lemma hasRightDerivedFunctor_of_isGrothendieckAbelian {A B : Type*} [Category* A]
-    [Category* B] [Abelian A] [Abelian B] [HasDerivedCategory A] [HasDerivedCategory B]
+    [Category* B] [Abelian A] [Abelian B] [HasDerivedCategory B]
     [IsGrothendieckAbelian.{w₃} A] (F : A ⥤ B) [F.Additive] :
     (F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).HasRightDerivedFunctor
       (HomotopyCategory.quasiIso A (ComplexShape.up ℤ)) :=

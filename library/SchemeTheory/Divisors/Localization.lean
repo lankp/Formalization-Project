@@ -113,7 +113,6 @@ theorem exists_mem_isRegular_fibre_atPrime {r : ℕ} (I : Ideal B) (d : Fin r �
     refine isRegular_of_forall₂_unit_mul (forall₂_unit_mul_ofFn
       (fun i ↦ Ideal.Quotient.mk P (d i)) (fun i ↦ algebraMap B (O ⧸ P) (c i))
       (fun i ↦ (Units.map (Ideal.Quotient.mk P).toMonoidHom) (u i)) fun i ↦ ?_) hreg
-    change Ideal.Quotient.mk P (algebraMap B O (c i)) = _
     exact (congrArg (Ideal.Quotient.mk P) (hcu i)).trans (map_mul _ _ _)
   have hKP : P = Ideal.map (IsLocalization.algEquiv q.primeCompl L O).toRingEquiv.toRingHom K :=
     (map_algEquiv_map_algebraMap q L O p).symm

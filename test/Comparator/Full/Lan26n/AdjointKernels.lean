@@ -171,9 +171,9 @@ theorem prop_kernels2_last_claim {k : Type u} [Field k]
     have := isNoetherian_of_locallyOfFiniteType f₂
     have := isNoetherian_of_locallyOfFiniteType (Limits.pullback.fst f₁ f₂)
     Nonempty ((Limits.pullback.snd f₁ f₂).twistedStructureSheaf.obj ≅
-      (dpull (Limits.pullback.fst f₁ f₂)).obj (dualizingComplex f₁)) ∧
+      (Scheme.Modules.derivedPullback (Limits.pullback.fst f₁ f₂)).obj (dualizingComplex f₁)) ∧
     Nonempty ((Limits.pullback.fst f₁ f₂).twistedStructureSheaf.obj ≅
-      (dpull (Limits.pullback.snd f₁ f₂)).obj (dualizingComplex f₂)) :=
+      (Scheme.Modules.derivedPullback (Limits.pullback.snd f₁ f₂)).obj (dualizingComplex f₂)) :=
   DCAG.FieldKernels.nonempty_twistedStructureSheaf_iso_dualizingComplex f₁ f₂
 
 end

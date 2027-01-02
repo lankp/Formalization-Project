@@ -66,7 +66,7 @@ theorem isFlatOver_strictTransformSheaf_of_isFlatOver (f : X ⟶ S) (I : S.Ideal
 module. -/
 theorem isFlatOver_iff_of_schemeIsos {X T X' T' : Scheme.{u}} (g : X ⟶ T) (g' : X' ⟶ T')
     (eX : X ≅ X') (eT : T ≅ T') (hcomm : g ≫ eT.hom = eX.hom ≫ g')
-    (G : X.Modules) (G' : X'.Modules) [G.IsQuasicoherent] [G'.IsQuasicoherent]
+    (G : X.Modules) (G' : X'.Modules) [G.IsQuasicoherent]
     (eG : G ≅ (Scheme.Modules.pullback eX.hom).obj G') :
     IsFlatOver g.toLRSHom.toShHom G ↔ IsFlatOver g'.toLRSHom.toShHom G' := by
   have hModule : IsFlatOver (g ≫ eT.hom).toLRSHom.toShHom G ↔

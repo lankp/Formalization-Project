@@ -57,11 +57,11 @@ variable (X : AlgebraicGeometry.RingedSite.{c, u, u})
 
 /-- **The canonical map `Q K ⊗^L Q L ⟶ Q Tot(K ⊗_O L)` commutes with the shifts
 in each variable**, for the shift coherence
-`DCAG.SheafOfModules.derivedTensorBifunctor_commShift₂Int` of the derived tensor product and
+`DCAG.SheafOfModules.instCommShift₂IntDerivedTensorBifunctor` of the derived tensor product and
 Mathlib's of the total tensor complex. -/
 theorem toTensorCurried_commShift₂Int :
     letI : (DCAG.SheafOfModules.Tensor.tensorComplex X.O).CommShift₂Int :=
-      Functor.map₂HomologicalComplexReg_commShift₂Int _
+      Functor.instCommShift₂IntMap₂HomologicalComplexReg _
     NatTrans.CommShift₂Int (toTensorCurried X) :=
   letI := derivedTensorBifunctorLifting X
   Localization.commShift₂Int_of_lifting₂ (kFlatComplexes X).ι DerivedCategory.Q

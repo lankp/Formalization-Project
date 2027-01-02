@@ -54,9 +54,6 @@ namespace AlgebraicGeometry.RingedSite
 
 universe u
 
-attribute [local instance] ringSheafSectionsCommRing presheafOfModulesMonoidalCategory
-  ringSheafOverSectionsCommRing
-
 /-- The composition of `eⁿ` with the inverse is the identity, on elements. -/
 private lemma iso_f_inv_hom_apply {c : ComplexShape ℤ}
     {P Q : HomologicalComplex AddCommGrpCat.{u} c} (e : P ≅ Q) (n : ℤ) (y : Q.X n) :

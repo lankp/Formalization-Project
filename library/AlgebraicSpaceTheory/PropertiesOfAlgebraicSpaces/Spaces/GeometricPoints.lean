@@ -231,7 +231,6 @@ theorem stalkSetFunctor_obj (x : GeometricPoint B S hS F)
     (stalkSetFunctor x).obj P = stalkSet x P := rfl
 
 /-- The functor `stalkSetFunctor` acts on morphisms by `stalkSetMap`. -/
-@[simp]
 theorem stalkSetFunctor_map_apply (x : GeometricPoint B S hS F)
     {P Q : (SmallEtale B S hS F)ᵒᵖ ⥤ Type w} (α : P ⟶ Q) (z : stalkSet x P) :
     (stalkSetFunctor x).map α z = stalkSetMap x α z := rfl

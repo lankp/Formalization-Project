@@ -37,10 +37,8 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] hasProductsOfShape_nat_modules_ringUniverse
 attribute [local instance] enoughInjectives_modules_ringUniverse
 attribute [local instance] isGrothendieckAbelian_modules_ringUniverse
-attribute [local instance] hasProduct_truncGETower_modules
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hX : IsAlgebraicSpace B S hS X)

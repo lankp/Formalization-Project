@@ -34,7 +34,7 @@ namespace AlgebraicGeometry.Scheme.Modules
 x}`-linear identification `M_x ≅ 𝒪_{X, x}` is transported to the stalk ring computed in `RingCat`
 (`SemilinearStalk.commStalkRingEquiv`), and spreads to an isomorphism `M|_W ≅ 𝒪_W` on an open
 neighbourhood ([Stacks, Tag 0B8J]). -/
-theorem exists_restrict_iso_unit_of_stalk_linearEquiv {X : Scheme.{u}} [IsLocallyNoetherian X]
+theorem exists_restrict_iso_unit_of_stalk_linearEquiv {X : Scheme.{u}}
     (M : X.Modules) (hM : _root_.SheafOfModules.IsCoherent.{u} M) (x : X)
     (e : letI : Module (X.presheaf.stalk x) (ToType (M.presheaf.stalk x)) :=
         PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier

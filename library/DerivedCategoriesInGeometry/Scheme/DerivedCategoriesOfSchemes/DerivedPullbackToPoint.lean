@@ -64,9 +64,9 @@ theorem nonempty_derivedPullback_Spec_iso_unit_shift {Y : Scheme.{u}}
     (e : ∀ p : Spec (.of K), Nonempty ((derivedStalkFunctor (h p)).obj ω ≅
       ((DerivedCategory.singleFunctor _ 0).obj
         (ModuleCat.of (Y.presheaf.stalk (h p)) (Y.presheaf.stalk (h p))))⟦n⟧)) :
-    Nonempty ((dpull h).obj ω ≅ ((DerivedCategory.singleFunctor _ 0).obj
+    Nonempty ((derivedPullback h).obj ω ≅ ((DerivedCategory.singleFunctor _ 0).obj
       (SheafOfModules.unit (Spec (.of K)).ringCatSheaf))⟦n⟧) := by
-  let M := (dpull h).obj ω
+  let M := (derivedPullback h).obj ω
   have hp : RingedSpace.IsPseudoCoherent (X := (Spec (.of K)).toRingedSpace) M :=
     RingedSpace.KFlatDerivedPullback.isPseudoCoherent_derivedPullback h.toLRSHom.toShHom _ hω
   have hM := (isPseudoCoherent_iff_boundedAbove_coherent_homology _

@@ -35,8 +35,6 @@ namespace AlgebraicGeometry
 
 universe u
 
-attribute [local instance] HasDerivedCategory.standard
-
 variable (k : Type u) [Field k] {Z X : Scheme.{u}} (i : Z ⟶ X)
 
 /-- Let `i : Z ⟶ X` be a closed immersion of schemes over a field `k`.  The isomorphism `Hⁿ(Z, G) ≅

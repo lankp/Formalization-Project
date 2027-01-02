@@ -52,7 +52,6 @@ by the morphism universe, and only there these exist.
 
 -- The locally small models of the derived categories, which are not global instances.
 attribute [local instance] SheafOfModules.hasDerivedCategory
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits CategoryTheory.ObjectProperty
 open CategoryTheory.Pretriangulated DCAG.Duality.SupportedClassicalGenerator

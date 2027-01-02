@@ -129,7 +129,7 @@ lemma map_prodMap_apply {A A' B B' : D} (g : A ⟶ A') (h : B ⟶ B') (z : P.obj
 finite-product-preserving functor `P` to types. -/
 @[simp]
 lemma map_prodComparison_apply {B : Type*} [Category B] [HasFiniteProducts B] (Ψ : B ⥤ D)
-    [PreservesFiniteProducts (Ψ ⋙ P)] (A A' : B) (p : P.obj (Ψ.obj (A ⨯ A'))) :
+    (A A' : B) (p : P.obj (Ψ.obj (A ⨯ A'))) :
     P.map (Limits.prodComparison Ψ A A') p =
       prodObjMk (P := P) (A := Ψ.obj A) (B := Ψ.obj A')
         ((Ψ ⋙ P).map prod.fst p) ((Ψ ⋙ P).map prod.snd p) :=

@@ -46,7 +46,6 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 attribute [local instance] isGrothendieckAbelian_modules
 
 /-- **`Rf_*` carries `D^-_Coh(𝒪_X)` into `D^-_Coh(𝒪_Y)`** for a proper morphism `f : X ⟶ Y` to a
@@ -88,6 +87,6 @@ theorem isPseudoCoherent_push_of_isProper
     (Space.isPseudoCoherent_iff_isCoherent_homology X hX ⟨_, hRq⟩).2
       ⟨hR.1, hR.2⟩
   exact isPseudoCoherent_of_iso
-    ((smallEtaleDerivedModulePushforwardIso B S hS f).app E).symm hRpc
+    ((derivedModulePushforwardIsoTotalRightDerived B S hS f).app E).symm hRpc
 
 end DCAG.Openness

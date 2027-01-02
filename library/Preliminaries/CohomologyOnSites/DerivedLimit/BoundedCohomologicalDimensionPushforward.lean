@@ -70,7 +70,6 @@ namespace DCAG.Cohomology.OlssonLaszlo
 universe u
 
 attribute [local instance 2000] HasDerivedCategory.standard
-attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
 
 open DCAG.Cohomology.Localization (sectionsOverObject derivedSectionsOverObject)
 

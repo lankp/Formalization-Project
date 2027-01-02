@@ -105,7 +105,6 @@ theorem tensor_finite_projective {R : Type u} [CommRing R]
     have := (hQ j.1.2).2
     change Module.Projective R (TensorProduct R (P.X j.1.1) (Q.X j.1.2))
     infer_instance
-  change Module.Finite R (∐ F : ModuleCat R) ∧ Module.Projective R (∐ F : ModuleCat R)
   refine ⟨?_, Module.Projective.of_equiv (ModuleCat.coprodIsoDirectSum F).symm.toLinearEquiv⟩
   let s : Finset {pq : ℤ × ℤ // pq.1 + pq.2 = i} :=
     (Finset.Icc a b).map

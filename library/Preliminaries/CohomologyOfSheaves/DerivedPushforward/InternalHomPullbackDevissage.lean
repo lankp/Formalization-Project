@@ -207,12 +207,6 @@ end TwoCategoryNaturality
 
 end Transpose
 
-section RingedSpaces
-
-attribute [local instance] HasDerivedCategory.standard
-
-end RingedSpaces
-
 end DCAG.Cohomology.DerivedInternalHomPullback
 
 end

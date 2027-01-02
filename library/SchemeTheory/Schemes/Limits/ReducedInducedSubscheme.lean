@@ -70,7 +70,6 @@ instance isReduced_subscheme_vanishingIdeal (Z : Closeds X) :
     rw [vanishingIdeal_ideal]; exact PrimeSpectrum.isRadical_vanishingIdeal _
 
 /-- The reduced induced closed subscheme on a closed subset `Z` has underlying set `Z`. -/
-@[simp]
 theorem range_subschemeι_vanishingIdeal (Z : Closeds X) :
     Set.range (vanishingIdeal Z).subschemeι = Z :=
   (range_subschemeι _).trans (coe_support_vanishingIdeal Z)

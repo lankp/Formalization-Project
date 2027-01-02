@@ -15,6 +15,8 @@ orchestrator then shrinks the baseline with `--update` (AGENTS.md, hard rule 4).
 * `backward-option`, `allowUnsafeReducibility`, `maxHeartbeats`, `maxRecDepth`: occurrences of
   `set_option backward.…`, of `allowUnsafeReducibility`, of `set_option maxHeartbeats` or
   `synthInstance.maxHeartbeats`, and of `set_option maxRecDepth`;
+* `command`: a line of `library/` that begins with a command such as `#print` or `#eval`, alone or
+  after `open … in` or `set_option … in`; the axiom audits stand in `test/`;
 * `warning:<kind>`: build warnings, read from the Lake logs given with `--log` (Lake replays the
   warnings of modules already built; a warning in several logs counts once); `<kind>` is the
   linter's name, or a short name of the message.  Without `--log` these are not compared.  A file that no log mentions keeps its
@@ -100,6 +102,7 @@ def git_files():
     return [f for f in out if f]
 
 
+COMMAND = re.compile(r'^(?:(?:open|set_option) [^\n]* in\s+)*#[a-z]\w*', re.M)
 IMPORT_BLOCK = re.compile(r'\s*(?:--[^\n]*|/-(?!!).*?-/|module\b|'
                           r'(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?([^\s/-]\S*))', re.S)
 
@@ -157,6 +160,9 @@ def source_findings(files, root=ROOT):
     text = {f: open(os.path.join(root, f), encoding='utf8').read() for f in lean}
     names = collections.Counter(map(module, lean))
     taken = {module(f): f for f in taken_files(root)}
+    for f in lean:
+        if n := f.startswith('library/') and len(COMMAND.findall(text[f])):
+            found['command', f] += n
     for f in {f for f in taken.values() if not NOTICE.match(text[f])
               or text[f].startswith(NOTICES[0]) and 'hanged by Pat Lank' not in text[f].split('-/')[0]}:
         found['taken', f] += 1
@@ -333,6 +339,9 @@ def self_test():
         ('heartbeats', {'library/A.lean': a + 'set_option maxHeartbeats 1 in\n'
                         'set_option synthInstance.maxHeartbeats 1 in\n'}, {'maxHeartbeats': 2}),
         ('recursion depth', {'library/A.lean': a + 'set_option maxRecDepth 8000 in\n'}, {'maxRecDepth': 1}),
+        ('commands in the library', {'library/A.lean': a + '#print axioms a\nopen A in\n#check_failure a\n'
+                                     'set_option pp.all true in #lint\n'}, {'command': 3}),
+        ('a command in a file of `test/`', {'test/T.lean': SELF_FILES['test/T.lean'] + '#print axioms a\n'}, {}),
         ('module in no root', {'library/D.lean': HEAD + DOC}, {'root-import': 1}),
         ('module in two roots', {'library/lean/DerivedCategoriesAndAlgebraicGeometryFull.lean': SELF_FILES['library/lean/DerivedCategoriesAndAlgebraicGeometryFull.lean'].replace(
             'import C', 'import B\nimport C')}, {'root-import': 1}),

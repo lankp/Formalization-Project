@@ -17,6 +17,7 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Fo
 
 @[expose] public section
 
+open AlgebraicGeometry.Scheme.Modules (derivedTensor)
 open CategoryTheory
 open DCAG.DerivedTensor.RingedSite
 open scoped CategoryTheory.Prod MonoidalCategory
@@ -33,7 +34,7 @@ variable {V W : Scheme.{u}}
 A' \otimes^{\mathbf L} B'$ of derived tensor products which $a \colon A \to A'$ and
 $b \colon B \to B'$ induce. -/
 noncomputable def dtenMap {A A' B B' : DerivedCategory W.Modules} (a : A ⟶ A') (b : B ⟶ B') :
-    (dtenR W B).obj A ⟶ (dtenR W B').obj A' :=
+    ((derivedTensor W).flip.obj B).obj A ⟶ ((derivedTensor W).flip.obj B').obj A' :=
   (Functor.uncurry.obj (derivedTensorProductFunctor W.toRingedSpace.sheaf)).map (a ×ₘ b)
 
 end AlgebraicGeometry

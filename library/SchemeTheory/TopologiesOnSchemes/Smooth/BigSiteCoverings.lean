@@ -75,7 +75,6 @@ private theorem exists_site_cover_tautologicallyEquivalent
   obtain ⟨W', hW', ht, hcomb⟩ := B.has_coveringRepresentative ⟨T, W⟩ hW
   cases ht
   refine ⟨W'.2, hW', ?_⟩
-  change PreZeroHypercover.CombinatoriallyEquivalent W W'.2 at hcomb
   have hE : E = W.map (ObjectProperty.ι _) := by
     cases E
     rfl

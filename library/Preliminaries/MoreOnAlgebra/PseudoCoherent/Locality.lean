@@ -341,10 +341,10 @@ private lemma homology_isZero_of_isIso_of_epi {R : Type u} [Ring R]
   have := hiso (j + 1) (by lia)
   exact homology_isZero_of_epi_of_mono T hT j
 
-/-- `m`-pseudo-coherence descends along a finite principal open cover once the cohomology of `K` is
-known to vanish above `m + d`. -/
+/-- `m`-pseudo-coherence descends along a principal open cover once the cohomology of `K` is known
+to vanish above `m + d`. -/
 lemma isPseudoCoherentFrom_of_localization_of_bound
-    {R : Type u} [CommRing R] {ι : Type*} [Finite ι]
+    {R : Type u} [CommRing R] {ι : Type*}
     (f : ι → R) (hf : Ideal.span (Set.range f) = ⊤) (m : ℤ) (d : ℕ)
     (K : DerivedCategory (ModuleCat.{max v u} R))
     (hK : ∀ j : ℤ, m + d ≤ j →

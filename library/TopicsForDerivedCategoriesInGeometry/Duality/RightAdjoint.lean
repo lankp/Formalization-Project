@@ -42,8 +42,6 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Sp
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 namespace DCAG.Duality
 
 open DCAG.IntegralTransform

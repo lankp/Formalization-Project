@@ -142,11 +142,8 @@ private lemma exists_elementary_equalizing_refinement {S : Scheme.{u}} {s : S}
     rw [hz]
     exact U.isElementary_iff.mp hU
   refine ⟨W, ⟨j, rfl, hz⟩, EtaleNeighborhood.Hom.ext hj, W.isElementary_iff.mpr ?_⟩
-  change IsIso ((j ≫ U.toBase).residueFieldMap z)
   rw [Scheme.residueFieldMap_comp]
   exact IsIso.comp_isIso' this inferInstance
-
-attribute [local instance] Cardinal.fact_isRegular_aleph0
 
 /-- The opposite of the category of elementary étale neighbourhoods of `(S, s)` is filtered.  See
 also [EGA IV, 18.6.3]. -/
@@ -176,7 +173,6 @@ instance instIsFilteredOppositeElementaryEtaleNeighborhood
         exists_elementary_equalizing_refinement U.property f₀ g₀ hκ
       refine ⟨⟨W, hW⟩, ⟨h⟩, ?_⟩
       apply InducedCategory.hom_ext
-      change h ≫ f.hom = h ≫ g.hom
       exact hfg
   }
   exact (isFiltered_op_iff_isCofiltered C).2 inferInstance

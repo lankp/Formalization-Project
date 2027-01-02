@@ -139,7 +139,7 @@ lemma tildeBimoduleTensorRightHom_app (M : DerivedCategory (ModuleCat.{u} R)) :
 $N \mapsto \mathbf R(\pi_1)_*(K \otimes^{\mathbf L} \mathbf L(\pi_2)^* N)$ with a kernel `K` on the
 fibre product `X ×_k X`, for `X = Spec R`. -/
 def productKernelTransform
-    (K : DerivedCategory (Sheaves (pullback (specMap k R) (specMap k R)))) :
+    (K : DerivedCategory (pullback (specMap k R) (specMap k R)).Modules) :
     DerivedCategory (SpecModules (CommRingCat.of R)) ⥤
       DerivedCategory (SpecModules (CommRingCat.of R)) :=
   derivedKernelTransform (pullback.fst (specMap k R) (specMap k R))
@@ -147,20 +147,20 @@ def productKernelTransform
 
 /-- The integral transform `productKernelTransform` commutes with the shifts. -/
 instance instCommShiftProductKernelTransform
-    (K : DerivedCategory (Sheaves (pullback (specMap k R) (specMap k R)))) :
+    (K : DerivedCategory (pullback (specMap k R) (specMap k R)).Modules) :
     (productKernelTransform k R K).CommShift ℤ :=
   instCommShiftDerivedKernelTransform _ _ K
 
 variable {k R} in
 /-- The morphism of integral transforms induced by a morphism of kernels on `X ×_k X`. -/
 def productKernelTransformMap
-    {K K' : DerivedCategory (Sheaves (pullback (specMap k R) (specMap k R)))}
+    {K K' : DerivedCategory (pullback (specMap k R) (specMap k R)).Modules}
     (g : K ⟶ K') : productKernelTransform k R K ⟶ productKernelTransform k R K' :=
   derivedKernelTransformMap _ _ g
 
 /-- The morphism `productKernelTransformMap` commutes with the shifts. -/
 instance instCommShiftProductKernelTransformMap
-    {K K' : DerivedCategory (Sheaves (pullback (specMap k R) (specMap k R)))}
+    {K K' : DerivedCategory (pullback (specMap k R) (specMap k R)).Modules}
     (g : K ⟶ K') : NatTrans.CommShift (productKernelTransformMap g) ℤ :=
   instCommShiftDerivedKernelTransformMap _ _ g
 

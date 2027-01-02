@@ -244,8 +244,8 @@ theorem isOpen_of_finite_disjoint_closed_cover_piece {ι : Type v} [Finite ι]
   rw [← isClosed_compl_iff, hcompl]
   exact isClosed_iUnion_of_finite fun j ↦ hclosed j.1
 
-/-- Every point of a finite coproduct of schemes lies on one of the summands. -/
-theorem exists_component_point_of_sigma {ι : Type v} [Finite ι] [Small.{u} ι]
+/-- Every point of a coproduct of schemes lies on one of the summands. -/
+theorem exists_component_point_of_sigma {ι : Type v} [Small.{u} ι]
     (Z : ι → Scheme.{u}) (x : ↥(∐ Z)) : ∃ i z, Limits.Sigma.ι Z i z = x := by
   classical
   let e : ι ≃ Shrink.{u} ι := equivShrink.{u} ι
@@ -253,7 +253,6 @@ theorem exists_component_point_of_sigma {ι : Type v} [Finite ι] [Small.{u} ι]
   let E : (∐ Z') ≅ ∐ Z := Limits.Sigma.reindex e.symm Z
   have hι (i : Shrink.{u} ι) :
       Limits.Sigma.ι Z' i ≫ E.hom = Limits.Sigma.ι Z (e.symm i) := by
-    change Limits.Sigma.ι (Z ∘ e.symm) i ≫ (Limits.Sigma.reindex e.symm Z).hom = _
     exact Limits.Sigma.ι_reindex_hom e.symm Z i
   obtain ⟨p, hp⟩ := (sigmaMk Z').surjective (E.inv x)
   rcases p with ⟨i, z⟩

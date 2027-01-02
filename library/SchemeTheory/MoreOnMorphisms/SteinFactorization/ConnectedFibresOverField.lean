@@ -48,7 +48,6 @@ those of `X`. -/
 public instance isIso_appTop_toNormalization [IsProper f] :
     IsIso f.toNormalization.appTop := by
   have h := Scheme.Hom.isIso_toNormalization_app f (isAffineOpen_top (Spec (.of k)))
-  change IsIso (f.toNormalization.app ⊤)
   rwa [Scheme.Hom.preimage_top] at h
 
 end DCAG.SteinFactorization

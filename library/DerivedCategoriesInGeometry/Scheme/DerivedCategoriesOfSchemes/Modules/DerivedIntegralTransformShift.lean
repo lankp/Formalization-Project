@@ -46,29 +46,29 @@ variable {X₁ X₂ Y Y' : Scheme.{u}}
 
 /-- The integral transform $N \mapsto \mathbf R(p_1)_*(K \otimes^{\mathbf L} \mathbf L(p_2)^* N)$
 with kernel `K`. -/
-def derivedKernelTransform (p₁ : Y ⟶ X₁) (p₂ : Y ⟶ X₂) (K : DerivedCategory (Sheaves Y)) :
-    DerivedCategory (Sheaves X₂) ⥤ DerivedCategory (Sheaves X₁) :=
+def derivedKernelTransform (p₁ : Y ⟶ X₁) (p₂ : Y ⟶ X₂) (K : DerivedCategory Y.Modules) :
+    DerivedCategory X₂.Modules ⥤ DerivedCategory X₁.Modules :=
   derivedPullback p₂ ⋙ (derivedTensor Y).obj K ⋙ derivedPushforward p₁
 
 instance instCommShiftDerivedKernelTransform (p₁ : Y ⟶ X₁) (p₂ : Y ⟶ X₂)
-    (K : DerivedCategory (Sheaves Y)) : (derivedKernelTransform p₁ p₂ K).CommShift ℤ :=
+    (K : DerivedCategory Y.Modules) : (derivedKernelTransform p₁ p₂ K).CommShift ℤ :=
   inferInstanceAs ((derivedPullback p₂ ⋙ (derivedTensor Y).obj K ⋙
     derivedPushforward p₁).CommShift ℤ)
 
 /-- The value at `N` of the integral transform with kernel `K` is the value at `(N, K)` of the
 bifunctor $(N, K) \mapsto \mathbf R(p_1)_*(K \otimes^{\mathbf L} \mathbf L(p_2)^* N)$. -/
-lemma derivedKernelTransform_obj (p₁ : Y ⟶ X₁) (p₂ : Y ⟶ X₂) (K : DerivedCategory (Sheaves Y))
-    (N : DerivedCategory (Sheaves X₂)) :
+lemma derivedKernelTransform_obj (p₁ : Y ⟶ X₁) (p₂ : Y ⟶ X₂) (K : DerivedCategory Y.Modules)
+    (N : DerivedCategory X₂.Modules) :
     (derivedKernelTransform p₁ p₂ K).obj N = ((derivedIntegralTransform p₁ p₂).obj N).obj K :=
   rfl
 
 /-- The morphism of integral transforms induced by a morphism of kernels. -/
-def derivedKernelTransformMap (p₁ : Y ⟶ X₁) (p₂ : Y ⟶ X₂) {K K' : DerivedCategory (Sheaves Y)}
+def derivedKernelTransformMap (p₁ : Y ⟶ X₁) (p₂ : Y ⟶ X₂) {K K' : DerivedCategory Y.Modules}
     (g : K ⟶ K') : derivedKernelTransform p₁ p₂ K ⟶ derivedKernelTransform p₁ p₂ K' :=
   Functor.whiskerLeft _ (Functor.whiskerRight ((derivedTensor Y).map g) _)
 
 instance instCommShiftDerivedKernelTransformMap (p₁ : Y ⟶ X₁) (p₂ : Y ⟶ X₂)
-    {K K' : DerivedCategory (Sheaves Y)} (g : K ⟶ K') :
+    {K K' : DerivedCategory Y.Modules} (g : K ⟶ K') :
     NatTrans.CommShift (derivedKernelTransformMap p₁ p₂ g) ℤ := by
   have : NatTrans.CommShift ((derivedTensor Y).map g) ℤ :=
     (instCommShift₂DerivedTensor Y).commShift_map g
@@ -78,7 +78,7 @@ instance instCommShiftDerivedKernelTransformMap (p₁ : Y ⟶ X₁) (p₂ : Y �
 section Iso
 
 variable (e : Y ⟶ Y') [IsIso e] {p₁ : Y ⟶ X₁} {p₂ : Y ⟶ X₂} {q₁ : Y' ⟶ X₁} {q₂ : Y' ⟶ X₂}
-  (w₁ : e ≫ q₁ = p₁) (w₂ : e ≫ q₂ = p₂) (K : DerivedCategory (Sheaves Y'))
+  (w₁ : e ≫ q₁ = p₁) (w₂ : e ≫ q₂ = p₂) (K : DerivedCategory Y'.Modules)
 
 /-- For an isomorphism `e : Y ⟶ Y'` over `X₁` and `X₂`, the morphism from the transform with kernel
 `K` on `Y'` to the transform with kernel $\mathbf Le^*K$ on `Y`. -/
@@ -118,7 +118,7 @@ private lemma kernelTransformHom_app_eq_bifunctorTransformIso {A B C E : Type*} 
   simp
 
 /-- The morphism `derivedKernelTransformHom` is the isomorphism `derivedIntegralTransformIso`. -/
-lemma derivedKernelTransformHom_app (N : DerivedCategory (Sheaves X₂)) :
+lemma derivedKernelTransformHom_app (N : DerivedCategory X₂.Modules) :
     (derivedKernelTransformHom e w₁ w₂ K).app N =
       (derivedIntegralTransformIso e w₁ w₂ N).hom.app K :=
   have h : derivedIntegralTransformIso e w₁ w₂ N =
@@ -152,7 +152,7 @@ variable {X : Scheme.{u}} (s : X ⟶ Y) {p₁ p₂ : Y ⟶ X} (w₁ : s ≫ p₁
 transform with kernel $\mathbf Rs_*\mathcal O_X$ to the identity. -/
 def sectionKernelTransformHom :
     derivedKernelTransform p₁ p₂ ((derivedPushforward s).obj (structureSheaf X)) ⟶
-      𝟭 (DerivedCategory (Sheaves X)) :=
+      𝟭 (DerivedCategory X.Modules) :=
   sectionTransformHom s w₁ w₂
 
 instance instCommShiftSectionKernelTransformHom :
@@ -162,8 +162,8 @@ instance instCommShiftSectionKernelTransformHom :
 /-- The morphism `sectionKernelTransformHom` is an isomorphism on complexes with quasi-coherent
 cohomology, for `s` quasi-compact and quasi-separated. -/
 theorem isIso_sectionKernelTransformHom_app [QuasiCompact s] [QuasiSeparated s]
-    (N : DerivedCategory (Sheaves X))
-    (hN : ∀ j : ℤ, ((DerivedCategory.homologyFunctor (Sheaves X) j).obj N).IsQuasicoherent) :
+    (N : DerivedCategory X.Modules)
+    (hN : ∀ j : ℤ, ((DerivedCategory.homologyFunctor X.Modules j).obj N).IsQuasicoherent) :
     IsIso ((sectionKernelTransformHom s w₁ w₂).app N) :=
   isIso_sectionTransformHom_app s w₁ w₂ N hN
 

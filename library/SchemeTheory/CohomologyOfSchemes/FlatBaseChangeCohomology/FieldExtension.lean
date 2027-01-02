@@ -69,8 +69,6 @@ open DCAG.AlgebraicGeometry.SectionsBaseChange (baseRestrictScalars baseExtendSc
 
 namespace AlgebraicGeometry
 
-attribute [local instance] HasDerivedCategory.standard
-
 /-! ### Dimension under change of rings -/
 
 /-- Restriction of scalars along a ring isomorphism does not change the dimension. -/

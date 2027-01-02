@@ -51,8 +51,6 @@ noncomputable local instance (X : Scheme.{u}) :
     (Opens.grothendieckTopology ↥X).WEqualsLocallyBijective AddCommGrpCat.{u} :=
   GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall _
 
-attribute [local instance 2000] CategoryTheory.instHasWeakSheafifyOfHasSheafify
-
 /-- The stalk of a module on a scheme, as a module over the stalk of the structure sheaf. -/
 noncomputable local instance stalkModuleOfSchemeModules' {X : Scheme.{u}} (F : X.Modules)
     (x : X) : Module (ringStalk X.toRingedSpace x) (grpStalk X.toRingedSpace F.val x) :=
@@ -110,8 +108,6 @@ private theorem basicOpen_le_nonvanishingOpen_of_smul_eq (s t : L.sections) (U :
     rw [← grpGerm_eval_eq L t U x hxU, ← grpGerm_eval_eq L s U x hxU]
     exact (congrArg (grpGerm X.toRingedSpace L.val x U hxU) hr).symm.trans
       (stalkModule_germ_smul X.toRingedSpace L.val x U hxU r _)
-  change grpGerm X.toRingedSpace L.val x ⊤ (Opens.mem_top x) (t.eval (op ⊤)) ∉ _
-  change grpGerm X.toRingedSpace L.val x ⊤ (Opens.mem_top x) (s.eval (op ⊤)) ∉ _ at hs
   intro hm
   refine hs ?_
   rw [key, ← hu] at hm

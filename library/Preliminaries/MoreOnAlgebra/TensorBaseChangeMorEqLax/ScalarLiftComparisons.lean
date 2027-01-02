@@ -703,8 +703,6 @@ section Delta
 
 universe uR uA uM
 
-attribute [local instance] Dualizing.extendScalarsAdditiveOfRingHom
-
 variable {R : Type uR} {A : Type uA} [CommRing R] [CommRing A] (f : R →+* A)
 
 /-- The isomorphism between the restriction of scalars along `f` and along its lift, at the class of

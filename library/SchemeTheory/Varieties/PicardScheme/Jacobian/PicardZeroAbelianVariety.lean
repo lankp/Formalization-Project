@@ -83,7 +83,6 @@ private theorem exists_le_pointIdeal {S : Scheme.{u}} (X : Over S)
   set w' := pointOfClosedPoint q (I.subschemeι w) hz
   have hw' : w' ≫ q = 𝟙 _ := pointOfClosedPoint_comp _ _ _
   let x : Over.mk g ⟶ X := Over.homMk (w' ≫ pullback.fst X.hom g) (by
-    change (w' ≫ pullback.fst X.hom g) ≫ X.hom = g
     rw [Category.assoc, pullback.condition]
     exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ g) hw').trans (Category.id_comp g)))
   have hx : pointGraph X (Over.mk g) x = w' := by

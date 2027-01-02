@@ -100,7 +100,6 @@ namespace DCAG.RelativeAmple.IsRelativelyAmple
 open DCAG.AlgebraicGeometry.RelativeAmpleTwistVanishing (restrictTensorPowTwistIso)
 
 attribute [local instance] DCAG.SheafInternalHom.schemeMonoidalCategory
-  DCAG.SectionRingGeometric.schemeBraidedCategory
 
 /-- If a twist of `ℱ` by a tensor power of an invertible module is zero, then so is `ℱ`. -/
 theorem _root_.DCAG.Ample.isZero_of_isZero_tensorObj_tensorPowModule {X : Scheme.{u}}

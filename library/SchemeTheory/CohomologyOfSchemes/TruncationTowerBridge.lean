@@ -23,8 +23,7 @@ public import SchemeTheory.CohomologyOfSchemes.TruncationTowerAnyModel
 * [Stacks Project, Tag 08D3](https://stacks.math.columbia.edu/tag/08D3)
 -/
 
--- The locally small models of the derived categories, which are not global instances.
-attribute [local instance] ModuleCat.hasDerivedCategory
+-- The locally small model of `D(𝒪_X)` for a scheme `X`, which is not a global instance.
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 @[expose] public noncomputable section

@@ -147,9 +147,7 @@ private theorem homogeneousMapDifferential_differential {L M : DifferentialGrade
   change M.d (M.d (f.1 x) - DifferentialGraded.gradedSign R n • f.1 (L.d x)) -
     DifferentialGraded.gradedSign R (n + 1) • (M.d (f.1 (L.d x)) -
       DifferentialGraded.gradedSign R n • f.1 (L.d (L.d x))) = 0
-  rw [map_sub, map_smul, hdM, hdL, map_zero, smul_zero, DifferentialGraded.gradedSign_succ,
-    neg_smul]
-  abel
+  simp [hdM, hdL, DifferentialGraded.gradedSign_succ]
 
 /-- The Leibniz rule for the composition of homogeneous maps. -/
 private theorem homogeneousMapDifferential_comp {L M N : DifferentialGradedModule.{u, v, w} A}

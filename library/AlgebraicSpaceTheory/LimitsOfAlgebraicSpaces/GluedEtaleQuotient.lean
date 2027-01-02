@@ -106,7 +106,6 @@ abbrev homOfScheme {X Y : BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal}
   BigFppfOver.homOfCompEq B (⊤_ Scheme.{u}) B.contains_terminal f (terminal.hom_ext _ _)
 
 /-- The underlying morphism of schemes of `homOfScheme f` is `f`. -/
-@[simp]
 theorem toScheme_map_homOfScheme {X Y : BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal}
     (f : (BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).obj X ⟶
       (BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).obj Y) :
@@ -132,11 +131,11 @@ theorem isPullback_kernel :
 abbrev diag : W ⟶ kernelObj w hw := hw.rep.lift' (𝟙 W) (𝟙 W) rfl
 
 /-- The diagonal followed by the first projection is the identity of `W`. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 theorem diag_kp₁ : diag w hw ≫ kp₁ w hw = 𝟙 W := hw.rep.lift'_fst _ _ _
 
 /-- The diagonal followed by the second projection is the identity of `W`. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 theorem diag_kp₂ : diag w hw ≫ kp₂ w hw = 𝟙 W := hw.rep.lift'_snd _ _ _
 
 /-- The second projection `Q ⟶ W` is étale. -/

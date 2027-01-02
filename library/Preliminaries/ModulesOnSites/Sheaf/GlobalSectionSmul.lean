@@ -54,7 +54,7 @@ def globalSectionToEnd (f : (R.obj ⋙ forget RingCat).sections) :
         ext U x; exact (g.val.app U).hom.map_smul (f.val U) x |>.symm }
 
 /-- On local sections, the natural endomorphism is scalar multiplication. -/
-@[simp] theorem globalSectionToEnd_apply
+theorem globalSectionToEnd_apply
     (f : (R.obj ⋙ forget RingCat).sections)
     (M : _root_.SheafOfModules.{m} R) (U : Cᵒᵖ) (x : M.val.obj U) :
     ((globalSectionToEnd R f).asHom.app M).val.app U x = f.val U • x := rfl
@@ -75,7 +75,7 @@ def terminalSectionToEnd (T : C) (hT : IsTerminal T) (f : R.obj.obj (op T)) :
   globalSectionToEnd R (terminalSection R T hT f)
 
 /-- The scalar acting on sections over `U` is the restriction to `U` of the global scalar. -/
-@[simp] theorem terminalSectionToEnd_apply
+theorem terminalSectionToEnd_apply
     (T : C) (hT : IsTerminal T) (f : R.obj.obj (op T))
     (M : _root_.SheafOfModules.{m} R) (U : Cᵒᵖ) (x : M.val.obj U) :
     ((terminalSectionToEnd R T hT f).asHom.app M).val.app U x =

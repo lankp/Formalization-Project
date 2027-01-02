@@ -40,10 +40,9 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance] HasDerivedCategory.standard
   smallEtaleRingedSite_hasSheafify_addCommGrpCat
-  smallEtaleRingedSite_wEqualsLocallyBijective_addCommGrpCat
-  etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
-  preservesFiniteColimits_etaleModulePullback
-  isGrothendieckAbelian_modules enoughInjectives_modules hasInjectiveResolutions_modules
+  smallEtaleRingedSite_wEqualsLocallyBijective_addCommGrpCat etaleModulePullback_additive
+  preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
+  enoughInjectives_modules hasInjectiveResolutions_modules
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 

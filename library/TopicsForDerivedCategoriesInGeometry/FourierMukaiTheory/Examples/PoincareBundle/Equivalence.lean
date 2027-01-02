@@ -53,10 +53,6 @@ namespace DCAG.Examples
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] BigFppfSite.hasPullbacks_schemes
-  Space.preservesLimitsOfShape_walkingCospan_toScheme
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} (hS : B.Contains S) {k : Type u} [Field k]
   (hk : B.Contains (Spec (.of k))) (σ : Spec (.of k) ⟶ S) (A : Over (Spec (.of k))) [GrpObj A]
   [AlgebraicGeometry.IsAbelianVariety k A]

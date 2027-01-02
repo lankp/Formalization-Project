@@ -158,8 +158,8 @@ private lemma germ_eq_zero_of_smul_eq_zero {X : Scheme.{u}} (F : X.Modules) {U :
     ((congrArg _ h).trans (map_zero _)))
 
 private lemma affine_section_mem_supportedSections_closure
-    {X : Scheme.{u}} [IsLocallyNoetherian X]
-    (F : X.Modules) [F.IsQuasicoherent]
+    {X : Scheme.{u}}
+    (F : X.Modules)
     (U : X.Opens) (hU : IsAffineOpen U) {x : X} (hx : x ∈ U)
     (s : Γ(F, U)) (hs : (⊥ : Submodule Γ(X, U) Γ(F, U)).colon
       (Submodule.span Γ(X, U) {s}) = (hU.primeIdealOf ⟨x, hx⟩).asIdeal) :

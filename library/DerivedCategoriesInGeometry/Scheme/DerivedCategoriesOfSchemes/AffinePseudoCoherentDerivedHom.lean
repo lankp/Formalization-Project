@@ -150,7 +150,7 @@ private lemma moduleHomObject_isZero (R : CommRingCat.{u}) (M N : ModuleCat.{u} 
 
 /-- A product of objects that are zero outside a finite set is the product over this set. -/
 private noncomputable def piIsoFiniteSupport {C : Type*} [Category C]
-    [HasProducts C] [HasZeroMorphisms C] {ι : Type*}
+    [HasProducts C] {ι : Type*}
     (A : ι → C) (s : Finset ι) (hzero : ∀ i, i ∉ s → IsZero (A i)) :
     (∏ᶜ A) ≅ ∏ᶜ (fun i : {i // i ∈ s} ↦ A i) := by
   classical
@@ -269,7 +269,6 @@ private lemma affineHomCanonicalDegreeIso_inv_sections (R : CommRingCat.{u})
   have he : affineHomSectionsLinearMap R E J n
       (((affineHomCanonicalDegreeIso R E J a b hE hJ hfree n).inv).val.app (op ⊤)
         (tilde.toOpen ((CochainComplex.HomComplexR R E J).X n) ⊤ α)) = α := by
-    change affineHomSectionsLinearEquiv R E J n _ = α
     convert (affineHomSectionsLinearEquiv R E J n).apply_symm_apply α using 1
     exact congrArg (affineHomSectionsLinearEquiv R E J n) hc
   have hv : (fullyFaithfulTildeOverTopSite R).preimage

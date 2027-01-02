@@ -93,7 +93,7 @@ end DCAG.DerivedSingleCounit
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] AlgebraicGeometry.Space.modules_abelian
+attribute [-instance] AlgebraicGeometry.Space.instAbelianModules
 attribute [local instance] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}

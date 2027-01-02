@@ -521,7 +521,6 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] smallEtaleRingedSite_essentiallySmall
-  DCAG.hasSheafCompose_forget₂_commRingCat pointTopology isGrothendieckAbelian_modules
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 

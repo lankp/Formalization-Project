@@ -55,8 +55,6 @@ universe u
 
 namespace DCAG.Cohomology.CechTotalComparison
 
-attribute [local instance] HasDerivedCategory.standard
-
 variable {X : Type u} [TopologicalSpace X]
   (O : Sheaf (Opens.grothendieckTopology X) RingCat.{u})
 

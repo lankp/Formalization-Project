@@ -54,7 +54,8 @@ dualizing sheaf, Fourier–Mukai partner, graph, generic point
 
 @[expose] public noncomputable section
 
-open AlgebraicGeometry CategoryTheory Limits DCAG.Duality TopologicalSpace
+open AlgebraicGeometry CategoryTheory Limits TopologicalSpace
+open DCAG.Duality hiding derivedPullback derivedPushforward
 open AlgebraicGeometry.Scheme.Modules
 open DCAG.AlgebraicGeometry.ProperSupportCoherent DCAG.DerivedTensor.RingedSite
 open DCAG.ModuleSkyscraper
@@ -129,11 +130,11 @@ Source statement: "… in $D^b_{\operatorname{coh}}(Y_1 \times_k Y_2)$." -/
 theorem boundedCoherentDerived_tensor_dualizingSheaf (hE : IsPartnerKernel f₁ f₂ E) :
     boundedCoherentDerived (pullback f₁ f₂)
         (((derivedTensorProductFunctor (pullback f₁ f₂).toRingedSpace.sheaf).obj E).obj
-          ((dpull (pullback.fst f₁ f₂)).obj
+          ((derivedPullback (pullback.fst f₁ f₂)).obj
             ((DerivedCategory.singleFunctor _ 0).obj (dualizingSheaf f₁)))) ∧
       boundedCoherentDerived (pullback f₁ f₂)
         (((derivedTensorProductFunctor (pullback f₁ f₂).toRingedSpace.sheaf).obj E).obj
-          ((dpull (pullback.snd f₁ f₂)).obj
+          ((derivedPullback (pullback.snd f₁ f₂)).obj
             ((DerivedCategory.singleFunctor _ 0).obj (dualizingSheaf f₂)))) :=
   ⟨hE.boundedCoherentDerived_tensor_fst (boundedCoherentDerived_dualizingSheaf f₁),
     hE.boundedCoherentDerived_tensor_snd (boundedCoherentDerived_dualizingSheaf f₂)⟩
@@ -154,10 +155,10 @@ Both sides are bounded with coherent cohomology by
 theorem nonempty_tensor_dualizingSheaf_iso (hE : IsPartnerKernel f₁ f₂ E)
     (h₁ : AlgebraicGeometry.IsCohenMacaulay Y₁) (hd : Equidimensional Y₁) :
     Nonempty (((derivedTensorProductFunctor (pullback f₁ f₂).toRingedSpace.sheaf).obj E).obj
-        ((dpull (pullback.fst f₁ f₂)).obj
+        ((derivedPullback (pullback.fst f₁ f₂)).obj
           ((DerivedCategory.singleFunctor _ 0).obj (dualizingSheaf f₁))) ≅
       ((derivedTensorProductFunctor (pullback f₁ f₂).toRingedSpace.sheaf).obj E).obj
-        ((dpull (pullback.snd f₁ f₂)).obj
+        ((derivedPullback (pullback.snd f₁ f₂)).obj
           ((DerivedCategory.singleFunctor _ 0).obj (dualizingSheaf f₂)))) := by
   have ⟨_, _, _⟩ := isNoetherian_of_isProper f₁ f₂
   obtain ⟨t⟩ := hE.nonempty_tensor_dualizingComplex_iso
@@ -172,10 +173,10 @@ theorem nonempty_tensor_dualizingSheaf_iso (hE : IsPartnerKernel f₁ f₂ E)
   let n : ℤ := natDim Y₁
   exact ⟨(shiftFunctor _ n).preimageIso
     ((T.commShiftIso n).symm.app _ ≪≫
-      T.mapIso (((dpull (pullback.fst f₁ f₂)).commShiftIso n).symm.app _) ≪≫
-      T.mapIso ((dpull (pullback.fst f₁ f₂)).mapIso e₁.symm) ≪≫ t ≪≫
-      T.mapIso ((dpull (pullback.snd f₁ f₂)).mapIso e₂) ≪≫
-      T.mapIso (((dpull (pullback.snd f₁ f₂)).commShiftIso n).app _) ≪≫
+      T.mapIso (((derivedPullback (pullback.fst f₁ f₂)).commShiftIso n).symm.app _) ≪≫
+      T.mapIso ((derivedPullback (pullback.fst f₁ f₂)).mapIso e₁.symm) ≪≫ t ≪≫
+      T.mapIso ((derivedPullback (pullback.snd f₁ f₂)).mapIso e₂) ≪≫
+      T.mapIso (((derivedPullback (pullback.snd f₁ f₂)).commShiftIso n).app _) ≪≫
       (T.commShiftIso n).app _)⟩
 
 end IsPartnerKernel
@@ -295,8 +296,8 @@ theorem bijective_tensorStalkProduct_dualizingSheaf
     (h₁ : AlgebraicGeometry.IsCohenMacaulay Y₁) (hd₁ : Equidimensional Y₁)
     (h₂ : AlgebraicGeometry.IsCohenMacaulay Y₂) (hd₂ : Equidimensional Y₂)
     (hL : DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
-    (e : (dpull (baseChangeInclusion f₁ f₂ i)).obj E ≅
-      (dpush (φ.graphSection f₂ w)).obj (locallyConstantShift L s)) :
+    (e : (derivedPullback (baseChangeInclusion f₁ f₂ i)).obj E ≅
+      (derivedPushforward (φ.graphSection f₂ w)).obj (locallyConstantShift L s)) :
     Function.Bijective ((pullback.fst f₁ f₂).tensorStalkProduct (graphMap w (genericPoint U)) E
         (dualizingSheaf f₁) (-s (genericPoint U))) ∧
       Function.Bijective ((pullback.snd f₁ f₂).tensorStalkProduct (graphMap w (genericPoint U)) E
@@ -307,7 +308,7 @@ theorem bijective_tensorStalkProduct_dualizingSheaf
   obtain ⟨c⟩ := nonempty_locallyConstantShift_iso_of_forall_eq L s
     fun z ↦ s.isLocallyConstant.apply_eq_of_preconnectedSpace z (genericPoint U)
   obtain ⟨t⟩ := nonempty_homology_derivedStalk_graphMap_linearEquiv w (genericPoint U)
-    (Field.toIsField U.functionField) hL (e ≪≫ (dpush _).mapIso c)
+    (Field.toIsField U.functionField) hL (e ≪≫ (derivedPushforward _).mapIso c)
   have : _root_.IsNoetherian ((pullback f₁ f₂).presheaf.stalk (graphMap w (genericPoint U)))
       (IsLocalRing.ResidueField ((pullback f₁ f₂).presheaf.stalk (graphMap w (genericPoint U)))) :=
     isNoetherian_of_isNoetherianRing_of_finite _ _
@@ -333,13 +334,13 @@ theorem existsUnique_addEquiv_stalk_dualizingSheaf
     (h₁ : AlgebraicGeometry.IsCohenMacaulay Y₁) (hd₁ : Equidimensional Y₁)
     (h₂ : AlgebraicGeometry.IsCohenMacaulay Y₂) (hd₂ : Equidimensional Y₂)
     (hL : DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
-    (e : (dpull (baseChangeInclusion f₁ f₂ i)).obj E ≅
-      (dpush (φ.graphSection f₂ w)).obj (locallyConstantShift L s))
+    (e : (derivedPullback (baseChangeInclusion f₁ f₂ i)).obj E ≅
+      (derivedPushforward (φ.graphSection f₂ w)).obj (locallyConstantShift L s))
     (θ : ((derivedTensorProductFunctor (pullback f₁ f₂).toRingedSpace.sheaf).obj E).obj
-        ((dpull (pullback.fst f₁ f₂)).obj
+        ((derivedPullback (pullback.fst f₁ f₂)).obj
           ((DerivedCategory.singleFunctor _ 0).obj (dualizingSheaf f₁))) ≅
       ((derivedTensorProductFunctor (pullback f₁ f₂).toRingedSpace.sheaf).obj E).obj
-        ((dpull (pullback.snd f₁ f₂)).obj
+        ((derivedPullback (pullback.snd f₁ f₂)).obj
           ((DerivedCategory.singleFunctor _ 0).obj (dualizingSheaf f₂)))) :
     ∃! ψ : (modulesStalkFunctor Y₁ (pullback.fst f₁ f₂ (graphMap w (genericPoint U)))).obj
           (dualizingSheaf f₁) ≃+
@@ -358,7 +359,8 @@ theorem existsUnique_addEquiv_stalk_dualizingSheaf
   obtain ⟨e₂⟩ := nonempty_stalk_dualizingSheaf_graphMap_snd w h₂ hd₂
   obtain ⟨c⟩ := nonempty_locallyConstantShift_iso_of_forall_eq L s
     fun z ↦ s.isLocallyConstant.apply_eq_of_preconnectedSpace z (genericPoint U)
-  exact existsUnique_addEquiv_graphMap w (genericPoint U) hL (e ≪≫ (dpush _).mapIso c) e₁ e₂ θ
+  exact existsUnique_addEquiv_graphMap w (genericPoint U) hL (e ≪≫ (derivedPushforward _).mapIso c)
+    e₁ e₂ θ
 
 /-- **Lemma 4.11** (`lem:partner`), (4), the second claim: the source and the target of the stalk at
 $v_0$ of an isomorphism of the twists of $E$ by the dualizing sheaves have cohomology only in degree
@@ -371,25 +373,25 @@ theorem isZero_homology_stalk_tensor_dualizingSheaf
     (h₁ : AlgebraicGeometry.IsCohenMacaulay Y₁) (hd₁ : Equidimensional Y₁)
     (h₂ : AlgebraicGeometry.IsCohenMacaulay Y₂) (hd₂ : Equidimensional Y₂)
     (hL : DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
-    (e : (dpull (baseChangeInclusion f₁ f₂ i)).obj E ≅
-      (dpush (φ.graphSection f₂ w)).obj (locallyConstantShift L s)) {n : ℤ}
+    (e : (derivedPullback (baseChangeInclusion f₁ f₂ i)).obj E ≅
+      (derivedPushforward (φ.graphSection f₂ w)).obj (locallyConstantShift L s)) {n : ℤ}
     (hn : n ≠ -s (genericPoint U)) :
     IsZero ((DerivedCategory.homologyFunctor _ n).obj
         ((derivedStalkFunctor (graphMap w (genericPoint U))).obj
           (((derivedTensorProductFunctor (pullback f₁ f₂).toRingedSpace.sheaf).obj E).obj
-            ((dpull (pullback.fst f₁ f₂)).obj
+            ((derivedPullback (pullback.fst f₁ f₂)).obj
               ((DerivedCategory.singleFunctor _ 0).obj (dualizingSheaf f₁)))))) ∧
       IsZero ((DerivedCategory.homologyFunctor _ n).obj
         ((derivedStalkFunctor (graphMap w (genericPoint U))).obj
           (((derivedTensorProductFunctor (pullback f₁ f₂).toRingedSpace.sheaf).obj E).obj
-            ((dpull (pullback.snd f₁ f₂)).obj
+            ((derivedPullback (pullback.snd f₁ f₂)).obj
               ((DerivedCategory.singleFunctor _ 0).obj (dualizingSheaf f₂)))))) := by
   obtain ⟨e₁⟩ := nonempty_stalk_dualizingSheaf_graphMap_fst w h₁ hd₁
   obtain ⟨e₂⟩ := nonempty_stalk_dualizingSheaf_graphMap_snd w h₂ hd₂
   obtain ⟨c⟩ := nonempty_locallyConstantShift_iso_of_forall_eq L s
     fun z ↦ s.isLocallyConstant.apply_eq_of_preconnectedSpace z (genericPoint U)
   have h := isZero_homology_derivedStalk_graphMap w (genericPoint U) hL
-    (e ≪≫ (dpush _).mapIso c) hn
+    (e ≪≫ (derivedPushforward _).mapIso c) hn
   exact ⟨Scheme.Hom.isZero_homology_stalk_derivedTensor _ _ E e₁ h,
     Scheme.Hom.isZero_homology_stalk_derivedTensor _ _ E e₂ h⟩
 
@@ -405,8 +407,8 @@ invertible sheaf on the graph of $\phi$ (Proposition 3.15 (2)). -/
 @[paper Lan26n "lem:partner" "(3), the stalk of the kernel"]
 theorem nonempty_derivedStalk_genericPoint_iso
     (hL : DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
-    (e : (dpull (baseChangeInclusion f₁ f₂ i)).obj E ≅
-      (dpush (φ.graphSection f₂ w)).obj (locallyConstantShift L s)) :
+    (e : (derivedPullback (baseChangeInclusion f₁ f₂ i)).obj E ≅
+      (derivedPushforward (φ.graphSection f₂ w)).obj (locallyConstantShift L s)) :
     Nonempty ((derivedStalkFunctor (graphMap w (genericPoint U))).obj E ≅
       ((DerivedCategory.singleFunctor _ 0).obj
         (ModuleCat.of ((pullback f₁ f₂).presheaf.stalk (graphMap w (genericPoint U)))
@@ -415,7 +417,7 @@ theorem nonempty_derivedStalk_genericPoint_iso
   obtain ⟨c⟩ := nonempty_locallyConstantShift_iso_of_forall_eq L s
     fun z ↦ s.isLocallyConstant.apply_eq_of_preconnectedSpace z (genericPoint U)
   exact nonempty_derivedStalk_graphMap_iso_residueField w (genericPoint U)
-    (Field.toIsField U.functionField) hL (e ≪≫ (dpush _).mapIso c)
+    (Field.toIsField U.functionField) hL (e ≪≫ (derivedPushforward _).mapIso c)
 
 end Graph
 

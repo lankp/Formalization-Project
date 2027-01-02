@@ -59,8 +59,6 @@ theorem Hom.isMorphismOfSites_toRingedToposSiteHom (f : RingedSite.Hom X Y) :
     f.toRingedToposSiteHom.u.IsMorphismOfSites (ringedTopos Y).J (ringedTopos X).J :=
   f.isMorphismOfSites
 
-attribute [local instance] hasSheafCompose_forget₂_ringCat
-
 /-- The pushforward of sheaves of modules along a morphism of ringed sites is additive. -/
 theorem Hom.pushforwardTopos_additive (f : RingedSite.Hom X Y) :
     f.toRingedToposSiteHom.pushforwardTopos.Additive :=

@@ -230,10 +230,10 @@ variable {T : Type u₁} [Category.{v₁} T] [Preadditive T]
   {TU : Type u₂} [Category.{v₂} TU] [Preadditive TU]
   {a : T ⥤ TU} {R : TU ⥤ T}
 
-/-- Let `a ⊣ R` be an adjunction of additive functors and `K` an object with `a(K)` compact. Then
+/-- Let `a ⊣ R` be an adjunction with `a` additive, and `K` an object with `a(K)` compact. Then
 `Hom(K, -)` preserves a coproduct if the unit is an isomorphism at the summands and at the
 coproduct. -/
-lemma bijective_cofanMap_of_isIso_unit (adj : a ⊣ R) [a.Additive] [R.Additive] (K : T)
+lemma bijective_cofanMap_of_isIso_unit (adj : a ⊣ R) [a.Additive] (K : T)
     (hK : IsCompactObject.{w} (a.obj K)) {I : Type w} [DecidableEq I] {A : I → T} {S : T}
     (j : ∀ i, A i ⟶ S) (hc : IsColimit (Cofan.mk S j))
     (hA : ∀ i, IsIso (adj.unit.app (A i))) (hS : IsIso (adj.unit.app S)) :
@@ -254,12 +254,12 @@ variable [HasZeroObject T] [HasShift T ℤ] [∀ n : ℤ, (shiftFunctor T n).Add
   [∀ n : ℤ, (shiftFunctor TV n).Additive] [Pretriangulated TV] [HasShift TU ℤ]
   {aU : T ⥤ TU} {aV : T ⥤ TV} {RU : TU ⥤ T} {RV : TV ⥤ T}
 
-/-- Let `a_U ⊣ R_U` and `a_V ⊣ R_V` be adjunctions of additive functors such that the counits are
-isomorphisms, `a_V` is exact, `R_U` commutes with the shift, and `R_U` and `R_V` preserve
-coproducts. Let the unit of `a_U ⊣ R_U` be an isomorphism at the objects `N` with `a_V(N) = 0`. Then
-an object `K` with `a_U(K)` and `a_V(K)` compact is compact. -/
+/-- Let `a_U ⊣ R_U` and `a_V ⊣ R_V` be adjunctions such that the counits are isomorphisms, `a_U` is
+additive, `a_V` is exact, `R_U` commutes with the shift, and `R_U` and `R_V` preserve coproducts.
+Let the unit of `a_U ⊣ R_U` be an isomorphism at the objects `N` with `a_V(N) = 0`. Then an object
+`K` with `a_U(K)` and `a_V(K)` compact is compact. -/
 theorem isCompactObject_of_isCompactObject_restrict [HasCoproducts.{w} T]
-    (adjU : aU ⊣ RU) (adjV : aV ⊣ RV) [aU.Additive] [aV.Additive] [RU.Additive] [RV.Additive]
+    (adjU : aU ⊣ RU) (adjV : aV ⊣ RV) [aU.Additive] [aV.Additive]
     [aV.CommShift ℤ] [aV.IsTriangulated] [RU.CommShift ℤ]
     [∀ J : Type w, PreservesColimitsOfShape (Discrete J) RU]
     [∀ J : Type w, PreservesColimitsOfShape (Discrete J) RV]
@@ -269,7 +269,6 @@ theorem isCompactObject_of_isCompactObject_restrict [HasCoproducts.{w} T]
     IsCompactObject.{w} K := by
   constructor
   intro I _ E _
-  change Function.Bijective (cofanMap K (Limits.Sigma.ι E))
   refine ⟨injective_cofanMap K _ (coproductIsCoproduct E), ?_⟩
   choose N g h hT using fun i ↦ distinguished_cocone_triangle (adjV.unit.app (E i))
   let Tt : I → Triangle T := fun i ↦ Triangle.mk (adjV.unit.app (E i)) (g i) (h i)

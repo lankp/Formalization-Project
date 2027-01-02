@@ -31,7 +31,7 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-variable {W : Scheme.{u}} [IsLocallyNoetherian W]
+variable {W : Scheme.{u}}
 
 variable (F : W.Modules) [F.IsCoherent]
 
@@ -55,7 +55,7 @@ theorem exists_opens_subsingleton_stalk {x : W}
   exact ((isUnit_germ hU hzU hc).smul_eq_zero).1
     ((((W.mem_basicOpen t z hzU).1 hz).smul_eq_zero).1 h1)
 
-omit [IsLocallyNoetherian W] [F.IsCoherent] in
+omit [F.IsCoherent] in
 /-- If every section over the affine open subset `U` is a multiple of `m` after multiplication with
 `t`, then `m` generates the sections over $U_t$. -/
 private theorem exists_smul_map_eq [F.IsQuasicoherent] {U : W.Opens} (hU : IsAffineOpen U)
@@ -116,7 +116,6 @@ theorem exists_isAffineOpen_bijective_smul [AlgebraicGeometry.IsIntegral W] {x :
     exact (hcu.mul_left_eq_zero).1 h2
   · exact exists_smul_map_eq F hU h
 
-omit [IsLocallyNoetherian W] in
 /-- A generator of the stalk of a quasi-coherent module comes from a section over a given affine
 neighbourhood. -/
 theorem exists_span_germ_eq_top {O : W.Opens} (hO : IsAffineOpen O) {x : W} (hx : x ∈ O)
@@ -127,7 +126,6 @@ theorem exists_span_germ_eq_top {O : W.Opens} (hO : IsAffineOpen O) {x : W} (hx 
   obtain ⟨n, c, hc, hn⟩ := exists_germ_smul_eq_germ F hO hx t
   exact ⟨n, hn ▸ (Submodule.span_singleton_smul_eq (isUnit_germ hO hx hc) t).trans ht⟩
 
-omit [IsLocallyNoetherian W] in
 /-- A free generator of the sections over an affine open subset generates the stalks. -/
 theorem span_germ_eq_top_of_bijective_smul (F : W.Modules) [F.IsQuasicoherent] {U : W.Opens}
     (hU : IsAffineOpen U) {a₀ : Γ(F, U)} (ha₀ : Function.Bijective fun b : Γ(W, U) ↦ b • a₀)
@@ -142,7 +140,6 @@ theorem span_germ_eq_top_of_bijective_smul (F : W.Modules) [F.IsQuasicoherent] {
     (↑v⁻¹ : W.presheaf.stalk z) • y) ((germ_smul F hz b a₀).symm.trans h.symm)).trans ?_
   exact (smul_smul _ _ _).trans ((congrArg (· • a) (hv ▸ v.inv_mul)).trans (one_smul _ a))
 
-omit [IsLocallyNoetherian W] in
 /-- An element of the stalk at `y`, computed from an element of the stalk at `x` up to a unit
 of the local ring at `x`. -/
 theorem eq_smul_specializationMap_of_smul_eq {N : W.Modules} {y x : W} (h : y ⤳ x)

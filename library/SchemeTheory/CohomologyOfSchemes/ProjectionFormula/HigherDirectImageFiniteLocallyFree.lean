@@ -83,8 +83,6 @@ universe u
 
 namespace DCAG.ProjectionFormula
 
-attribute [local instance] HasDerivedCategory.standard
-
 -- As in `ProjectionFormula/HigherDirectImage.lean`: instance search reaches for
 -- `HomotopyCategory.Plus.hasPointwiseRightDerivedFunctorAt_of_injective`, which applies at an
 -- arbitrary object, before the instance deducing the same conclusion from `EnoughInjectives`.

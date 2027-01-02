@@ -50,8 +50,6 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.ProperFlatGlobalSections
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 section Cover
 
 /-- The inverse image of a cover is a cover. -/

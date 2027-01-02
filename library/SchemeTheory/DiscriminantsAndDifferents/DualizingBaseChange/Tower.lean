@@ -40,8 +40,6 @@ namespace DCAG.Discriminant
 
 namespace dualizingModule
 
-attribute [local instance] algebraDualModule
-
 private theorem cancelBaseChange_map
     {A : Type u} {B : Type v} {C : Type w} [CommRing A] [CommRing B] [CommRing C]
     [Algebra A B] [Algebra A C] (g : C →ₐ[A] B) (A₁ : Type x) [CommRing A₁] [Algebra A A₁]

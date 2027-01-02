@@ -252,9 +252,7 @@ theorem eventually_eq_of_baseChange_eq
     {I : Type v} [Category.{w} I] [IsCofiltered I] [EssentiallySmall.{u} I]
     (D : I ⥤ Scheme.{u}) (c : Cone D) (hc : IsLimit c)
     [∀ {i j : I} (e : i ⟶ j), IsAffineHom (D.map e)]
-    [∀ i : I, CompactSpace (D.obj i)]
-    [∀ i : I, QuasiSeparatedSpace (D.obj i)]
-    (i : I) (X Y : Over (D.obj i))
+    [∀ i : I, CompactSpace (D.obj i)] (i : I) (X Y : Over (D.obj i))
     (hX : FinitePresentation X.hom) (hY : FinitePresentation Y.hom) (f g : X ⟶ Y)
     (hfg : (Over.pullback (c.π.app i)).map f = (Over.pullback (c.π.app i)).map g) :
     ∃ (j : I) (e : j ⟶ i),

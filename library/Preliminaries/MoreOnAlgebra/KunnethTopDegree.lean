@@ -194,14 +194,12 @@ theorem toCycles_inv_tensorCycles_homologyπ [IsIso (CochainComplex.tensorCycles
   · subst ha
     obtain rfl : b = j := by lia
     have e := ιTensorObj_toCycles_left P Q i b h
-    change HomologicalComplex.ιTensorObj P Q (i - 1) b (i + b - 1) h ≫ _ = 0
     rw [reassoc_of% e, IsIso.hom_inv_id_assoc, tensorHom_comp_tensorHom,
       HomologicalComplex.toCycles_comp_homologyπ, MonoidalPreadditive.zero_tensor, comp_zero]
   · by_cases hb : a = i
     · subst hb
       obtain rfl : b = j - 1 := by lia
       have e := ιTensorObj_toCycles_right P Q a j h
-      change HomologicalComplex.ιTensorObj P Q a (j - 1) (a + j - 1) h ≫ _ = 0
       rw [reassoc_of% e, Linear.units_smul_comp, Category.assoc, Category.assoc,
         IsIso.hom_inv_id_assoc, tensorHom_comp_tensorHom,
         HomologicalComplex.toCycles_comp_homologyπ, MonoidalPreadditive.tensor_zero, comp_zero,
@@ -226,7 +224,6 @@ theorem isIso_tensorHomology_top : IsIso (CochainComplex.tensorHomology P Q i j)
   refine ⟨ψ, ?_, ?_⟩
   · rw [← cancel_epi (P.homologyπ i ⊗ₘ Q.homologyπ j), ← Category.assoc,
       CochainComplex.homologyπ_tensorHomology, Category.assoc]
-    change _ ≫ T.homologyπ (i + j) ≫ ψ = _
     rw [hψ, IsIso.hom_inv_id_assoc, Category.comp_id]
   · rw [← cancel_epi (T.homologyπ (i + j)), ← Category.assoc, hψ, Category.assoc,
       CochainComplex.homologyπ_tensorHomology, IsIso.inv_hom_id_assoc, Category.comp_id]

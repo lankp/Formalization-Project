@@ -68,8 +68,6 @@ noncomputable local instance (X : Scheme.{u}) :
       AddCommGrpCat.{u} :=
   GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall _
 
-attribute [local instance 2000] CategoryTheory.instHasWeakSheafifyOfHasSheafify
-
 /-- The integer tensor powers of an invertible module over the structure sheaf of a scheme are
 invertible. -/
 noncomputable local instance isInvertible_tensorPowerOfSheaf (X : Scheme.{u})

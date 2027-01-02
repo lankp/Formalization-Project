@@ -44,8 +44,6 @@ namespace DCAG.Duality
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {k : Type u} [Field k]
 
 /-- The structure sheaf of a Gorenstein scheme `U` locally of finite type over a field is a

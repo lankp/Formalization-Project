@@ -19,8 +19,8 @@ Let `M` be a quasi-coherent module on a scheme `X` and `U` an affine open.
 * `AlgebraicGeometry.exists_sum_smul_sections_of_span_eq_top`: if the sections `s j` span `Γ(M, U)`,
   then every section of `M` over an open of `U` is locally a combination of the restrictions of the
   `s j`.
-* `AlgebraicGeometry.exists_fin_sections_generating_of_isCoherent`: for a coherent module on a
-  locally Noetherian scheme there are finitely many such sections.
+* `AlgebraicGeometry.exists_fin_sections_generating_of_isCoherent`: for a coherent module there are
+  finitely many such sections.
 
 ## References
 
@@ -89,18 +89,17 @@ theorem exists_sum_smul_sections_of_span_eq_top (M : X.Modules) [M.IsQuasicohere
     _ = _ := by
         simp only [Finset.smul_sum, mul_smul]
 
-/-- The sections of a coherent module over an affine open of a locally Noetherian scheme are spanned
-by finitely many. -/
-theorem exists_fin_span_sections_of_isCoherent [IsLocallyNoetherian X] (F : X.Modules)
+/-- The sections of a coherent module over an affine open are spanned by finitely many. -/
+theorem exists_fin_span_sections_of_isCoherent (F : X.Modules)
     [F.IsCoherent] (U : X.affineOpens) :
     ∃ (k : ℕ) (s : Fin k → Γ(F, U.1)), Submodule.span Γ(X, U.1) (Set.range s) = ⊤ :=
   have : Module.Finite Γ(X, U.1) Γ(F, U.1) := moduleFinite_sections F U
   Module.Finite.exists_fin
 
-/-- Let `F` be a coherent module on a locally Noetherian scheme and `U` an affine open. There are
-finitely many sections over `U` such that every section of `F` over an open of `U` is locally a
-combination of their restrictions. -/
-theorem exists_fin_sections_generating_of_isCoherent [IsLocallyNoetherian X] (F : X.Modules)
+/-- Let `F` be a coherent module on a scheme and `U` an affine open. There are finitely many
+sections over `U` such that every section of `F` over an open of `U` is locally a combination of
+their restrictions. -/
+theorem exists_fin_sections_generating_of_isCoherent (F : X.Modules)
     [F.IsCoherent] (U : X.affineOpens) :
     ∃ (k : ℕ) (s : Fin k → Γ(F, U.1)),
       ∀ {V : X.Opens}, V ≤ U.1 → ∀ (t : Γ(F, V)) (p : X), p ∈ V →

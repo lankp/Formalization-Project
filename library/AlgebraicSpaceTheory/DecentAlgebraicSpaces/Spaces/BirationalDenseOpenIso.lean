@@ -255,10 +255,9 @@ private theorem exists_dense_charts {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u
   · exact mem_of_mem_genericPoints_of_dense hvo hvd hfiniteY
       ((hbir.bijOn B S hS hX hY hdecentX hdecentY hfiniteX hfiniteY).mapsTo hx)
 
-/-- **Stacks 0BAC** in the site: a birational morphism `g : A ⟶ C` of schemes with finitely many
-irreducible components restricts to an isomorphism between dense open subschemes. -/
+/-- **Stacks 0BAC** in the site: a birational morphism `g : A ⟶ C` of schemes, where `C` has
+finitely many irreducible components, restricts to an isomorphism between dense open subschemes. -/
 private theorem exists_dense_isIso_comp_eq {A C : BigFppfOver B S hS} (g : A ⟶ C)
-    [Finite (irreducibleComponents ((BigFppfOver.toScheme B S hS).obj A))]
     [Finite (irreducibleComponents ((BigFppfOver.toScheme B S hS).obj C))]
     (hg : _root_.AlgebraicGeometry.IsBirational ((BigFppfOver.toScheme B S hS).map g))
     (hfin : (LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map g) ∧

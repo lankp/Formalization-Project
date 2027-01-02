@@ -45,8 +45,6 @@ since the higher direct images of quasi-coherent modules vanish [Stacks, Tag 01X
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
-
 namespace AlgebraicGeometry
 
 universe u

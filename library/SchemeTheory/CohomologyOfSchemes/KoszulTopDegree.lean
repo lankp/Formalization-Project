@@ -38,7 +38,6 @@ open DCAG.AlgebraicGeometry.ProjKoszulOverBase (koszulOver toProj)
 open DCAG.AlgebraicGeometry.ProjTwistTensorPow (twistOver)
 
 attribute [local instance] MvPolynomial.gradedAlgebra
-attribute [local instance 2000] HasDerivedCategory.standard
 
 variable (m : ℕ) (S : Scheme.{u}) (a : ℤ)
 

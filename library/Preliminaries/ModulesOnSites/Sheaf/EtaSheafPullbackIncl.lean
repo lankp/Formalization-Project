@@ -36,8 +36,6 @@ universe u
 
 namespace DCAG.IdealTorsion.Eta
 
-attribute [local instance] DCAG.PullbackGradedAlgebra.monoidalCategory
-
 variable {X Y : RingedSpace.{u}} (f : X ⟶ Y)
 
 /-- The morphism `f^* I ⟶ f^* O_Y ≅ O_X` of an ideal `I ⟶ O_Y`. -/

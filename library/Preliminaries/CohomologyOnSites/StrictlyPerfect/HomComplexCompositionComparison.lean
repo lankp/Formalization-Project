@@ -47,9 +47,6 @@ namespace AlgebraicGeometry.RingedSite
 
 variable (X : RingedSite.{u, u, u})
 
-attribute [local instance] ringSheafSectionsCommRing presheafOfModulesMonoidalCategory
-  curriedTensorPreservesZeroMorphisms curriedTensorObjPreservesZeroMorphisms
-
 section Comparison
 
 variable [HasDerivedCategory.{d} (SheafOfModules.{u} (ringSheaf X.O))]

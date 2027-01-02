@@ -165,7 +165,7 @@ private theorem acc_quasicoherentSubobjects_of_finiteTilde
   exact (Subobject.eq_of_comm ((ObjectProperty.ι QY).mapIso i) hcomm).symm
 
 private theorem acc_quasicoherentSubobjects_on_affineChart
-    {X : Scheme.{u}} [IsNoetherian X] (F : X.Modules) [F.IsCoherent]
+    {X : Scheme.{u}} [IsNoetherian X] (F : X.Modules)
     (G : ℕ → Subobject F) (hG : ∀ n, (G n : X.Modules).IsQuasicoherent)
     (hmono : Monotone G) {Y : Scheme.{u}} [IsAffine Y] (f : Y ⟶ X)
     [IsOpenImmersion f] (M : ModuleCat.{u} (CommRingCat.of Γ(X, f.opensRange)))

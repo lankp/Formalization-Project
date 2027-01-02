@@ -116,9 +116,6 @@ abbrev specDerivedPullback {R S : CommRingCat.{u}} (f : R ⟶ S)
     (@DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.hasLeftDerivedFunctor_pullbackOnHomotopy
       _ _ _ h₁)
 
--- This instance is the one of `AffineTildeComplexes`; it takes precedence over the other ones.
-attribute [local instance 10000] extendScalarsSpec_additive
-
 variable [h₁ : HasDerivedCategory.{w₁} (Spec S).Modules]
   [h₂ : HasDerivedCategory.{w₂} (Spec R).Modules]
   [HasDerivedCategory.{w₃} (ModuleCat.{u} R)] [HasDerivedCategory.{w₄} (ModuleCat.{u} S)]

@@ -93,8 +93,6 @@ namespace DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance] HasDerivedCategory.standard
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 attribute [local instance] pointTopology
 
@@ -276,7 +274,6 @@ theorem triangEnvelope_singleton_eq_isCompactObject
       rw [Functor.map_zero, ← cancel_epi ((F.commShiftIso n).inv.app P), comp_zero]
       exact hE n _
     exact F.map_isZero hz
-  change (ObjectProperty.singleton P).triangEnvelope = _ at h
   rw [h]
   funext K
   exact propext (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect_of_supported X hXqc hXqs T hT

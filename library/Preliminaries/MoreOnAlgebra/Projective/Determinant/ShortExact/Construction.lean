@@ -229,11 +229,6 @@ public noncomputable def determinantTensorDeterminantEquivOfExact
   refine ⟨p.trans d.symm, ?_⟩
   intro a b y hy
   apply heinj
-  change ExteriorAlgebra.map e.toLinearMap
-      ((d.symm (p (a ⊗ₜ[R] b)) : determinantSubmodule (R := R) (M := M)) :
-        ExteriorAlgebra R M) =
-    ExteriorAlgebra.map e.toLinearMap
-      (ExteriorAlgebra.map f (a : ExteriorAlgebra R M') * y)
   exact map_equiv_symm_mul_eq hmapf hmapg hy
 
 end

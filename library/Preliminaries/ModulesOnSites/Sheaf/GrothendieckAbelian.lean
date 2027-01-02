@@ -194,7 +194,7 @@ instance : ObjectProperty.Small.{u} (.ofObj (freeYonedaU.{t} R)) := by
 
 /-- Presheaves of modules over a presheaf of rings on a small site have a separator, in any module
 universe containing those of the site and of the rings. -/
-theorem hasSeparatorU [HasColimitsOfShape (Discrete C) AddCommGrpCat.{max u r t}] :
+theorem hasSeparatorU :
     HasSeparator (PresheafOfModules.{max u r t} R) :=
   ⟨_, (freeYonedaU_isSeparating.{t} R).isSeparator_coproduct⟩
 

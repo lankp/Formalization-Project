@@ -135,7 +135,6 @@ instance normalization_fromNormalization_isIso :
   let g := f.toNormalization
   let q : g.normalization ⟶ Y := g.fromNormalization ≫ f.fromNormalization
   have hfactor : f = g.toNormalization ≫ q := by
-    change f = g.toNormalization ≫ (g.fromNormalization ≫ f.fromNormalization)
     rw [← Category.assoc, g.toNormalization_fromNormalization,
       f.toNormalization_fromNormalization]
   let h : f.normalization ⟶ g.normalization :=

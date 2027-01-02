@@ -452,7 +452,7 @@ private lemma map_quasiIso_of_bounded_dimension [PreservesFiniteLimits F]
 include hP hd hdP hN in
 /-- If `K` is a complex with terms in `P` which is exact in degrees `> a`, then `τ_{≤ a + N} K` has
 terms in `P`. -/
-private lemma property_truncLE [PreservesFiniteLimits F]
+private lemma property_truncLE
     (K : CochainComplex A ℤ) (hK : ∀ i, P (K.X i)) (a : ℤ) [K.IsLE a] :
     ∀ i, P ((K.truncLE (a + N)).X i) := by
   intro i

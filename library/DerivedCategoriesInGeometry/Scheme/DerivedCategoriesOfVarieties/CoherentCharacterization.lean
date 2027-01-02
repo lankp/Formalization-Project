@@ -57,10 +57,6 @@ namespace DCAG.AlgebraicGeometry.DerivedVarieties.CoherentCharacterization
 
 attribute [local instance 100000] HasDerivedCategory.standard
 
-attribute [local instance] DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorAdditive
-  DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorObjAdditive
-  DCAG.Topology.SheafTensorAdditiveOnOpens.hasMapBifunctorSheafTensor
-
 /-! ### The derived internal Hom out of a perfect object -/
 
 /-- The derived tensor product of an object in degrees `≤ a` and an object in degrees `≤ b` is in

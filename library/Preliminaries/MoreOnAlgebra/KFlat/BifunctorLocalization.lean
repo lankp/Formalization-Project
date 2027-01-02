@@ -369,7 +369,7 @@ noncomputable def homotopyBifunctor :
     (HomotopyCategory.quotient B (ComplexShape.up ℤ))
 
 /-- The descent agrees with `Tot(F(-, -))` on complexes, as a `Lifting₂` datum. -/
-noncomputable instance homotopyBifunctor_lifting :
+noncomputable instance instLifting₂HomotopyBifunctor :
     CategoryTheory.Localization.Lifting₂
       (HomotopyCategory.quotient A (ComplexShape.up ℤ))
       (HomotopyCategory.quotient B (ComplexShape.up ℤ))
@@ -392,7 +392,6 @@ private theorem hasLeftCalculusOfFractions_quasiIso_inverseImage_ι (C : Type*) 
   have h : (HomotopyCategory.quasiIso C (ComplexShape.up ℤ)).inverseImage P.ι =
       ((HomotopyCategory.subcategoryAcyclic C).inverseImage P.ι).trW := by
     ext X Y f
-    change HomotopyCategory.quasiIso _ _ (P.ι.map f) ↔ _
     rw [HomotopyCategory.quasiIso_eq_trW_subcategoryAcyclic]
     exact ((HomotopyCategory.subcategoryAcyclic C).inverseImage_trW_iff P.ι f).symm
   rw [h]
@@ -590,7 +589,7 @@ variable [(kFlatQLeft F).IsLocalization (kFlatQuasiIsoLeft F)]
   [(kFlatQ F).IsLocalization (kFlatQuasiIso F)]
 
 /-- `derivedBifunctor` is induced by `kFlatToDerived`, as a `Lifting₂` datum. -/
-noncomputable instance derivedBifunctor_lifting :
+noncomputable instance instLifting₂DerivedBifunctor :
     CategoryTheory.Localization.Lifting₂ (kFlatQLeft F) (kFlatQ F)
       (kFlatQuasiIsoLeft F) (kFlatQuasiIso F)
       (kFlatToDerived F) (derivedBifunctor F) := by
@@ -633,8 +632,6 @@ section Exactness
 variable [(kFlatQLeft F).IsLocalization (kFlatQuasiIsoLeft F)]
   [(kFlatQ F).IsLocalization (kFlatQuasiIso F)]
 
-attribute [local instance] kFlatObjects_isTriangulated kFlatObjectsLeft_isTriangulated
-
 /-- The functor `Φ^R_{K₂} : K(A) ⥤ K(D)` is a lift of `Tot(F(-, K₂))` along the passage to the
 homotopy category, by `bifunctorPhiRFactors`. -/
 noncomputable instance liftingBifunctorPhiR (K₂ : CochainComplex B ℤ) :
@@ -662,14 +659,6 @@ omit [HasDerivedCategory A] [HasDerivedCategory D]
 /-- The K-flat objects are essentially surjective onto the derived category. -/
 theorem kFlatQ_essSurj : (kFlatQ F).EssSurj :=
   CategoryTheory.Localization.essSurj (kFlatQ F) (kFlatQuasiIso F)
-
-omit [HasDerivedCategory B] [HasDerivedCategory D]
-  [(kFlatQ F).IsLocalization (kFlatQuasiIso F)] in
-/-- The mirror, on the left. -/
-theorem kFlatQLeft_essSurj : (kFlatQLeft F).EssSurj :=
-  CategoryTheory.Localization.essSurj (kFlatQLeft F) (kFlatQuasiIsoLeft F)
-
-attribute [local instance] kFlatQ_essSurj kFlatQLeft_essSurj
 
 omit [HasDerivedCategory A] [HasDerivedCategory D]
   [(kFlatQLeft F).IsLocalization (kFlatQuasiIsoLeft F)] in

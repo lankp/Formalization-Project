@@ -40,7 +40,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-attribute [local instance] schemeModulesMonoidal schemeModulesSymmetric
+attribute [local instance] schemeModulesMonoidal
 
 /-- The third term of a short exact sequence can be replaced along an isomorphism. -/
 private theorem _root_.CategoryTheory.ShortComplex.ShortExact.exists_of_iso_right {C : Type*}

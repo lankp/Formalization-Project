@@ -173,7 +173,6 @@ private theorem exists_descent (s t : R ⟶ U) (φ : U ⟶ F)
       rw [show op ((k ≫ g.op).unop) = k ≫ g.op from Quiver.Hom.op_unop _,
         Functor.map_comp_apply]
       exact hb
-    change c.pt.obj.map g.op (c.pt.obj.map k (desc X.unop ξ)) = _
     rw [← Functor.map_comp_apply]
     exact desc_spec X.unop ξ ((k ≫ g.op).unop) b hcomp
   refine ⟨⟨{ app := fun X ↦ ↾(fun ξ ↦ desc X.unop ξ), naturality := ?_ }⟩, ?_⟩

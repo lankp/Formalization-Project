@@ -190,7 +190,6 @@ theorem exists_isOpenImmersion_chartZero (a : R) :
         top_inf_eq]
     rw [Scheme.Hom.comp_preimage, h']
     ext q
-    change e.symm (e _) ∉ q.asIdeal ↔ _
     exact iff_of_eq (congrArg (· ∉ q.asIdeal) (e.symm_apply_apply _))
 
 /-- The ideal `(π, x, y)` of `R[x, y]` is prime if `(π)` is a maximal ideal of `R`. -/

@@ -67,8 +67,6 @@ open scoped CategoryTheory.Prod
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 private lemma comparison_eq {X Y X' Y' : AlgebraicSpaces B S hS}
@@ -91,8 +89,6 @@ open _root_.AlgebraicGeometry AlgebraicGeometry.Space DCAG.BaseChange.FMCube
 open scoped CategoryTheory.Prod
 
 universe u
-
-attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -148,8 +144,6 @@ open _root_.AlgebraicGeometry AlgebraicGeometry.Space DCAG.AlgebraicSpace
 open scoped CategoryTheory.Prod
 
 universe u
-
-attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

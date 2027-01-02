@@ -39,8 +39,6 @@ namespace DCAG.AlgebraicSpace
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The object of `D(Y)` underlying `Lf^*E`, for `E ∈ D_qc(X)`, is `Lf^*` of the object of `D(X)`

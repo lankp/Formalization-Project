@@ -62,7 +62,6 @@ theorem isIntegral_of_monic_polynomial_invariant {A B : Type*} [CommRing A] [Com
   obtain ⟨q, hq⟩ := polynomial_descends_to_eqLocus s t p hinv
   refine ⟨q, Polynomial.monic_of_injective (Subring.subtype_injective (s.eqLocus t))
     (hq ▸ hp), ?_⟩
-  change Polynomial.eval₂ (Subring.subtype (s.eqLocus t)) x q = 0
   rw [← Polynomial.eval_map, hq]
   exact hroot
 

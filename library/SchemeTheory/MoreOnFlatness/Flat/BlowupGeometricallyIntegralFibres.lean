@@ -296,8 +296,6 @@ private theorem localized_map_subtype_eq {A F : Type u} [CommRing A] [AddCommGro
     rintro x ⟨z, hz, rfl⟩
     have hzloc : (LocalizedModule.mkLinearMap T N) ⟨z, hz⟩ ∈ K₀.localized T := by
       rw [hK₀]; trivial
-    change (LocalizedModule.mkLinearMap T N) ⟨z, hz⟩ ∈
-      K₀.localized' (Localization T) T (LocalizedModule.mkLinearMap T N) at hzloc
     rw [Submodule.mem_localized'] at hzloc
     obtain ⟨k, hk, t, hkt⟩ := hzloc
     change (LocalizedModule.mkLinearMap T F) z ∈
@@ -593,7 +591,6 @@ private theorem ideal_eq_bot_of_map_away_eq_bot {R : Type*} [CommRing R] (a : R)
     exact Ideal.mem_bot.mp hx'
   exact Ideal.mem_bot.mpr (hinj (by simpa using hxmap))
 
-attribute [local instance] Algebra.TensorProduct.rightAlgebra in
 /-- If the fibres of `S` over `R` are geometrically integral, then the fibres of `S ⊗[R] A` over an
 `R`-algebra `A` are domains. -/
 theorem isDomain_fiber_baseChange {R S A : Type u} [CommRing R] [CommRing S] [CommRing A]
@@ -852,17 +849,16 @@ private theorem exists_away_basis_strictTransform {R S N : Type u} {M : Type v} 
   exact exists_away_linearEquiv_of_fittingIdeal r 𝔮 hfit
     (fittingIdeal_pred_quotient_torsion_eq_bot f b r hlow hcreg)
 
-/-- Let `R → S` be flat and of finite presentation with geometrically integral fibres, let `S` be
-projective over `R` and let `f : R`. Let `M` be a finite `S`-module that is of finite presentation
-away from `f` and free of rank `r` at every prime `pS` with `f ∉ p`. Then there is a finitely
-generated ideal `I` of `R` with `V(I) = V(f)` such that, for every `a ∈ I` with chart `R' = R[I/a]`
-and `S' = S ⊗[R] R'`, the quotient of `S' ⊗[S] M` by its `a`-power torsion is free of rank `r` away
-from some `g : S'` outside `p'S'`, for every prime `p'` of `R'`. -/
+/-- Let `R → S` be flat with geometrically integral fibres, let `S` be projective over `R` and let
+`f : R`. Let `M` be a finite `S`-module that is of finite presentation away from `f` and free of
+rank `r` at every prime `pS` with `f ∉ p`. Then there is a finitely generated ideal `I` of `R` with
+`V(I) = V(f)` such that, for every `a ∈ I` with chart `R' = R[I/a]` and `S' = S ⊗[R] R'`, the
+quotient of `S' ⊗[S] M` by its `a`-power torsion is free of rank `r` away from some `g : S'` outside
+`p'S'`, for every prime `p'` of `R'`. -/
 theorem exists_fg_ideal_forall_blowup_chart_exists_away_basis_of_projective
     (R S : Type u) [CommRing R] [CommRing S] [Algebra R S]
-    [Algebra.FinitePresentation R S] [Module.Flat R S] [Module.Projective R S]
-    (M : Type v) [AddCommGroup M] [Module S M] [Module R M] [IsScalarTower R S M]
-    [Module.Finite S M] (f : R) (r : ℕ)
+    [Module.Flat R S] [Module.Projective R S]
+    (M : Type v) [AddCommGroup M] [Module S M] [Module.Finite S M] (f : R) (r : ℕ)
     (hfibre : ∀ (p : Ideal R) (hp : p.IsPrime),
       letI := hp
       Algebra.IsGeometricallyIntegral p.ResidueField (p.Fiber S))

@@ -41,7 +41,7 @@ namespace DCAG.AlgebraicGeometry.FlatBaseChangeDerived
 
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
-attribute [local instance] abelianModules enoughInjectivesModules
+attribute [local instance] abelianModules
 
 /-- Pullback of sheaves of modules along a morphism of schemes is right exact. -/
 theorem preservesFiniteColimits_pullback {X Y : Scheme.{u}} (f : X ⟶ Y) :

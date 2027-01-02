@@ -89,7 +89,6 @@ public theorem coe_chartSectionsAddEquiv_degreeSection (k : ℕ) (s : Finset (Fi
   refine (congrArg (fun y : GradedModuleDegreeZeroLocalization 𝒯
       (twistGrading (S := MvPolynomial (Fin (n + 1)) R) 𝒯 (k : ℤ)) (chartDenom R n s) =>
     (y : LocalizedModule.Away (chartDenom R n s) (MvPolynomial (Fin (n + 1)) R))) h2).trans ?_
-  change LocalizedModule.mk _ _ = _
   congr 1
 
 /-- The polynomial chart identification on a monomial basis vector. -/
@@ -113,10 +112,6 @@ public theorem coe_twistChartEmptyLinearEquiv_single {d : ℤ} (hd : 0 ≤ d)
             (Finsupp.single e 1)))) :
             AddMonoidAlgebra R (Fin (n + 1) →₀ ℕ))) = _
   rw [h1]
-  change AddMonoidAlgebra.ofCoeff ((Finsupp.supportedEquivFinsupp (M := R) (R := R)
-    {m : Fin (n + 1) →₀ ℕ | m.degree = d.toNat}).symm
-      (Finsupp.single (laurentMonomialsEmptyEquiv n hd e) (1 : R)) :
-        (Fin (n + 1) →₀ ℕ) →₀ R) = _
   exact congrArg AddMonoidAlgebra.ofCoeff
     (Finsupp.supportedEquivFinsupp_symm_single (M := R) (R := R) _ _ _)
 

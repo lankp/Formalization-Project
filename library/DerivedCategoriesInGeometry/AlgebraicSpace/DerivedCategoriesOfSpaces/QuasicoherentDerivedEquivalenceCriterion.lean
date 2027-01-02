@@ -64,7 +64,7 @@ distinguished squares.
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open CategoryTheory.PushforwardMayerVietoris
 
-attribute [-instance] DCAG.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory
+attribute [-instance] DCAG.ModulesOnACategory.ChaoticComparison.instHasDerivedCategorySheafOfModules
   DCAG.ModulesOnACategory.ChaoticComparison.sheafOfModules_isGrothendieckAbelian
 
 universe u
@@ -285,8 +285,6 @@ def AffineEtaleChartsDerivedPushforwardComputedOnKInjectives : Prop :=
 def CoheratorClaim {W : Subfunctor X.1} (hW : IsOpenSubspace B S hS W) : Prop :=
   ∀ M, derivedQuasicoherentProperty B S hS X M → VanishesOn B S hS X hW M →
     IsGoodForCoherator B S hS X M
-
-attribute [local instance] hasRightDerivedFunctor_modulePushforward
 
 /-- Let `W₁ ⊆ W₂` be open subspaces of `X` that are the open member of an elementary distinguished
 square on `W₂`. If `M` vanishes on `W₁`, then the restriction of `M` to `W₂` vanishes on the open

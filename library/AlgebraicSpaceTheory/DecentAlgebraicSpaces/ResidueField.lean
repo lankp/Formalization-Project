@@ -90,7 +90,6 @@ theorem residueFieldRepresentative_unique (hX : IsAlgebraicSpace B S hS X)
   obtain ⟨e, he⟩ := iso_of_mono_of_point_eq B S hS X hX p q
     ((residueFieldRepresentative B S hS X hDecent x).2.1.trans hq.symm)
   have hrel : yoneda.map e.hom ≫ fieldMorphism B S hS X q = fieldMorphism B S hS X p := by
-    change yoneda.map e.hom ≫ yonedaEquiv.symm q.value = yonedaEquiv.symm p.value
     rw [yonedaEquiv_symm_naturality_left e.hom X q.value, he]
   refine ⟨yoneda.mapIso e, hrel, fun e' he' ↦ ?_⟩
   exact Iso.ext ((cancel_mono (fieldMorphism B S hS X q)).1 (he'.trans hrel.symm))

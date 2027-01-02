@@ -8,8 +8,8 @@ this library needs, and revised to its conventions.
 module
 
 public import Mathlib.Algebra.Module.LocalizedModule.Away
+public import Preliminaries.CommutativeAlgebra.GradedAlgebra.DegreeAction
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjModuleRestriction
-public import SchemeTheory.ConstructionsOfSchemes.GradedLocalization.ModuleMaps
 
 /-!
 # Degree-zero localizations at a representative fraction
@@ -37,7 +37,7 @@ this gives the localization statement at `a / f ^ n` itself.
 
 @[expose] public section
 
-open DirectSum DCAG.GradedLocalization
+open DirectSum
 
 namespace ProjectiveSpectrum
 

@@ -129,7 +129,6 @@ private lemma exists_algHom_eq_comp_residueField {R : Type u} {A : Type v} {S : 
   rw [Algebra.smul_def, Algebra.smul_def]
   simp only [RingHom.comp_apply, map_mul]
   congr 1
-  change τ (algebraMap A q.ResidueField (algebraMap R A c)) = algebraMap R (ResidueField S) c
   rw [← residueFieldMapFib_algebraMap p q hpq c, ← RingHom.comp_apply, hτ,
     residueFieldMapBase_algebraMap, IsScalarTower.algebraMap_apply R S (ResidueField S) c,
     ResidueField.algebraMap_eq]

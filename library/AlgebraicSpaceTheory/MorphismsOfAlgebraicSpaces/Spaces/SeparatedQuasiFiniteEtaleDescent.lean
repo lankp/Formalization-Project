@@ -41,7 +41,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- Let `A` be a presheaf that is represented by a scheme `a`. If the morphism of schemes `a ⟶ T'`
 has `P`, then every base change of `A ⟶ T'` has `P`. -/
 theorem presheaf_inverseImage_of_isRepresentable (P : MorphismProperty Scheme.{u})
-    [P.RespectsIso] [P.IsStableUnderBaseChange]
+    [P.IsStableUnderBaseChange]
     {A : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {T' : BigFppfOver B S hS} {g : A ⟶ yoneda.obj T'}
     {a : BigFppfOver B S hS} (e : yoneda.obj a ≅ A)
     (hP : P ((BigFppfOver.toScheme B S hS).map (yoneda.preimage (e.hom ≫ g)))) :

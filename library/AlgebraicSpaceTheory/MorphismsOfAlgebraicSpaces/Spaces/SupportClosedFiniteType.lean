@@ -60,7 +60,6 @@ private lemma cofan_retractions {A : Type*} [Category A] [Preadditive A] {L P : 
   have hfac (i j : Fin n) : ι j ≫ π i = if j = i then 𝟙 L else 0 := h.fac _ ⟨j⟩
   refine ⟨π, h.hom_ext ?_⟩
   rintro ⟨j⟩
-  change ι j ≫ _ = ι j ≫ _
   simp [Preadditive.comp_sum, ← Category.assoc, hfac, ite_comp]
 
 /-- Let `P` be a finite direct sum of copies of the structure sheaf. Every section of `P` is a

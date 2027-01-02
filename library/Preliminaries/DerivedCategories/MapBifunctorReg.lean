@@ -95,7 +95,7 @@ variable {C₁ C₂ D : Type*} [Category* C₁] [Category* C₂] [Category* D]
     HomologicalComplex.HasMapBifunctorReg K₁ K₂ F (.up ℤ)]
 
 /-- Mathlib's shift on `F.map₂CochainComplex.obj K₁`, for the copy. -/
-instance map₂HomologicalComplexReg_obj_commShift (K₁ : CochainComplex C₁ ℤ) :
+instance instCommShiftMap₂HomologicalComplexRegObj (K₁ : CochainComplex C₁ ℤ) :
     ((F.map₂HomologicalComplexReg (.up ℤ) (.up ℤ) (.up ℤ)).obj K₁).CommShift ℤ :=
   inferInstanceAs ((F.map₂CochainComplex.obj K₁).CommShift ℤ)
 
@@ -105,7 +105,7 @@ instance map₂HomologicalComplexReg_map_commShift {K₁ L₁ : CochainComplex C
   inferInstanceAs (NatTrans.CommShift (F.map₂CochainComplex.map f) ℤ)
 
 /-- Mathlib's shift on `F.map₂CochainComplex.flip.obj K₂`, for the copy. -/
-instance map₂HomologicalComplexReg_flip_obj_commShift (K₂ : CochainComplex C₂ ℤ) :
+instance instCommShiftMap₂HomologicalComplexRegFlipObj (K₂ : CochainComplex C₂ ℤ) :
     ((F.map₂HomologicalComplexReg (.up ℤ) (.up ℤ) (.up ℤ)).flip.obj K₂).CommShift ℤ :=
   inferInstanceAs ((F.map₂CochainComplex.flip.obj K₂).CommShift ℤ)
 
@@ -116,7 +116,7 @@ instance map₂HomologicalComplexReg_flip_map_commShift {K₂ L₂ : CochainComp
   inferInstanceAs (NatTrans.CommShift (F.map₂CochainComplex.flip.map g) ℤ)
 
 /-- Mathlib's `CommShift₂Int` structure on `F.map₂CochainComplex`, for the copy. -/
-instance map₂HomologicalComplexReg_commShift₂Int :
+instance instCommShift₂IntMap₂HomologicalComplexReg :
     (F.map₂HomologicalComplexReg (.up ℤ) (.up ℤ) (.up ℤ)).CommShift₂Int :=
   inferInstanceAs F.map₂CochainComplex.CommShift₂Int
 

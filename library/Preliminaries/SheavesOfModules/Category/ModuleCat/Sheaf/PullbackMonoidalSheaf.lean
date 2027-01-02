@@ -106,7 +106,7 @@ attribute [local instance] monoidalCategory
 @[instance_reducible]
 noncomputable def sheafifyFunctorMonoidal (Z : RingedSpace.{u, u}) :
     (sheafifyFunctor Z).Monoidal :=
-  DCAG.SheafOfModules.sheafifyFunctor_monoidal Z.presheaf (structureSheafRing Z).property
+  DCAG.SheafOfModules.instMonoidalSheafifyFunctor Z.presheaf (structureSheafRing Z).property
 
 attribute [local instance] sheafifyFunctorMonoidal
 

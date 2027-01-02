@@ -35,7 +35,6 @@ quasi-coherent, since they are glued from quasi-coherent sheaves on the charts.
 open CategoryTheory AlgebraicGeometry TopologicalSpace Opposite
 open AlgebraicGeometry.ProjectiveSpectrum.Proj
 open DCAG.SheafOfModules
-open scoped DCAG.GradedLocalization
 
 universe u
 

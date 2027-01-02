@@ -55,7 +55,6 @@ def over (X : RingedSite.{u, v, w}) (U : X.C) : RingedSite.{max u v, v, w} where
 theorem over_O (X : RingedSite.{u, v, w}) (U : X.C) : (X.over U).O = X.O.over U := rfl
 
 /-- The value of the structure sheaf of the localization at `V ⟶ U` is `O(V)`. -/
-@[simp]
 theorem over_O_obj_obj (X : RingedSite.{u, v, w}) (U : X.C) (V : (Over U)ᵒᵖ) :
     (X.over U).O.obj.obj V = X.O.obj.obj (Opposite.op V.unop.left) := rfl
 

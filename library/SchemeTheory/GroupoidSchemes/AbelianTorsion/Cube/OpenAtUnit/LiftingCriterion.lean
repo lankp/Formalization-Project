@@ -71,9 +71,7 @@ theorem surjective_H0_of_faces {S : ShortComplex X.Modules} (hS : S.ShortExact) 
   have hz := congrArg (fun φ ↦ φ.hom y) (E.map_g_δ (hT i) 0)
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_zero,
     LinearMap.zero_apply] at hnat hz
-  change ((E.functor (0 + 1)).map (τ i).τ₁).hom ((E.δ hS 0).hom q) = 0
   rw [← hnat]
-  change (E.δ (hT i) 0).hom (((H X 0).map (τ i).τ₃).hom q) = 0
   rwa [← hy]
 
 /-- Joint injectivity along a decomposition. Let `K` be a module with maps `p j : K ⟶ Q` and

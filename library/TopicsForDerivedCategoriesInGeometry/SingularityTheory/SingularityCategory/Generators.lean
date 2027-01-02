@@ -40,8 +40,6 @@ open AlgebraicSpace DCAG.BaseChange DCAG.Perfectness
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **Setup 4.2** (`setup:relatively_perfect_adjoint_pair`), the classical generators: for a proper

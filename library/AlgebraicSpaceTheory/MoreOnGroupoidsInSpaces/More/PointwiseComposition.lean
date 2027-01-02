@@ -87,9 +87,7 @@ private theorem isPullback_comp_fst_aux {U R : Type w} {source target : R → U}
   intro _inst
   classical
   rintro ⟨⟨a, b⟩, hab⟩ ⟨⟨a', b'⟩, hab'⟩ ⟨hfst, hcomp⟩
-  change a = a' at hfst
   subst hfst
-  change comp ⟨(a, b), hab⟩ = comp ⟨(a, b'), hab'⟩ at hcomp
   have hs : source b = source b' :=
     (H.source_comp a b hab).symm.trans
       ((congrArg source hcomp).trans (H.source_comp a b' hab'))
@@ -130,7 +128,6 @@ theorem isPullback_comp_fst (H : PointwiseGroupoid source target comp) :
     exact (H.target_comp p.1.1 p.1.2 p.2).symm
   · exact isPullback_comp_fst_aux H
   · intro a d had
-    change target a = target d at had
     let α : source a ⟶ target a := (H.arrowEquiv (source a) (target a)).symm ⟨a, rfl, rfl⟩
     let γ : source d ⟶ target a := (H.arrowEquiv (source d) (target a)).symm ⟨d, rfl, had.symm⟩
     let β : source d ⟶ source a := γ ≫ Groupoid.inv α
@@ -191,10 +188,8 @@ theorem map_identity {C : Type u} [Category.{v} C] (D : GroupoidInFunctors.{u, v
   have haS : D.source.app X a = x := (D.evaluationArrowEquiv X x x (𝟙 x)).2.1
   have haT : D.target.app X a = x := (D.evaluationArrowEquiv X x x (𝟙 x)).2.2
   have hbS : D.source.app Y b = y := by
-    change D.source.app Y (D.arrows.map f a) = D.objects.map f x
     rw [NatTrans.naturality_apply D.source f a, haS]
   have hbT : D.target.app Y b = y := by
-    change D.target.app Y (D.arrows.map f a) = D.objects.map f x
     rw [NatTrans.naturality_apply D.target f a, haT]
   have hmulA : D.compose X a a (haS.trans haT.symm) = a := by
     simpa only [a, identity, Category.id_comp] using

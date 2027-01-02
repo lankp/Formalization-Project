@@ -164,7 +164,6 @@ private lemma comap_freeLocus_eq_of_flat (M : Type*) [AddCommGroup M] [Module A 
 
 end Flat
 
-attribute [local instance] Algebra.TensorProduct.rightAlgebra in
 /-- Let `S` be of finite presentation over `R` and let `S' = R' ⊗_R S` with `R'` flat over `R`. The
 smooth locus of `S'` over `R'` is the preimage of that of `S` over `R`. See also [EGA, IV 17.7.2],
 [SGA, 1 II 4.13]. -/

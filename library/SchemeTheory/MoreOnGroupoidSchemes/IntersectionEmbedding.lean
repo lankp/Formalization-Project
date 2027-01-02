@@ -233,8 +233,6 @@ private lemma isLocalization_toSpecΓ_stalk {U : Scheme.{u}} [U.IsQuasiAffine]
     StructureSheaf.IsLocalization.to_stalk (R := Γ(U, ⊤)) y
   let : Algebra Γ(U, ⊤) (U.presheaf.stalk x) := (U.presheaf.Γgerm x).hom.toAlgebra
   have hmap : StructureSheaf.toStalk Γ(U, ⊤) y ≫ e.hom = U.presheaf.Γgerm x := by
-    change StructureSheaf.toStalk (U.presheaf.obj (op ⊤)) (U.toSpecΓ.base x) ≫
-      U.toSpecΓ.toPshHom.stalkMap x = U.presheaf.Γgerm x
     exact LocallyRingedSpace.toStalk_stalkMap_toΓSpec U.toLocallyRingedSpace x
   let ee : ((Spec.toLocallyRingedSpace.obj (op Γ(U, ⊤))).presheaf.stalk y) ≃ₐ[Γ(U, ⊤)]
       (U.presheaf.stalk x) := AlgEquiv.ofRingEquiv (f := e.commRingCatIsoToRingEquiv) fun r ↦
@@ -266,7 +264,6 @@ private lemma stageToSubset_germ {X : Scheme.{u}} {J : Type u}
         H.presheaf.germ ((Opens.map f).obj (W j)) z
           (show z ∈ (Opens.map f).obj (W j) from hE j x.2) t := by
     have hres := H.presheaf.germ_res_apply iTop z (by trivial) t
-    change H.presheaf.germ ⊤ z (by trivial) (H.presheaf.map iTop.op t) = _
     exact hres
   have hpull := stalkIsoOfPullbackSheaf_inv_germ f X.toLocallyRingedSpace.sheaf
     z (W j) (show f z ∈ W j from hE j x.2) r

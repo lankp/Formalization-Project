@@ -14,6 +14,7 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Rela
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativelyPerfectOpenLocality
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TorIndependentBaseChangeIso
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.Basic
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.KernelVariable
 public import SchemeTheory.PropertiesOfSchemes.DerivedMonoidal
 
 /-!
@@ -47,6 +48,7 @@ quasi-coherent cohomology.
 
 @[expose] public noncomputable section
 
+open AlgebraicGeometry.Scheme.Modules (derivedPullback derivedPushforward)
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
 open DCAG.DerivedTensor.RingedSite
 
@@ -62,32 +64,25 @@ variable {S X Y : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S)
 def derivedBox (E : DerivedCategory X.Modules) (B : DerivedCategory Y.Modules) :
     DerivedCategory (pullback f g).Modules :=
   ((derivedTensorProductFunctor (pullback f g).toRingedSpace.sheaf).obj
-    ((fourierMukaiPullback f g).obj E)).obj ((dpull (pullback.snd f g)).obj B)
+    ((fourierMukaiPullback f g).obj E)).obj ((derivedPullback (pullback.snd f g)).obj B)
 
 /-- The morphism of derived external products induced by a morphism in the first factor. -/
 def derivedBoxMapLeft {E E' : DerivedCategory X.Modules} (a : E ⟶ E')
     (B : DerivedCategory Y.Modules) : derivedBox f g E B ⟶ derivedBox f g E' B :=
   ((derivedTensorProductFunctor (pullback f g).toRingedSpace.sheaf).map
-    ((fourierMukaiPullback f g).map a)).app ((dpull (pullback.snd f g)).obj B)
+    ((fourierMukaiPullback f g).map a)).app ((derivedPullback (pullback.snd f g)).obj B)
 
 /-- The morphism of derived external products induced by a morphism in the second factor. -/
 def derivedBoxMapRight (E : DerivedCategory X.Modules) {B B' : DerivedCategory Y.Modules}
     (b : B ⟶ B') : derivedBox f g E B ⟶ derivedBox f g E B' :=
   ((derivedTensorProductFunctor (pullback f g).toRingedSpace.sheaf).obj
-    ((fourierMukaiPullback f g).obj E)).map ((dpull (pullback.snd f g)).map b)
-
-/-- The integral transform `N ↦ R pr_{2,*}(L pr_1^* 𝓕 ⊗^𝐋 N)` with a fixed argument `𝓕`, as a
-functor of the kernel `N`. -/
-abbrev kernelIntegralTransform (𝓕 : DerivedCategory X.Modules) :
-    DerivedCategory (pullback f g).Modules ⥤ DerivedCategory Y.Modules :=
-  (derivedTensorProductFunctor (pullback f g).toRingedSpace.sheaf).obj
-    ((fourierMukaiPullback f g).obj 𝓕) ⋙ fourierMukaiPushforward f g
+    ((fourierMukaiPullback f g).obj E)).map ((derivedPullback (pullback.snd f g)).map b)
 
 /-- The value `L g^* R f_*(𝓕 ⊗^𝐋 E) ⊗^𝐋 B` that the transform of `E ⊠ B` is compared with. -/
 abbrev boxTransformTarget (𝓕 E : DerivedCategory X.Modules) (B : DerivedCategory Y.Modules) :
     DerivedCategory Y.Modules :=
   ((derivedTensorProductFunctor Y.toRingedSpace.sheaf).obj
-    ((dpull g).obj ((dpush f).obj
+    ((derivedPullback g).obj ((derivedPushforward f).obj
       (((derivedTensorProductFunctor X.toRingedSpace.sheaf).obj 𝓕).obj E)))).obj B
 
 /-- The square of ringed spaces underlying the cartesian square of `X ×_S Y`. -/
@@ -114,10 +109,10 @@ def boxTransformMap (𝓕 E : DerivedCategory X.Modules) (B : DerivedCategory Y.
       (((derivedTensorProductFunctor (pullback f g).toRingedSpace.sheaf).map
           ((DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackTensorIso
             (pullback.fst f g).toLRSHom.toShHom).hom.app (𝓕, E))).app
-          ((dpull (pullback.snd f g)).obj B)) ≫
+          ((derivedPullback (pullback.snd f g)).obj B)) ≫
     (fourierMukaiPushforward f g).map
         (α_ ((fourierMukaiPullback f g).obj 𝓕) ((fourierMukaiPullback f g).obj E)
-          ((dpull (pullback.snd f g)).obj B)).hom
+          ((derivedPullback (pullback.snd f g)).obj B)).hom
 
 variable [QuasiCompact f] [QuasiSeparated f] [Flat f]
 
@@ -158,11 +153,11 @@ theorem isIso_boxTransformMap (𝓕 E : DerivedCategory X.Modules) (B : DerivedC
     (h𝓕 : IsQCohAll 𝓕) (hE : IsQCohAll E) (hB : IsQCohAll B) :
     IsIso (boxTransformMap f g 𝓕 E B) := by
   have hW : IsQCohAll (((derivedTensorProductFunctor X.toRingedSpace.sheaf).obj 𝓕).obj E) :=
-    isQCohAll_dtenR h𝓕 hE
+    isQCohAll_derivedTensor h𝓕 hE
   have h₁ := isIso_dbaseChange_app f g _ hW
   have h₂ := isIso_projectionFormulaMap_snd f g ((fourierMukaiPullback f g).obj
     (((derivedTensorProductFunctor X.toRingedSpace.sheaf).obj 𝓕).obj E)) B
-    (isQCohAll_dpull (pullback.fst f g) hW) hB
+    (isQCohAll_derivedPullback (pullback.fst f g) hW) hB
   let := Scheme.Modules.canonicalDerivedMonoidal (pullback f g)
   unfold boxTransformMap
   refine @IsIso.comp_isIso _ _ _ _ _ _ _ ?_
@@ -172,9 +167,9 @@ theorem isIso_boxTransformMap (𝓕 E : DerivedCategory X.Modules) (B : DerivedC
       (((derivedTensorProductFunctor (pullback f g).toRingedSpace.sheaf).mapIso
           ((DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackTensorIso
             (pullback.fst f g).toLRSHom.toShHom).app (𝓕, E))).app
-          ((dpull (pullback.snd f g)).obj B))).isIso_hom
+          ((derivedPullback (pullback.snd f g)).obj B))).isIso_hom
   · exact ((fourierMukaiPushforward f g).mapIso
         (α_ ((fourierMukaiPullback f g).obj 𝓕) ((fourierMukaiPullback f g).obj E)
-          ((dpull (pullback.snd f g)).obj B))).isIso_hom
+          ((derivedPullback (pullback.snd f g)).obj B))).isIso_hom
 
 end AlgebraicGeometry

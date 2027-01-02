@@ -52,9 +52,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [local instance] CategoryTheory.Limits.comp_preservesFiniteLimits
-  CategoryTheory.Limits.comp_preservesFiniteColimits
-
 noncomputable section
 
 namespace DCAG.CompleteIntersection

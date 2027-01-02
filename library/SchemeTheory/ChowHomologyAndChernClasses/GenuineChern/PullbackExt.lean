@@ -107,9 +107,6 @@ theorem pullback_hom_ext_of_isAffineOpen {φ ψ : (Scheme.Modules.pullback f).ob
   refine DCAG.Smooth.section_ext_of_restrict_basicOpen f N hU hUW V _ _ fun g hg ↦ ?_
   have n₁ := PresheafOfModules.naturality_apply t₁.val (homOfLE hg).op y
   have n₂ := PresheafOfModules.naturality_apply t₂.val (homOfLE hg).op y
-  change ((Scheme.Modules.pushforward f).obj N).presheaf.map (homOfLE hg).op
-      (t₁.app V y) =
-    ((Scheme.Modules.pushforward f).obj N).presheaf.map (homOfLE hg).op (t₂.app V y)
   exact n₁.symm.trans ((app_basicOpen_eq f hU E hU' g _).trans n₂)
 
 end DCAG.Chow.GenuineChern

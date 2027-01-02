@@ -37,10 +37,10 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A module isomorphic to the restriction of a quasi-coherent module of finite type is
+/-- A module isomorphic to the inverse image of a quasi-coherent module of finite type is
 quasi-coherent of finite type. -/
 private lemma isQuasicoherent_and_isFiniteType_of_pullback_iso {X Y : Scheme.{u}} (j : Y ⟶ X)
-    [IsOpenImmersion j] (M : X.Modules) (hq : M.IsQuasicoherent) (hf : M.IsFiniteType)
+    (M : X.Modules) (hq : M.IsQuasicoherent) (hf : M.IsFiniteType)
     {N : Y.Modules}
     (e : (Scheme.Modules.pullback j).obj M ≅ N) : N.IsQuasicoherent ∧ N.IsFiniteType :=
   ⟨SheafOfModules.isQuasicoherent_of_iso e (DCAG.Modules.isQuasicoherent_pullback j M hq),
@@ -102,7 +102,7 @@ private lemma exists_shrinkingOpens_smooth_le {X S : Scheme.{u}} {f : X ⟶ S} {
       A.Y' = W ⊓ D.toOneStepDevissage.g ⁻¹ᵁ S' ∧ S' ≤ S₀ ∧ IsAffine S'.toScheme := by
   obtain ⟨S₂, X₂, A, hA⟩ := exists_shrinkingOpens_smooth f F x D W a hW hy
   have := D.toOneStepDevissage.affine_S
-  have hS : S₂ ⊓ S₀ = S.basicOpen (A.base_section * b) := by
+  have hS : S₂ ⊓ S₀ = S.basicOpen (A.baseSection * b) := by
     rw [Scheme.basicOpen_mul, ← A.base_standard, ← hS₀]
   refine ⟨S₂ ⊓ S₀, X₂ ⊓ f ⁻¹ᵁ (S₂ ⊓ S₀), A.restrict (S₂ ⊓ S₀) _ hS inf_le_left ⟨A.mem_base, hs⟩
     D.g_y,
@@ -251,7 +251,7 @@ private lemma exists_etaleNeighborhood_completeDevissageAt_of_nonemptyCompleteDe
       ← Scheme.Hom.preimage_inf, Scheme.Hom.image_preimage_eq_opensRange_inf,
       inf_eq_right.mpr (inf_le_left.trans hE)]
   obtain ⟨p, hp, hsq⟩ := exists_isPullback_of_opensRange_eq E.source_over_base hS'
-    E.restricted_morphism_eq hrange
+    E.restrictedMorphism_eq hrange
     ((Category.assoc _ _ _).trans ((congrArg (k ≫ ·) hjf).trans hkg))
   have : IsOpenImmersion p := MorphismProperty.of_isPullback hsq.flip inferInstance
   let eF := pullbackRestrictIsoOfComp hp eC eD
@@ -263,7 +263,7 @@ private lemma exists_etaleNeighborhood_completeDevissageAt_of_nonemptyCompleteDe
   obtain ⟨DJ⟩ := exists_nonemptyCompleteDevissageAt_of_stage _ (F.restrict X'.ι) ⟨x, A.mem_source⟩
     (Subtype.ext (Scheme.Hom.coe_resLE_apply f A.source_over_base ⟨x, A.mem_source⟩)) D' P' hqC htC
     (have := D'.oneStep.smooth; inferInstance) E.locally_finite_type E.quasi_coherent E.finite_type
-    E.restricted_devissage (S.homOfLE hS') inferInstance p hsq hpy eF
+    E.restrictedDevissage (S.homOfLE hS') inferInstance p hsq hpy eF
   exact exists_etaleNeighborhood_completeDevissageAt_of_restrict A.source_over_base A.mem_source
     A.mem_base hl (.nonempty DJ)
 

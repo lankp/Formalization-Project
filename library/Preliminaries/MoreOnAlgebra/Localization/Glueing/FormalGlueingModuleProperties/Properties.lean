@@ -210,8 +210,6 @@ private theorem finiteScalarComparison_isMonoidal
   · apply FGModuleCat.hom_ext
     apply LinearMap.ext
     intro s
-    change τ.app (FGModuleCat.of R R) (s ⊗ₜ[S] ((1 : S) ⊗ₜ[R] (1 : R))) =
-      s ⊗ₜ[T] ((1 : T) ⊗ₜ[R] (1 : R))
     have h (V : Type u) [CommRing V] [Algebra R V] [Algebra V U] (z : V ⊗[R] R) :
         (s : U) ⊗ₜ[V] z = (s : U) • ((1 : U) ⊗ₜ[V] z) := by
       rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one]

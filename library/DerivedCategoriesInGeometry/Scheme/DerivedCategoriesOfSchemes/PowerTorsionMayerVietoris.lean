@@ -44,7 +44,6 @@ namespace DCAG.DerivedQCoh
 open DCAG.Koszul.PowerLift
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] Scheme.Modules.restrictFunctor_preservesFiniteLimits
 
 /-- The restriction to `U` of the global scalar of `f` is the global scalar of the pullback
 `U.ι.appTop f` of `f` along the inclusion of the open subscheme. -/

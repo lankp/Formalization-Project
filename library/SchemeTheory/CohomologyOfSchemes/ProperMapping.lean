@@ -31,8 +31,6 @@ open AlgebraicGeometry
 
 universe u
 
-attribute [local instance] HasDerivedCategory.standard
-
 namespace DCAG.AlgebraicGeometry.ProperMapping
 
 section Modules

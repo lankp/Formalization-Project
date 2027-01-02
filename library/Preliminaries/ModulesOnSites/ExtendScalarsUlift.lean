@@ -44,8 +44,6 @@ def extendScalarsAlgebraEquiv (M : ModuleCat.{w} R) :
   let e' : ((ModuleCat.extendScalars (algebraMap R S)).obj M) ≃+ (S ⊗[R] M) :=
     (TensorProduct.congr e (LinearEquiv.refl R M)).toAddEquiv
   refine { e' with map_smul' := ?_ }
-  change ∀ (s : S) (z : (ModuleCat.extendScalars (algebraMap R S)).obj M),
-    e' (s • z) = s • e' z
   intro s z
   induction z using TensorProduct.inductionOn with
   | tmul t m => rfl

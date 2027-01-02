@@ -179,9 +179,6 @@ theorem isQuasicoherent_geometricFactorFormula (M : ModuleCat.{u} R) :
   have h2 : ((pullbackFactor R W).obj ((tildeFactor R).obj M)).IsQuasicoherent :=
     @AlgebraicGeometry.SheafOfModules.modulePullback_isQuasicoherent _ _
       (toSpecBase R W).left.toLRSHom.toShHom _ h1
-  change ((((DCAG.SheafOfModules.Tensor.sheafTensor
-    ⟨((W.left.toRingedSpace)).presheaf, ((W.left.toRingedSpace)).IsSheaf⟩).obj (F.obj)).obj
-    (((pullbackFactor R W).obj ((tildeFactor R).obj M))))).IsQuasicoherent
   exact @AlgebraicGeometry.tensorSheaf_isQuasicoherent _ _ _ F.property h2
 
 /-- The functor `M ↦ F ⊗ (f')^* M~` from `R`-modules to quasi-coherent modules. -/
@@ -252,7 +249,6 @@ section Capstone
 open DCAG.Cohomology.AffineBase
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] AlgebraicGeometry.modulesLinear baseSectionsAlgebra
 
 /-- The endofunctor `M ↦ H^d(X', F ⊗ (f')^* M~)` of `R`-modules is the tensor product with
 `H^d(X', F ⊗ (f')^* R~)`. -/

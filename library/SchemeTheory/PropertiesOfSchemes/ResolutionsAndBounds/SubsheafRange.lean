@@ -319,8 +319,6 @@ lemma inclusion_app {N N' : SheafOfModules.Submodule M}
       PresheafOfModules.Submodule.homOfLE (N₁ := N.toSubmodule) (N₂ := N'.toSubmodule)
         (fun T ↦ h T.unop) :=
     (SheafOfModules.fullyFaithfulForget _).map_preimage _
-  change ((SheafOfModules.forget X.ringCatSheaf).map (inclusion h) ≫
-    N'.toSubmodule.ι).app (op T) x = _
   exact congr(($hv ≫ N'.toSubmodule.ι).app (op T) x)
 
 /-- The inclusion of a submodule in a larger one is bijective on sections over an open where the two
@@ -375,8 +373,6 @@ lemma liftOfMono_app (a : A ⟶ M) [Mono a] (T : X.Opens) (w : Γ(A, T)) :
   have hv : (SheafOfModules.forget X.ringCatSheaf).map (liftOfMono a) =
       PresheafOfModules.homMk (liftAb a) (fun _ r m ↦ Subtype.ext (a.app_smul r m)) :=
     (SheafOfModules.fullyFaithfulForget _).map_preimage _
-  change ((SheafOfModules.forget X.ringCatSheaf).map (liftOfMono a) ≫
-    (ofMono a).toSubmodule.ι).app (op T) w = _
   exact congr(($hv ≫ (ofMono a).toSubmodule.ι).app (op T) w)
 
 /-- The map to the range followed by the inclusion is `a`. -/
@@ -450,8 +446,6 @@ lemma pushRestrictHom_app_val (V : X.Opens) (N : SheafOfModules.Submodule (M.res
   have hv : (SheafOfModules.forget V.toScheme.ringCatSheaf).map (pushRestrictHom V N) =
       PresheafOfModules.homMk (pushAb V N) (fun _ _ _ ↦ Subtype.ext rfl) :=
     (SheafOfModules.fullyFaithfulForget _).map_preimage _
-  change (((SheafOfModules.forget V.toScheme.ringCatSheaf).map
-    (pushRestrictHom V N)).app (op W) x : ↥((push V N).obj (op (V.ι ''ᵁ W)))).1 = _
   exact congrArg (fun φ ↦ (φ.app (op W) x : ↥((push V N).obj (op (V.ι ''ᵁ W)))).1) hv
 
 /-- The map from `N` to the restriction of `push V N` to `V` is an isomorphism. -/

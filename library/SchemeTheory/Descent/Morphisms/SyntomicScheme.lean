@@ -133,7 +133,6 @@ theorem isLocalAtSource_of_affineCriterion (P : MorphismProperty Scheme.{u})
   have : IsOpenImmersion c := by dsimp only [c]; infer_instance
   refine of_comp_isOpenImmersion P _ v ?_
   have heq : (U'.f i ≫ f') ≫ v = c ≫ E.f i ≫ f := by
-    change (pullback.fst g (E.f i) ≫ w ≫ pullback.snd f v) ≫ v = _
     rw [Category.assoc, Category.assoc, ← pullback.condition]
     exact (congrArg _ (Category.assoc _ _ _).symm).trans
       (pullback.condition_assoc (f := g) (g := E.f i) f)

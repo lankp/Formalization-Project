@@ -120,9 +120,6 @@ namespace DCAG.ExtensionByZero
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [local instance] preservesBinaryBiproducts_of_preservesBinaryCoproducts
-  preservesBinaryBiproducts_of_preservesBinaryProducts
-
 /-- Restriction to an open subset is additive and preserves finite limits and finite colimits. -/
 lemma jStar_additive_and_exact {X : TopCat.{u}}
     (O : Sheaf (Opens.grothendieckTopology X) RingCat.{u}) (V : Opens X) :

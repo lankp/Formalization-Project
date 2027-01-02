@@ -78,7 +78,7 @@ structure OneStepDevissage {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules) (s :
   closed_immersion : IsClosedImmersion i
   finite_presentation : AlgebraicGeometry.FinitePresentation i
   /-- The module `F` is the direct image of `G` under the closed immersion. -/
-  module_iso : F ≅ (Scheme.Modules.pushforward i).obj G
+  moduleIso : F ≅ (Scheme.Modules.pushforward i).obj G
   finite : IsFinite π
   smooth : Smooth g
   geometrically_irreducible : GeometricallyIrreducible g
@@ -141,17 +141,17 @@ structure StandardShrinking {X S : Scheme.{u}} (f : X ⟶ S)
   chosen point `y`. -/
   Y' : D.toOneStepDevissage.Y.Opens
   /-- The function on `S` whose nonvanishing locus is `S'`. -/
-  base_section : Γ(S, ⊤)
+  baseSection : Γ(S, ⊤)
   /-- The function on `X` whose nonvanishing locus is `X'`. -/
-  source_section : Γ(X, ⊤)
+  sourceSection : Γ(X, ⊤)
   /-- The function on `Z` whose nonvanishing locus is `Z'`. -/
-  closed_section : Γ(D.toOneStepDevissage.Z, ⊤)
+  closedSection : Γ(D.toOneStepDevissage.Z, ⊤)
   /-- The function on `Y` whose nonvanishing locus is `Y'`. -/
-  smooth_section : Γ(D.toOneStepDevissage.Y, ⊤)
-  base_standard : S' = S.basicOpen base_section
-  source_standard : X' = X.basicOpen source_section
-  closed_standard : Z' = D.toOneStepDevissage.Z.basicOpen closed_section
-  smooth_standard : Y' = D.toOneStepDevissage.Y.basicOpen smooth_section
+  smoothSection : Γ(D.toOneStepDevissage.Y, ⊤)
+  base_standard : S' = S.basicOpen baseSection
+  source_standard : X' = X.basicOpen sourceSection
+  closed_standard : Z' = D.toOneStepDevissage.Z.basicOpen closedSection
+  smooth_standard : Y' = D.toOneStepDevissage.Y.basicOpen smoothSection
   mem_base : f x ∈ S'
   mem_source : x ∈ X'
   mem_closed : D.z ∈ Z'
@@ -161,28 +161,28 @@ structure StandardShrinking {X S : Scheme.{u}} (f : X ⟶ S)
   closed_over_smooth : Z' ≤ D.toOneStepDevissage.π ⁻¹ᵁ Y'
   smooth_over_base : Y' ≤ D.toOneStepDevissage.g ⁻¹ᵁ S'
   /-- The morphism `X' ⟶ S'` that `f` induces. -/
-  restricted_morphism : X'.toScheme ⟶ S'.toScheme
-  restricted_morphism_eq : restricted_morphism = f.resLE S' X' source_over_base
-  locally_finite_type : LocallyOfFiniteType restricted_morphism
+  restrictedMorphism : X'.toScheme ⟶ S'.toScheme
+  restrictedMorphism_eq : restrictedMorphism = f.resLE S' X' source_over_base
+  locally_finite_type : LocallyOfFiniteType restrictedMorphism
   quasi_coherent : (F.restrict X'.ι).IsQuasicoherent
   finite_type : (F.restrict X'.ι).IsFiniteType
   /-- The one-step dévissage at `x` of the restriction of `F` to `X'`, over `S'`. Its data are those
   of the given dévissage, restricted to `Z'` and `Y'`. -/
-  restricted_devissage :
-    @OneStepDevissageAt _ _ restricted_morphism (F.restrict X'.ι)
+  restrictedDevissage :
+    @OneStepDevissageAt _ _ restrictedMorphism (F.restrict X'.ι)
       ⟨x, mem_source⟩ locally_finite_type quasi_coherent finite_type
-  restricted_closed : HEq restricted_devissage.toOneStepDevissage.Z Z'.toScheme
-  restricted_smooth : HEq restricted_devissage.toOneStepDevissage.Y Y'.toScheme
-  restricted_closed_map : HEq restricted_devissage.toOneStepDevissage.i
+  restricted_closed : HEq restrictedDevissage.toOneStepDevissage.Z Z'.toScheme
+  restricted_smooth : HEq restrictedDevissage.toOneStepDevissage.Y Y'.toScheme
+  restricted_closed_map : HEq restrictedDevissage.toOneStepDevissage.i
     (D.toOneStepDevissage.i.resLE X' Z' closed_over_source)
-  restricted_finite_map : HEq restricted_devissage.toOneStepDevissage.π
+  restricted_finite_map : HEq restrictedDevissage.toOneStepDevissage.π
     (D.toOneStepDevissage.π.resLE Y' Z' closed_over_smooth)
-  restricted_smooth_map : HEq restricted_devissage.toOneStepDevissage.g
+  restricted_smooth_map : HEq restrictedDevissage.toOneStepDevissage.g
     (D.toOneStepDevissage.g.resLE S' Y' smooth_over_base)
-  restricted_closed_module : HEq restricted_devissage.toOneStepDevissage.G
+  restricted_closed_module : HEq restrictedDevissage.toOneStepDevissage.G
     (D.toOneStepDevissage.G.restrict Z'.ι)
-  restricted_z : HEq restricted_devissage.z (⟨D.z, mem_closed⟩ : Z'.toScheme)
-  restricted_y : HEq restricted_devissage.y (⟨D.y, mem_smooth⟩ : Y'.toScheme)
+  restricted_z : HEq restrictedDevissage.z (⟨D.z, mem_closed⟩ : Z'.toScheme)
+  restricted_y : HEq restrictedDevissage.y (⟨D.y, mem_smooth⟩ : Y'.toScheme)
 
 end OneStepDevissageAt
 

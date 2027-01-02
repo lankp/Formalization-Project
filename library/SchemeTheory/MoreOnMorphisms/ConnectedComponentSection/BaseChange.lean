@@ -176,8 +176,6 @@ private theorem sectionPoint_eq_sectionOverFiberPoint
     D.sectionPoint y = sectionOverFiberPoint D y (Classical.choice inferInstance) := by
   apply (D.f.fiberι y).isEmbedding.injective
   rw [D.fiberι_sectionPoint]
-  change (TopCat.Hom.hom D.s.base) y = (D.f.fiberι y)
-    (sectionOverFiberPoint D y (Classical.choice inferInstance))
   calc
     (TopCat.Hom.hom D.s.base) y =
         (D.Y.fromSpecResidueField y ≫ D.s) (Classical.choice inferInstance) := by

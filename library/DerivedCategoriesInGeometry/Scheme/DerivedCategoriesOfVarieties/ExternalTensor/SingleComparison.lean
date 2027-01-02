@@ -31,8 +31,7 @@ public import SchemeTheory.MorphismsOfSchemes.FlatMorphisms.BaseChange
 # The derived external tensor product of two modules placed in degree zero
 
 Let `X` and `Y` be schemes over a field `k` and `W = X ×_k Y` with projections `p` and `q`. For an
-`𝒪_X`-module `ℱ` and a quasi-coherent `𝒪_Y`-module `𝒢`,
-`Lp^*ℱ[0] ⊗^𝐋_{𝒪_W} Lq^*𝒢[0] ≅ (p^*ℱ ⊗_{𝒪_W} q^*𝒢)[0]`.
+`𝒪_X`-module `ℱ` and an `𝒪_Y`-module `𝒢`, `Lp^*ℱ[0] ⊗^𝐋_{𝒪_W} Lq^*𝒢[0] ≅ (p^*ℱ ⊗_{𝒪_W} q^*𝒢)[0]`.
 
 ## Main definitions
 
@@ -68,9 +67,6 @@ open RingedSpaceModuleAdjunction
 open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces
 
 universe w w₁ w₂ w₃ u
-
-attribute [local instance] DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorAdditive
-  DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorObjAdditive
 
 namespace AlgebraicGeometry
 
@@ -292,33 +288,29 @@ def boxTotalSingleIso {W X : Scheme.{u}} (p : W ⟶ X) (F : X.Modules) (N : Tens
   HomologicalComplex.mapBifunctorSingleRightIso
     (DCAG.SheafOfModules.Tensor.sheafTensor W.sheaf) (pulledBackFlatRes p F) N
 
-/-- For two schemes over a field and `𝒢` quasi-coherent, the augmentation of the K-flat resolution
-of `ℱ[0]` stays a quasi-isomorphism after the functor `F ↦ p^*F ⊗ q^*𝒢`. -/
+/-- For two schemes over a field, the augmentation of the K-flat resolution of `ℱ[0]` stays a
+quasi-isomorphism after the functor `F ↦ p^*F ⊗ q^*𝒢`. -/
 theorem quasiIso_map_boxTensorFunctor_flatResHom (k : Type u) [Field k] {X Y : Scheme.{u}}
-    (f : X ⟶ Spec (.of k)) (g : Y ⟶ Spec (.of k)) (F : X.Modules) (G : Y.Modules)
-    [G.IsQuasicoherent] :
+    (f : X ⟶ Spec (.of k)) (g : Y ⟶ Spec (.of k)) (F : X.Modules) (G : Y.Modules) :
     letI N : TensorModules (pullback f g) :=
       (Scheme.Modules.pullback (pullback.snd f g)).obj G
     QuasiIso (((boxTensorFunctor (pullback.fst f g) N).mapHomologicalComplex
       (ComplexShape.up ℤ)).map (TorFormula.flatResHom X F)) := by
-  have hGqc : SheafOfModules.IsQuasicoherent (R := structureSheafRing Y.toRingedSpace) G :=
-    inferInstanceAs (SheafOfModules.IsQuasicoherent (R := Y.ringCatSheaf) G)
   have hPH := preservesHomology_boxTensorFunctor (pullback.fst f g)
     ((Scheme.Modules.pullback (pullback.snd f g)).obj G)
-    (@modulePullback_isFlatOver _ _ _ _ _ _ _ _ (IsPullback.of_hasPullback f g).flip G hGqc
+    (modulePullback_isFlatOver (IsPullback.of_hasPullback f g).flip G
       (isFlatOver_of_field k g G))
   exact @HomologicalComplex.quasiIso_map_of_preservesHomology _ _ _ _ _ _ _ _ _ _
     (TorFormula.flatResHom X F) (boxTensorFunctor (pullback.fst f g) _)
     (boxTensorFunctorAdditive (pullback.fst f g) _) hPH _ _ _ _ inferInstance
 
-/-- `Lp^*ℱ[0] ⊗^𝐋_{𝒪_W} Lq^*𝒢[0] ≅ (p^*ℱ ⊗_{𝒪_W} q^*𝒢)[0]`, for two schemes over a field
-and `𝒢` quasi-coherent: the derived external tensor product of two modules placed in degree zero
-is their external tensor product placed in degree zero. -/
+/-- `Lp^*ℱ[0] ⊗^𝐋_{𝒪_W} Lq^*𝒢[0] ≅ (p^*ℱ ⊗_{𝒪_W} q^*𝒢)[0]`, for two schemes over a field: the
+derived external tensor product of two modules placed in degree zero is their external tensor
+product placed in degree zero. -/
 def derivedExternalTensorSingleIso (k : Type u) [Field k] {X Y : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) (g : Y ⟶ Spec (.of k))
     [HasDerivedCategory.{w₁} X.Modules] [HasDerivedCategory.{w₂} Y.Modules]
-    [HasDerivedCategory.{w₃} (pullback f g).Modules] (F : X.Modules) (G : Y.Modules)
-    [G.IsQuasicoherent] :
+    [HasDerivedCategory.{w₃} (pullback f g).Modules] (F : X.Modules) (G : Y.Modules) :
     derivedExternalTensorAt f g ((DerivedCategory.singleFunctor X.Modules 0).obj F)
         ((DerivedCategory.singleFunctor Y.Modules 0).obj G) ≅
       (DerivedCategory.singleFunctor (pullback f g).Modules 0).obj

@@ -174,7 +174,6 @@ theorem fittingIdeal_comap {X Y : Scheme.{u}} (f : X ⟶ Y)
     exact TopologicalSpace.Opens.mem_iSup.mpr
       ⟨⟨⟨U, hU⟩, ⟨V, hV⟩, hVU⟩, hxV⟩
   · rintro ⟨U, V, hVU⟩
-    change ((fittingIdeal F k).comap f).ideal V = (fittingIdeal G k).ideal V
     rw [DCAG.IdealSheaf.ideal_comap_appLE (fittingIdeal F k) f U V hVU]
     have : Module.Finite Γ(Y, U.1) Γ(F, U.1) := moduleFinite_sections_on_affine F U.1 U.2
     have : Module.Finite Γ(X, V.1) Γ(G, V.1) := moduleFinite_sections_on_affine G V.1 V.2

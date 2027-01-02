@@ -42,8 +42,6 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.FreenessOverDVR
 
-attribute [local instance] HasDerivedCategory.standard
-
 /-- The global sections of the free module of rank `r` on a scheme `X` are `Γ(X, ⊤)^r`. -/
 def moduleGlobalSectionsFreeIso (X : Scheme.{u}) (r : ℕ) :
     (moduleGlobalSections X).obj (SheafOfModules.free.{u} (ULift.{u} (Fin r))) ≅

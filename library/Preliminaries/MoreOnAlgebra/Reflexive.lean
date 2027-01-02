@@ -46,7 +46,7 @@ here rather than once per result. -/
 localized module exactly when `p` is an associated prime of the module. -/
 private lemma maximalIdeal_mem_associatedPrimes_localized_iff
     {R M : Type*} [CommRing R] [IsNoetherianRing R] [AddCommGroup M] [Module R M]
-    [Module.Finite R M] (p : Ideal R) [p.IsPrime] :
+    (p : Ideal R) [p.IsPrime] :
     IsLocalRing.maximalIdeal (Localization.AtPrime p) ∈
         associatedPrimes (Localization.AtPrime p) (LocalizedModule p.primeCompl M) ↔
       p ∈ associatedPrimes R M := by
@@ -86,7 +86,7 @@ private lemma injective_of_bijective_localized_or_depth_two
 
 private theorem bijective_of_local_depth_of_finite_target_aux1 {R M N : Type*} [CommRing R]
     [IsNoetherianRing R] [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
-    [Module.Finite R N] {φ : M →ₗ[R] N} {p : Ideal R} [p.IsPrime]
+    {φ : M →ₗ[R] N} {p : Ideal R} [p.IsPrime]
     (hsurj : Function.Surjective ⇑((LocalizedModule.map p.primeCompl) φ.range.mkQ))
     (hexact : Function.Exact
       ⇑((IsLocalizedModule.map p.primeCompl (LocalizedModule.mkLinearMap p.primeCompl M)

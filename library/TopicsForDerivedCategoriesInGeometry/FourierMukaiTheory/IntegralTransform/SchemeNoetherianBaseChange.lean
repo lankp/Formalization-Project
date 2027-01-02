@@ -52,8 +52,6 @@ open DCAG.AlgebraicSpace DCAG.RelativelyPerfect DCAG.BaseChange
 section Site
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000]
-  DCAG.SheafOfModules.Small.isGrothendieckAbelian_sheafOfModules
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -89,7 +87,7 @@ theorem isRelativelyPerfectOver_derivedPullback_of_isPullback_site
   have hfl' : IsFlatHom (schemeSpaceMap f₂) :=
     (holdsOnEveryEtaleChart_yoneda_map_iff (B := B) (S := S) (hS := hS)
       isEtaleLocalOnSourceAndTarget_flat f₂).2 hfl
-  refine (isRelativelyPerfect_schemeAssociated_iff s (isQCohAll_dpull _ hE.1)).1 ?_
+  refine (isRelativelyPerfect_schemeAssociated_iff s (isQCohAll_derivedPullback _ hE.1)).1 ?_
   exact isRelativelyPerfect_of_iso ((representedDerivedPullbackComparisonIso q).app E)
     (isRelativelyPerfect_pull_of_isPullback_of_isNoetherianSpace
       (isPullback_schemeSpaceMap_iff.2 hZ) (isPullback_schemeSpaceMap_iff.2 hU)

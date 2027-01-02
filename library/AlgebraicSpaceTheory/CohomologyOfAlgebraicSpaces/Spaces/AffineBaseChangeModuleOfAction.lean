@@ -435,7 +435,6 @@ private theorem modulePullbackChartBaseChange_relationMap (U : SmallEtale B S hS
         ((modulePullback B S hS pr).obj F)).val.app (op (baseChangeChart B S hS pr hrep U))
         (bc z) :=
     bc.map_smul (algebraMap ringW (ringU' U) r) z
-  change bc ((ρU r).baseChange (ringU' U) z - algebraMap ringW (ringU' U) r • z) = _
   refine (bc.map_sub _ _).trans ?_
   rw [e1]
   exact congrArg _ e2

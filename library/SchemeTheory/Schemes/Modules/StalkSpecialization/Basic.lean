@@ -106,7 +106,7 @@ theorem isUnit_germ {z : W} (hz : z ∈ U) {c : Γ(W, U)}
 
 /-- If the germ of the section `m` generates the stalk at `η`, then every section is a multiple of
 `m` after multiplication with one function which is invertible at `η`. -/
-theorem exists_forall_smul_eq_smul [IsLocallyNoetherian W] [F.IsCoherent] {η : W}
+theorem exists_forall_smul_eq_smul [F.IsCoherent] {η : W}
     (hη : η ∈ U) (m : Γ(F, U))
     (hm : Submodule.span (M := (modulesStalkFunctor W η).obj F) (W.presheaf.stalk η)
       {F.presheaf.germ U η hη m} = ⊤) :
@@ -165,7 +165,7 @@ private theorem span_germ_eq_top [F.IsQuasicoherent] {z : W} (hz : z ∈ U) {t :
 
 /-- An element which generates the stalk of a coherent module at a point `η` of an affine open `U`
 comes, on a neighbourhood of `η` in `U`, from a generator of the stalk. -/
-theorem exists_generator_of_isAffineOpen [IsLocallyNoetherian W] [F.IsCoherent] {η : W}
+theorem exists_generator_of_isAffineOpen [F.IsCoherent] {η : W}
     (hη : η ∈ U) (s : (modulesStalkFunctor W η).obj F)
     (hs : Submodule.span (W.presheaf.stalk η) {s} = ⊤) :
     ∃ a : Γ(W, U), η ∈ W.basicOpen a ∧ ∀ z ∈ W.basicOpen a, ∀ h : η ⤳ z,

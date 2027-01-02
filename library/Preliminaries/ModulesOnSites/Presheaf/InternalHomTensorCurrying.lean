@@ -235,10 +235,6 @@ noncomputable def evalAtIdLinear
   map_add' _ _ := rfl
   map_smul' r α := by
     ext y
-    change (((α ≫ multEndoHom O H S r).app (op (Over.mk (𝟙 S)))).hom
-      (restrSection O G S (𝟙 S) y) : H.obj (op S)) = _
-    change fRestr O S r (op (Over.mk (𝟙 S))) •
-      ((α.app (op (Over.mk (𝟙 S)))).hom (restrSection O G S (𝟙 S) y) : H.obj (op S)) = _
     have hr : fRestr O S r (op (Over.mk (𝟙 S))) = r :=
       ConcreteCategory.congr_hom ((ringPresheaf O).map_id (op S)) r
     exact congrArg (fun t : (ringPresheaf O).obj (op S) ↦ t • sectionOfRestr O H S (𝟙 S)

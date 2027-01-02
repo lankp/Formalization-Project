@@ -322,11 +322,7 @@ def tailFunctor {Λ : Type u} [Preorder Λ] (l : Λ) : {x : Λ // l ≤ x} ⥤ �
 private lemma tailFunctor_full {Λ : Type u} [Preorder Λ] (l : Λ) : (tailFunctor l).Full where
   map_surjective h := ⟨homOfLE (leOfHom h), rfl⟩
 
-private lemma tailFunctor_faithful {Λ : Type u} [Preorder Λ] (l : Λ) :
-    (tailFunctor l).Faithful where
-  map_injective _ := Subsingleton.elim _ _
-
-attribute [local instance] tailFunctor_full tailFunctor_faithful
+attribute [local instance] tailFunctor_full
 
 /-- A tail of a directed preorder is final in it. -/
 lemma tailFunctor_final {Λ : Type u} [Preorder Λ] [IsDirected Λ (· ≤ ·)] (l : Λ) :

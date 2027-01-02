@@ -34,8 +34,6 @@ open DCAG.Cohomology.SiteModules
 open DCAG.FlatDevissage
 open DCAG.TensorByBaseModule
 
-attribute [local instance] AlgebraicGeometry.RingedSite.globalSectionsCommRing
-
 universe u w v₂ u₂ w₂
 
 namespace DCAG.FlatDevissage
@@ -139,15 +137,10 @@ theorem affineCohomologyBaseChangeIso_hom
     letI hY : IsAffineSpace B S hS D.Y.1 := isAffineSpace_of_isIso_chart B S hS D.Y V₀
     letI hY' : IsAffineSpace B S hS D.Y'.1 := isAffineSpace_of_isIso_chart B S hS D.Y' V₀'
     letI hg' : yoneda.relativelyRepresentable D.g'.hom := D.relativelyRepresentable_g' hY hY'
-    letI hXqc : IsQuasiCompactSpace B S hS D.X.1 :=
-      isQuasiCompactSpace_of_isQuasiCompact_of_isAffineSpace B S hS D.f.hom hY hqc
-    letI hXqs : IsAbsolutelyQuasiSeparated B S hS D.X.1 :=
-      isAbsolutelyQuasiSeparated_of_isQuasiSeparated_of_isAffineSpace B S hS D.f.hom
-        D.X.property hY hqs
     (D.affineCohomologyBaseChangeIso hg hqc hqs V₀ V₀' i).hom =
       (tensorLeftObjIso (cohomologyTensorFunctorUnitIso B S hS D.f hV₀ D.F i).symm
           (D.baseModule V₀ V₀')).hom ≫
-        (cohomologyTensorComparison B S hS D.f hV₀ hXqc hXqs D.F i).app
+        (cohomologyTensorComparison B S hS D.f hV₀ D.F i).app
           (D.baseModule V₀ V₀') ≫
         (cohomologyFunctorOverBaseChart B S hS D.f hV₀ i).map
           (D.pushforwardTensorChartIso hg' V₀ V₀' hV₀).hom ≫

@@ -783,7 +783,6 @@ private def piEndEquiv {I : Type*} [Fintype I] (X : I → Type*) [∀ i, AddComm
     apply LinearMap.ext
     intro x
     funext i
-    change f (Pi.single i (x i)) i = f x i
     calc
       f (Pi.single i (x i)) i = ∑ j, f (Pi.single j (x j)) i := by
         symm

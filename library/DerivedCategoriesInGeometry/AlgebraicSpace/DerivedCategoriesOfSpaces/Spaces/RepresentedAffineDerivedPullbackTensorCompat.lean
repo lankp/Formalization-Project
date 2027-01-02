@@ -186,9 +186,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 isomorphism, read through the comparisons of derived extension of scalars, is the inverse of the
 monoidality of degreewise extension of scalars. -/
 theorem extensionTensorIso_inv_app_comparison {A A' : Type u} [CommRing A] [CommRing A']
-    (φ : A →+* A') (P N : CochainComplex (ModuleCat.{u} A) ℤ) (hP : P.KFlat) (hN : N.KFlat)
-    [IsIso ((extensionComparison φ).app P)] [IsIso ((extensionComparison φ).app N)]
-    [IsIso ((extensionComparison φ).app (P ⊗ N))] :
+    (φ : A →+* A') (P N : CochainComplex (ModuleCat.{u} A) ℤ) (hP : P.KFlat) (hN : N.KFlat) :
     (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u} φ).functor.map
         ((CochainComplex.DerivedTensor.canonicalDerivedTensorProduct A).comparison P N hP hN).inv ≫
       (extensionTensorIso φ).iso.inv.app (DerivedCategory.Q.obj P, DerivedCategory.Q.obj N) ≫
@@ -300,7 +298,6 @@ theorem derivedPullback_compQFactors_flatPullbackIso {A A' : Type u} [CommRing A
             {G' : ModuleCat.{u} A' ⥤ SheafOfModules.{u}
                 ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J) X.O))}
     [G.Additive] [G'.Additive] [(ModuleCat.extendScalars.{u, u, u} φ).Additive]
-        [((ModuleCat.extendScalars.{u, u, u} φ) ⋙ G').Additive]
     {Φ : DerivedCategory (ModuleCat.{u} A) ⥤ DerivedCategory
         (SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := Y.J) Y.O)))}
     {Φ' : DerivedCategory (ModuleCat.{u} A') ⥤ DerivedCategory
@@ -496,7 +493,6 @@ variable {A A' : Type u} [CommRing A] [CommRing A'] (φ : A →+* A')
           {G' : ModuleCat.{u} A' ⥤ SheafOfModules.{u}
               ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J) X.O))}
   [G.Additive] [G'.Additive] [(ModuleCat.extendScalars.{u, u, u} φ).Additive]
-      [((ModuleCat.extendScalars.{u, u, u} φ) ⋙ G').Additive]
   {Φ : DerivedCategory (ModuleCat.{u} A) ⥤ DerivedCategory
       (SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := Y.J) Y.O)))}
   {Φ' : DerivedCategory (ModuleCat.{u} A') ⥤ DerivedCategory
@@ -590,7 +586,6 @@ theorem Q_map_pullbackTensorTotalChain (P N : CochainComplex (ModuleCat.{u} A) �
       (congrArg (· ≫ _) hch))).trans
     ((DerivedCategory.Q.map_comp _ _).trans (congrArg (_ ≫ ·) (DerivedCategory.Q.map_comp _ _)))
 
-omit [(ModuleCat.extendScalars φ ⋙ G').Additive] in
 /-- The part of `derivedPullbackTensorCompat_left` after `Φ(P ⊗ N)`:
 `Lf^*Φ(P ⊗ N) ≅ Φ'(D(P ⊗ N)) ≅ Φ'(D P ⊗ D N)`, followed by the comparisons `D P ⟶ P ⊗ A'` and
 `D N ⟶ N ⊗ A'`, read through the degreewise extension of scalars. -/
@@ -650,8 +645,7 @@ theorem map_extensionTensorIso_inv_comp_map_extensionComparison
       (DCAG.Generic.assoc_four_two _ _ _ _ _ _)
 
 omit [HasSheafify Y.J AddCommGrpCat.{u}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [HasSheafify X.J (Type u)] [HasSheafify Y.J (Type u)]
-  [(ModuleCat.extendScalars.{u, u, u} φ ⋙ G').Additive] in
+  [HasSheafify X.J (Type u)] [HasSheafify Y.J (Type u)] in
 /-- The comparison `Qh(f^*G K) ≅ Qh(G'(K ⊗ A'))` followed by the inverse of
 `(P ⊗ A') ⊗ (N ⊗ A') ≅ (P ⊗ N) ⊗ A'` is the image of a map of complexes. -/
 theorem Qh_map_homotopyEdgeIso_hom_app_comp (P N : CochainComplex (ModuleCat.{u} A) ℤ) :
@@ -1097,10 +1091,6 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
-
-attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 section Concrete
@@ -1148,9 +1138,6 @@ theorem representedAffineDerivedTensorBifunctorIso_hom_app_app_eq
 end Concrete
 
 section ConcreteCompat
-
-attribute [local instance] additive_extendScalars_representedAffineRingHom
-  additive_pullbackModules_representedSpaceMap
 
 variable {U' U : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
   [IsAffine ((BigFppfOver.toScheme B S hS).obj U')] (g₀ : U' ⟶ U)

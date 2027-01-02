@@ -262,14 +262,6 @@ lemma pushforwardUnitSection_eval
           (A.piece 0)).hom.app U z := by
   have h := congrArg (fun k ↦ k.hom.app U z)
     (moduleSectionSheafMap_pushforwardUnitSection f A)
-  change (pushforwardUnitSection f A).eval U =
-    (pushforwardUnitMap f A ≫
-      f.pushforwardModulesUnderlyingIso.inv.app
-        (A.piece 0)).hom.app U z
-  change (pushforwardUnitSection f A).eval U =
-    (pushforwardUnitMap f A ≫
-      f.pushforwardModulesUnderlyingIso.inv.app
-        (A.piece 0)).hom.app U z at h
   exact h
 
 /-- The sections over `U` of the direct image of a sheaf of sets are the morphisms from the inverse

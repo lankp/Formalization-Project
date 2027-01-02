@@ -68,11 +68,11 @@ private lemma isFinite_of_finite_appTop {X Y : Scheme.{u}} (f : X ⟶ Y) [IsAffi
 
 /-! ### Finiteness in a directed colimit of rings -/
 
-/-- A diagram of rings over a directed preorder, together with a compatible family of maps to a ring
+/-- A diagram of rings over a partial order, together with a compatible family of maps to a ring
 whose elements all come from a stage and whose vanishing is detected at a later stage, is a directed
 colimit. -/
-private lemma isDirectedColimit_of_maps {α : Type u} [PartialOrder α] [IsDirected α (· ≤ ·)]
-    [Nonempty α] (F : α ⥤ CommRingCat.{u}) (R : CommRingCat.{u}) (p : ∀ a, F.obj a ⟶ R)
+private lemma isDirectedColimit_of_maps {α : Type u} [PartialOrder α]
+    (F : α ⥤ CommRingCat.{u}) (R : CommRingCat.{u}) (p : ∀ a, F.obj a ⟶ R)
     (hp : ∀ {a b : α} (h : a ≤ b), F.map (homOfLE h) ≫ p b = p a)
     (hsurj : ∀ z : R, ∃ (a : α) (x : F.obj a), (p a).hom x = z)
     (hzero : ∀ (a : α) (x : F.obj a), (p a).hom x = 0 →
@@ -85,7 +85,6 @@ private lemma isDirectedColimit_of_maps {α : Type u} [PartialOrder α] [IsDirec
     change (F.map (homOfLE hjk)).hom ((F.map (homOfLE hij)).hom x) = (F.map (homOfLE _)).hom x
     rw [← ConcreteCategory.comp_apply, ← F.map_comp, homOfLE_comp]
   · intro a x
-    change (F.map (homOfLE le_rfl)).hom x = x
     simp
   · intro i j hij x
     change (p j).hom ((F.map (homOfLE hij)).hom x) = (p i).hom x
@@ -196,7 +195,7 @@ theorem exists_isFinite_baseChange_of_isLimit
     [∀ {i j : I} (g : i ⟶ j), IsAffineHom (D.map g)]
     (c : Cone D) (hc : IsLimit c) (i₀ : I)
     (X₀ Y₀ : Over (D.obj i₀)) (f₀ : X₀ ⟶ Y₀)
-    [CompactSpace (D.obj i₀)] [QuasiSeparatedSpace (D.obj i₀)]
+    [QuasiSeparatedSpace (D.obj i₀)]
     [CompactSpace X₀.left] [QuasiSeparatedSpace X₀.left]
     [CompactSpace Y₀.left] [QuasiSeparatedSpace Y₀.left]
     [LocallyOfFiniteType f₀.left]

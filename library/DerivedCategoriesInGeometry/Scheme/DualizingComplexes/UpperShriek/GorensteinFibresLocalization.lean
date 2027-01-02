@@ -69,7 +69,6 @@ private theorem exists_ringHom_derivedFibreIso_localization
       ι y) := by
     intro ⟨y, hy⟩
     refine IsLocalization.map_units (M := Q.primeCompl) (Localization.AtPrime Q) ⟨ι y, ?_⟩
-    change ι y ∉ Q
     intro hmem
     exact hy (hQ ▸ hmem)
   refine ⟨IsLocalization.lift (M := q.primeCompl) hunit, ⟨?_⟩⟩

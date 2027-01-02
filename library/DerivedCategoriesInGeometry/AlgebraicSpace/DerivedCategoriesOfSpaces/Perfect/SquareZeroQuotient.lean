@@ -82,7 +82,6 @@ universe w u
 namespace AlgebraicGeometry.Space.SheafHomBaseChangeCounterexample
 
 attribute [local instance 5000] SmallEtale.instHasSheafify
-  SmallEtale.instWEqualsLocallyBijective
 attribute [local instance 10000] HasDerivedCategory.standard
 
 /-- Extension of scalars along a ring map `ψ` with `ψ x = 0` kills multiplication by `x`. -/

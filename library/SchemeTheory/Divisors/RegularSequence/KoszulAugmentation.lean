@@ -69,7 +69,7 @@ noncomputable abbrev koszulQuotientπ :
   cokernel.π φ
 
 /-- The composite of `φ` with the quotient map is zero. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 theorem comp_koszulQuotientπ : φ ≫ koszulQuotientπ φ = 0 :=
   cokernel.condition φ
 

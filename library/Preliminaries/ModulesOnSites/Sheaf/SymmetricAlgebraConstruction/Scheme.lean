@@ -49,7 +49,6 @@ theorem isSymmetricAlgebra_of_iso_source (e : M ≅ N) {ι : M ⟶ A.piece 1}
   · change (e.inv ≫ ι) ≫ g.app 1 = κ
     rw [Category.assoc, hg, ← Category.assoc, e.inv_hom_id, Category.id_comp]
   · have hh'' : (e.inv ≫ ι) ≫ h'.app 1 = κ := hh'
-    change ι ≫ h'.app 1 = e.hom ≫ κ
     rw [← hh'', ← Category.assoc, ← Category.assoc, e.hom_inv_id, Category.id_comp]
 
 end SheafOfModules.GradedAlgebra

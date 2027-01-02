@@ -96,8 +96,6 @@ def modulePullbackJStarIso :
     modulePullback (X.ofRestrict U.isOpenEmbedding) ≅ jStar U (structureSheafRing X) :=
   (DCAG.Cohomology.RelativeMayerVietoris.modulePullbackOpenInclusionIso X U).symm
 
-attribute [local instance] jStar_preservesFiniteLimits jStar_preservesFiniteColimits
-
 /-- The derived pullback along the inclusion of an open subspace `U` is the functor induced by the
 restriction of modules to `U`. -/
 def derivedPullbackModuleRestrictionIso :
@@ -127,4 +125,3 @@ end Open
 end DCAG.Cohomology.DerivedOpenImmersion
 
 end
-

@@ -138,8 +138,10 @@ and `representedAffineDerivedAssociatedSingleUnitIso`, as in the proof of AxiomM
 `hasFiniteTorDimension_derivedPushforward_structureDerived_representedSpaceMap`). -/
 def pushStructureIso (uw : U₀ ⟶ W₀) :
     (representedAffineDerivedAssociated B S hS W₀).obj (pushedRing uw) ≅
-      (smallEtaleDerivedModulePushforward B S hS (representedSpaceMap B S hS uw)).obj
-        ((DerivedCategory.singleFunctor _ 0).obj
+      (derivedModulePushforward B S hS (representedSpaceMap B S hS uw)).obj
+        ((DerivedCategory.singleFunctor
+            (SheafOfModules (ringedToposStructureRingSheaf B S hS
+              ⟨yoneda.obj U₀, isAlgebraicSpace_yoneda B S hS U₀⟩)) 0).obj
           (structureModule ⟨yoneda.obj U₀, isAlgebraicSpace_yoneda B S hS U₀⟩)) :=
   have hg : IsAffineHom B S hS (representedSpaceMap B S hS uw).hom :=
     isAffineHom_of_isAffineSpace B S hS _ (isAffineSpace_yoneda B S hS U₀ inferInstance)
@@ -154,7 +156,7 @@ def pushStructureIso (uw : U₀ ⟶ W₀) :
           uw).hom).mapDerivedCategorySingleFunctor 0).app
           _).symm ≪≫
     @asIso _ _ _ _ (representedAffineTransportUnit B S hS uw _) hT ≪≫
-    (smallEtaleDerivedModulePushforward B S hS (representedSpaceMap B S hS uw)).mapIso
+    (derivedModulePushforward B S hS (representedSpaceMap B S hS uw)).mapIso
       (representedAffineDerivedAssociatedSingleUnitIso B S hS U₀ 0)
 
 end Push

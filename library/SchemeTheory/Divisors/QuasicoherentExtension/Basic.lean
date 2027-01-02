@@ -25,9 +25,8 @@ import SchemeTheory.Schemes.ModuleGlobalSections
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.QuasicoherentExtension.isQuasicoherent_left_of_shortExact`: on an affine
-  scheme, the first term of a short exact sequence of modules is quasi-coherent if the other two
-  are.
+* `DCAG.AlgebraicGeometry.QuasicoherentExtension.isQuasicoherent_left_of_shortExact`: on a scheme,
+  the first term of a short exact sequence of modules is quasi-coherent if the other two are.
 * `DCAG.AlgebraicGeometry.QuasicoherentExtension.isQuasicoherent_middle_of_shortExact`: the same
   for the middle term.
 
@@ -47,14 +46,13 @@ namespace DCAG.AlgebraicGeometry.QuasicoherentExtension
 noncomputable section
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
 
 /-! ### Right acyclicity of global sections on an affine scheme -/
 
 /-- The bounded below derived functor of an additive functor out of a category with enough
 injectives is everywhere defined. -/
 private lemma hasRightDerivedFunctor_of_additive {C D : Type*} [Category* C] [Category* D]
-    [Abelian C] [Abelian D] [HasDerivedCategory C] [HasDerivedCategory D]
+    [Abelian C] [Abelian D] [HasDerivedCategory D]
     [EnoughInjectives C] (F : C ⥤ D) [F.Additive] :
     (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).HasRightDerivedFunctor
       (HomotopyCategory.Plus.quasiIso C) :=
@@ -110,8 +108,6 @@ private lemma isQuasicoherent_middle_onSpec (R : CommRingCat.{u})
     [S.X₁.IsQuasicoherent] [S.X₃.IsQuasicoherent] :
     S.X₂.IsQuasicoherent := by
   have hΓ : (S.map (moduleSpecΓFunctor (R := R))).ShortExact := by
-    change (S.map (AlgebraicGeometry.moduleGlobalSections (Spec R) ⋙
-      ModuleCat.restrictScalars.{u} (Scheme.ΓSpecIso R).inv.hom)).ShortExact
     exact (shortExact_map_moduleGlobalSections (Spec R) S hS).map_of_exact
       (ModuleCat.restrictScalars.{u} (Scheme.ΓSpecIso R).inv.hom)
   have hTilde : ((S.map (moduleSpecΓFunctor (R := R))).map (tilde.functor R)).ShortExact :=
@@ -142,10 +138,10 @@ private lemma restrictFunctor_isEquivalence_of_iso {X Y : Scheme.{u}} (e : X ≅
 
 /-! ### Quasi-coherence of the terms of a short exact sequence -/
 
-/-- In a short exact sequence of modules on an affine scheme, the left term is quasi-coherent if
-the middle and right terms are. -/
+/-- In a short exact sequence of modules on a scheme, the left term is quasi-coherent if the middle
+and right terms are. -/
 @[stacks 01IE "left term"]
-lemma isQuasicoherent_left_of_shortExact {X : Scheme.{u}} [IsAffine X]
+lemma isQuasicoherent_left_of_shortExact {X : Scheme.{u}}
     (S : ShortComplex X.Modules) (hS : S.ShortExact)
     [S.X₂.IsQuasicoherent] [S.X₃.IsQuasicoherent] :
     S.X₁.IsQuasicoherent :=

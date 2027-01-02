@@ -663,7 +663,6 @@ product sheaf. -/
 theorem leftUnitor_eq_tensorSheafLeftUnitor
     (M : SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)) :
     λ_ M = tensorSheafLeftUnitor O hO M := by
-  change MonoidalCategoryStruct.leftUnitor (self := Strict.monoidalCategoryStruct O hO) M = _
   apply Iso.ext
   rw [Strict.leftUnitor_eq]
   simp only [Iso.trans_hom, Iso.symm_hom]
@@ -676,7 +675,6 @@ product sheaf. -/
 theorem rightUnitor_eq_tensorSheafRightUnitor
     (M : SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)) :
     ρ_ M = tensorLeftFunctorObjUnitIso O hO M := by
-  change MonoidalCategoryStruct.rightUnitor (self := Strict.monoidalCategoryStruct O hO) M = _
   apply Iso.ext
   rw [Strict.rightUnitor_eq]
   simp only [Iso.trans_hom, Iso.symm_hom]

@@ -97,9 +97,7 @@ public theorem isOpenImmersion_SpecMap_of_forall_exists_awayMap_bijective
   refine ⟨Spec (.of (Localization.Away (φ.hom a))),
     Spec.map (CommRingCat.ofHom (algebraMap B (Localization.Away (φ.hom a)))), inferInstance,
     ?_, ?_⟩
-  · change q ∈ (Spec.map (CommRingCat.ofHom
-      (algebraMap B (Localization.Away (φ.hom a))))).opensRange
-    rw [Scheme.Hom.opensRange_localizationAway]
+  · rw [Scheme.Hom.opensRange_localizationAway]
     exact haq
   · have : IsIso (CommRingCat.ofHom (Localization.awayMap φ.hom a)) :=
       (RingEquiv.ofBijective _ hbij).toCommRingCatIso.isIso_hom

@@ -57,8 +57,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] enoughInjectives_modules_ringUniverse
-  isGrothendieckAbelian_modules_ringUniverse
+attribute [local instance] isGrothendieckAbelian_modules_ringUniverse
 attribute [local instance] hasRightDerivedFunctor_chartSections
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)

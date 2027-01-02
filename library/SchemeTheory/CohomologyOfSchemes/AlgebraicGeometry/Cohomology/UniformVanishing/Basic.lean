@@ -215,7 +215,7 @@ theorem Scheme.le_coverDegreeBound (X : Scheme.{u}) {n : ℕ} (U : Fin n → X.O
 
 /-- The cohomology of a quasi-coherent module vanishes in the degrees at least `d`, for every `d`
 which is at least all the numbers `|I| + t(⋂_{i ∈ I} U i) - 1`. -/
-theorem isZero_cohomology_of_cover_bound [CompactSpace X] [QuasiSeparatedSpace X]
+theorem isZero_cohomology_of_cover_bound [QuasiSeparatedSpace X]
     (F : X.Modules) [F.IsQuasicoherent] {n : ℕ} (U : Fin n → X.Opens) (hcov : ⨆ i, U i = ⊤)
     (hUc : ∀ i, IsCompact (U i : Set X))
     (hUinf : ∀ (i : Fin n) (A B : X.Opens), A ≤ U i → B ≤ U i → IsAffineOpen A →
@@ -248,11 +248,11 @@ theorem isZero_cohomology_of_cover_bound [CompactSpace X] [QuasiSeparatedSpace X
   rw [← hcov]
   simp [hUbot]
 
-/-- **The bound of a covering.**  Let `X` be quasi-compact and quasi-separated, and
-`X = U 1 ∪ … ∪ U n` with `U i` quasi-compact opens with affine diagonal.  Then `H^p(X, F) = 0` for
-all quasi-coherent `F` and all `p ≥ max { |I| + t(⋂_{i ∈ I} U i) - 1 : ∅ ≠ I ⊆ {1, …, n} }`. -/
+/-- **The bound of a covering.** Let `X` be quasi-separated, and `X = U 1 ∪ … ∪ U n` with `U i`
+quasi-compact opens with affine diagonal. Then `H^p(X, F) = 0` for all quasi-coherent `F` and all
+`p ≥ max { |I| + t(⋂_{i ∈ I} U i) - 1 : ∅ ≠ I ⊆ {1, …, n} }`. -/
 @[stacks 071L]
-theorem isZero_cohomology_of_coverDegreeBound_le [CompactSpace X] [QuasiSeparatedSpace X]
+theorem isZero_cohomology_of_coverDegreeBound_le [QuasiSeparatedSpace X]
     (F : X.Modules) [F.IsQuasicoherent] {n : ℕ} (U : Fin n → X.Opens) (hcov : ⨆ i, U i = ⊤)
     (hUc : ∀ i, IsCompact (U i : Set X))
     (hUinf : ∀ (i : Fin n) (A B : X.Opens), A ≤ U i → B ≤ U i → IsAffineOpen A →
@@ -264,7 +264,7 @@ theorem isZero_cohomology_of_coverDegreeBound_le [CompactSpace X] [QuasiSeparate
 
 /-- **The bound of a covering**, for separated quasi-compact opens `U i`. -/
 @[stacks 071L]
-theorem isZero_cohomology_of_coverDegreeBound_le_of_isSeparated [CompactSpace X]
+theorem isZero_cohomology_of_coverDegreeBound_le_of_isSeparated
     [QuasiSeparatedSpace X] (F : X.Modules) [F.IsQuasicoherent] {n : ℕ} (U : Fin n → X.Opens)
     (hcov : ⨆ i, U i = ⊤) (hUc : ∀ i, IsCompact (U i : Set X))
     (hUsep : ∀ i, (U i).toScheme.IsSeparated)

@@ -74,8 +74,6 @@ private lemma residueFieldMap_jointly_surjective
       (c.π.app i ⁻¹ᵁ V) hUeq.symm.le) q' := by
     rw [← topIso_inv_comp_resLE_appTop_comp_topIso_hom]
     exact (c.π.app i ⁻¹ᵁ V).topIso.commRingCatIsoToRingEquiv.symm_apply_eq.mp hq.symm
-  change c.pt.residue s (c.pt.presheaf.germ _ s _ ((c.π.app j.unop.left).app _ q')) =
-    c.pt.residue s (c.pt.presheaf.germ _ s _ t)
   rw [hsec', Scheme.Hom.appLE, ConcreteCategory.comp_apply]
   exact congrArg _ (c.pt.presheaf.germ_res_apply (homOfLE hUeq.symm.le) s hsU _).symm
 

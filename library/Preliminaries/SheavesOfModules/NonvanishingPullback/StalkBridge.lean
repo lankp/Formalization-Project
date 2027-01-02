@@ -101,11 +101,6 @@ theorem commStalkRingMap_germ {Z' Z : RingedSpace.{u, u}} (g : Z' ⟶ Z) (z' : Z
     DCAG.PullbackTensorIso.stalkRingEquiv_germ Z' z' ((Opens.map g.hom.base).obj V) hV _
   refine (DCAG.PullbackTensorIso.stalkRingEquiv Z' z').injective ?_
   refine Eq.trans ?_ h3.symm
-  change (DCAG.PullbackTensorIso.stalkRingEquiv Z' z')
-      ((DCAG.PullbackTensorIso.stalkRingEquiv Z' z').symm
-        ((DCAG.ModuleSkyscraper.ringedSpaceStalkRingMap g z').hom
-          ((DCAG.PullbackTensorIso.stalkRingEquiv Z (g.hom.base z'))
-            ((Z.presheaf.germ V (g.hom.base z') hV).hom r)))) = _
   refine (RingEquiv.apply_symm_apply _ _).trans ?_
   exact Eq.trans (congrArg (fun z ↦
     (DCAG.ModuleSkyscraper.ringedSpaceStalkRingMap g z').hom z) h1) h2

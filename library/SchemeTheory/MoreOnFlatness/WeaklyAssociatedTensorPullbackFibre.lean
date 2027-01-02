@@ -85,8 +85,7 @@ open DCAG.WeaklyAssociatedPrimes
 `𝒪_{S, f x}`, then `x` is in the relative assassin of `F`. -/
 private theorem mem_relativeAssassin_of_isWeaklyAssociatedPrime_tensor_stalk
     {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFiniteType f]
-    (F : X.Modules) [F.IsQuasicoherent] [F.IsFiniteType] (x : X)
-    (hF : IsFlatOverAt f.toLRSHom.toShHom F x)
+    (F : X.Modules) [F.IsFiniteType] (x : X) (hF : IsFlatOverAt f.toLRSHom.toShHom F x)
     (M : Type u) [AddCommGroup M] [Module (S.presheaf.stalk (f x)) M]
     (hT : letI : Algebra (S.presheaf.stalk (f x)) (X.presheaf.stalk x) :=
         (f.stalkMap x).hom.toAlgebra
@@ -132,7 +131,7 @@ private theorem mem_relativeAssassin_of_isWeaklyAssociatedPrime_tensor_stalk
 `F ⊗ f^* G`, then `x` is in the relative assassin of `F` over `S`. -/
 theorem mem_relativeAssassin_of_isWeaklyAssociatedPoint_tensorPullback_of_finiteType
     {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFiniteType f]
-    (F : X.Modules) (G : S.Modules) [F.IsQuasicoherent] [F.IsFiniteType] (x : X)
+    (F : X.Modules) (G : S.Modules) [F.IsFiniteType] (x : X)
     (hF : IsFlatOverAt f.toLRSHom.toShHom F x)
     (hx : IsWeaklyAssociatedPoint
       ((((DCAG.SheafOfModules.Tensor.sheafTensor

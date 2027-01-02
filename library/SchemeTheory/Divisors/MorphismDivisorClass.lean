@@ -42,7 +42,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-attribute [local instance] schemeModulesMonoidal schemeModulesSymmetric
+attribute [local instance] schemeModulesMonoidal
 
 variable {X V : Scheme.{u}} {N L : X.Modules} (h : HasInverse N) (τ : N ⟶ L)
   [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]

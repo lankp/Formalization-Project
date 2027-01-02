@@ -109,8 +109,8 @@ namespace DCAG.PushforwardGradedAlgebra
 
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 
-attribute [local instance] DCAG.PullbackGradedAlgebra.monoidalCategory
-  DCAG.PullbackGradedAlgebra.pullbackStrictMonoidal pushforwardFunctorLaxMonoidal
+attribute [local instance] DCAG.PullbackGradedAlgebra.pullbackStrictMonoidal
+  pushforwardFunctorLaxMonoidal
 
 /-- The unital homomorphism `A ⟶ f_* f^* A` of sheaves of graded algebras. -/
 noncomputable def gradedUnitUnitalHom

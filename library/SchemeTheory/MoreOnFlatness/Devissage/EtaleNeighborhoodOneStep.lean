@@ -218,7 +218,7 @@ private theorem nonempty_oneStepDevissageAt_of_elementaryDevissage {X S : Scheme
         over_base := D.commutes_closed
         affine_X := D.affine_U, affine_S := D.affine_V, affine_Z := D.affine_Z
         affine_Y := D.affine_Y, closed_immersion := D.closedImmersion
-        finite_presentation := D.finitePresentation, module_iso := D.sheafIso.symm
+        finite_presentation := D.finitePresentation, moduleIso := D.sheafIso.symm
         finite := D.finite_π, smooth := D.smooth.smooth
         geometrically_irreducible := inferInstance
         fiber_dimension := fun t ↦ (hfib t).trans hdim.symm }

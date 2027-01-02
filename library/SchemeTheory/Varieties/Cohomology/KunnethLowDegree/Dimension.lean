@@ -51,8 +51,6 @@ universe u
 
 namespace DCAG.KunnethLowDegree
 
-attribute [local instance] HasDerivedCategory.standard
-
 variable {k : Type u} [Field k]
 
 /-- The ring homomorphism `k → Γ(T, 𝒪_T)` of a scheme `T` over `k`. -/

@@ -33,8 +33,6 @@ universe u
 
 namespace DCAG.AlgebraicSpace
 
-attribute [local instance] pointTopology
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- Let `T` be the spectrum of a local ring `R`.  A closed point of the algebraic space `T` is the

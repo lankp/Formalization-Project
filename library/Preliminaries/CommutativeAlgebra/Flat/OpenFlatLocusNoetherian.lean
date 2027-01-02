@@ -389,7 +389,7 @@ private theorem exact_fiber_truncD_top_iff (d : ∀ i, F (i + 1) →ₗ[S] F i) 
 /-- Let `0 → K (i+1) → F i → K i → 0` be exact with `(K i)_𝔮` flat over `R` for all `i` and let
 `β : S^r → K (m+1)` be an isomorphism at `𝔮`. Then the fibre at `𝔮` of the complex
 `0 → S^r → F_m → ⋯ → F_0` is exact. -/
-theorem truncFibreExact_of_forall_flat [Module.Flat R S]
+theorem truncFibreExact_of_forall_flat
     (hincl : ∀ i, Function.Injective (incl i))
     (hmid : ∀ i, Function.Exact (incl i) (proj i))
     (hproj : ∀ i, Function.Surjective (proj i))
@@ -524,14 +524,10 @@ end Coker
 
 section LocalCriterion
 
-attribute [local instance] Ideal.algebraLocalizationAtPrimeUnder
-  Ideal.isScalarTower_localizationAtPrimeUnder
-  Ideal.isLocalHom_algebraMap_localizationAtPrimeUnder
-
 /-- Let `X →[g] Y →[f] Z` be a complex of `S_𝔮`-modules with `Y` finite and `Z` free that is exact
 modulo `𝔭 = R ∩ 𝔮`. Then `Z/f(Y)` is flat over `R`. -/
 theorem flat_quotient_range_of_exact_baseChange_fiber {R S : Type*} [CommRing R] [CommRing S]
-    [Algebra R S] [IsNoetherianRing R] [IsNoetherianRing S] [Module.Flat R S] (q : Ideal S)
+    [Algebra R S] [IsNoetherianRing S] [Module.Flat R S] (q : Ideal S)
     [q.IsPrime] {X Y Z : Type*} [AddCommGroup X] [Module (Localization.AtPrime q) X]
     [AddCommGroup Y] [Module (Localization.AtPrime q) Y]
     [Module.Finite (Localization.AtPrime q) Y] [AddCommGroup Z] [Module R Z]
@@ -574,7 +570,7 @@ variable {F K : ℕ → Type u} [∀ i, AddCommGroup (F i)] [∀ i, Module S (F 
 
 /-- This is `flat_quotient_range_of_exact_baseChange_fiber` at the bottom index, together with the
 identification of the cokernel there with the base change of `K 0`. -/
-theorem flat_baseChange_zero_of_truncFibreExact [IsNoetherianRing R] [IsNoetherianRing S]
+theorem flat_baseChange_zero_of_truncFibreExact [IsNoetherianRing S]
     [Module.Flat R S] (hmid : ∀ i, Function.Exact (incl i) (proj i))
     (hproj : ∀ i, Function.Surjective (proj i)) {m r : ℕ} (hm : 0 < m)
     (β : (Fin r → S) →ₗ[S] K (m + 1)) (q : Ideal S) [q.IsPrime]
@@ -640,10 +636,6 @@ theorem exists_linearMap_bijective_baseChange {S : Type u} [CommRing S] (q : Ide
 
 /-! ### The flat locus over a polynomial ring with Noetherian base -/
 
-attribute [local instance] Ideal.algebraLocalizationAtPrimeUnder
-  Ideal.isScalarTower_localizationAtPrimeUnder
-  Ideal.isLocalHom_algebraMap_localizationAtPrimeUnder
-
 section Syzygies
 
 variable [IsNoetherianRing R] {n : ℕ} {F K : ℕ → Type u} [∀ i, AddCommGroup (F i)]
@@ -677,8 +669,9 @@ private theorem exists_basicOpen_forall_flat_of_free_syzygy
   exact ⟨g, hgq, fun q' hq' ↦ flat_baseChange_zero_of_truncFibreExact _ E incl proj hmid hproj
     n.succ_pos β q'.asIdeal (hg q' hq')⟩
 
-/-- Let `P = R[x_1, …, x_n]` and let `0 → K (i+1) → F i → K i → 0` be exact with `F i` finite free
-over `P`. If `(K 0)_𝔮` is flat over `R`, then `(K (n+2))_𝔮` is free over `P_𝔮`. -/
+omit [∀ i, Module.Finite (MvPolynomial (Fin n) R) (F i)] in
+/-- Let `P = R[x_1, …, x_n]` and let `0 → K (i+1) → F i → K i → 0` be exact with `F i` free over
+`P`. If `(K 0)_𝔮` is flat over `R`, then `(K (n+2))_𝔮` is free over `P_𝔮`. -/
 private theorem free_baseChange_syzygy
     (hincl : ∀ i, Function.Injective (incl i)) (hmid : ∀ i, Function.Exact (incl i) (proj i))
     (hproj : ∀ i, Function.Surjective (proj i)) (q : Ideal (MvPolynomial (Fin n) R)) [q.IsPrime]

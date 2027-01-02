@@ -105,7 +105,6 @@ theorem chartAwayMap_eq_mul {b : R} (hb : b ∈ I) :
   apply Subtype.ext
   simp only [OneMemClass.coe_one, one_mul, Subalgebra.coe_mul, coe_coe_reesGradingZeroEquiv,
     reesDegOne]
-  change ((1 : reesAlgebra I) * (reesDegOne I ha) : R[X]) * C b = C a * (monomial 1 b : R[X])
   change (1 : R[X]) * monomial 1 a * C b = C a * monomial 1 b
   rw [one_mul, C_mul_monomial, monomial_mul_C, mul_comm]
 

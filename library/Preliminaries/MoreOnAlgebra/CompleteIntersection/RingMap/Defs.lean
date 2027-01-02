@@ -194,7 +194,6 @@ private theorem exists_koszulRegular_append_of_isUnit_coeff
   · rw [heq]
     exact isKoszulRegular_reindex _ (isKoszulRegular_reindex _ hureg)
   · rw [heq, (finCongr (Nat.add_comm 1 n)).surjective.range_comp]
-    change Ideal.span (Set.range (u ∘ Equiv.swap 0 i)) = _
     rw [(Equiv.swap 0 i).surjective.range_comp]
     exact hu
 
@@ -540,7 +539,6 @@ private theorem exists_koszulRegular_generators_comap_eval {R : Type*} [CommRing
       Polynomial.X - Polynomial.C a' by
         change (Polynomial.mapRingHom (algebraMap R L)) _ = _
         simp [a']]
-    change _ = Ideal.span (Set.range (Fin.append _ _))
     rw [range_append, Ideal.span_union, Set.range_const]
     exact sup_comm _ _
   obtain ⟨g, hg, hgs⟩ := exists_koszulRegular_away_of_isLocalization S (Polynomial.C h)
@@ -556,7 +554,6 @@ private theorem isKoszulRegularIdeal_comap_eval
   have hq : I ≤ q.asIdeal := by
     intro x hx
     apply hp
-    change Polynomial.eval a (Polynomial.C x) ∈ I
     simpa using hx
   exact exists_koszulRegular_generators_comap_eval hI hq
 

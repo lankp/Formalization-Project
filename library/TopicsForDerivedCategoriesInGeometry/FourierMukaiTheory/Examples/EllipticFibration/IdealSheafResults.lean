@@ -52,8 +52,6 @@ open DCAG.AlgebraicSpace DCAG.CategoricalPreliminaries
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **Lemma 11.1** (`lem:ideal_sheaf_relatively_perfect`) for the ideal sheaf: for `f : Y ⟶ X`

@@ -52,12 +52,12 @@ private theorem ind_etale_ulift {A : Type u} {Ash : Type w} [CommRing A] [CommRi
 variable {A : Type u} {Ash : Type w} [CommRing A] [IsLocalRing A]
   [CommRing Ash] [IsLocalRing Ash] [Algebra A Ash]
 
-/-- A local ring and a strict henselization of it have the same Krull dimension. See also [SGA, 5 I
-3.1.3]. -/
+/-- A local ring `A` and a henselization of it with residue field `ksep` have the same Krull
+dimension; for a separable closure `ksep` it is a strict henselization. See also
+[SGA, 5 I 3.1.3]. -/
 @[stacks 0C3V "strict_henselization_properties"]
 lemma strictHenselization_ringKrullDim
     (ksep : Type v) [Field ksep] [Algebra (IsLocalRing.ResidueField A) ksep]
-    [IsSepClosure (IsLocalRing.ResidueField A) ksep]
     [IsLocalRing.IsHenselization A ksep Ash] : ringKrullDim Ash = ringKrullDim A := by
   have : Module.FaithfullyFlat A Ash :=
     IsLocalRing.IsHenselization.faithfullyFlat (R := A) (L := ksep) (Rh := Ash)

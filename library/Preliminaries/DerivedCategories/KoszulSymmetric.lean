@@ -53,13 +53,11 @@ variable {C : Type u} [Category.{v} C] [MonoidalCategory C] [Preadditive C]
 /-- Whiskering on the right commutes with signs. -/
 lemma units_smul_whiskerRight (s : ℤˣ) {X Y Z : C} (f : X ⟶ Y) :
     (s • f) ▷ Z = s • (f ▷ Z) := by
-  change (tensorRight Z).map (s • f) = s • (tensorRight Z).map f
   exact Functor.map_units_smul (tensorRight Z) s f
 
 /-- Whiskering on the left commutes with signs. -/
 lemma units_smul_whiskerLeft (s : ℤˣ) {X Y Z : C} (f : X ⟶ Y) :
     Z ◁ (s • f) = s • (Z ◁ f) := by
-  change (tensorLeft Z).map (s • f) = s • (tensorLeft Z).map f
   exact Functor.map_units_smul (tensorLeft Z) s f
 
 variable [HasZeroObject C]

@@ -41,14 +41,6 @@ universe u
 
 namespace DCAG.ProductFamilyRatio
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-  DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
-  DCAG.SheafInternalHom.isMonoidal_localIso
-  DCAG.SheafInternalHom.isLocalization_sheafify DCAG.SheafInternalHom.monoidalCategory
-  DCAG.SheafInternalHom.sheafifyMonoidal DCAG.SheafInternalHom.braidedCategory
-  DCAG.SheafInternalHom.schemeMonoidalCategory
-  DCAG.SectionRingGeometric.schemeBraidedCategory
-
 variable {X S : Scheme.{u}} (f : X ⟶ S) (L : X.Modules) [IsInvertibleModule X L]
 
 /-- If a finite generating family of `ℒ^a` defines an immersion into a projective space over `S` and

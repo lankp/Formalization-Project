@@ -144,7 +144,6 @@ theorem exists_translate_mem_range (F : Subfunctor (G ⋙ forget GrpCat)) (Y : O
     simpa using congrArg ((representingIsoOfGrp A e).inv.app (op V)) h3
   have hγ : γ = t ≫ j ≫ grpTranslate A r⁻¹ := by
     rw [comp_grpTranslate, MonObj.comp_mul, ← Category.assoc, comp_grpToBase, ht]
-    change γ = (grpToBase V ≫ r⁻¹) * ((grpToBase V ≫ r) * γ)
     rw [Hom.inv_def r, ← Category.assoc, ← Hom.inv_def, ← mul_assoc, inv_mul_cancel, one_mul]
   exact ⟨r⁻¹, t.left y, congrArg (fun φ : V ⟶ A.X ↦ φ.left y) hγ.symm⟩
 

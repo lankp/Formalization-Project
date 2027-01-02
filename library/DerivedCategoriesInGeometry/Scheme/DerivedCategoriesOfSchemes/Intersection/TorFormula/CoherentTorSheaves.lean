@@ -8,6 +8,7 @@ this library needs; names of modules, docstrings and proofs.
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStalk.StalkwiseIsomorphism
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Modules.DerivedFunctors.Defs
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherent.Noetherian.CoherentHomology
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedTensor
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomBaseChange.Conservative
@@ -39,10 +40,6 @@ tensor product ([Stacks, Tag 0AZS], part (2)). Its objects are the pseudo-cohere
 `D_QCoh(𝒪_X)` ([Stacks, Tag 08E8]), and these are stable under the derived tensor product
 ([Stacks, Tag 09J3]).
 
-## Main definitions
-
-* `AlgebraicGeometry.TorFormula.derivedTensor`: `⊗ᴸ_{𝒪_X}` on `D(𝒪_X)` for a scheme `X`.
-
 ## Main results
 
 * `AlgebraicGeometry.TorFormula.derivedCategoryBMinus_derivedTensor`: `D⁻_Coh(𝒪_X)` is
@@ -56,17 +53,14 @@ tensor product ([Stacks, Tag 0AZS], part (2)). Its objects are the pseudo-cohere
 * [Stacks, Tag 09J3](https://stacks.math.columbia.edu/tag/09J3)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for `R`-modules.
--- `D(R)` for sheaves of modules on a small site.
--- `D(𝒪_X)` for a scheme.
-attribute [local instance] ModuleCat.hasDerivedCategory
+-- The locally small models of `D(R)` for sheaves of modules on a small site and of `D(𝒪_X)`, which
+-- are not global instances.
 attribute [local instance] SheafOfModules.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 @[expose] public noncomputable section
 
+open AlgebraicGeometry.Scheme.Modules (derivedTensor)
 open CategoryTheory CategoryTheory.Limits TopologicalSpace
 
 universe u
@@ -110,15 +104,6 @@ section
 -- The priority selects the standard model of `D(𝒪_X)`, which pseudo-coherence is developed at,
 -- over the locally small one supplied by `AlgebraicGeometry.Scheme.Modules.hasDerivedCategory`.
 attribute [local instance 100000] HasDerivedCategory.standard
-
-/-! ### The derived tensor product -/
-
-/-- `⊗ᴸ_{𝒪_X}`, the derived tensor product on `D(𝒪_X)` for a scheme `X`. A scheme is a ringed space
-and a ringed space is the ringed site of its opens, so this is the derived tensor product of a
-ringed site ([Stacks, Tag 06YH]). -/
-abbrev derivedTensor (X : Scheme.{u}) :
-    DerivedCategory X.Modules ⥤ DerivedCategory X.Modules ⥤ DerivedCategory X.Modules :=
-  (DCAG.Cohomology.TorAmplitude.derTensor X.toRingedSpace).tensor
 
 /-! ### Quasi-coherence of the cohomology of the derived tensor product -/
 

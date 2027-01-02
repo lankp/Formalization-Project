@@ -159,7 +159,6 @@ def qcohHom {K L : quasiCoherentDerivedCategory X} (g : K.obj ⟶ L.obj) : K ⟶
   (ObjectProperty.fullyFaithfulι _).preimage g
 
 /-- The morphism of `D(𝒪_X)` underlying `qcohHom g` is `g`. -/
-@[simp]
 theorem ι_map_qcohHom {K L : quasiCoherentDerivedCategory X} (g : K.obj ⟶ L.obj) :
     (ObjectProperty.ι (DerivedCategoryB.derivedCategoryB
       (A := X.Modules) (SheafOfModules.isQuasicoherent X.ringCatSheaf))).map (qcohHom g) = g :=
@@ -377,9 +376,6 @@ theorem dualityAddEquivZero_naturality (K L : quasiCoherentDerivedCategory X)
   let : Injective (ModuleCat.of k k) :=
     let : Module.Injective k k := Module.injective_of_isSemisimpleRing k _
     Module.injective_object_of_injective_module k _
-  change DerivedCategory.homologyToSingleShiftAddEquiv
-      ((derivedGlobalSectionsOver f).obj K.obj) (ModuleCat.of k k) 0
-      (dualityDerivedHomAddEquiv f K (g ≫ α)) = _
   exact (congrArg (fun q ↦ DerivedCategory.homologyToSingleShiftAddEquiv
         ((derivedGlobalSectionsOver f).obj K.obj) (ModuleCat.of k k) 0 q)
       (dualityDerivedHomAddEquiv_naturality f K L g α)).trans

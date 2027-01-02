@@ -33,8 +33,6 @@ namespace DCAG.Injectives
 
 variable (C : Type u) [Category.{v} C] [Abelian C] [IsGrothendieckAbelian.{w} C]
 
-attribute [local instance] locallySmall_standardDerivedCategory
-
 variable {C₁ : Type u₂} [Category.{v₂} C₁] [Abelian C₁] [hd₁ : HasDerivedCategory.{w'} C₁]
   (G : C₁ ⥤ C) [G.Additive] [PreservesFiniteLimits G] [PreservesFiniteColimits G]
 

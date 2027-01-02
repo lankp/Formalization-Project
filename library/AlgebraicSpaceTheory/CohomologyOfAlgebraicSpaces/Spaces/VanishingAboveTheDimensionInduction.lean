@@ -166,9 +166,7 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance] pointTopology
 
-attribute [local instance] hasInjectiveResolutions_modules enoughInjectives_modules
-  etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
-  preservesFiniteColimits_etaleModulePullback
+attribute [local instance] hasInjectiveResolutions_modules etaleModulePullback_additive
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
@@ -323,7 +321,6 @@ theorem isElementaryDistinguishedSquare_of_compl_subset {W V : (BigFppfOver B S 
   have e1 : inv (Subfunctor.toRange g) ≫ g = (Subfunctor.range g).ι := by
     rw [IsIso.inv_comp_eq, Subfunctor.toRange_ι]
   have hg' : t' ≫ g = T.ι := by
-    change (t ≫ inv (Subfunctor.toRange g)) ≫ g = T.ι
     rw [Category.assoc, e1, ht]
   have sq := Subfunctor.isPullback_preimage g T
   refine ⟨⟨sq.lift (𝟙 _) t' (by simp [hg']), ?_, sq.lift_fst _ _ _⟩⟩

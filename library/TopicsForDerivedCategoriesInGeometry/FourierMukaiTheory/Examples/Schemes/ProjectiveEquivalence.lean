@@ -22,8 +22,6 @@ open CategoryTheory AlgebraicGeometry DCAG.CompleteIntersection
 
 universe u
 
-attribute [local instance 100000] HasDerivedCategory.standard
-
 variable (k : Type u) [Field k]
 
 /-- A projective scheme over a field is a Fourier–Mukai partner of itself, by the identity of

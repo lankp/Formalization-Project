@@ -76,7 +76,7 @@ private lemma transport_middle {HLM HL'M HKL HKL' HKM K L L' M : C}
     NatTrans.comp_app, Category.assoc, h, reassoc_of% hα₁, reassoc_of% hα₂,
     ← Functor.map_comp_assoc, hεK, Functor.map_comp_assoc, hεM, NatTrans.naturality_assoc]
 
-/-- Transport of the composition law along an isomorphism of the source object. -/
+/-- Transport of the composition law along a morphism of the source object. -/
 private lemma transport_source {HLM HKL HK'L HKM HK'M K K' L M : C}
     (comp : (F.obj HLM).obj HKL ⟶ HKM) (comp' : (F.obj HLM).obj HK'L ⟶ HK'M)
     (εKM : (F.obj HKM).obj K ⟶ M) (εK'M : (F.obj HK'M).obj K' ⟶ M)
@@ -85,7 +85,7 @@ private lemma transport_source {HLM HKL HK'L HKM HK'M K K' L M : C}
     (α : (F.obj ((F.obj HLM).obj HKL)).obj K ⟶ (F.obj HLM).obj ((F.obj HKL).obj K))
     (αm : (F.obj ((F.obj HLM).obj HKL)).obj K' ⟶ (F.obj HLM).obj ((F.obj HKL).obj K'))
     (α' : (F.obj ((F.obj HLM).obj HK'L)).obj K' ⟶ (F.obj HLM).obj ((F.obj HK'L).obj K'))
-    (k : K' ⟶ K) (kM : HKM ⟶ HK'M) (kL : HKL ⟶ HK'L) [IsIso kL] [IsIso k]
+    (k : K' ⟶ K) (kM : HKM ⟶ HK'M) (kL : HKL ⟶ HK'L) [IsIso kL]
     (hcomp : comp ≫ kM = (F.obj HLM).map kL ≫ comp')
     (hεM : (F.obj HKM).map k ≫ εKM = (F.map kM).app K' ≫ εK'M)
     (hεL : (F.obj HKL).map k ≫ εKL = (F.map kL).app K' ≫ εK'L)

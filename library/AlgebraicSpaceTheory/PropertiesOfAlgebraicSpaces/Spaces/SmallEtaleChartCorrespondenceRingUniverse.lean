@@ -292,12 +292,6 @@ noncomputable def fMapOfPushforwardHomTypeU
   app d s := i.inv.hom.app (op d.U)
     (H.obj.map (baseChangeArrowOfChartDiagram B S hS f d).op (ψ.hom.app (op d.V) s))
   naturality d d' a b hab s := by
-    change i.inv.hom.app (op d'.U)
-      (H.obj.map (baseChangeArrowOfChartDiagram B S hS f d').op
-        (ψ.hom.app (op d'.V) (G.obj.map b.op s))) =
-      F.obj.map a.op (i.inv.hom.app (op d.U)
-        (H.obj.map (baseChangeArrowOfChartDiagram B S hS f d).op
-          (ψ.hom.app (op d.V) s)))
     rw [NatTrans.naturality_apply ψ.hom b.op s]
     exact (congrArg (fun y ↦ i.inv.hom.app (op d'.U) y)
       (map_baseChangeArrowOfChartDiagram B S hS f H d d' a b hab _)).trans
@@ -336,10 +330,6 @@ noncomputable def descendedHomEquivTypeU :
     obtain ⟨V⟩ := V
     refine spacesEtale_section_ext_charts B S hS X (chartBaseChange B S hS f V) H
       (fun U k ↦ ?_)
-    change H.obj.map k.op
-      (fMapDescendedSectionTypeU B S hS f F G H i
-        (fMapOfPushforwardHomTypeU B S hS f F G H i ψ) V s) =
-      H.obj.map k.op (ψ.hom.app (op V) s)
     refine (descendedSectionTypeU_restrict B S hS f F G H i
       (fMapOfPushforwardHomTypeU B S hS f F G H i ψ) U V k s).trans ?_
     change i.hom.hom.app (op U)
@@ -440,10 +430,6 @@ theorem fMapEquivPushforwardHomRingUniverse_chart :
       (fMapEquivPushforwardHomRingUniverse B S hS f F G) := by
   intro H i ξ d h hh s
   dsimp only
-  change i.hom.hom.app (op d.U) (ξ.app d s) = H.obj.map h.op
-    ((fMapEquivPushforwardHomRingUniverse B S hS f F G ξ ≫
-      (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.map i.hom ≫
-      (smallEtaleRingedToposHomPushforwardIso B S hS f).hom.app H).hom.app (op d.V) s)
   rw [fMapEquivPushforwardHomRingUniverse_comparison]
   change i.hom.hom.app (op d.U) (ξ.app d s) = H.obj.map h.op
     (fMapDescendedSectionTypeU B S hS f F G H i ξ d.V s)

@@ -31,7 +31,7 @@ universe u
 
 namespace DCAG.RelativeProj
 
-attribute [local instance] schemeModulesMonoidal schemeModulesSymmetric MvPolynomial.gradedAlgebra
+attribute [local instance] schemeModulesMonoidal MvPolynomial.gradedAlgebra
 
 /-- On projective space $\mathcal{O}(-1) \otimes \mathcal{O}(1) \cong \mathcal{O}$. -/
 def twistingSheafNegOneTensorIso (A : Type u) [CommRing A] (n : ℕ) :

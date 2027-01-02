@@ -363,9 +363,6 @@ private theorem sectionsGenericCounit_alpha (i : Fin r) (m : S ⊗[R] sectionsMo
   induction m using TensorProduct.inductionOn with
   | tmul s x =>
     rw [sectionsGenericCounit_tmul, map_smul, map_smul, x.2.1 i]
-    change s • ((1 : S) ⊗ₜ[R] x.1.2 i) =
-      TensorProduct.map _ _ (canonicalAlpha S f (sectionsModule X) i
-        (LocalizedModule.mkLinearMap _ _ (s ⊗ₜ[R] x)))
     rw [canonicalAlpha_mk, TensorProduct.map_tmul]
     change s • ((1 : S) ⊗ₜ[R] x.1.2 i) =
       s ⊗ₜ[R] (show restrictFromAway f i (X.localPiece i) from
@@ -505,10 +502,6 @@ private theorem alphaIJ_symm (i j : Fin r) (hi : Bijective (g.localPiece i))
   have hc := g.alphaIJ_compatibility i j (ei.symm m)
   have hle : g.localPiece i (ei.symm m) = m := ei.apply_symm_apply m
   rw [hle] at hc
-  change localizedMap f {i} ej.toLinearMap
-      (X.alphaIJ i j (LocalizedModule.mkLinearMap _ _ (ei.symm m))) =
-    localizedMap f {i} ej.toLinearMap (localizedMap f {i} ej.symm.toLinearMap
-      (Y.alphaIJ i j (LocalizedModule.mkLinearMap _ _ m)))
   change _ = ((localizedMap f {i} ej.toLinearMap).comp
     (localizedMap f {i} ej.symm.toLinearMap)) _
   rw [← localizedMap_comp, LinearEquiv.comp_symm, localizedMap_id, LinearMap.id_apply]
@@ -587,7 +580,6 @@ theorem canonicalSectionsUnit_isIso
   rw [NatTrans.isIso_iff_isIso_app]
   intro M
   rw [ConcreteCategory.isIso_iff_bijective]
-  change Bijective (canonicalToCompatibleSections S f M)
   let X := canonicalDatum.{u, v, w} S f M
   let φ : M →ₗ[R] ∀ i, restrictFromAway f i (canonicalLocalPiece f M i) :=
     LinearMap.pi (canonicalLocalMk f M)

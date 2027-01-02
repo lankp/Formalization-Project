@@ -39,15 +39,7 @@ over the local ring `R`. -/
 theorem universallyInjective_lsmul_of_mem_nonZeroSMulDivisors_quotient
     {R : Type u} {S : Type v} {N : Type w}
     [CommRing R] [CommRing S] [IsLocalRing R] [Algebra R S]
-    [AddCommGroup N] [Module S N] [Module R N] [IsScalarTower R S N]
-    [IsNoetherianRing
-      (S ⧸ Ideal.map (algebraMap R S) (IsLocalRing.maximalIdeal R))]
-    [Module.Finite
-      (S ⧸ Ideal.map (algebraMap R S) (IsLocalRing.maximalIdeal R))
-      (N ⧸ (Ideal.map (algebraMap R S) (IsLocalRing.maximalIdeal R) •
-        (⊤ : Submodule S N)))]
-    [Module.Projective R N]
-    {s : S}
+    [AddCommGroup N] [Module S N] [Module R N] [IsScalarTower R S N] [Module.Projective R N] {s : S}
     (hs : s ∈ nonZeroSMulDivisors S
       (N ⧸ (Ideal.map (algebraMap R S) (IsLocalRing.maximalIdeal R) •
         (⊤ : Submodule S N)))) :
@@ -72,7 +64,6 @@ theorem universallyInjective_lsmul_of_mem_nonZeroSMulDivisors_quotient
       rfl
     intro x y hxy
     refine e.injective (sub_eq_zero.mp (hs _ ?_))
-    change s • (e x - e y) = 0
     rw [smul_sub, ← hcomm, ← hcomm, hxy, sub_self]
   rcases subsingleton_or_nontrivial N with hN | hN
   · intro Q _ _
@@ -87,13 +78,7 @@ universally injective over the local ring `R`. -/
 theorem universallyInjective_localizedModule_mkLinearMap
     {R : Type u} {S : Type v} {N : Type (max v w)} [CommRing R] [CommRing S] [IsLocalRing R]
     [Algebra R S] [AddCommGroup N] [Module S N] [Module R N] [IsScalarTower R S N]
-    [Module.Projective R N]
-    [IsNoetherianRing
-      (S ⧸ Ideal.map (algebraMap R S) (IsLocalRing.maximalIdeal R))]
-    [Module.Finite
-      (S ⧸ Ideal.map (algebraMap R S) (IsLocalRing.maximalIdeal R))
-      (N ⧸ (Ideal.map (algebraMap R S) (IsLocalRing.maximalIdeal R) •
-        (⊤ : Submodule S N)))] :
+    [Module.Projective R N] :
     UniversallyInjective
       ((LocalizedModule.mkLinearMap
         (nonZeroSMulDivisors S

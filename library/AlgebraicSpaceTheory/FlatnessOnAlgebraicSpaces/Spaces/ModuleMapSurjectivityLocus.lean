@@ -45,8 +45,6 @@ namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-attribute [local instance] pointTopology
-
 variable {X : AlgebraicSpaces B S hS} {𝓖 𝓕 : Modules.{u, u} B S hS X.1 X.2} (u : 𝓖 ⟶ 𝓕)
 
 /-- The cokernel of `u`, as a module on `X`. -/

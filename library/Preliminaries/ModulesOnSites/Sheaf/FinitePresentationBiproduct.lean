@@ -93,10 +93,9 @@ variable {C : Type u₁} [Category.{v₁, u₁} C] {J : GrothendieckTopology C}
   [HasSheafify J AddCommGrpCat.{u}]
   [J.HasSheafCompose (forget₂ RingCat AddCommGrpCat.{u})]
 
-/-- The direct sum of two finite presentations. -/
+/-- The direct sum of two presentations. -/
 noncomputable def Presentation.biprod
-    {A B : SheafOfModules.{u} R} (P : A.Presentation) [P.IsFinite]
-    (Q : B.Presentation) [Q.IsFinite]
+    {A B : SheafOfModules.{u} R} (P : A.Presentation) (Q : B.Presentation)
     [HasBinaryBiproduct A B]
     [HasBinaryBiproduct (free (R := R) P.relations.I) (free (R := R) Q.relations.I)]
     [HasBinaryBiproduct (free (R := R) P.generators.I) (free (R := R) Q.generators.I)] :

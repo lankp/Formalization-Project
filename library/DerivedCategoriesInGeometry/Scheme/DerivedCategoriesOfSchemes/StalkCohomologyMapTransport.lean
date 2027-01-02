@@ -243,7 +243,7 @@ namespace AlgebraicGeometry
 
 open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces (derivedPullback)
 
-attribute [local instance] hasDerivedCategory_ringedSpaceModules
+attribute [local instance] instHasDerivedCategoryRingedSpaceModules
 
 attribute [local implicit_reducible] structureSheafRing
 

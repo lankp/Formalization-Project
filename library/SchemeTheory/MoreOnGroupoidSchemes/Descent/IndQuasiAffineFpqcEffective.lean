@@ -29,7 +29,7 @@ import SchemeTheory.MorphismsOfSchemes.Syntomic.BaseChange
 
 ## Main results
 
-* `AlgebraicGeometry.DescentData.isFamilyEffective_of_forall_isIndQuasiAffineHom_of_anyIndex`: a
+* `AlgebraicGeometry.DescentData.isFamilyEffective_of_forall_isIndQuasiAffineHom`: a
   descent datum on ind-quasi-affine schemes over the members of an fpqc covering is effective.
 
 ## References
@@ -141,7 +141,7 @@ namespace DescentData
 /-- **Gabber.** Let `{X i ⟶ S}` be an fpqc covering, indexed in any universe. Then every descent
 datum `(V i, φ i j)` with `V i ⟶ X i` ind-quasi-affine is effective. -/
 @[stacks 0APK]
-theorem isFamilyEffective_of_forall_isIndQuasiAffineHom_of_anyIndex {ι : Type v} {S : Scheme.{u}}
+theorem isFamilyEffective_of_forall_isIndQuasiAffineHom {ι : Type v} {S : Scheme.{u}}
     {X : ι → Scheme.{u}} (f : ∀ i, X i ⟶ S)
     (hf : Presieve.ofArrows X f ∈ Scheme.fpqcPrecoverage S)
     (D : DescentData f) (hP : ∀ i, IsIndQuasiAffineHom (D.obj i).hom) :
@@ -151,16 +151,6 @@ theorem isFamilyEffective_of_forall_isIndQuasiAffineHom_of_anyIndex {ι : Type v
     (fun a hsurj hflat E hPE ↦
       DescentDatum.isEffective_of_isIndQuasiAffineHom a hsurj hflat E hPE)
     f hf D hP
-
-/-- Let `{X i ⟶ S}` be an fpqc covering of an affine scheme. Then every descent datum `(V i, φ i j)`
-with `V i ⟶ X i` ind-quasi-affine is effective. -/
-@[stacks 0APK "affine base"]
-theorem isFamilyEffective_of_forall_isIndQuasiAffineHom {ι : Type u} {S : Scheme.{u}} [IsAffine S]
-    {X : ι → Scheme.{u}} (f : ∀ i, X i ⟶ S)
-    (hf : Presieve.ofArrows X f ∈ Scheme.fpqcPrecoverage S)
-    (D : DescentData f) (hP : ∀ i, IsIndQuasiAffineHom (D.obj i).hom) :
-    D.IsFamilyEffective :=
-  isFamilyEffective_of_forall_isIndQuasiAffineHom_of_anyIndex f hf D hP
 
 end DescentData
 

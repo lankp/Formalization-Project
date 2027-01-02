@@ -42,9 +42,6 @@ scheme.
 * [Stacks Project, Tag 06VT](https://stacks.math.columbia.edu/tag/06VT)
 -/
 
--- The locally small derived categories of sheaves of modules.
-attribute [local instance] SheafOfModules.hasDerivedCategory
-
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits CategoryTheory.ObjectProperty

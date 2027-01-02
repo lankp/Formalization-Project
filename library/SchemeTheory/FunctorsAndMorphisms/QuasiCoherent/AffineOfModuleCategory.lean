@@ -131,12 +131,12 @@ noncomputable section
 open Opposite
 
 /-- The stalk of an `𝒪_X`-module at `x` is a module over `𝒪_{X,x}`. -/
-local instance (X : Scheme.{u}) (M : X.Modules) (x : X) :
+local instance instModuleStalk (X : Scheme.{u}) (M : X.Modules) (x : X) :
     Module ↑(X.presheaf.stalk x) ↑(TopCat.Presheaf.stalk M.val.presheaf x) :=
   DCAG.Modules.stalkModule X.sheaf x M
 
 /-- The residue field `κ(x)` is an algebra over `𝒪_{X,x}`. -/
-local instance (X : Scheme.{u}) (x : X) :
+local instance instAlgebraStalkResidueField (X : Scheme.{u}) (x : X) :
     Algebra ↑(X.presheaf.stalk x) ↑(X.residueField x) := (X.residue x).hom.toAlgebra
 
 /-- An isomorphism of the stalk of a module with a free module over `𝒪_{X,x}`, as an isomorphism

@@ -356,7 +356,6 @@ theorem isIso_map_unit_of_kernel_le {C : Type u₁} [Category.{v₁} C] {D : Typ
   obtain ⟨Z, b, δ, hT⟩ := distinguished_cocone_triangle (adj.unit.app A)
   have hL : IsZero (L.obj Z) :=
     (L.mapTriangle.obj _).isZero₃_of_isIso₁ (L.map_distinguished _ hT) (by
-      change IsIso (L.map (adj.unit.app A))
       assumption)
   exact ((F.mapTriangle.obj _).isZero₃_iff_isIso₁ (F.map_distinguished _ hT)).mp (hF Z hL)
 
@@ -471,7 +470,6 @@ theorem exists_glue_of_restrictionData
     exists_gluing_triangle rUP rVP adjU adjV adjP cmpU cmpV A B c
   let f := (adjU.homEquiv F A).symm u
   let g := (adjV.homEquiv F B).symm v
-  change rUP.map f ≫ c.hom = cmpU.hom.app F ≫ cmpV.inv.app F ≫ rVP.map g at hcompat
   have haV := isIso_map_homEquiv_of_kernel_le rU adjV adjP adjQ cmpV hvanPush B
   have hneg := (-asIso (rU.map (adjP.homEquiv (RV.obj B) (rVP.obj B)
     (cmpV.inv.app (RV.obj B) ≫ rVP.map (adjV.counit.app B) ≫ 𝟙 _)))).isIso_hom
@@ -503,8 +501,6 @@ section OpenImmersion
 
 attribute [local instance] HasDerivedCategory.standard etaleModulePullback_additive
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
-  CategoryTheory.Limits.comp_preservesFiniteLimits
-  CategoryTheory.Limits.comp_preservesFiniteColimits
 
 variable {U X : AlgebraicSpaces B S hS} (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom)
   [HasSheafify (smallEtaleRingedSite B S hS U.1 U.2).J AddCommGrpCat.{u}]

@@ -157,7 +157,6 @@ private theorem dualHomChar_d (f : N ⟶ shift (dualRegularModule A) k) (x : N.M
 /-- The character of a homomorphism to `A^∨[k]` vanishes on `N^n` for `n ≠ -k`. -/
 private theorem dualHomChar_eq_zero_of_mem (f : N ⟶ shift (dualRegularModule A) k) {n : ℤ}
     {x : N.M} (hx : x ∈ N.grading n) (hn : n ≠ -k) : dualHomChar k f x = 0 := by
-  change dualVal (f.toFun x) (1 : A.A) = 0
   have hmem : f.toFun x ∈ (dualRegularModule A).grading (n + k) := f.map_grading n x hx
   exact mem_dualGrading_iff.mp hmem 0 (by lia) (1 : A.A) (SetLike.one_mem_graded A.grading)
 
@@ -197,7 +196,6 @@ private theorem exists_primitive (hN : N.toCochainComplex.Acyclic)
   have hvanish :
       CharacterModule.dual (R := R) (LinearMap.ker N.d).subtype (dualHomChar k f) = 0 := by
     refine CharacterModule.ext _ fun z ↦ ?_
-    change dualHomChar k f (z : N.M) = 0
     exact dualHomChar_eq_zero_of_d_eq_zero k hN f z.2
   obtain ⟨nu, hnu⟩ :=
     (CharacterModule.dual_exact (R := R) (LinearMap.ker N.d).subtype N.d hexact

@@ -29,8 +29,6 @@ universe u v w
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] pointTopology
-
 attribute [-instance] CategoryTheory.Limits.Types.instHasPushoutsType in
 /-- Let `W ⊆ X` be an open subspace, `P` a property of the open subspaces of `X` that holds for the
 quasi-compact `W₂` in each elementary distinguished square `(W ⊆ W₂, V ⟶ W₂)` with `V` affine, and

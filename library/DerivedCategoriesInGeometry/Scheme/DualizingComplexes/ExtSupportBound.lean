@@ -100,8 +100,8 @@ private noncomputable def extComparisonLinear
 
 /-- The support of a module of finite length is contained in the closed point. -/
 private lemma support_subset_of_finiteLength
-    {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
-    (M : Type (max v u)) [AddCommGroup M] [Module A M] [Module.Finite A M]
+    {A : Type u} [CommRing A] [IsLocalRing A]
+    (M : Type (max v u)) [AddCommGroup M] [Module A M]
     (hM : IsFiniteLength A M) :
     Module.support A M ⊆ {IsLocalRing.closedPoint A} := by
   induction hM with
@@ -129,8 +129,8 @@ private lemma support_subset_of_finiteLength
 
 /-- The support of a module of finite length has dimension at most zero. -/
 private lemma supportDim_le_zero_of_finiteLength
-    {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
-    (M : Type (max v u)) [AddCommGroup M] [Module A M] [Module.Finite A M]
+    {A : Type u} [CommRing A] [IsLocalRing A]
+    (M : Type (max v u)) [AddCommGroup M] [Module A M]
     (hM : IsFiniteLength A M) : Module.supportDim A M ≤ 0 := by
   rcases subsingleton_or_nontrivial M with _ | _
   · exact (Module.supportDim_eq_bot_of_subsingleton A M).trans_le bot_le
@@ -200,7 +200,7 @@ private lemma ext_zero_subsingleton_of_depth_pos
 
 /-- The isomorphism `Ext^0(M, K) ≃ Hom(M, E)` for a module of finite length, as a linear map. -/
 private noncomputable def naturalMatlisLinearEquiv
-    {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
+    {A : Type u} [CommRing A]
     (M E : Type (max v u)) [AddCommGroup M] [Module A M]
     [AddCommGroup E] [Module A E]
     (K : DerivedCategory (ModuleCat.{max v u} A))
@@ -262,8 +262,6 @@ private lemma supportDim_ext_zero_le_zero_of_subsingleton
   let g := e.toLinearMap.comp (extRestrictionLinear (A := A) (M := M) K 0)
   let cmp := extComparisonLinear (A := A) (M := M) K 0
   have hexact : Function.Exact cmp g := by
-    change Function.Exact (extComparison M K 0)
-      (fun x ↦ c.equiv T hTfinite (extRestriction M K 0 x))
     exact exact_extComparison_matlisRestriction A M E K c
   have : Subsingleton (moduleExtInto Q K 0) := hQ
   have hginj : Function.Injective g := (injective_iff_map_eq_zero g).2 fun x hx ↦ by

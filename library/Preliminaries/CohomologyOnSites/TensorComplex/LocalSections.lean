@@ -45,7 +45,6 @@ namespace AlgebraicGeometry.RingedSite
 universe u
 
 attribute [local instance] ringSheafSectionsCommRing presheafOfModulesMonoidalCategory
-  ringSheafOverSectionsCommRing
 
 variable (X : RingedSite.{u, u, u})
 

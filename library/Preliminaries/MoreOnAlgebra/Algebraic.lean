@@ -43,7 +43,6 @@ private theorem continuous_of_comp_mk_eq {S A : Type*} [CommRing S] [Topological
   rw [hn, hA]
   apply (RingHom.continuous_adic_iff g n ⊥).2
   obtain ⟨k, hk, hkmap⟩ := (RingHom.continuous_adic_iff gbar n ⊥).1 (by
-    change @Continuous S (A ⧸ J) n.adicTopology (⊥ : Ideal (A ⧸ J)).adicTopology gbar
     rw [← hn, ← hQ]
     exact hgbar)
   refine ⟨k * 2, by lia, fun x hx ↦ ?_⟩
@@ -70,7 +69,6 @@ theorem of_formallySmooth_of_isAdic.{u, v, w}
   let gbarAlg : S →ₐ[R] A ⧸ J :=
     { gbar with
       commutes' := fun r ↦ by
-        change gbar (phi r) = Ideal.Quotient.mk J (f r)
         exact DFunLike.congr_fun hcomm r }
   let : Algebra.FormallySmooth R S := hphi
   obtain ⟨g, hg⟩ := Algebra.FormallySmooth.exists_lift J ⟨2, hJ⟩ gbarAlg

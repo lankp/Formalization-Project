@@ -97,7 +97,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify J AddCommGrpCat.{w}]
 
-attribute [local instance] monoidalCategory braidedCategory
+attribute [local instance] monoidalCategory
 
 /-- The tensor functor `N ↦ (L.val ⊗ N.val)^#` of `DCAG.SheafOfModules.Tensor.sheafTensor` is the
 left-tensoring functor `N ↦ L ⊗ N` of the monoidal structure on sheaves of modules. -/
@@ -169,7 +169,6 @@ attribute [local instance] monoidalCategoryPresheafOfModules symmetricCategoryPr
 /-- The tensor functors `G ↦ (G ⊗_O L)^#` and `G ↦ (L ⊗_O G)^#` are isomorphic, through the
 braiding of the symmetric monoidal structure on presheaves of modules. -/
 noncomputable def sheafTensorRightIsoTensorLeftFunctor
-    [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     (L : SheafOfModules.{w} (TensorSheafification.structureSheaf O.obj hO)) :
     (DCAG.SheafOfModules.Tensor.sheafTensor O).flip.obj L ≅
       (DCAG.SheafOfModules.Tensor.sheafTensor O).obj L :=
@@ -181,7 +180,6 @@ noncomputable def sheafTensorRightIsoTensorLeftFunctor
 /-- An invertible sheaf of modules on a ringed site is flat. -/
 @[stacks 0B8N "(a), the flatness half"]
 theorem isFlat_of_isInvertible_ringedSite
-    [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     (L : SheafOfModules.{w} (TensorSheafification.structureSheaf O.obj hO))
     (hL : IsInvertible O.obj hO L) :
     AlgebraicGeometry.SheafOfModules.IsFlat (O := O) L := by

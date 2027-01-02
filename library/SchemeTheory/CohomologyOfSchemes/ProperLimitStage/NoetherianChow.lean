@@ -42,7 +42,7 @@ theorem exists_isProper_baseChange_of_isLimit_of_isNoetherian
     (D : I ⥤ Scheme.{u}) [∀ {i j : I} (g : i ⟶ j), IsAffineHom (D.map g)]
     (c : Cone D) (hc : IsLimit c) (i₀ : I)
     (X₀ Y₀ : Over (D.obj i₀)) (f₀ : X₀ ⟶ Y₀)
-    [CompactSpace (D.obj i₀)] [QuasiSeparatedSpace (D.obj i₀)]
+    [QuasiSeparatedSpace (D.obj i₀)]
     [CompactSpace X₀.left] [QuasiSeparatedSpace X₀.left]
     [QuasiSeparatedSpace Y₀.left]
     [LocallyOfFiniteType f₀.left]

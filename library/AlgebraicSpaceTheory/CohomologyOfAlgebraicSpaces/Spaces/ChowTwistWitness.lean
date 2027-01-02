@@ -271,9 +271,6 @@ theorem isProper_toScheme_map_of_isProper_yoneda_map {U V : BigFppfOver B S hS} 
   have hpre := (presheaf_isProper_iff B S hS (yoneda.map m)
     (isAlgebraicSpace_yoneda B S hS U) (isAlgebraicSpace_yoneda B S hS V)
     (Functor.relativelyRepresentable.map yoneda m)).mp h
-  change (MorphismProperty.inverseImage
-    (@_root_.AlgebraicGeometry.IsProper.{u} : MorphismProperty Scheme.{u})
-    (BigFppfOver.toScheme B S hS)).relative yoneda (yoneda.map m) at hpre
   have hpm := MorphismProperty.of_relative_map hpre
   exact hpm
 

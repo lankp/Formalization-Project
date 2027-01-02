@@ -27,13 +27,7 @@ universe u
 
 namespace AlgebraicGeometry.FinitePartChart
 
-attribute [local instance] DCAG.Morphisms.isFinite_isZariskiLocalAtTarget
-  DCAG.Morphisms.isFinite_respectsIso
-
-attribute [local instance] schemeSizeBelow_isClosedUnderIsomorphisms
-  schemeSizeBelow_isClosedUnderLimitsOfShape_walkingCospan
-  BigFppfSite.hasPullbacks_schemes
-  Space.preservesLimitsOfShape_walkingCospan_toScheme
+attribute [local instance] BigFppfSite.hasPullbacks_schemes
 
 /-- Small products of presheaves on the big fppf site over `S` (instance search times out
 without this shortcut). -/
@@ -128,7 +122,6 @@ private theorem presheaf_surjective_of_point_lifting
   have := hasBinaryProducts_of_hasTerminal_and_pullbacks (BigFppfOver B S hS)
   refine ⟨Functor.relativelyRepresentable.diag_iff.mp hF p, ?_⟩
   intro T V a i b sq
-  change Surjective (q.map b)
   refine ⟨fun t ↦ ?_⟩
   obtain ⟨W, b', c, w, hw, hcomm⟩ := hlift T a t
   let l : W ⟶ V := yoneda.preimage (sq.lift (yoneda.map c) (yoneda.map b') hcomm)
@@ -713,7 +706,6 @@ private theorem preimage_iSup_preimage_of_comp_eq {P P' Q R : Scheme.{u}}
   funext i
   congr 1
   funext hi
-  change L ⁻¹ᵁ (k ⁻¹ᵁ D i) = e ⁻¹ᵁ (k' ⁻¹ᵁ D i)
   rw [← Scheme.Hom.comp_preimage, h, Scheme.Hom.comp_preimage]
 
 private theorem exists_surjective_etale_chart_step1
@@ -816,7 +808,6 @@ private theorem exists_surjective_etale_chart_step2
   refine ⟨RΩ, ρ, lV' ≫ ι c, (default : Spec (.of Ω)), hr₀, ?_⟩
   rw [Functor.map_comp, Category.assoc, hpT]
   apply yonedaEquiv.injective
-  change yonedaEquiv (yoneda.map lV' ≫ p c) = yonedaEquiv aΩ
   rw [← yonedaEquiv_naturality]
   exact hsections
 
@@ -1153,8 +1144,6 @@ private theorem exists_surjective_etale_chart_step5
     (schemeSpaceMap f')).sections RΩ (yonedaEquiv aΩ)
   classical
   have hr₀ : r₀ default = t := by
-    change (q.obj R).fromSpecResidueField t
-      ((Spec.map (CommRingCat.ofHom (algebraMap K Ω))) default) = t
     exact Scheme.fromSpecResidueField_apply t _
   let bΩ : RΩ ⟶ Y' := yoneda.preimage zΩ.toBase.hom
   have hbΩ : zΩ.toBase = schemeSpaceMap bΩ :=

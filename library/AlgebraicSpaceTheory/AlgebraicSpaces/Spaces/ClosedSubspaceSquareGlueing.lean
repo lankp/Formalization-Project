@@ -60,8 +60,6 @@ Closed subspaces `T₀ ⊆ U₀` and `T₂ ⊆ V` which agree over `U₀ ×[W] V
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-attribute [local instance] AlgebraicGeometry.Space.pointTopology
-
 universe u v
 
 namespace AlgebraicGeometry.Space
@@ -173,8 +171,7 @@ private theorem preimage_fst_le_preimage_snd (hW : IsAlgebraicSpace B S hS W)
   refine le_of_isFppfCovering B S hS (isFppfCovering_overlap B S hS hW U₀ f h)
     (𝟙 _) hR.isSheaf hA' ?_
   rintro (_ | _) Y' y η hy hη
-  · change (pullback.diagonal f).app (op Y') η = y at hη
-    subst hη
+  · subst hη
     change (pullback.snd f f).app _ _ ∈ T₂.obj _
     have h1 := congrArg (fun m ↦ m.app (op Y') η) (pullback.diagonal_fst f)
     have h2 := congrArg (fun m ↦ m.app (op Y') η) (pullback.diagonal_snd f)
@@ -182,10 +179,7 @@ private theorem preimage_fst_le_preimage_snd (hW : IsAlgebraicSpace B S hS W)
     change (pullback.fst f f).app _ _ ∈ T₂.obj _ at hy
     rw [h2]
     rwa [h1] at hy
-  · change (pullback.snd U₀.ι (pullback.fst f f ≫ f)).app (op Y') η = y at hη
-    subst hη
-    change (pullback.fst f f).app _ _ ∈ T₂.obj _ at hy
-    change (pullback.snd f f).app _ _ ∈ T₂.obj _
+  · subst hη
     have hc1 := congrArg (fun m ↦ m.app (op Y') η)
       (pullback.condition (f := U₀.ι) (g := pullback.fst f f ≫ f))
     have hc2 := congrArg (fun m ↦ m.app (op Y')

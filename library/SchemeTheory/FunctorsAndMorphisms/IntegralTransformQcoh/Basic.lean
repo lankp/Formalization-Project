@@ -142,7 +142,6 @@ noncomputable def baseScalar (R : Type u) [CommRing R]
           (((Scheme.ΓSpecIso (.of R)).inv ≫ X.hom.appTop).hom r))
           (X.left.ringCatSheaf.obj.map_comp U.unop.leTop.op f) }⟩
     naturality {M N} f := by
-      change f ≫ _ = _ ≫ f
       apply SheafOfModules.hom_ext
       apply PresheafOfModules.hom_ext
       intro U
@@ -164,7 +163,6 @@ noncomputable def baseRingToCenter (R : Type u) [CommRing R]
     R →+* CatCenter (SheafOfModules.{u} X.left.ringCatSheaf) where
   toFun := baseScalar R X
   map_one' := catCenter_ext fun M U x ↦ by
-    change baseRingToSections R X U 1 • x = x
     simp
   map_mul' r s := catCenter_ext fun M U x ↦ by
     change baseRingToSections R X U (r * s) • x =
@@ -174,8 +172,6 @@ noncomputable def baseRingToCenter (R : Type u) [CommRing R]
     change baseRingToSections R X U 0 • x = 0
     simp
   map_add' r s := catCenter_ext fun M U x ↦ by
-    change baseRingToSections R X U (r + s) • x =
-      baseRingToSections R X U r • x + baseRingToSections R X U s • x
     simp [add_smul]
 
 /-- For a scheme over `R`, the category of sheaves of modules is linear over `R`. -/
@@ -217,11 +213,6 @@ private lemma app_baseRingToSections {R : Type u} [CommRing R] {X Y : Over (Spec
   have hY : U.unop ≤ Y.hom ⁻¹ᵁ ⊤ := le_top.trans (le_of_eq Y.hom.preimage_top.symm)
   have hX : (f.left ⁻¹ᵁ U.unop) ≤ X.hom ⁻¹ᵁ ⊤ :=
     le_top.trans (le_of_eq X.hom.preimage_top.symm)
-  change (f.left.app U.unop).hom
-      ((Y.hom.appLE ⊤ U.unop hY).hom
-        ((Scheme.ΓSpecIso (.of R)).inv.hom r)) =
-    (X.hom.appLE ⊤ (f.left ⁻¹ᵁ U.unop) hX).hom
-      ((Scheme.ΓSpecIso (.of R)).inv.hom r)
   have heq : Y.hom.appLE ⊤ U.unop hY ≫ f.left.app U.unop =
       X.hom.appLE ⊤ (f.left ⁻¹ᵁ U.unop) hX := by
     rw [f.left.app_eq_appLE, Scheme.Hom.appLE_comp_appLE, Over.w]

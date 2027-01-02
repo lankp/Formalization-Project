@@ -59,8 +59,6 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (U : BigFppfOver B S hS)
   [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
 
@@ -131,7 +129,7 @@ def representedAffineDerivedTensorIso
 
 /-- Transfer vanishing of `G (A ⊗ X)` along an isomorphism `A ≅ A'`. -/
 private theorem isZero_obj_obj_of_iso {C D E : Type*} [Category C] [Category D] [Category E]
-    [HasZeroMorphisms E] (T : C ⥤ C ⥤ D) (G : D ⥤ E) {A A' : C} (e : A ≅ A') (X : C)
+    (T : C ⥤ C ⥤ D) (G : D ⥤ E) {A A' : C} (e : A ≅ A') (X : C)
     (h : IsZero (G.obj ((T.obj A').obj X))) : IsZero (G.obj ((T.obj A).obj X)) :=
   h.of_iso (G.mapIso ((T.mapIso e).app X))
 
@@ -234,12 +232,13 @@ theorem hasTorAmplitude_representedAffineDerivedAssociated_of_hasTorAmplitudeCan
     (M : DerivedCategory (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))) (a b : ℤ)
     (hM : DCAG.TorAmplitude.HasTorAmplitudeCanonical
       Γ((BigFppfOver.toScheme B S hS).obj U, ⊤) M a b) :
-    DCAG.SheafOfModules.DerivedTensorProduct.HasTorAmplitude
+    DCAG.SheafOfModules.DerivedTensorProduct.HasTorAmplitude.{u + 1, u, u}
       (smallEtaleDerivedTensorProduct B S hS ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩)
       ((representedAffineDerivedAssociated B S hS U).obj M) a b := by
   obtain ⟨P, hPflat, hPGE, hPLE, ⟨e⟩⟩ :=
     (DCAG.TorAmplitude.hasTorAmplitudeCanonical_iff_hasFlatRepresentative _ M a b).mp hM
-  refine DCAG.SheafOfModules.DerivedTensorProduct.hasTorAmplitude_of_flatRepresentative _ _ a b
+  refine DCAG.SheafOfModules.DerivedTensorProduct.hasTorAmplitude_of_flatRepresentative.{_, _, u}
+    _ _ a b
     (((representedAffineAssociated B S hS U).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)
     (fun i ↦ ?_) (fun i hi ↦ ?_)
     (((representedAffineDerivedAssociated B S hS U).mapIso e) ≪≫
@@ -257,7 +256,7 @@ theorem hasTorAmplitude_representedAffineDerivedAssociated_of_hasTorAmplitudeCan
 `M` does (compare Stacks 08E9 (1)). -/
 theorem hasTorAmplitude_representedAffineDerivedAssociated_iff
     (M : DerivedCategory (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))) (a b : ℤ) :
-    DCAG.SheafOfModules.DerivedTensorProduct.HasTorAmplitude
+    DCAG.SheafOfModules.DerivedTensorProduct.HasTorAmplitude.{u + 1, u, u}
         (smallEtaleDerivedTensorProduct B S hS ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩)
         ((representedAffineDerivedAssociated B S hS U).obj M) a b ↔
       DCAG.TorAmplitude.HasTorAmplitudeCanonical
@@ -275,7 +274,7 @@ theorem hasTorAmplitude_of_hasTorAmplitudeOnQuasicoherent_representedAffine
     (h : HasTorAmplitudeOnQuasicoherent B S hS (isAlgebraicSpace_yoneda B S hS U)
       (smallEtaleDerivedTensorProduct B S hS ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩)
       E a b) :
-    DCAG.SheafOfModules.DerivedTensorProduct.HasTorAmplitude
+    DCAG.SheafOfModules.DerivedTensorProduct.HasTorAmplitude.{u + 1, u, u}
       (smallEtaleDerivedTensorProduct B S hS ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩)
       E a b := by
   obtain ⟨M, ⟨e⟩⟩ := Functor.EssSurj.mem_essImage

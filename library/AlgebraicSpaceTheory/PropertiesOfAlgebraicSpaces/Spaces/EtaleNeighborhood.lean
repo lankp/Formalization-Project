@@ -132,8 +132,7 @@ instance : (ofSmallEtale hF x).Full where
     have hpoint : k.app (Opposite.op x.val.siteObject) U.point = V.point := h.point_comp
     refine ⟨⟨ObjectProperty.homMk (CostructuredArrow.homMk (yoneda.preimage k) ?_), ?_⟩, ?_⟩
     · rwa [hk]
-    · change U.point ≫ yoneda.preimage k = V.point
-      exact (congrArg (fun k' ↦ k'.app (Opposite.op x.val.siteObject) U.point) hk).trans hpoint
+    · exact (congrArg (fun k' ↦ k'.app (Opposite.op x.val.siteObject) U.point) hk).trans hpoint
     · exact Hom.ext hk
 
 /-! ### Refinements -/

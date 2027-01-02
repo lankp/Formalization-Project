@@ -3,7 +3,7 @@ From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/GradedLocalization/ModuleMaps.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
-this library needs, and revised to its conventions.
+this library needs; names; the instance is global; a lemma added.
 -/
 module
 
@@ -15,12 +15,15 @@ public import Mathlib.Data.Nat.Notation
 # The action of the degrees of a graded ring on the degrees of a graded module
 
 A graded module over an `ℕ`-graded ring is graded by `ℤ`; `SetLike.GradedSMul` for it uses the
-action of `ℕ` on `ℤ` defined here.
+action of `ℕ` on `ℤ` by addition.
 
 ## Main definitions
 
-* `DCAG.GradedLocalization.instVAddNatInt`: The grading action used for a naturally graded ring
-  acting on an integer-graded module.
+* `Nat.instVAddInt`: the action of `ℕ` on `ℤ` by addition.
+
+## Main results
+
+* `Nat.vadd_int`: `n +ᵥ z = n + z`.
 
 ## References
 
@@ -29,10 +32,11 @@ action of `ℕ` on `ℤ` defined here.
 
 @[expose] public section
 
-namespace DCAG.GradedLocalization
-
-/-- The grading action used for a naturally graded ring acting on an integer-graded module. -/
-scoped instance instVAddNatInt : VAdd ℕ ℤ where
+/-- The action of `ℕ` on `ℤ` by addition: the degree of a homogeneous element of a graded ring
+adds to that of a homogeneous element of a graded module. -/
+instance Nat.instVAddInt : VAdd ℕ ℤ where
   vadd n z := (n : ℤ) + z
 
-end DCAG.GradedLocalization
+/-- The action of `n : ℕ` on `z : ℤ` is `n + z`. -/
+@[simp]
+theorem Nat.vadd_int (n : ℕ) (z : ℤ) : n +ᵥ z = (n : ℤ) + z := rfl

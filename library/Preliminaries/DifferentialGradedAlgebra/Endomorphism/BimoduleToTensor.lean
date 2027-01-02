@@ -64,7 +64,6 @@ noncomputable abbrev toLeftModule (M : Bimodule A B) : LeftModule A := by
     d_mem := M.rightModule.d_mem
     leibniz := ?_ }
   · intro n p a x ha hx
-    change (φ a) x ∈ M.rightModule.grading (n + p)
     change leftActionTotal A B M.rightModule L a x ∈ _
     simpa only [add_comm] using
       leftActionTotal_apply_mem A B M.rightModule L ⟨a, ha⟩ ⟨x, hx⟩

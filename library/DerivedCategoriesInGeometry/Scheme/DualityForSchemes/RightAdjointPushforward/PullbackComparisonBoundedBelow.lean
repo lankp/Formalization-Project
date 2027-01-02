@@ -148,7 +148,6 @@ theorem quasiCoherentIsGE_of_forall_hom_eq_zero (m : ℤ) (E : quasiCoherentDeri
       fun i ↦ isQuasicoherent_homology_truncLE _ E.property d i⟩
   have hT : QuasiCoherentIsLE (d + 1 - 1) T := by
     rw [add_sub_cancel_right]
-    change ((DerivedCategory.TStructure.t.truncLE d).obj E.obj).IsLE d
     infer_instance
   have h0 := h T hT
     (ObjectProperty.homMk ((DerivedCategory.TStructure.t.truncLEι d).app E.obj))

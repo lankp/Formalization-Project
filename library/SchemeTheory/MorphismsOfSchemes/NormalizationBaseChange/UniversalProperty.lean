@@ -572,7 +572,6 @@ private theorem normalizationLiftChartHom_comap_minimalPrimes {X Z : Scheme.{u}}
     have hbij : Function.Bijective V.topIso.inv.hom :=
       ConcreteCategory.bijective_of_isIso V.topIso.inv
     have hker : (⊥ : Ideal Γ(V, ⊤)).comap V.topIso.inv.hom = ⊥ := by
-      change RingHom.ker V.topIso.inv.hom = ⊥
       exact (RingHom.injective_iff_ker_eq_bot _).mp hbij.1
     have hq'' := Ideal.minimalPrimes_comap_of_surjective
       (f := V.topIso.inv.hom) hbij.2 (by simpa using hq)

@@ -34,14 +34,11 @@ element into large degrees.
 
 open CategoryTheory TopologicalSpace Opposite DirectSum
 open AlgebraicGeometry AlgebraicGeometry.ProjectiveSpectrum.Proj
-open DCAG.GradedLocalization
 open DCAG.AlgebraicGeometry.ProjSerreCorrespondence (exists_homogeneous_pos_degree_notMem)
 
 namespace DCAG.AlgebraicGeometry.ProjSheafFunctoriality
 
 universe u v w
-
-attribute [local instance] ProjectiveSpectrum.isPrime
 
 variable {S : Type u} {M N : Type v} {σ : Type w}
   [CommRing S] [AddCommGroup M] [Module S M] [AddCommGroup N] [Module S N]
@@ -142,7 +139,6 @@ private theorem injective_localizedModule_map_of_eventually_injective
       rw [Submonoid.smul_def, ← map_smul] at hu
       obtain ⟨k, hzero⟩ := exists_pow_smul_eq_zero 𝒮 𝒨 𝒩 φ hφ hinj hd hg hu
       refine (mk_eq_zero_iff T m s).mpr ⟨⟨g ^ k, T.pow_mem hgx k⟩ * u, ?_⟩
-      change (g ^ k * (u : S)) • m = 0
       rw [mul_smul]
       exact hzero
   intro a b hab

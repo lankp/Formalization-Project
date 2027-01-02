@@ -72,13 +72,11 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 /-- The identity of a sheaf of rings is locally injective. -/
 instance isLocallyInjective_associatedRingMap_id (O : Sheaf J CommRingCat.{w}) :
     Presheaf.IsLocallyInjective J (CategoryTheory.Sheaf.toRingCatMap J (𝟙 O.obj)) := by
-  change Presheaf.IsLocallyInjective J (𝟙 (O.obj ⋙ forget₂ CommRingCat RingCat))
   infer_instance
 
 /-- The identity of a sheaf of rings is locally surjective. -/
 instance isLocallySurjective_associatedRingMap_id (O : Sheaf J CommRingCat.{w}) :
     Presheaf.IsLocallySurjective J (CategoryTheory.Sheaf.toRingCatMap J (𝟙 O.obj)) := by
-  change Presheaf.IsLocallySurjective J (𝟙 (O.obj ⋙ forget₂ CommRingCat RingCat))
   infer_instance
 
 variable (J) (O : Sheaf J CommRingCat.{w})
@@ -156,10 +154,6 @@ noncomputable def sheafifyTensorRightIso
         ((_root_.PresheafOfModules.moduleSheafification J (𝟙 O.obj)).obj Q) ≪≫
       (_root_.PresheafOfModules.sheafificationTensorIso J (𝟙 O.obj)).app (P, Q))
     (fun {Q Q'} f ↦ by
-      change ((DCAG.SheafOfModules.Tensor.sheafTensor O).obj F).map
-          ((_root_.PresheafOfModules.moduleSheafification J (𝟙 O.obj)).map f) ≫
-            (((DCAG.SheafOfModules.Tensor.sheafTensor O).map ε.inv).app _ ≫ _) =
-        (((DCAG.SheafOfModules.Tensor.sheafTensor O).map ε.inv).app _ ≫ _) ≫ _
       exact (Category.assoc _ _ _).symm.trans
         ((congrArg (· ≫ _)
           (((DCAG.SheafOfModules.Tensor.sheafTensor O).map ε.inv).naturality
@@ -220,10 +214,6 @@ noncomputable def sheafifyTensorLeftIso
         O.obj)).obj Q)).mapIso ε.symm ≪≫
       (_root_.PresheafOfModules.sheafificationTensorIso J (𝟙 O.obj)).app (Q, P))
     (fun {Q Q'} f ↦ by
-      change ((DCAG.SheafOfModules.Tensor.sheafTensor O).map
-          ((_root_.PresheafOfModules.moduleSheafification J (𝟙 O.obj)).map f)).app G ≫
-            (((DCAG.SheafOfModules.Tensor.sheafTensor O).obj _).map ε.inv ≫ _) =
-        (((DCAG.SheafOfModules.Tensor.sheafTensor O).obj _).map ε.inv ≫ _) ≫ _
       exact (Category.assoc _ _ _).symm.trans
         ((congrArg (· ≫ _)
           (((DCAG.SheafOfModules.Tensor.sheafTensor O).map

@@ -93,7 +93,8 @@ theorem nonempty_fourierMukai_translate_iso [IsAlgClosed k] (hE : IsPartnerKerne
     (isClosed_imagePoint (y ≫ ModObj.translate (Over.mk f₁) l))
   obtain ⟨b⟩ := nonempty_fourierMukai_comp_iso hE
     (derivedCategoryBBounded_isCoherent_skyscraperObj (X := Y₁) _ hy)
-  exact ⟨(fourierMukai f₁ f₂ E).mapIso (a.symm ≪≫ (dpush (translateHom f₁ l)).mapIso b.symm) ≪≫
+  exact ⟨(fourierMukai f₁ f₂ E).mapIso
+    (a.symm ≪≫ (derivedPushforward (translateHom f₁ l)).mapIso b.symm) ≪≫
     (translationTransform f₁ f₂ E l).mapIso e ≪≫
     ((translationTransform f₁ f₂ E l).commShiftIso m).app _ ≪≫ (shiftFunctor _ m).mapIso h⟩
 

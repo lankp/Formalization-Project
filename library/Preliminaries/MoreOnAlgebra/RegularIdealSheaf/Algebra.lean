@@ -52,7 +52,6 @@ instance isScalarTower_qrMbar (f : Fin c → R) : IsScalarTower R (qrRbar f) (qr
     | _ x =>
       change Submodule.Quotient.mk _ = Submodule.Quotient.mk _
       congr 1
-      change a * y * x = a * (y * x)
       ring
 
 /-- `R/JR → R/J`, the identification of the two quotients of `R` by `J`. -/

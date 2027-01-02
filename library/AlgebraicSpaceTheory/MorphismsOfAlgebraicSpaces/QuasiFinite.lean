@@ -85,9 +85,6 @@ private theorem trdeg_residueField_eq_of_etale {k : Type u} [Field k] {X R : Sch
     ((Scheme.ΓSpecIso (.of k)).inv ≫ (s ≫ g).appTop ≫ R.Γevaluation z).hom.toAlgebra
   have htower : IsScalarTower k (X.residueField (s z)) (R.residueField z) :=
     .of_algebraMap_eq fun w ↦ by
-      change (R.Γevaluation z).hom ((s ≫ g).appTop.hom ((Scheme.ΓSpecIso (.of k)).inv.hom w)) =
-        (s.residueFieldMap z).hom ((X.Γevaluation (s z)).hom
-          (g.appTop.hom ((Scheme.ΓSpecIso (.of k)).inv.hom w)))
       exact (Scheme.Γevaluation_naturality_apply s z (g.appTop.hom _)).symm
   have halg : Algebra.IsAlgebraic (X.residueField (s z)) (R.residueField z) := inferInstance
   have hadd : Algebra.trdeg k (X.residueField (s z)) +

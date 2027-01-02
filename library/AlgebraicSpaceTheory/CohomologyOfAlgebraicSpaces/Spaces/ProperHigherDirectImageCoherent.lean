@@ -62,8 +62,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-attribute [local instance 5000] enoughInjectives_modules
-
 /-- Let `f : X ⟶ Y` be proper with `Y` locally Noetherian, and `V` an étale chart of `Y`. The
 restriction of a coherent module on `X` to `X ×_Y V` is coherent. -/
 theorem isCoherent_chartBaseChangeModulePullback {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)

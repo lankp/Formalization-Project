@@ -94,11 +94,9 @@ theorem blowUpToBase_genericPoint_blowUpAffineChart (U : X.affineOpens) (a : I.i
       (algebraMap (X.presheaf.obj (.op U.1)) (blowUpAffineChartRing I U a)))
       (genericPoint (Spec (.of (blowUpAffineChartRing I U a)))) =
       genericPoint (Spec (.of (X.presheaf.obj (.op U.1)))) := by
-    change PrimeSpectrum.comap _ _ = _
     rw [genericPoint_eq_bot_of_affine (CommRingCat.of (blowUpAffineChartRing I U a)),
       genericPoint_eq_bot_of_affine (CommRingCat.of (X.presheaf.obj (.op U.1)))]
     refine PrimeSpectrum.ext (Ideal.ext fun p ↦ ?_)
-    change (algebraMap (X.presheaf.obj (.op U.1)) (blowUpAffineChartRing I U a) p = 0) ↔ p = 0
     exact ⟨fun hp ↦ hmap (hp.trans (map_zero _).symm), fun hp ↦ hp ▸ map_zero _⟩
   have hcomp := congrArg (fun f ↦ f (genericPoint
     (Spec (.of (blowUpAffineChartRing I U a))))) (blowUpAffineChart_comp_blowUpToBase I U a)

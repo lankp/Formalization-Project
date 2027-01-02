@@ -138,9 +138,9 @@ private theorem finite_of_compactSpace_sigma {ι : Type u} (Z : ι → Scheme.{u
   obtain ⟨z⟩ := hZ i
   exact (show (⟨i, z⟩ : Σ i, Z i) ∈ s.sigma t from heq.symm ▸ Set.mem_univ _).1
 
-/-- The global sections of a finite disjoint union of schemes form the product of the rings of
-global sections. -/
-private theorem nonempty_ringEquiv_pi_of_iso_sigma {W : Scheme.{u}} {ι : Type u} [Finite ι]
+/-- The global sections of a disjoint union of schemes form the product of the rings of global
+sections. -/
+private theorem nonempty_ringEquiv_pi_of_iso_sigma {W : Scheme.{u}} {ι : Type u}
     (Z : ι → Scheme.{u}) (e : W ≅ ∐ Z) : Nonempty (Γ(W, ⊤) ≃+* ∀ i, Γ(Z i, ⊤)) := by
   classical
   let hΓ : IsColimit (Cofan.mk (Scheme.Γ.rightOp.obj (∐ Z))

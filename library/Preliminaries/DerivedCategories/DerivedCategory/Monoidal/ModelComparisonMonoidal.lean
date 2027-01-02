@@ -49,8 +49,6 @@ universe w w' v₁ u₁
 
 namespace CategoryTheory
 
-attribute [local instance] homotopyMonoidal homotopyBraided
-
 variable {A : Type u₁} [Category.{v₁} A] [Abelian A] [MonoidalCategory A]
   [(curriedTensor A).Additive] [∀ X : A, ((curriedTensor A).obj X).Additive]
   [∀ (X₁ X₂ : GradedObject ℤ A), GradedObject.HasTensor X₁ X₂]

@@ -45,8 +45,6 @@ import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
 open CategoryTheory CategoryTheory.Limits
 open AlgebraicGeometry AlgebraicGeometry.Scheme
 
-attribute [local instance] HasDerivedCategory.standard
-
 universe u v
 
 namespace DCAG.EtaleCohomology

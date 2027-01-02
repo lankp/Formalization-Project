@@ -410,7 +410,6 @@ theorem chartRepresentative_represents (z : chartScheme U) :
   have h : (chartResiduePoint U z).class B S hS _ =
       (pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.1).obj U)).symm z :=
     (Equiv.eq_symm_apply _).2 (pointsEquivScheme_class_chartResiduePoint U z)
-  change ((chartResiduePoint U z).map B S hS _ U.obj.hom).class B S hS X.1 = _
   rw [← h]
   exact (pointsMap_class ..).symm
 

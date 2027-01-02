@@ -110,7 +110,7 @@ lemma EMap_id (hn₁ : n₀ + 1 = n₁ := by lia) (hn₂ : n₁ + 1 = n₂ := by
   simp
 
 /-- The morphism `EMap` of a composition is the composition. -/
-@[reassoc (attr := simp)]
+@[simp, reassoc]
 lemma EMap_comp (φ : X ⟶ Y) (ψ : Y ⟶ Z)
     (hn₁ : n₀ + 1 = n₁ := by lia) (hn₂ : n₁ + 1 = n₂ := by lia) :
     EMap f₁ f₂ f₃ n₀ n₁ n₂ (φ ≫ ψ) hn₁ hn₂ =
@@ -286,7 +286,7 @@ lemma pageMap_id (r : ℤ) (hr : r₀ ≤ r) : pageMap data (𝟙 X) r hr = 𝟙
   exact EMap_id ..
 
 /-- The morphism of pages induced by a composition is the composition. -/
-@[reassoc (attr := simp)]
+@[simp, reassoc]
 lemma pageMap_comp (φ : X ⟶ Y) (ψ : Y ⟶ Z) (r : ℤ) (hr : r₀ ≤ r) :
     pageMap data (φ ≫ ψ) r hr = pageMap data φ r hr ≫ pageMap data ψ r hr := by
   ext pq

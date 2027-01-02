@@ -236,7 +236,6 @@ def inverseImagePairingEquiv₃ :
     exact Equiv.apply_symm_apply _ _
 
 /-- `inverseImagePairingEquiv₃ q` is the adjoint of `q`. -/
-@[simp]
 lemma inverseImagePairingEquiv₃_apply
     (q : (moduleSheaf (inverseImageRingSheaf f O) ((inverseImageModules f O).obj F) ⨯
           moduleSheaf (inverseImageRingSheaf f O) ((inverseImageModules f O).obj G)) ⨯

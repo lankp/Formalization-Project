@@ -125,8 +125,6 @@ private lemma isOpen_projectiveDimensionLELocus {R : Type u} [CommRing R] [Small
       have hp : Projective Sp.X₂ :=
         (ModuleCat.localizedModuleFunctor.{v} p.asIdeal.primeCompl).projective_obj_of_projective
           hP
-      change HasProjectiveDimensionLE Sp.X₃ (n + 1) ↔
-        HasProjectiveDimensionLE Sp.X₁ n
       exact hSp.hasProjectiveDimensionLT_X₃_iff n hp
     exact heq ▸ ih _
 

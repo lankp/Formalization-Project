@@ -42,13 +42,10 @@ global section `m / 1` of `M̃`. The second map is linear over the first.
 
 open CategoryTheory TopologicalSpace Opposite TopCat DirectSum
 open AlgebraicGeometry
-open DCAG.GradedLocalization
-
 namespace DCAG.AlgebraicGeometry.ProjStalkGlobalSections
 
 universe u v w t
 
-attribute [local instance] ProjectiveSpectrum.isPrime
 attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
@@ -159,7 +156,6 @@ private theorem degreeZeroGlobalScalar_apply (a : 𝒮 0) (x : ProjectiveSpectru
     ((degreeZeroRingToGlobalSections 𝒮 a).1 ⟨x, trivial⟩) = _
   rw [← Proj.stalkIso'_germ 𝒮 ⊤ x trivial (degreeZeroRingToGlobalSections 𝒮 a),
     degreeZeroRingToGlobalSections_stalk]
-  change Localization.mk a.1 (1 : x.asHomogeneousIdeal.toIdeal.primeCompl) = _
   exact Localization.mk_algebraMap (A := S) a.1
 
 /-- The linear map from the degree-zero part of `M` to the global sections of `M̃`, `m ↦ m / 1`. -/

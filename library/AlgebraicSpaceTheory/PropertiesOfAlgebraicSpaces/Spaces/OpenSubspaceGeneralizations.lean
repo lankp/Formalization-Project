@@ -31,8 +31,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] pointTopology
-
 /-- An open immersion of schemes is an immersion. -/
 private theorem isOpenImmersion_le_isImmersion :
     (@AlgebraicGeometry.IsOpenImmersion.{u} : MorphismProperty Scheme.{u}) ≤

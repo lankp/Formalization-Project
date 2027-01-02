@@ -58,8 +58,8 @@ universe u v w
 
 namespace AlgebraicGeometry.RingedSite
 
-attribute [local instance] iterHasSheafify iterWEq
-  iterHasSheafifyAll iterWEqAll ovFunctorLimits ovFunctorColimits HasDerivedCategory.standard
+attribute [local instance] iterHasSheafifyAll iterWEqAll ovFunctorColimits
+  HasDerivedCategory.standard
 
 /-- The free module on a finite set, placed in the degree `0`, is `m`-pseudo-coherent for every `m`.
 -/

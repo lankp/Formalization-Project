@@ -68,7 +68,6 @@ theorem transition_comp {i j k : I} (hij : i ≤ j) (hjk : j ≤ k) (hik : i ≤
 theorem projection_comp_transition {i j : I} (h : i ≤ j) :
     D.projection j ≫ D.transition h = D.projection i := by
   apply ObjectProperty.hom_ext
-  change D.limitCone.π.app (op j) ≫ D.system.map (homOfLE h).op = D.limitCone.π.app (op i)
   exact D.limitCone.w (homOfLE h).op
 
 end DescentSituation

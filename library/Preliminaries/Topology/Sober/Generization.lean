@@ -31,9 +31,9 @@ theorem forall_specializes_eq_of_mem_genericPoints [T0Space α] {x : α}
     hx.2 isIrreducible_singleton.closure (specializes_iff_closure_subset.mp hyx)
   (hyx.antisymm (specializes_iff_closure_subset.mpr hback)).eq
 
-/-- A point of a sober space that is its only generization is the generic point of an irreducible
-component. -/
-theorem mem_genericPoints_of_forall_specializes_eq [T0Space α] [QuasiSober α] {x : α}
+/-- A point of a quasi-sober space that is its only generization is the generic point of an
+irreducible component. -/
+theorem mem_genericPoints_of_forall_specializes_eq [QuasiSober α] {x : α}
     (h : ∀ y : α, y ⤳ x → y = x) : x ∈ genericPoints α := by
   set Z : irreducibleComponents α :=
     ⟨irreducibleComponent x, irreducibleComponent_mem_irreducibleComponents x⟩

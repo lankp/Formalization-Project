@@ -171,8 +171,6 @@ private theorem localized_section_map_bijective_of_stalk_map_bijective_aux2 {X :
       map_add' := (schemeStalkLinearMap f x).map_add
       map_smul' := by
         intro r z
-        change (schemeStalkLinearMap f x).toFun ((X.presheaf.germ U x hx).hom r • z) =
-          (X.presheaf.germ U x hx).hom r • (schemeStalkLinearMap f x).toFun z
         exact (schemeStalkLinearMap f x).map_smul ((X.presheaf.germ U x hx).hom r) z }
   have hjk : eG.toLinearMap ∘ₗ locfR = stalkf ∘ₗ eF.toLinearMap :=
     localized_section_map_bijective_of_stalk_map_bijective_aux1 f hU hx
@@ -265,7 +263,7 @@ private lemma depth_eq_depth_localizedModule {R T M N : Type u} [CommRing R] [Co
 
 /-- On an affine open, depth at least two of the stalk at `x` is depth at least two of the
 localization of the module of sections at the prime of `x`. -/
-private lemma affine_depth_two_iff_localized {X : Scheme.{u}} [IsLocallyNoetherian X]
+private lemma affine_depth_two_iff_localized {X : Scheme.{u}}
     (F : X.Modules) [F.IsQuasicoherent] (U : X.Opens) (hU : IsAffineOpen U) (x : X)
     (hx : x ∈ U) :
     letI : Module (X.presheaf.stalk x)

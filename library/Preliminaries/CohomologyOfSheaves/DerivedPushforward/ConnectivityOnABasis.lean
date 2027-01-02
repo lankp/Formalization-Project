@@ -47,8 +47,6 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [local instance] isGrothendieckAbelian_moduleSheaves
-
 /-! ### Vanishing on a basis kills the sheafification -/
 
 /-- The sheafification of a presheaf of `O_Y`-modules vanishing on a basis of the topology of `Y` is

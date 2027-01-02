@@ -51,7 +51,6 @@ universe u
 namespace DCAG.AmpleGlobalGeneration
 
 attribute [local instance] DCAG.SheafInternalHom.schemeMonoidalCategory
-  DCAG.SectionRingGeometric.schemeBraidedCategory
 
 /-! ### The two clauses -/
 

@@ -93,11 +93,6 @@ theorem hasBinaryBiproducts_derivedCategory_modules (X : Scheme.{u}) :
 
 attribute [local instance] SmallEtale.preservesFiniteLimits_associatedModule
 
-attribute [local instance 10000] SmallEtale.hasSheafify_smallEtale
-  SmallEtale.wEqualsLocallyBijective_smallEtale smallEtaleRingedSite_hasSheafify
-  smallEtaleRingedSite_wEqualsLocallyBijective smallEtaleRingedSite_hasSheafify_over
-  smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 /-- The functor `ε^*` of a represented algebraic space is additive. -/
 instance additive_representedDerivedAssociatedModule (T : BigFppfOver B S hS) :
     (representedDerivedAssociatedModule B S hS T).Additive :=
@@ -105,7 +100,7 @@ instance additive_representedDerivedAssociatedModule (T : BigFppfOver B S hS) :
     (isAlgebraicSpace_yoneda B S hS T)).mapDerivedCategory).Additive
 
 /-- The functor `ε^*` of a represented algebraic space commutes with the shift. -/
-noncomputable instance commShift_representedDerivedAssociatedModule (T : BigFppfOver B S hS) :
+noncomputable instance instCommShiftRepresentedDerivedAssociatedModule (T : BigFppfOver B S hS) :
     (representedDerivedAssociatedModule B S hS T).CommShift ℤ :=
   inferInstanceAs (((representedAssociatedModule B S hS T
     (isAlgebraicSpace_yoneda B S hS T)).mapDerivedCategory).CommShift ℤ)
@@ -213,9 +208,6 @@ theorem isEtale_representedSpaceMap_openIncl :
       (inferInstanceAs (Etale O.ι)))
 
 
-attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
-  preservesFiniteColimits_etaleModulePullback
-
 /-- A perfect object on the open `O` of the affine scheme `V₀`, supported on the preimage of `Z`,
 comes from a perfect object of the derived category of the scheme `O` that is supported on `O ∩ Z`.
 -/
@@ -314,7 +306,7 @@ theorem exists_represented_supported_lift_biprod_shift_hom
   obtain ⟨c, hc⟩ := CategoryTheory.exists_biprod_shift_iso_comp_map_eq
     (hD₀' := hasBinaryBiproducts_derivedCategory_modules
       ((BigFppfOver.toScheme B S hS).obj (openSiteObject B S hS V₀ O)))
-    (hε' := commShift_representedDerivedAssociatedModule B S hS (openSiteObject B S hS V₀ O)) ε
+    (hε' := instCommShiftRepresentedDerivedAssociatedModule B S hS (openSiteObject B S hS V₀ O)) ε
     (representedDerivedAssociatedModule B S hS (openSiteObject B S hS V₀ O)) R₀ Rι σ eP eG α α₀
     hα₀ c₀ b₀ hc₀
   exact ⟨ε.obj Q₀, isPerfect_representedDerivedAssociatedModule B S hS V₀ Q₀ hQ₀,

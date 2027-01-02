@@ -74,8 +74,10 @@ of `⊗^𝐋` ([Stacks, Tag 0FPB]).
 
 @[expose] public noncomputable section
 
+open AlgebraicGeometry.Scheme.Modules
+  (derivedPullback derivedPullbackTensorIso derivedPushforward derivedTensor)
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
-open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces
+open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces hiding derivedPullback derivedPushforward
 open DCAG.DerivedTensor.RingedSite
 
 universe u
@@ -335,7 +337,7 @@ variable (V : Scheme.{u})
 whose tensor bifunctor is `derivedTensorProductFunctor` on the nose. Only its naturality is
 used. -/
 def dtenBraidIso (A : DerivedCategory V.Modules) :
-    dtenR V A ≅ (derivedTensorProductFunctor V.toRingedSpace.sheaf).obj A :=
+    (derivedTensor V).flip.obj A ≅ (derivedTensorProductFunctor V.toRingedSpace.sheaf).obj A :=
   letI : MonoidalCategory (DerivedCategory V.Modules) :=
     DCAG.SheafOfModules.DerivedMonoidal.canonicalDerivedMonoidal V.toRingedSpace.sheaf
   letI : SymmetricCategory (DerivedCategory V.Modules) :=
@@ -346,15 +348,17 @@ def dtenBraidIso (A : DerivedCategory V.Modules) :
 `(- ⊗^𝐋 A) ⊗^𝐋 B ≅ - ⊗^𝐋 (A ⊗^𝐋 B)`: the associator of the monoidal structure on the derived
 category ([Stacks, Tag 0FPB]). -/
 def dtenAssocIso (A B : DerivedCategory V.Modules) :
-    dtenR V A ⋙ dtenR V B ≅ dtenR V ((dtenR V B).obj A) :=
+    (derivedTensor V).flip.obj A ⋙ (derivedTensor V).flip.obj B ≅
+      (derivedTensor V).flip.obj (((derivedTensor V).flip.obj B).obj A) :=
   letI : MonoidalCategory (DerivedCategory V.Modules) :=
     DCAG.SheafOfModules.DerivedMonoidal.canonicalDerivedMonoidal V.toRingedSpace.sheaf
   (tensorRightTensor A B).symm
 
 /-- **[Stacks, Tag 0D5T] for schemes**, at two factorizations of one morphism:
 `R p_* ⋙ R q_* ≅ R p'_* ⋙ R q'_*` when `p ≫ q = p' ≫ q'`. -/
-def dpushCompIsoOfEq {U V₁ V₂ W : Scheme.{u}} (p : U ⟶ V₁) (q : V₁ ⟶ W) (p' : U ⟶ V₂)
-    (q' : V₂ ⟶ W) (hpq : p ≫ q = p' ≫ q') : dpush p ⋙ dpush q ≅ dpush p' ⋙ dpush q' :=
+def derivedPushforwardCompIsoOfEq {U V₁ V₂ W : Scheme.{u}} (p : U ⟶ V₁) (q : V₁ ⟶ W) (p' : U ⟶ V₂)
+    (q' : V₂ ⟶ W) (hpq : p ≫ q = p' ≫ q') : derivedPushforward p ⋙ derivedPushforward q ≅
+      derivedPushforward p' ⋙ derivedPushforward q' :=
   derivedPushforwardCompIso p.toLRSHom.toShHom q.toLRSHom.toShHom ≪≫
     eqToIso (by rw [shHom_comp_eq hpq]) ≪≫
     (derivedPushforwardCompIso p'.toLRSHom.toShHom q'.toLRSHom.toShHom).symm
@@ -404,7 +408,7 @@ theorem isIso_fourierMukaiConvolutionAssocLeft_baseChange [Flat k]
         (g := fourierMukaiPr12 f h k))) (fourierMukaiConvolutionTensor f g h c c')) :=
   derivedBaseChangeIsIsoOnQuasicoherent _ _ _ _ (IsPullback.of_hasPullback _ _) inferInstance
     inferInstance (torIndependent_of_flat_right _ _) _ _
-    (isQCohAll_dtenR (isQCohAll_dpull _ hc) (isQCohAll_dpull _ hc'))
+    (isQCohAll_derivedTensor (isQCohAll_derivedPullback _ hc) (isQCohAll_derivedPullback _ hc'))
 
 omit [QuasiCompact k] [QuasiSeparated k] in
 /-- The projection-formula step of the left side: the projection formula along `pr^{1234}_{134}`. -/
@@ -414,12 +418,14 @@ theorem isIso_fourierMukaiConvolutionAssocLeft_projection
     {c'' : DerivedCategory (pullback h k).Modules} (hc'' : IsQCohAll c'') :
     IsIso (DCAG.Cohomology.DerivedProjectionFormula.projectionFormulaMap
       (fourierMukaiQuadToXZW f g h k).toLRSHom.toShHom
-      ((dpull (fourierMukaiQuadToXYZ f g h k)).obj (fourierMukaiConvolutionTensor f g h c c'))
-      ((dpull (fourierMukaiPr23 f h k)).obj c'')) :=
+      ((derivedPullback (fourierMukaiQuadToXYZ f g h k)).obj
+        (fourierMukaiConvolutionTensor f g h c c'))
+      ((derivedPullback (fourierMukaiPr23 f h k)).obj c'')) :=
   DCAG.Cohomology.ProjectionFormulaQCoh.projectionFormulaMap_isIso_of_isQuasicoherent_homology
     (fourierMukaiQuadToXZW f g h k) inferInstance inferInstance _ _
-    (isQCohAll_dpull _ (isQCohAll_dtenR (isQCohAll_dpull _ hc) (isQCohAll_dpull _ hc')))
-    (isQCohAll_dpull _ hc'')
+    (isQCohAll_derivedPullback _
+      (isQCohAll_derivedTensor (isQCohAll_derivedPullback _ hc) (isQCohAll_derivedPullback _ hc')))
+    (isQCohAll_derivedPullback _ hc'')
 
 /-- Step 1 of the left side: derived base change along the defining square of the quadruple
 product. -/
@@ -428,51 +434,58 @@ def fourierMukaiConvolutionAssocLeft₁ [Flat k]
     {c' : DerivedCategory (pullback g h).Modules} (hc' : IsQCohAll c')
     {c'' : DerivedCategory (pullback h k).Modules} :
     fourierMukaiConvolution f h k (fourierMukaiConvolution f g h c c') c'' ≅
-      (dpush (fourierMukaiPr13 f h k)).obj ((dtenR _ ((dpull (fourierMukaiPr23 f h k)).obj c'')).obj
-        ((dpush (fourierMukaiQuadToXZW f g h k)).obj
-          ((dpull (fourierMukaiQuadToXYZ f g h k)).obj
+      (derivedPushforward (fourierMukaiPr13 f h k)).obj
+        (((derivedTensor _).flip.obj ((derivedPullback (fourierMukaiPr23 f h k)).obj c'')).obj
+        ((derivedPushforward (fourierMukaiQuadToXZW f g h k)).obj
+          ((derivedPullback (fourierMukaiQuadToXYZ f g h k)).obj
             (fourierMukaiConvolutionTensor f g h c c')))) :=
-  (dpush (fourierMukaiPr13 f h k)).mapIso
-    ((dtenR _ ((dpull (fourierMukaiPr23 f h k)).obj c'')).mapIso
+  (derivedPushforward (fourierMukaiPr13 f h k)).mapIso
+    (((derivedTensor _).flip.obj ((derivedPullback (fourierMukaiPr23 f h k)).obj c'')).mapIso
       (@asIso _ _ _ _ _ (isIso_fourierMukaiConvolutionAssocLeft_baseChange (k := k) hc hc')))
 
 /-- Step 2 of the left side: the projection formula for `pr^{1234}_{134}`. -/
-def fourierMukaiConvolutionAssocLeft₂ [Flat k]
+def fourierMukaiConvolutionAssocLeft₂
     {c : DerivedCategory (pullback f g).Modules} (hc : IsQCohAll c)
     {c' : DerivedCategory (pullback g h).Modules} (hc' : IsQCohAll c')
     {c'' : DerivedCategory (pullback h k).Modules} (hc'' : IsQCohAll c'') :
-    (dpush (fourierMukaiPr13 f h k)).obj ((dtenR _ ((dpull (fourierMukaiPr23 f h k)).obj c'')).obj
-        ((dpush (fourierMukaiQuadToXZW f g h k)).obj
-          ((dpull (fourierMukaiQuadToXYZ f g h k)).obj
+    (derivedPushforward (fourierMukaiPr13 f h k)).obj
+      (((derivedTensor _).flip.obj ((derivedPullback (fourierMukaiPr23 f h k)).obj c'')).obj
+        ((derivedPushforward (fourierMukaiQuadToXZW f g h k)).obj
+          ((derivedPullback (fourierMukaiQuadToXYZ f g h k)).obj
             (fourierMukaiConvolutionTensor f g h c c')))) ≅
-      (dpush (fourierMukaiPr13 f h k)).obj ((dpush (fourierMukaiQuadToXZW f g h k)).obj
-        ((dtenR _ ((dpull (fourierMukaiQuadToXZW f g h k)).obj
-            ((dpull (fourierMukaiPr23 f h k)).obj c''))).obj
-          ((dpull (fourierMukaiQuadToXYZ f g h k)).obj
+      (derivedPushforward (fourierMukaiPr13 f h k)).obj
+        ((derivedPushforward (fourierMukaiQuadToXZW f g h k)).obj
+        (((derivedTensor _).flip.obj ((derivedPullback (fourierMukaiQuadToXZW f g h k)).obj
+            ((derivedPullback (fourierMukaiPr23 f h k)).obj c''))).obj
+          ((derivedPullback (fourierMukaiQuadToXYZ f g h k)).obj
             (fourierMukaiConvolutionTensor f g h c c')))) :=
-  (dpush (fourierMukaiPr13 f h k)).mapIso
+  (derivedPushforward (fourierMukaiPr13 f h k)).mapIso
     (@asIso _ _ _ _ _ (isIso_fourierMukaiConvolutionAssocLeft_projection hc hc' hc''))
 
 /-- Step 3 of the left side: the monoidality of derived pullback along `pr^{1234}_{123}`. -/
 def fourierMukaiConvolutionAssocLeft₃ (c : DerivedCategory (pullback f g).Modules)
     (c' : DerivedCategory (pullback g h).Modules) (c'' : DerivedCategory (pullback h k).Modules) :
-    (dpush (fourierMukaiPr13 f h k)).obj ((dpush (fourierMukaiQuadToXZW f g h k)).obj
-        ((dtenR _ ((dpull (fourierMukaiQuadToXZW f g h k)).obj
-            ((dpull (fourierMukaiPr23 f h k)).obj c''))).obj
-          ((dpull (fourierMukaiQuadToXYZ f g h k)).obj
+    (derivedPushforward (fourierMukaiPr13 f h k)).obj
+      ((derivedPushforward (fourierMukaiQuadToXZW f g h k)).obj
+        (((derivedTensor _).flip.obj ((derivedPullback (fourierMukaiQuadToXZW f g h k)).obj
+            ((derivedPullback (fourierMukaiPr23 f h k)).obj c''))).obj
+          ((derivedPullback (fourierMukaiQuadToXYZ f g h k)).obj
             (fourierMukaiConvolutionTensor f g h c c')))) ≅
-      (dpush (fourierMukaiPr13 f h k)).obj ((dpush (fourierMukaiQuadToXZW f g h k)).obj
-        ((dtenR _ ((dpull (fourierMukaiQuadToXZW f g h k)).obj
-            ((dpull (fourierMukaiPr23 f h k)).obj c''))).obj
-          ((dtenR _ ((dpull (fourierMukaiQuadToXYZ f g h k)).obj
-              ((dpull (fourierMukaiPr23 f g h)).obj c'))).obj
-            ((dpull (fourierMukaiQuadToXYZ f g h k)).obj
-              ((dpull (fourierMukaiPr12 f g h)).obj c))))) :=
-  (dpush (fourierMukaiPr13 f h k)).mapIso ((dpush (fourierMukaiQuadToXZW f g h k)).mapIso
-    ((dtenR _ ((dpull (fourierMukaiQuadToXZW f g h k)).obj
-        ((dpull (fourierMukaiPr23 f h k)).obj c''))).mapIso
-      ((dpullTensorIso (fourierMukaiQuadToXYZ f g h k)
-        ((dpull (fourierMukaiPr23 f g h)).obj c')).app ((dpull (fourierMukaiPr12 f g h)).obj c))))
+      (derivedPushforward (fourierMukaiPr13 f h k)).obj
+        ((derivedPushforward (fourierMukaiQuadToXZW f g h k)).obj
+        (((derivedTensor _).flip.obj ((derivedPullback (fourierMukaiQuadToXZW f g h k)).obj
+            ((derivedPullback (fourierMukaiPr23 f h k)).obj c''))).obj
+          (((derivedTensor _).flip.obj ((derivedPullback (fourierMukaiQuadToXYZ f g h k)).obj
+              ((derivedPullback (fourierMukaiPr23 f g h)).obj c'))).obj
+            ((derivedPullback (fourierMukaiQuadToXYZ f g h k)).obj
+              ((derivedPullback (fourierMukaiPr12 f g h)).obj c))))) :=
+  (derivedPushforward (fourierMukaiPr13 f h k)).mapIso
+    ((derivedPushforward (fourierMukaiQuadToXZW f g h k)).mapIso
+    (((derivedTensor _).flip.obj ((derivedPullback (fourierMukaiQuadToXZW f g h k)).obj
+        ((derivedPullback (fourierMukaiPr23 f h k)).obj c''))).mapIso
+      ((derivedPullbackTensorIso (fourierMukaiQuadToXYZ f g h k)
+        ((derivedPullback (fourierMukaiPr23 f g h)).obj c')).app
+          ((derivedPullback (fourierMukaiPr12 f g h)).obj c))))
 
 /-- **The left side of the associativity**: the isomorphism
 `c'' ∘ (c' ∘ c) ≅ R pr^{134}_{14,*} R pr^{1234}_{134,*}((pr_{12}^*c ⊗ pr_{23}^*c') ⊗ pr_{34}^*c'')`
@@ -483,13 +496,14 @@ def fourierMukaiConvolutionAssocLeft [Flat k]
     {c' : DerivedCategory (pullback g h).Modules} (hc' : IsQCohAll c')
     {c'' : DerivedCategory (pullback h k).Modules} (hc'' : IsQCohAll c'') :
     fourierMukaiConvolution f h k (fourierMukaiConvolution f g h c c') c'' ≅
-      (dpush (fourierMukaiPr13 f h k)).obj ((dpush (fourierMukaiQuadToXZW f g h k)).obj
-        ((dtenR _ ((dpull (fourierMukaiQuadToXZW f g h k)).obj
-            ((dpull (fourierMukaiPr23 f h k)).obj c''))).obj
-          ((dtenR _ ((dpull (fourierMukaiQuadToXYZ f g h k)).obj
-              ((dpull (fourierMukaiPr23 f g h)).obj c'))).obj
-            ((dpull (fourierMukaiQuadToXYZ f g h k)).obj
-              ((dpull (fourierMukaiPr12 f g h)).obj c))))) :=
+      (derivedPushforward (fourierMukaiPr13 f h k)).obj
+        ((derivedPushforward (fourierMukaiQuadToXZW f g h k)).obj
+        (((derivedTensor _).flip.obj ((derivedPullback (fourierMukaiQuadToXZW f g h k)).obj
+            ((derivedPullback (fourierMukaiPr23 f h k)).obj c''))).obj
+          (((derivedTensor _).flip.obj ((derivedPullback (fourierMukaiQuadToXYZ f g h k)).obj
+              ((derivedPullback (fourierMukaiPr23 f g h)).obj c'))).obj
+            ((derivedPullback (fourierMukaiQuadToXYZ f g h k)).obj
+              ((derivedPullback (fourierMukaiPr12 f g h)).obj c))))) :=
   fourierMukaiConvolutionAssocLeft₁ (c'' := c'') hc hc' ≪≫
     fourierMukaiConvolutionAssocLeft₂ hc hc' hc'' ≪≫
     fourierMukaiConvolutionAssocLeft₃ c c' c''
@@ -508,7 +522,7 @@ theorem isIso_fourierMukaiConvolutionAssocRight_baseChange [Flat f]
       (fourierMukaiConvolutionTensor g h k c' c'')) :=
   derivedBaseChangeIsIsoOnQuasicoherent _ _ _ _ (isPullback_fourierMukaiQuad_right f g h k)
     inferInstance inferInstance (torIndependent_of_flat_right _ _) _ _
-    (isQCohAll_dtenR (isQCohAll_dpull _ hc') (isQCohAll_dpull _ hc''))
+    (isQCohAll_derivedTensor (isQCohAll_derivedPullback _ hc') (isQCohAll_derivedPullback _ hc''))
 
 /-- The projection-formula step of the right side: the projection formula along
 `pr^{1234}_{124}`. -/
@@ -518,12 +532,15 @@ theorem isIso_fourierMukaiConvolutionAssocRight_projection
     {c'' : DerivedCategory (pullback h k).Modules} (hc'' : IsQCohAll c'') :
     IsIso (DCAG.Cohomology.DerivedProjectionFormula.projectionFormulaMap
       (fourierMukaiQuadToXYW f g h k).toLRSHom.toShHom
-      ((dpull (fourierMukaiQuadToYZW f g h k)).obj (fourierMukaiConvolutionTensor g h k c' c''))
-      ((dpull (fourierMukaiPr12 f g k)).obj c)) :=
+      ((derivedPullback (fourierMukaiQuadToYZW f g h k)).obj
+        (fourierMukaiConvolutionTensor g h k c' c''))
+      ((derivedPullback (fourierMukaiPr12 f g k)).obj c)) :=
   DCAG.Cohomology.ProjectionFormulaQCoh.projectionFormulaMap_isIso_of_isQuasicoherent_homology
     (fourierMukaiQuadToXYW f g h k) inferInstance inferInstance _ _
-    (isQCohAll_dpull _ (isQCohAll_dtenR (isQCohAll_dpull _ hc') (isQCohAll_dpull _ hc'')))
-    (isQCohAll_dpull _ hc)
+    (isQCohAll_derivedPullback _
+      (isQCohAll_derivedTensor (isQCohAll_derivedPullback _ hc')
+        (isQCohAll_derivedPullback _ hc'')))
+    (isQCohAll_derivedPullback _ hc)
 
 /-- Step 1 of the right side: derived base change along the square of
 `isPullback_fourierMukaiQuad_right`. -/
@@ -532,167 +549,181 @@ def fourierMukaiConvolutionAssocRight₁ [Flat f]
     {c' : DerivedCategory (pullback g h).Modules} (hc' : IsQCohAll c')
     {c'' : DerivedCategory (pullback h k).Modules} (hc'' : IsQCohAll c'') :
     fourierMukaiConvolution f g k c (fourierMukaiConvolution g h k c' c'') ≅
-      (dpush (fourierMukaiPr13 f g k)).obj
-        ((dtenR _ ((dpush (fourierMukaiQuadToXYW f g h k)).obj
-            ((dpull (fourierMukaiQuadToYZW f g h k)).obj
+      (derivedPushforward (fourierMukaiPr13 f g k)).obj
+        (((derivedTensor _).flip.obj ((derivedPushforward (fourierMukaiQuadToXYW f g h k)).obj
+            ((derivedPullback (fourierMukaiQuadToYZW f g h k)).obj
               (fourierMukaiConvolutionTensor g h k c' c'')))).obj
-          ((dpull (fourierMukaiPr12 f g k)).obj c)) :=
-  (dpush (fourierMukaiPr13 f g k)).mapIso (((derivedTensorProductFunctor _).flip.mapIso
+          ((derivedPullback (fourierMukaiPr12 f g k)).obj c)) :=
+  (derivedPushforward (fourierMukaiPr13 f g k)).mapIso (((derivedTensorProductFunctor _).flip.mapIso
     (@asIso _ _ _ _ _ (isIso_fourierMukaiConvolutionAssocRight_baseChange (f := f) hc' hc''))).app
-      ((dpull (fourierMukaiPr12 f g k)).obj c))
+      ((derivedPullback (fourierMukaiPr12 f g k)).obj c))
 
 /-- Step 2 of the right side: the commutativity constraint, moving the direct image into the left
 slot. -/
 def fourierMukaiConvolutionAssocRight₂ (c : DerivedCategory (pullback f g).Modules)
     (c' : DerivedCategory (pullback g h).Modules) (c'' : DerivedCategory (pullback h k).Modules) :
-    (dpush (fourierMukaiPr13 f g k)).obj
-        ((dtenR _ ((dpush (fourierMukaiQuadToXYW f g h k)).obj
-            ((dpull (fourierMukaiQuadToYZW f g h k)).obj
+    (derivedPushforward (fourierMukaiPr13 f g k)).obj
+        (((derivedTensor _).flip.obj ((derivedPushforward (fourierMukaiQuadToXYW f g h k)).obj
+            ((derivedPullback (fourierMukaiQuadToYZW f g h k)).obj
               (fourierMukaiConvolutionTensor g h k c' c'')))).obj
-          ((dpull (fourierMukaiPr12 f g k)).obj c)) ≅
-      (dpush (fourierMukaiPr13 f g k)).obj
+          ((derivedPullback (fourierMukaiPr12 f g k)).obj c)) ≅
+      (derivedPushforward (fourierMukaiPr13 f g k)).obj
         (((derivedTensorProductFunctor (fourierMukaiTripleProduct f g k).toRingedSpace.sheaf).obj
-            ((dpush (fourierMukaiQuadToXYW f g h k)).obj
-              ((dpull (fourierMukaiQuadToYZW f g h k)).obj
+            ((derivedPushforward (fourierMukaiQuadToXYW f g h k)).obj
+              ((derivedPullback (fourierMukaiQuadToYZW f g h k)).obj
                 (fourierMukaiConvolutionTensor g h k c' c'')))).obj
-          ((dpull (fourierMukaiPr12 f g k)).obj c)) :=
-  (dpush (fourierMukaiPr13 f g k)).mapIso
-    ((dtenBraidIso _ ((dpush (fourierMukaiQuadToXYW f g h k)).obj
-        ((dpull (fourierMukaiQuadToYZW f g h k)).obj
+          ((derivedPullback (fourierMukaiPr12 f g k)).obj c)) :=
+  (derivedPushforward (fourierMukaiPr13 f g k)).mapIso
+    ((dtenBraidIso _ ((derivedPushforward (fourierMukaiQuadToXYW f g h k)).obj
+        ((derivedPullback (fourierMukaiQuadToYZW f g h k)).obj
           (fourierMukaiConvolutionTensor g h k c' c'')))).app
-      ((dpull (fourierMukaiPr12 f g k)).obj c))
+      ((derivedPullback (fourierMukaiPr12 f g k)).obj c))
 
 /-- Step 3 of the right side: the projection formula for `pr^{1234}_{124}`. -/
-def fourierMukaiConvolutionAssocRight₃ [Flat f]
+def fourierMukaiConvolutionAssocRight₃
     {c : DerivedCategory (pullback f g).Modules} (hc : IsQCohAll c)
     {c' : DerivedCategory (pullback g h).Modules} (hc' : IsQCohAll c')
     {c'' : DerivedCategory (pullback h k).Modules} (hc'' : IsQCohAll c'') :
-    (dpush (fourierMukaiPr13 f g k)).obj
+    (derivedPushforward (fourierMukaiPr13 f g k)).obj
         (((derivedTensorProductFunctor (fourierMukaiTripleProduct f g k).toRingedSpace.sheaf).obj
-            ((dpush (fourierMukaiQuadToXYW f g h k)).obj
-              ((dpull (fourierMukaiQuadToYZW f g h k)).obj
+            ((derivedPushforward (fourierMukaiQuadToXYW f g h k)).obj
+              ((derivedPullback (fourierMukaiQuadToYZW f g h k)).obj
                 (fourierMukaiConvolutionTensor g h k c' c'')))).obj
-          ((dpull (fourierMukaiPr12 f g k)).obj c)) ≅
-      (dpush (fourierMukaiPr13 f g k)).obj ((dpush (fourierMukaiQuadToXYW f g h k)).obj
+          ((derivedPullback (fourierMukaiPr12 f g k)).obj c)) ≅
+      (derivedPushforward (fourierMukaiPr13 f g k)).obj
+        ((derivedPushforward (fourierMukaiQuadToXYW f g h k)).obj
         (((derivedTensorProductFunctor
                 (fourierMukaiQuadrupleProduct f g h k).toRingedSpace.sheaf).obj
-            ((dpull (fourierMukaiQuadToYZW f g h k)).obj
+            ((derivedPullback (fourierMukaiQuadToYZW f g h k)).obj
               (fourierMukaiConvolutionTensor g h k c' c''))).obj
-          ((dpull (fourierMukaiQuadToXYW f g h k)).obj
-            ((dpull (fourierMukaiPr12 f g k)).obj c)))) :=
-  (dpush (fourierMukaiPr13 f g k)).mapIso
+          ((derivedPullback (fourierMukaiQuadToXYW f g h k)).obj
+            ((derivedPullback (fourierMukaiPr12 f g k)).obj c)))) :=
+  (derivedPushforward (fourierMukaiPr13 f g k)).mapIso
     (@asIso _ _ _ _ _ (isIso_fourierMukaiConvolutionAssocRight_projection hc hc' hc''))
 
 /-- Step 4 of the right side: the commutativity constraint once more. -/
 def fourierMukaiConvolutionAssocRight₄ (c : DerivedCategory (pullback f g).Modules)
     (c' : DerivedCategory (pullback g h).Modules) (c'' : DerivedCategory (pullback h k).Modules) :
-    (dpush (fourierMukaiPr13 f g k)).obj ((dpush (fourierMukaiQuadToXYW f g h k)).obj
+    (derivedPushforward (fourierMukaiPr13 f g k)).obj
+      ((derivedPushforward (fourierMukaiQuadToXYW f g h k)).obj
         (((derivedTensorProductFunctor
                 (fourierMukaiQuadrupleProduct f g h k).toRingedSpace.sheaf).obj
-            ((dpull (fourierMukaiQuadToYZW f g h k)).obj
+            ((derivedPullback (fourierMukaiQuadToYZW f g h k)).obj
               (fourierMukaiConvolutionTensor g h k c' c''))).obj
-          ((dpull (fourierMukaiQuadToXYW f g h k)).obj
-            ((dpull (fourierMukaiPr12 f g k)).obj c)))) ≅
-      (dpush (fourierMukaiPr13 f g k)).obj ((dpush (fourierMukaiQuadToXYW f g h k)).obj
+          ((derivedPullback (fourierMukaiQuadToXYW f g h k)).obj
+            ((derivedPullback (fourierMukaiPr12 f g k)).obj c)))) ≅
+      (derivedPushforward (fourierMukaiPr13 f g k)).obj
+        ((derivedPushforward (fourierMukaiQuadToXYW f g h k)).obj
         (((derivedTensorProductFunctor
                 (fourierMukaiQuadrupleProduct f g h k).toRingedSpace.sheaf).obj
-            ((dpull (fourierMukaiQuadToXYW f g h k)).obj
-              ((dpull (fourierMukaiPr12 f g k)).obj c))).obj
-          ((dpull (fourierMukaiQuadToYZW f g h k)).obj
+            ((derivedPullback (fourierMukaiQuadToXYW f g h k)).obj
+              ((derivedPullback (fourierMukaiPr12 f g k)).obj c))).obj
+          ((derivedPullback (fourierMukaiQuadToYZW f g h k)).obj
             (fourierMukaiConvolutionTensor g h k c' c'')))) :=
-  (dpush (fourierMukaiPr13 f g k)).mapIso ((dpush (fourierMukaiQuadToXYW f g h k)).mapIso
-    ((dtenBraidIso _ ((dpull (fourierMukaiQuadToXYW f g h k)).obj
-        ((dpull (fourierMukaiPr12 f g k)).obj c))).app
-      ((dpull (fourierMukaiQuadToYZW f g h k)).obj
+  (derivedPushforward (fourierMukaiPr13 f g k)).mapIso
+    ((derivedPushforward (fourierMukaiQuadToXYW f g h k)).mapIso
+    ((dtenBraidIso _ ((derivedPullback (fourierMukaiQuadToXYW f g h k)).obj
+        ((derivedPullback (fourierMukaiPr12 f g k)).obj c))).app
+      ((derivedPullback (fourierMukaiQuadToYZW f g h k)).obj
         (fourierMukaiConvolutionTensor g h k c' c''))))
 
 /-- Step 5 of the right side: the monoidality and the composition isomorphisms of derived
 pullback. -/
 def fourierMukaiConvolutionAssocRight₅ (c : DerivedCategory (pullback f g).Modules)
     (c' : DerivedCategory (pullback g h).Modules) (c'' : DerivedCategory (pullback h k).Modules) :
-    (dpush (fourierMukaiPr13 f g k)).obj ((dpush (fourierMukaiQuadToXYW f g h k)).obj
+    (derivedPushforward (fourierMukaiPr13 f g k)).obj
+      ((derivedPushforward (fourierMukaiQuadToXYW f g h k)).obj
         (((derivedTensorProductFunctor
                 (fourierMukaiQuadrupleProduct f g h k).toRingedSpace.sheaf).obj
-            ((dpull (fourierMukaiQuadToXYW f g h k)).obj
-              ((dpull (fourierMukaiPr12 f g k)).obj c))).obj
-          ((dpull (fourierMukaiQuadToYZW f g h k)).obj
+            ((derivedPullback (fourierMukaiQuadToXYW f g h k)).obj
+              ((derivedPullback (fourierMukaiPr12 f g k)).obj c))).obj
+          ((derivedPullback (fourierMukaiQuadToYZW f g h k)).obj
             (fourierMukaiConvolutionTensor g h k c' c'')))) ≅
-      (dpush (fourierMukaiPr13 f g k)).obj ((dpush (fourierMukaiQuadToXYW f g h k)).obj
+      (derivedPushforward (fourierMukaiPr13 f g k)).obj
+        ((derivedPushforward (fourierMukaiQuadToXYW f g h k)).obj
         (((derivedTensorProductFunctor
                 (fourierMukaiQuadrupleProduct f g h k).toRingedSpace.sheaf).obj
-            ((dpull (fourierMukaiQuadToXYZ f g h k)).obj
-              ((dpull (fourierMukaiPr12 f g h)).obj c))).obj
-          ((dtenR _ ((dpull (fourierMukaiQuadToXZW f g h k)).obj
-              ((dpull (fourierMukaiPr23 f h k)).obj c''))).obj
-            ((dpull (fourierMukaiQuadToXYZ f g h k)).obj
-              ((dpull (fourierMukaiPr23 f g h)).obj c'))))) :=
-  (dpush (fourierMukaiPr13 f g k)).mapIso ((dpush (fourierMukaiQuadToXYW f g h k)).mapIso
+            ((derivedPullback (fourierMukaiQuadToXYZ f g h k)).obj
+              ((derivedPullback (fourierMukaiPr12 f g h)).obj c))).obj
+          (((derivedTensor _).flip.obj ((derivedPullback (fourierMukaiQuadToXZW f g h k)).obj
+              ((derivedPullback (fourierMukaiPr23 f h k)).obj c''))).obj
+            ((derivedPullback (fourierMukaiQuadToXYZ f g h k)).obj
+              ((derivedPullback (fourierMukaiPr23 f g h)).obj c'))))) :=
+  (derivedPushforward (fourierMukaiPr13 f g k)).mapIso
+    ((derivedPushforward (fourierMukaiQuadToXYW f g h k)).mapIso
     (((derivedTensorProductFunctor (fourierMukaiQuadrupleProduct f g h k).toRingedSpace.sheaf).obj
-        ((dpull (fourierMukaiQuadToXYW f g h k)).obj
-          ((dpull (fourierMukaiPr12 f g k)).obj c))).mapIso
-    ((dpullTensorIso (fourierMukaiQuadToYZW f g h k) ((dpull (fourierMukaiPr23 g h k)).obj c'')).app
-        ((dpull (fourierMukaiPr12 g h k)).obj c') ≪≫
+        ((derivedPullback (fourierMukaiQuadToXYW f g h k)).obj
+          ((derivedPullback (fourierMukaiPr12 f g k)).obj c))).mapIso
+    ((derivedPullbackTensorIso (fourierMukaiQuadToYZW f g h k)
+      ((derivedPullback (fourierMukaiPr23 g h k)).obj c'')).app
+        ((derivedPullback (fourierMukaiPr12 g h k)).obj c') ≪≫
       ((derivedTensorProductFunctor
           (fourierMukaiQuadrupleProduct f g h k).toRingedSpace.sheaf).flip.mapIso
-        ((dpullCompIsoEq (fourierMukaiQuadToYZW f g h k) (fourierMukaiPr23 g h k)
+        ((derivedPullbackCompIsoEq (fourierMukaiQuadToYZW f g h k) (fourierMukaiPr23 g h k)
         (fourierMukaiQuadToXZW f g h k) (fourierMukaiPr23 f h k)
         (fourierMukaiQuadToYZW_pr23 f g h k)).app c'')).app
-          ((dpull (fourierMukaiQuadToYZW f g h k)).obj ((dpull (fourierMukaiPr12 g h k)).obj c')) ≪≫
-      (dtenR _ ((dpull (fourierMukaiQuadToXZW f g h k)).obj
-          ((dpull (fourierMukaiPr23 f h k)).obj c''))).mapIso
-        ((dpullCompIsoEq (fourierMukaiQuadToYZW f g h k)
+          ((derivedPullback (fourierMukaiQuadToYZW f g h k)).obj
+            ((derivedPullback (fourierMukaiPr12 g h k)).obj c')) ≪≫
+      ((derivedTensor _).flip.obj ((derivedPullback (fourierMukaiQuadToXZW f g h k)).obj
+          ((derivedPullback (fourierMukaiPr23 f h k)).obj c''))).mapIso
+        ((derivedPullbackCompIsoEq (fourierMukaiQuadToYZW f g h k)
         (fourierMukaiPr12 g h k) (fourierMukaiQuadToXYZ f g h k) (fourierMukaiPr23 f g h)
         (fourierMukaiQuadToYZW_pr12 f g h k)).app c')) ≪≫
     ((derivedTensorProductFunctor (fourierMukaiQuadrupleProduct f g h k).toRingedSpace.sheaf).mapIso
-      ((dpullCompIsoEq (fourierMukaiQuadToXYW f g h k) (fourierMukaiPr12 f g k)
+      ((derivedPullbackCompIsoEq (fourierMukaiQuadToXYW f g h k) (fourierMukaiPr12 f g k)
       (fourierMukaiQuadToXYZ f g h k) (fourierMukaiPr12 f g h)
       (fourierMukaiQuadToXYW_pr12 f g h k)).app c)).app _))
 
 /-- Step 6 of the right side: associativity of the derived tensor product. -/
 def fourierMukaiConvolutionAssocRight₆ (c : DerivedCategory (pullback f g).Modules)
     (c' : DerivedCategory (pullback g h).Modules) (c'' : DerivedCategory (pullback h k).Modules) :
-    (dpush (fourierMukaiPr13 f g k)).obj ((dpush (fourierMukaiQuadToXYW f g h k)).obj
+    (derivedPushforward (fourierMukaiPr13 f g k)).obj
+      ((derivedPushforward (fourierMukaiQuadToXYW f g h k)).obj
         (((derivedTensorProductFunctor
                 (fourierMukaiQuadrupleProduct f g h k).toRingedSpace.sheaf).obj
-            ((dpull (fourierMukaiQuadToXYZ f g h k)).obj
-              ((dpull (fourierMukaiPr12 f g h)).obj c))).obj
-          ((dtenR _ ((dpull (fourierMukaiQuadToXZW f g h k)).obj
-              ((dpull (fourierMukaiPr23 f h k)).obj c''))).obj
-            ((dpull (fourierMukaiQuadToXYZ f g h k)).obj
-              ((dpull (fourierMukaiPr23 f g h)).obj c'))))) ≅
-      (dpush (fourierMukaiPr13 f g k)).obj ((dpush (fourierMukaiQuadToXYW f g h k)).obj
-        ((dtenR _ ((dpull (fourierMukaiQuadToXZW f g h k)).obj
-            ((dpull (fourierMukaiPr23 f h k)).obj c''))).obj
-          ((dtenR _ ((dpull (fourierMukaiQuadToXYZ f g h k)).obj
-              ((dpull (fourierMukaiPr23 f g h)).obj c'))).obj
-            ((dpull (fourierMukaiQuadToXYZ f g h k)).obj
-              ((dpull (fourierMukaiPr12 f g h)).obj c))))) :=
-  (dpush (fourierMukaiPr13 f g k)).mapIso ((dpush (fourierMukaiQuadToXYW f g h k)).mapIso
-    ((dtenAssocIso _ ((dpull (fourierMukaiQuadToXYZ f g h k)).obj
-        ((dpull (fourierMukaiPr23 f g h)).obj c'))
-        ((dpull (fourierMukaiQuadToXZW f g h k)).obj
-          ((dpull (fourierMukaiPr23 f h k)).obj c''))).app
-      ((dpull (fourierMukaiQuadToXYZ f g h k)).obj
-        ((dpull (fourierMukaiPr12 f g h)).obj c))).symm)
+            ((derivedPullback (fourierMukaiQuadToXYZ f g h k)).obj
+              ((derivedPullback (fourierMukaiPr12 f g h)).obj c))).obj
+          (((derivedTensor _).flip.obj ((derivedPullback (fourierMukaiQuadToXZW f g h k)).obj
+              ((derivedPullback (fourierMukaiPr23 f h k)).obj c''))).obj
+            ((derivedPullback (fourierMukaiQuadToXYZ f g h k)).obj
+              ((derivedPullback (fourierMukaiPr23 f g h)).obj c'))))) ≅
+      (derivedPushforward (fourierMukaiPr13 f g k)).obj
+        ((derivedPushforward (fourierMukaiQuadToXYW f g h k)).obj
+        (((derivedTensor _).flip.obj ((derivedPullback (fourierMukaiQuadToXZW f g h k)).obj
+            ((derivedPullback (fourierMukaiPr23 f h k)).obj c''))).obj
+          (((derivedTensor _).flip.obj ((derivedPullback (fourierMukaiQuadToXYZ f g h k)).obj
+              ((derivedPullback (fourierMukaiPr23 f g h)).obj c'))).obj
+            ((derivedPullback (fourierMukaiQuadToXYZ f g h k)).obj
+              ((derivedPullback (fourierMukaiPr12 f g h)).obj c))))) :=
+  (derivedPushforward (fourierMukaiPr13 f g k)).mapIso
+    ((derivedPushforward (fourierMukaiQuadToXYW f g h k)).mapIso
+    ((dtenAssocIso _ ((derivedPullback (fourierMukaiQuadToXYZ f g h k)).obj
+        ((derivedPullback (fourierMukaiPr23 f g h)).obj c'))
+        ((derivedPullback (fourierMukaiQuadToXZW f g h k)).obj
+          ((derivedPullback (fourierMukaiPr23 f h k)).obj c''))).app
+      ((derivedPullback (fourierMukaiQuadToXYZ f g h k)).obj
+        ((derivedPullback (fourierMukaiPr12 f g h)).obj c))).symm)
 
 /-- Step 7 of the right side: the composition isomorphism of derived direct image. -/
 def fourierMukaiConvolutionAssocRight₇ (c : DerivedCategory (pullback f g).Modules)
     (c' : DerivedCategory (pullback g h).Modules) (c'' : DerivedCategory (pullback h k).Modules) :
-    (dpush (fourierMukaiPr13 f g k)).obj ((dpush (fourierMukaiQuadToXYW f g h k)).obj
-        ((dtenR _ ((dpull (fourierMukaiQuadToXZW f g h k)).obj
-            ((dpull (fourierMukaiPr23 f h k)).obj c''))).obj
-          ((dtenR _ ((dpull (fourierMukaiQuadToXYZ f g h k)).obj
-              ((dpull (fourierMukaiPr23 f g h)).obj c'))).obj
-            ((dpull (fourierMukaiQuadToXYZ f g h k)).obj
-              ((dpull (fourierMukaiPr12 f g h)).obj c))))) ≅
-      (dpush (fourierMukaiPr13 f h k)).obj ((dpush (fourierMukaiQuadToXZW f g h k)).obj
-        ((dtenR _ ((dpull (fourierMukaiQuadToXZW f g h k)).obj
-            ((dpull (fourierMukaiPr23 f h k)).obj c''))).obj
-          ((dtenR _ ((dpull (fourierMukaiQuadToXYZ f g h k)).obj
-              ((dpull (fourierMukaiPr23 f g h)).obj c'))).obj
-            ((dpull (fourierMukaiQuadToXYZ f g h k)).obj
-              ((dpull (fourierMukaiPr12 f g h)).obj c))))) :=
-  (dpushCompIsoOfEq (fourierMukaiQuadToXYW f g h k) (fourierMukaiPr13 f g k)
+    (derivedPushforward (fourierMukaiPr13 f g k)).obj
+      ((derivedPushforward (fourierMukaiQuadToXYW f g h k)).obj
+        (((derivedTensor _).flip.obj ((derivedPullback (fourierMukaiQuadToXZW f g h k)).obj
+            ((derivedPullback (fourierMukaiPr23 f h k)).obj c''))).obj
+          (((derivedTensor _).flip.obj ((derivedPullback (fourierMukaiQuadToXYZ f g h k)).obj
+              ((derivedPullback (fourierMukaiPr23 f g h)).obj c'))).obj
+            ((derivedPullback (fourierMukaiQuadToXYZ f g h k)).obj
+              ((derivedPullback (fourierMukaiPr12 f g h)).obj c))))) ≅
+      (derivedPushforward (fourierMukaiPr13 f h k)).obj
+        ((derivedPushforward (fourierMukaiQuadToXZW f g h k)).obj
+        (((derivedTensor _).flip.obj ((derivedPullback (fourierMukaiQuadToXZW f g h k)).obj
+            ((derivedPullback (fourierMukaiPr23 f h k)).obj c''))).obj
+          (((derivedTensor _).flip.obj ((derivedPullback (fourierMukaiQuadToXYZ f g h k)).obj
+              ((derivedPullback (fourierMukaiPr23 f g h)).obj c'))).obj
+            ((derivedPullback (fourierMukaiQuadToXYZ f g h k)).obj
+              ((derivedPullback (fourierMukaiPr12 f g h)).obj c))))) :=
+  (derivedPushforwardCompIsoOfEq (fourierMukaiQuadToXYW f g h k) (fourierMukaiPr13 f g k)
     (fourierMukaiQuadToXZW f g h k) (fourierMukaiPr13 f h k)
     (fourierMukaiQuadToXYW_pr13 f g h k)).app _
 
@@ -707,13 +738,14 @@ def fourierMukaiConvolutionAssocRight [Flat f]
     {c' : DerivedCategory (pullback g h).Modules} (hc' : IsQCohAll c')
     {c'' : DerivedCategory (pullback h k).Modules} (hc'' : IsQCohAll c'') :
     fourierMukaiConvolution f g k c (fourierMukaiConvolution g h k c' c'') ≅
-      (dpush (fourierMukaiPr13 f h k)).obj ((dpush (fourierMukaiQuadToXZW f g h k)).obj
-        ((dtenR _ ((dpull (fourierMukaiQuadToXZW f g h k)).obj
-            ((dpull (fourierMukaiPr23 f h k)).obj c''))).obj
-          ((dtenR _ ((dpull (fourierMukaiQuadToXYZ f g h k)).obj
-              ((dpull (fourierMukaiPr23 f g h)).obj c'))).obj
-            ((dpull (fourierMukaiQuadToXYZ f g h k)).obj
-              ((dpull (fourierMukaiPr12 f g h)).obj c))))) :=
+      (derivedPushforward (fourierMukaiPr13 f h k)).obj
+        ((derivedPushforward (fourierMukaiQuadToXZW f g h k)).obj
+        (((derivedTensor _).flip.obj ((derivedPullback (fourierMukaiQuadToXZW f g h k)).obj
+            ((derivedPullback (fourierMukaiPr23 f h k)).obj c''))).obj
+          (((derivedTensor _).flip.obj ((derivedPullback (fourierMukaiQuadToXYZ f g h k)).obj
+              ((derivedPullback (fourierMukaiPr23 f g h)).obj c'))).obj
+            ((derivedPullback (fourierMukaiQuadToXYZ f g h k)).obj
+              ((derivedPullback (fourierMukaiPr12 f g h)).obj c))))) :=
   fourierMukaiConvolutionAssocRight₁ (c := c) hc' hc'' ≪≫
     fourierMukaiConvolutionAssocRight₂ c c' c'' ≪≫
     fourierMukaiConvolutionAssocRight₃ hc hc' hc'' ≪≫ fourierMukaiConvolutionAssocRight₄ c c' c'' ≪≫

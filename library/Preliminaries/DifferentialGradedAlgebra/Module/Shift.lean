@@ -96,11 +96,9 @@ noncomputable def shiftFunctor (A : DifferentialGradedAlgebra R) (k : ℤ) :
   obj M := shift M k
   map f := shiftMap f k
   map_id M := by
-    change shiftMap (Hom.id M) k = Hom.id (shift M k)
     apply Hom.ext
     rfl
   map_comp f g := by
-    change shiftMap (Hom.comp g f) k = Hom.comp (shiftMap g k) (shiftMap f k)
     apply Hom.ext
     rfl
 

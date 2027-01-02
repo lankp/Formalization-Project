@@ -59,8 +59,6 @@ theorem isZero_homology_totalDerivedExtensionScalars_obj_iff_of_faithfullyFlat (
   let := f.toAlgebra
   have : Module.FaithfullyFlat R S := hf
   refine (Iso.isZero_iff (derivedExtensionScalarsHomologyIso.{u, u, u} f hf.flat K i)).trans ?_
-  change IsZero (ModuleCat.of S (TensorProduct R S
-    ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).obj K))) ↔ _
   rw [ModuleCat.isZero_iff_subsingleton, ModuleCat.isZero_iff_subsingleton]
   exact Module.FaithfullyFlat.subsingleton_tensorProduct_iff_right R S
 

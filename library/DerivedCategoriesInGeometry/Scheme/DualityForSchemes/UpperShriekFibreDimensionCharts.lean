@@ -23,15 +23,9 @@ polynomial ring over `Γ(Y, V)`.
 * `DCAG.Duality.exists_chart_presentation`: this statement.
 -/
 
--- The locally small derived categories, which are not global instances.
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace
-
-attribute [local instance 5000] HasDerivedCategory.standard
-attribute [local instance 10000] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 universe u w
 

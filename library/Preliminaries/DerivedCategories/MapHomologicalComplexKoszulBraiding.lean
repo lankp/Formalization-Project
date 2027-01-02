@@ -68,8 +68,6 @@ lemma mapHomologicalComplex_koszulBraiding_of_ι (F : C ⥤ D) [F.Additive]
   intro p q h
   have h' : p + q = n := h
   simp only [HomologicalComplex.comp_f, Functor.mapHomologicalComplex_map_f]
-  change HomologicalComplex.ιTensorObj _ _ p q n h' ≫ _ =
-    HomologicalComplex.ιTensorObj _ _ p q n h' ≫ _
   rw [reassoc_of% hτ, ← F.map_comp, CochainComplex.ιTensorObj_koszulBraiding,
     CochainComplex.ιTensorObj_koszulBraiding_assoc, F.map_units_smul, Linear.comp_units_smul,
     Linear.units_smul_comp, F.map_comp, reassoc_of% hμB, Category.assoc]

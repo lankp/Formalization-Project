@@ -383,8 +383,6 @@ section Main
 
 open CochainComplex.DerivedExtensionScalars ZeroObject DCAG.AlgebraicSpace
 
-attribute [local instance] pointTopology
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- For `E ∈ D_qc(X)` pseudo-coherent, an affine chart `U` and `z ∈ U` with prime `𝔮`,

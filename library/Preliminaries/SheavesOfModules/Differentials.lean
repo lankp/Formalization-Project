@@ -62,8 +62,6 @@ universe u v w u_1
 
 namespace AlgebraicGeometry.SheafOfModules
 
-attribute [local instance 1100] CategoryTheory.CategoryStruct.toQuiver
-
 /-- The sheaf of rings of a sheaf of commutative rings. -/
 noncomputable abbrev underlyingRingSheaf {X : TopCat.{u}}
     (O : TopCat.Sheaf CommRingCat.{max u v} X) :
@@ -173,7 +171,6 @@ theorem sectionwiseDerivation_isUniversal {X : TopCat.{u}}
     (PresheafOfModules.sheafificationAdjunction (J := Opens.grothendieckTopology X)
       (𝟙 R.obj)).unit.app P
   let dS : SheafDerivation φ S := dP.postcomp η
-  change IsUniversal dS
   intro F D
   let e := PresheafOfModulesOfCommRing.DifferentialsConstruction.isUniversal' φ.hom
   let g : P ⟶ (_root_.SheafOfModules.forget R).obj F := e.desc D

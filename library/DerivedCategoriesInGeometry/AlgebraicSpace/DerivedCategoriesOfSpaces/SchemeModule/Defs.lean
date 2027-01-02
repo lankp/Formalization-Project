@@ -35,8 +35,6 @@ namespace DCAG.AlgebraicSpace
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X : AlgebraicSpaces B S hS} {W : BigFppfOver B S hS} (c : X ⟶ schemeSpace W)
   {V : Scheme.{u}} (w : (BigFppfOver.toScheme B S hS).obj W ⟶ V)

@@ -289,7 +289,6 @@ lemma tensorGerm_w {U V : C} (f : U ⟶ V) (x : Φ.fiber.obj U) (u : tensorSecti
 
 omit [LocallySmall.{w} C] in
 /-- The restriction of `m ⊗ₜ n` is the tensor product of the restrictions. -/
-@[simp]
 lemma tensorRestrict_tmul {U V : C} (f : U ⟶ V) (m : M.obj (op V)) (n : N.obj (op V)) :
     tensorRestrict O M N f (m ⊗ₜ[(O ⋙ forget₂ CommRingCat.{w} RingCat.{w}).obj (op V)] n) =
       M.restrictₛₗ f.op m ⊗ₜ[(O ⋙ forget₂ CommRingCat.{w} RingCat.{w}).obj (op U)]
@@ -337,7 +336,6 @@ noncomputable def fwdLeg (U : C) (x : Φ.fiber.obj U) :
       rw [germ_smul, germ_smul, TensorProduct.smul_tmul])
 
 /-- The map `fwdLeg` sends `m ⊗ₜ n` to the tensor product of the germs. -/
-@[simp]
 lemma fwdLeg_tmul (U : C) (x : Φ.fiber.obj U) (m : M.obj (op U)) (n : N.obj (op U)) :
     fwdLeg Φ O M N U x (m ⊗ₜ[(O ⋙ forget₂ CommRingCat.{w} RingCat.{w}).obj (op U)] n) =
       germ Φ O M U x m ⊗ₜ[ringFiber Φ O] germ Φ O N U x n :=
@@ -658,7 +656,6 @@ noncomputable def tensorSectionsMap
 
 omit [LocallySmall.{w} C] in
 /-- The map `tensorSectionsMap` sends `m ⊗ₜ n` to the tensor product of the images. -/
-@[simp]
 lemma tensorSectionsMap_tmul
     {M' N' : PresheafOfModules.{w} (O ⋙ forget₂ CommRingCat.{w} RingCat.{w})}
     (φ : M ⟶ M') (ψ : N ⟶ N') (U : C) (m : M.obj (op U)) (n : N.obj (op U)) :

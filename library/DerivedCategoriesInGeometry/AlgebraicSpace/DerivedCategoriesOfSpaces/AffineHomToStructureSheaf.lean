@@ -35,7 +35,7 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] modules_abelian
+attribute [-instance] instAbelianModules
 
 -- `SheafOfModules.hasBinBiprod`, universe-polymorphic in the module universe, gives a second
 -- route to the biproducts of sheaves of modules, and the derived tensor product of the small étale
@@ -45,9 +45,7 @@ attribute [-instance] SheafOfModules.hasBinBiprod
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-  etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
-  preservesFiniteColimits_etaleModulePullback
+attribute [local instance] etaleModulePullback_additive preservesFiniteColimits_etaleModulePullback
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 

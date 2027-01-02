@@ -115,8 +115,6 @@ private theorem overStar_coversTop {X : TopCat.{u}} (W : Opens X) {I : Type u} (
   intro T g hg
   rw [Sieve.mem_ofObjects_iff] at hg
   obtain ⟨i, ⟨φ⟩⟩ := hg
-  change (Sieve.functorPushforward (Over.forget W)
-    (Sieve.ofObjects (fun i ↦ (Over.star W).obj (Y i)) Z)) g
   refine ⟨Over.mk (g ≫ Z.hom), Over.homMk g rfl, 𝟙 _, ?_, by simp⟩
   rw [Sieve.mem_ofObjects_iff]
   exact ⟨i, ⟨Over.homMk (prod.lift (g ≫ Z.hom) φ) (Subsingleton.elim _ _)⟩⟩

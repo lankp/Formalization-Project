@@ -103,18 +103,6 @@ theorem lowerShriekForgetComparison_homEquiv (M : _root_.SheafOfModules.{w} S) :
         ((lowerShriekForgetComparison F phi).app M) =
       (_root_.SheafOfModules.toSheaf.{w} S).map
         ((_root_.SheafOfModules.pullbackPushforwardAdjunction.{w} phi).unit.app M) := by
-  change (F.sheafAdjunctionContinuous AddCommGrpCat.{w} J K).homEquiv
-      ((_root_.SheafOfModules.toSheaf.{w} S).obj M)
-      ((_root_.SheafOfModules.toSheaf.{w} R).obj
-        ((_root_.SheafOfModules.pullback.{w} phi).obj M))
-      (((F.sheafAdjunctionContinuous AddCommGrpCat.{w} J K).homEquiv
-        ((_root_.SheafOfModules.toSheaf.{w} S).obj M)
-        ((_root_.SheafOfModules.toSheaf.{w} R).obj
-          ((_root_.SheafOfModules.pullback.{w} phi).obj M))).symm
-        ((_root_.SheafOfModules.toSheaf.{w} S).map
-          ((_root_.SheafOfModules.pullbackPushforwardAdjunction.{w} phi).unit.app M))) =
-    (_root_.SheafOfModules.toSheaf.{w} S).map
-      ((_root_.SheafOfModules.pullbackPushforwardAdjunction.{w} phi).unit.app M)
   exact Equiv.apply_symm_apply _ _
 
 end DCAG.SheafOfModules
@@ -122,4 +110,3 @@ end DCAG.SheafOfModules
 end
 
 @[expose] public section
-

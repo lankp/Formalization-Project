@@ -64,8 +64,6 @@ theorem isNormalizedDualizingComplex_derivedStalkOfComplex_single_unit (k : Type
 
 end Standard
 
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 variable {k : Type u} [Field k] {X : Scheme.{u}} (p : X ⟶ Spec (.of k)) [IsSeparated p]
   [LocallyOfFiniteType p] [QuasiCompact p]
 

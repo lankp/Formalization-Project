@@ -37,8 +37,6 @@ universe uR uA uRp uS uT v w
 
 namespace Dualizing
 
-attribute [local instance] Algebra.TensorProduct.rightAlgebra
-
 /-- The base change morphism for derived Hom is an isomorphism if its restriction of scalars to `R'`
 is one. -/
 theorem isIso_derivedHomBaseChange_app_of_restrictScalars

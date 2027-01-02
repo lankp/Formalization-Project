@@ -41,9 +41,8 @@ definitions only; their API is in `FourierMukaiTheory/IntegralTransform/Kernels/
 ## Implementation notes
 
 The modules on the small étale site carry several instances of an abelian category.  Two are
-switched off here, and `PseudoCoherentCohomologyUnconditional` is imported, so that the
-structure sheaf is formed with `AlgebraicGeometry.Space.modules_abelian`, as in the files that use
-it.
+switched off here, and `PseudoCoherentCohomologyUnconditional` is imported, so that the structure
+sheaf is formed with `AlgebraicGeometry.Space.instAbelianModules`, as in the files that use it.
 
 ## References
 
@@ -60,8 +59,6 @@ namespace DCAG.IntegralTransform
 open DCAG.AlgebraicSpace
 
 universe u
-
-attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -122,8 +119,6 @@ namespace DCAG.IntegralTransform
 open DCAG.AlgebraicSpace
 
 universe u
-
-attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

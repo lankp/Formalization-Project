@@ -106,11 +106,10 @@ variable {C : Type u} [SmallCategory.{u} C] {J : GrothendieckTopology C}
   [J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasDerivedCategory.{d} (Mod R)]
 
 attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
-  SheafOfModules.symmetricCategorySheafTensor SheafOfModules.monoidalPreadditiveSheafTensor
-  CochainComplex.symmetricCategory kFlatQ_isLocalization kFlatQLeft_isLocalization
+  SheafOfModules.monoidalPreadditiveSheafTensor kFlatQ_isLocalization kFlatQLeft_isLocalization
 
 /-- The derived functor of `- ⊗_O -` commutes with the shifts in both variables. -/
-instance derivedBifunctor_commShift₂Int :
+instance instCommShift₂IntDerivedBifunctor :
     (derivedBifunctor (curriedTensor (Mod R))).CommShift₂Int := inferInstance
 
 /-- The canonical derived tensor product commutes with the shifts in both variables, with the signs

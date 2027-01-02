@@ -67,7 +67,6 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 /-- A morphism from the free module of rank one, on the section $1$: the corresponding global
 section. -/
 theorem unitHomEquiv_symm_val_app_one
-    [J.HasSheafCompose (forget₂ RingCat.{w} AddCommGrpCat.{w})]
     {R : Sheaf J RingCat.{w}} (M : SheafOfModules.{w} R) (s : M.sections) (W : Cᵒᵖ) :
     ((SheafOfModules.unitHomEquiv M).symm s).val.app W (1 : R.obj.obj W) = s.val W :=
   congrArg (fun z : M.sections ↦ z.val W) ((SheafOfModules.unitHomEquiv M).apply_symm_apply s)

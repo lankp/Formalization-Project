@@ -41,8 +41,6 @@ built from `R` by taking successive cones of the multiplications by the `aᵢ`.
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 
-attribute [local instance] DerivedCategory.homologyFunctor_linear
-
 universe u
 
 namespace DCAG.PseudoCoherence

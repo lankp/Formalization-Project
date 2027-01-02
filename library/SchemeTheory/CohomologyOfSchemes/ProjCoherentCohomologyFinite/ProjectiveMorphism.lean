@@ -44,7 +44,6 @@ open DCAG.AlgebraicGeometry.ClosedImmersionRelativeLeray
 
 universe u
 
-attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] MvPolynomial.gradedAlgebra
 
 namespace DCAG.ProjCoherentCohomologyFinite
@@ -68,8 +67,6 @@ theorem isIso_projToSpecCoeff_zero : IsIso (projToSpecCoeff R 0) := by
       (algebraMap R (MvPolynomial (Fin (0 + 1)) R)))
       = DCAG.ProjectiveCohomology.polyDegreeZeroHom R 0 := by
     refine CommRingCat.hom_ext (RingHom.ext fun r => Subtype.ext ?_)
-    change ((DirectSum.decompose (MvPolynomial.homogeneousSubmodule (Fin (0 + 1)) R)
-        (MvPolynomial.C r)) 0 : MvPolynomial (Fin (0 + 1)) R) = MvPolynomial.C r
     exact DirectSum.decompose_of_mem_same _
       ((MvPolynomial.mem_homogeneousSubmodule 0 _).2 (MvPolynomial.isHomogeneous_C _ r))
   have h : projToSpecCoeff R 0 = Proj.toSpecZero

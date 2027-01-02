@@ -52,7 +52,7 @@ theorem isGE_obj_mapDerivedCategory (X : DerivedCategory C) (n : ℤ) (hX : X.Is
 
 /-- The functor that an exact functor induces on bounded below derived categories commutes with the
 shift. -/
-noncomputable instance commShift_mapDerivedCategoryPlus :
+noncomputable instance instCommShiftMapDerivedCategoryPlus :
     (F.mapDerivedCategoryPlus).CommShift ℤ := by
   dsimp only [Functor.mapDerivedCategoryPlus]
   infer_instance

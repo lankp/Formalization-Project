@@ -50,8 +50,7 @@ universe u
 namespace DCAG.AlgebraicGeometry.FlatBaseChangeDerived
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
-attribute [local instance] abelianModules enoughInjectivesModules
+attribute [local instance] abelianModules
 
 /-- Pushforward along a flat morphism of schemes preserves injective modules. -/
 theorem preservesInjectiveObjects_pushforward {A B : Scheme.{u}} (j : A ⟶ B) [Flat j] :

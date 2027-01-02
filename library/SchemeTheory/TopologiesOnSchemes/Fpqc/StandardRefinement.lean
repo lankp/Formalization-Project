@@ -89,8 +89,6 @@ lemma presieve₀_mem_fpqcPrecoverage_of_finite_affineCover {T : Scheme.{u}} [Is
   have hqcmap (i : 𝒱.cover.I₀) : AlgebraicGeometry.QuasiCompact (𝒱.cover.f i) :=
     inferInstanceAs (AlgebraicGeometry.QuasiCompact (𝒱.f i))
   have hqc : QuasiCompactCover 𝒱.cover.toPreZeroHypercover := QuasiCompactCover.of_finite
-  change 𝒱.cover.presieve₀ ∈ Scheme.qcPrecoverage T ∧
-    𝒱.cover.presieve₀ ∈ Scheme.precoverage (@Flat.{u}) T
   exact ⟨Scheme.presieve₀_mem_qcPrecoverage_iff.mpr hqc, 𝒱.cover.mem₀⟩
 
 /-- An fpqc covering `𝒰` of an affine scheme is refined by a standard fpqc covering whose members

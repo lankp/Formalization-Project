@@ -57,8 +57,6 @@ namespace AlgebraicGeometry.RingedSite
 universe u
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] ringSheafSectionsCommRing presheafOfModulesMonoidalCategory
-  curriedTensorPreservesZeroMorphisms curriedTensorObjPreservesZeroMorphisms
 
 /-- A square of morphisms conjugated by isomorphisms commutes if the isomorphisms are compatible
 with the morphisms and the original square commutes. -/

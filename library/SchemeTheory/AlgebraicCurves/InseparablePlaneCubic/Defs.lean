@@ -35,8 +35,6 @@ universe u
 
 namespace DCAG.Curves.InseparableGenus
 
-attribute [local instance] MvPolynomial.gradedAlgebra
-
 /-- The homogeneous polynomial `T₁²T₀ + T₂³ - tT₀³`; in the coordinates `(z : y : x)` it is
 `y²z + x³ - tz³`. -/
 def negPlaneCubic (k : Type u) [CommRing k] (t : k) : MvPolynomial (Fin 3) k :=

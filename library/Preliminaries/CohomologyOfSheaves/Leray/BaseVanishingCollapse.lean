@@ -87,8 +87,7 @@ end Acyclic
 
 section Collapse
 
-attribute [local instance] DCAG.Cohomology.PushforwardAcyclic.sheafOfModules_abelian
-  RingedSpaceModuleAdjunction.enoughInjectives_sheafOfModules
+attribute [local instance] DCAG.Cohomology.PushforwardAcyclic.instAbelianSheafOfModules
 variable {X Y : RingedSpace.{u, u}}
 
 /-- The direct image of the chosen injective resolution of `F`. -/

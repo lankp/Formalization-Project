@@ -26,12 +26,7 @@ public import SchemeTheory.FunctorsAndMorphisms.IntegralTransformQcoh.Basic
 
 @[expose] public noncomputable section
 
--- The locally small models of the derived categories, which are not global instances.
-attribute [local instance] SheafOfModules.hasDerivedCategory
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
-attribute [local instance] CategoryTheory.Limits.hasBinaryBiproducts_of_finite_biproducts
 open Opposite
 
 universe u

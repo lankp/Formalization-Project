@@ -62,9 +62,8 @@ abbrev Complexes := CochainComplex (Mod R) ℤ
 /-- The unbounded derived category `D(O)` of `O`-modules. -/
 abbrev DerivedModules [HasDerivedCategory.{d} (Mod R)] := DerivedCategory (Mod R)
 
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-  SheafOfModules.monoidalCategorySheafTensor SheafOfModules.symmetricCategorySheafTensor
-  SheafOfModules.monoidalPreadditiveSheafTensor
+attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
+  SheafOfModules.symmetricCategorySheafTensor SheafOfModules.monoidalPreadditiveSheafTensor
 
 /-! ### Colimits of modules and the tensor product -/
 

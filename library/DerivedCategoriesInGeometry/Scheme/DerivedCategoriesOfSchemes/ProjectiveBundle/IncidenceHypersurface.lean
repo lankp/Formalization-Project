@@ -40,7 +40,7 @@ universe u
 
 namespace DCAG.Duality
 
-attribute [local instance] schemeModulesMonoidal schemeModulesSymmetric
+attribute [local instance] schemeModulesMonoidal
 
 /-- If `ι` is a monomorphism, then a cartesian square over `j₁ ≫ ι` and `j₂ ≫ ι` is one over `j₁`
 and `j₂`. -/

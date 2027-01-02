@@ -412,12 +412,8 @@ namespace DCAG.WeakApproximability
 
 universe u
 
--- overrides AxiomMath's global `ChaoticComparison.sheafOfModules_hasDerivedCategory`
+-- overrides AxiomMath's global `ChaoticComparison.instHasDerivedCategorySheafOfModules`
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
-attribute [local instance] pointTopology
 
 open DCAG.AlgebraicSpace DCAG.WeakApproximability.RecollementOfAdjoints
 
@@ -541,7 +537,7 @@ theorem cohomologySupportedOn_push {Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (h
     ((DCAG.DerivedFunctor.homotopyMap (modulePushforward B S hS f)).totalRightDerivedUnit
       DerivedCategory.Qh (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ))) E hE
   exact (AlgebraicGeometry.Space.isClosedUnderIsomorphisms_cohomologySupportedOn X _).of_iso
-    ((smallEtaleDerivedModulePushforwardIso B S hS f).app E).symm h
+    ((derivedModulePushforwardIsoTotalRightDerived B S hS f).app E).symm h
 
 /-- `Rj_*` sends `D_{qc,|j|⁻¹ W}(U)` into `D_qc(X)` (Stacks 08FA (1)). -/
 theorem qcohDerived_push_ιZ_obj (hjqc : IsQuasiCompact B S hS j.hom)
@@ -647,9 +643,6 @@ end Functors
 /-! ### Exactness, full faithfulness, vanishing -/
 
 section Properties
-
-attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
-  preservesFiniteColimits_etaleModulePullback
 
 variable {U X : AlgebraicSpaces B S hS}
 
@@ -789,9 +782,6 @@ theorem locallySmall_dqcZ (X : AlgebraicSpaces B S hS)
 /-! ### The recollement with supports -/
 
 section LemmaA4
-
-attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
-  preservesFiniteColimits_etaleModulePullback
 
 /-- **`Rj_* : D_{qc,|j|⁻¹ W}(U) ⥤ D_{qc,W}(X)` has a right adjoint**, for a quasi-compact and
 quasi-separated morphism `j` into a quasi-compact quasi-separated `X` and `W` closed with
@@ -943,9 +933,6 @@ end TExact
 
 section LemmaA6
 
-attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
-  preservesFiniteColimits_etaleModulePullback
-
 /-- The unit of `Lf^* ⊣ Rf_*` is the unit of `(f^*)_D ⊣ Rf_*` followed by an isomorphism. -/
 theorem isIso_pullPushAdj_unit_app {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hf : IsEtale B S hS f.hom) (E : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2))
@@ -977,9 +964,6 @@ theorem isIso_pullPushAdj_counit_app {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X
 end LemmaA6
 
 section LemmaA6Main
-
-attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
-  preservesFiniteColimits_etaleModulePullback
 
 open CategoryTheory.Triangulated
 
@@ -1019,9 +1003,6 @@ theorem pullPushZAdj_counit_app {U X : AlgebraicSpaces B S hS}
 end LemmaA6Main
 
 section LemmaA6Statement
-
-attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
-  preservesFiniteColimits_etaleModulePullback
 
 open CategoryTheory.Triangulated
 

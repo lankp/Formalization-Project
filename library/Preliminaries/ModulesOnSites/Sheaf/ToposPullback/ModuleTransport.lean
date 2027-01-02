@@ -86,7 +86,6 @@ noncomputable instance moduleSectionsModule (X : Cᵒᵖ) :
 
 omit [J.HasSheafCompose (forget RingCat.{w})] in
 /-- On sections over `X`, `moduleAddHom R G` sends the pair of `a` and `b` to `a + b`. -/
-@[simp]
 lemma sectionsFunctor_map_moduleAddHom (X : Cᵒᵖ)
     (a b : (sectionsFunctor J X).obj (moduleSheaf R G)) :
     (sectionsFunctor J X).map (moduleAddHom R G)
@@ -96,21 +95,18 @@ lemma sectionsFunctor_map_moduleAddHom (X : Cᵒᵖ)
 
 omit [J.HasSheafCompose (forget RingCat.{w})] in
 /-- On sections over `X`, `moduleNegHom R G` sends `a` to `-a`. -/
-@[simp]
 lemma sectionsFunctor_map_moduleNegHom (X : Cᵒᵖ)
     (a : (sectionsFunctor J X).obj (moduleSheaf R G)) :
     (sectionsFunctor J X).map (moduleNegHom R G) a = -a := rfl
 
 omit [J.HasSheafCompose (forget RingCat.{w})] in
 /-- On sections over `X`, `moduleZeroHom R G` takes the value `0`. -/
-@[simp]
 lemma sectionsFunctor_map_moduleZeroHom (X : Cᵒᵖ)
     (p : (sectionsFunctor J X).obj (⊤_ (Sheaf J (Type w)))) :
     (sectionsFunctor J X).map (moduleZeroHom R G) p =
       (0 : (sectionsFunctor J X).obj (moduleSheaf R G)) := rfl
 
 /-- On sections over `X`, `moduleSMulHom R G` sends the pair of `r` and `m` to `r • m`. -/
-@[simp]
 lemma sectionsFunctor_map_moduleSMulHom (X : Cᵒᵖ)
     (r : (sectionsFunctor J X).obj (ringSheaf R))
     (m : (sectionsFunctor J X).obj (moduleSheaf R G)) :
@@ -200,7 +196,6 @@ variable {G} {G' : SheafOfModules.{w} R} (φ : G ⟶ G')
 omit [J.HasSheafCompose (forget RingCat.{w})] in
 /-- On sections over `X`, the morphism of underlying sheaves of types of a morphism `φ` of sheaves
 of modules is additive. -/
-@[simp]
 lemma sectionsFunctor_map_moduleSheafFunctor_map_add (X : Cᵒᵖ)
     (x y : (sectionsFunctor J X).obj (moduleSheaf R G)) :
     (sectionsFunctor J X).map ((moduleSheafFunctor R).map φ) (x + y) =
@@ -210,7 +205,6 @@ lemma sectionsFunctor_map_moduleSheafFunctor_map_add (X : Cᵒᵖ)
 
 /-- On sections over `X`, the morphism of underlying sheaves of types of a morphism `φ` of sheaves
 of modules commutes with scalar multiplication. -/
-@[simp]
 lemma sectionsFunctor_map_moduleSheafFunctor_map_smul (X : Cᵒᵖ)
     (r : (sectionsFunctor J X).obj (ringSheaf R))
     (x : (sectionsFunctor J X).obj (moduleSheaf R G)) :
@@ -231,7 +225,6 @@ lemma moduleSheafFunctor_map_add (a b : Z ⟶ moduleSheaf R G) :
 omit [J.HasSheafCompose (forget RingCat.{w})] in
 /-- On sections over `X`, the morphism of underlying sheaves of types of a morphism `φ` of sheaves
 of modules sends `0` to `0`. -/
-@[simp]
 lemma sectionsFunctor_map_moduleSheafFunctor_map_zero (X : Cᵒᵖ) :
     (sectionsFunctor J X).map ((moduleSheafFunctor R).map φ)
         (0 : (sectionsFunctor J X).obj (moduleSheaf R G)) = 0 :=

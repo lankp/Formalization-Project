@@ -43,11 +43,6 @@ their right adjoints.
 * [Stacks Project, Tag 0A9E](https://stacks.math.columbia.edu/tag/0A9E)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

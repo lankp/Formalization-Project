@@ -48,8 +48,7 @@ variable (X : RingedSite.{u, v, w})
   [∀ U : X.C, HasSheafify (X.J.over U) AddCommGrpCat.{w}]
   [∀ U : X.C, (X.J.over U).WEqualsLocallyBijective AddCommGrpCat.{w}]
 
-attribute [local instance] iterHasSheafify iterWEq
-  iterHasSheafifyAll iterWEqAll ovFunctorLimits ovFunctorColimits
+attribute [local instance] iterHasSheafifyAll iterWEqAll ovFunctorLimits ovFunctorColimits
 
 section Instances
 
@@ -67,7 +66,7 @@ local instance ovHasDerived (U : X.C) :
 
 end Instances
 
-attribute [local instance] locallyOverRingSheafHasDerivedCategory ovHasDerived
+attribute [local instance] ovHasDerived
 
 variable [hDer : ∀ U : X.C, HasDerivedCategory.{d'} (SheafOfModules.{w} ((ringSheaf X.O).over U))]
   {K : CochainComplex (SheafOfModules.{w} (ringSheaf X.O)) ℤ}

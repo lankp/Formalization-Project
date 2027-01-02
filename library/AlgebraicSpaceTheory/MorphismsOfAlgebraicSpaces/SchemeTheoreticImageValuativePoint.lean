@@ -96,7 +96,6 @@ private theorem exists_image_point_of_mem_closure {T U : Scheme.{u}} (m : T ⟶ 
     [QuasiCompact m] {x : U} (hx : x ∈ closure (Set.range (m : T → U))) :
     ∃ p : m.image, m.imageι p = x := by
   have hrange : Set.range (m.imageι : m.image → U) = closure (Set.range (m : T → U)) := by
-    change Set.range (m.ker.subschemeι : _ → U) = _
     rw [Scheme.IdealSheafData.range_subschemeι, Scheme.Hom.support_ker]
   exact Set.mem_range.mp (hrange ▸ hx)
 

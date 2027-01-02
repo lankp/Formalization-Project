@@ -130,9 +130,6 @@ theorem moduleSheafFunctor_map_inverseImageAdjDirectImageModules_unit_app
   change (Sheaf.moduleSheafFunctor O).map
       (toposModulesHomEquiv f O G ((inverseImageModules f O).obj G) (𝟙 _)) = _
   rw [moduleSheafFunctor_map_toposModulesHomEquiv]
-  change (f.adj.homEquiv (Sheaf.moduleSheaf O G)
-    (Sheaf.moduleSheaf (inverseImageRingSheaf f O)
-      ((inverseImageModules f O).obj G))) (𝟙 _) = _
   exact f.adj.homEquiv_id _
 
 end DCAG.Sheaves.RingedToposModules
@@ -213,15 +210,6 @@ theorem spacesEtalePostcompSheafAdjunction_unit_comp
           ((spacesEtaleSetRestriction B S hS (h ≫ g) hhg).obj P) =
       (spacesEtalePostcompSheafAdjunction B S hS (Type u) (h ≫ g) hhg).unit.app P := by
   refine Sheaf.hom_ext_sections (fun W x ↦ ?_)
-  change P.obj.map ((spacesEtalePostcomp B S hS (h ≫ g) hhg).map
-          ((spacesBaseChangeComp B S hS h g).inv.app W.unop)).op
-        (P.obj.map ((spacesEtalePostcomp B S hS g hg).map
-            ((spacesEtalePostcompBaseChangeAdjunction B S hS h hh).counit.app
-              ((spacesBaseChange B S hS g).functor.obj W.unop))).op
-          (P.obj.map ((spacesEtalePostcompBaseChangeAdjunction B S hS g hg).counit.app
-            W.unop).op x)) =
-      P.obj.map ((spacesEtalePostcompBaseChangeAdjunction B S hS (h ≫ g) hhg).counit.app
-        W.unop).op x
   refine Eq.trans (congrArg (fun y ↦ P.obj.map ((spacesEtalePostcomp B S hS (h ≫ g) hhg).map
         ((spacesBaseChangeComp B S hS h g).inv.app W.unop)).op y)
     (Functor.map_comp_apply P.obj _ _ x).symm) ?_

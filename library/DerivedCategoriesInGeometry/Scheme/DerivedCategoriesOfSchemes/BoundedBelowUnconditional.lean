@@ -42,7 +42,6 @@ universe u
 namespace DCAG.AlgebraicGeometry.ProperSupportCoherent
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
 
 variable {X S : Scheme.{u}} (f : X ⟶ S)
 

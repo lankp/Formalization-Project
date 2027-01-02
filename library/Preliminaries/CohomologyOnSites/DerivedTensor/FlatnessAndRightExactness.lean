@@ -51,10 +51,6 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [HasWeakSheafify J AddCommGrpCat.{w}]
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
 
--- The sections universe `w` is independent of the site universes, so Mathlib's
--- size-restricted instances do not supply the sheaf-condition composition used by `IsFlat`.
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-
 /-- Tensoring on the left with a fixed sheaf of modules preserves all colimits ([Stacks, Tag 05NB]).
 -/
 lemma preservesColimits_sheafTensorObj

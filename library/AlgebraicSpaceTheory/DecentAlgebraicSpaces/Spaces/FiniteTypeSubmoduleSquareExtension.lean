@@ -322,8 +322,6 @@ theorem mem_etaleSubmoduleRestrict_etaleSubmodulePushforward_iff_of_factor
   have e := presheafOfModules_map_map_eq M.val (edsFromOpenChart hsq Y c hc).op
     ((ringedSitePostcomp B S hS (edsOpenHom B S hS hsq)
       (isEtale_edsOpenHom B S hS hsq)).map g').op (𝟙 _) g.op (Quiver.Hom.unop_inj (by
-        change (smallEtalePostcomp B S hS (edsOpenHom B S hS hsq)
-          (isEtale_edsOpenHom B S hS hsq)).map g' ≫ edsFromOpenChart hsq Y c hc = g ≫ 𝟙 _
         rw [hg']
         exact (Category.assoc _ _ _).trans (congrArg (g ≫ ·)
           (edsToOpenChart_comp_edsFromOpenChart hsq Y c hc)))) y
@@ -565,8 +563,6 @@ theorem mem_etaleSubmoduleRestrict_etaleSubmodulePushforward_of_forall
       (GV).obj (op Y) := by
     refine mem_obj_of_forall_map_mem_of_cover hsq _ hTV O ι hcov c hc _ fun j Q p h ↦ ?_
     have hQ := hy j Q (p ≫ q) h
-    change ((resV).obj M).val.map p.op
-        (((resV).obj M).val.map q.op y) ∈ _
     exact (congrArg (· ∈ _) (ConcreteCategory.congr_hom
       (((resV).obj M).val.map_comp q.op p.op) y)).mp hQ
   have hYU := (mem_etaleSubmoduleRestrict_etaleSubmodulePushforward_iff_of_factor hsq N₀ Y c hc

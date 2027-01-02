@@ -58,8 +58,6 @@ local instance isInvertibleAlgebraicGeometry :
       (SheafedSpace.sheaf X.toRingedSpace).obj
       (_root_.structureSheaf X.toRingedSpace.sheaf).property L := ‹_›
 
-attribute [local instance] DCAG.SheafOfModules.tensorRightEquiv
-
 /-- The functor `- ⊗ L` is an equivalence, over the structure sheaf in the form that
 `DCAG.NonvanishingTrivialize` uses. -/
 local instance tensorRightEquivalenceSheafObj :

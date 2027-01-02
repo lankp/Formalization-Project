@@ -109,7 +109,6 @@ lemma stalkMul_add_right (β : SheafOfModules.BilinearMap A B C) (p : X.carrier)
 lemma stalkMul_smul_left (β : SheafOfModules.BilinearMap A B C) (p : X.carrier)
     (r : ringStalk X p) (m : grpStalk X A.val p) (n : grpStalk X B.val p) :
     stalkMul β p (r • m) n = r • stalkMul β p m n := by
-  change stalkBilin β p ((r • m) ⊗ₜ[ringStalk X p] n) = r • stalkBilin β p (m ⊗ₜ[ringStalk X p] n)
   exact (congrArg (stalkBilin β p) (TensorProduct.smul_tmul' r m n).symm).trans
     (map_smul _ _ _)
 
@@ -117,7 +116,6 @@ lemma stalkMul_smul_left (β : SheafOfModules.BilinearMap A B C) (p : X.carrier)
 lemma stalkMul_smul_right (β : SheafOfModules.BilinearMap A B C) (p : X.carrier)
     (r : ringStalk X p) (m : grpStalk X A.val p) (n : grpStalk X B.val p) :
     stalkMul β p m (r • n) = r • stalkMul β p m n := by
-  change stalkBilin β p (m ⊗ₜ[ringStalk X p] (r • n)) = r • stalkBilin β p (m ⊗ₜ[ringStalk X p] n)
   exact (congrArg (stalkBilin β p) (TensorProduct.tmul_smul r m n)).trans (map_smul _ _ _)
 
 /-- The product with `n` on the right, as a linear map. -/

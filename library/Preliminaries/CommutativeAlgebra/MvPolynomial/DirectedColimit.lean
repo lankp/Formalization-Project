@@ -48,7 +48,7 @@ private theorem exists_ge_forall_le_of_finite [IsDirectedOrder ι] {κ : Type*} 
 /-- Given a jointly surjective compatible family `φ` of ring maps from a directed system to `A`, a
 finite family of elements of `A` is the image of a family at a single stage, which may be taken
 above any prescribed stage. -/
-theorem exists_ge_forall_eq_of_directed [IsDirectedOrder ι] [Nonempty ι]
+theorem exists_ge_forall_eq_of_directed [IsDirectedOrder ι]
     (hφ : ∀ i j (h : i ≤ j) (x : G i), φ j (f i j h x) = φ i x)
     (hsurj : ∀ a : A, ∃ (i : ι) (x : G i), φ i x = a)
     {κ : Type*} [Finite κ] (a : κ → A) (i₀ : ι) :
@@ -140,7 +140,7 @@ theorem map_map_eq_map_of_directedSystem [DirectedSystem G fun i j h ↦ f i j h
 
 /-- Its finitely many coefficients are lifted to a common stage, which may be taken above any
 prescribed stage. -/
-theorem exists_ge_map_eq_of_directed [IsDirectedOrder ι] [Nonempty ι]
+theorem exists_ge_map_eq_of_directed [IsDirectedOrder ι]
     (hφ : ∀ i j (h : i ≤ j) (x : G i), φ j (f i j h x) = φ i x)
     (hsurj : ∀ a : A, ∃ (i : ι) (x : G i), φ i x = a)
     (p : MvPolynomial σ A) (i₀ : ι) :
@@ -159,8 +159,7 @@ theorem exists_ge_map_eq_of_directed [IsDirectedOrder ι] [Nonempty ι]
     _ = p := support_sum_monomial_coeff p
 
 /-- Finitely many polynomials over a directed colimit of rings come from a common stage. -/
-theorem exists_ge_forall_map_eq_of_directed [IsDirectedOrder ι] [Nonempty ι]
-    [DirectedSystem G fun i j h ↦ f i j h]
+theorem exists_ge_forall_map_eq_of_directed [IsDirectedOrder ι]
     (hφ : ∀ i j (h : i ≤ j) (x : G i), φ j (f i j h x) = φ i x)
     (hsurj : ∀ a : A, ∃ (i : ι) (x : G i), φ i x = a)
     {κ : Type*} [Finite κ] (p : κ → MvPolynomial σ A) (i₀ : ι) :

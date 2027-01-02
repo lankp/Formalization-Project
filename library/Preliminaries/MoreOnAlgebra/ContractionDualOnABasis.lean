@@ -45,7 +45,7 @@ variable {R : Type u} [CommRing R] {E : Type v} [AddCommGroup E] [Module R E]
 /-- Two linear maps on an exterior power that agree on the exterior products of basis vectors agree
 on all exterior products. -/
 private theorem apply_ιMulti_eq_of_basis {M : Type*} [AddCommGroup M] [Module R M] {ι : Type*}
-    [Finite ι] (b : Module.Basis ι R M) (n : ℕ) {N : Type*} [AddCommGroup N] [Module R N]
+    (b : Module.Basis ι R M) (n : ℕ) {N : Type*} [AddCommGroup N] [Module R N]
     {f g : ⋀[R]^n M →ₗ[R] N}
     (h : ∀ v : Fin n → ι,
       f (exteriorPower.ιMulti R n fun k ↦ b (v k)) = g (exteriorPower.ιMulti R n fun k ↦ b (v k)))
@@ -56,7 +56,7 @@ private theorem apply_ιMulti_eq_of_basis {M : Type*} [AddCommGroup M] [Module R
 
 /-- A linear map `⋀ⁿ(E^∨) ⟶ (⋀ⁿ E)^∨` that is given by iterated contraction on the exterior products
 of the elements of a basis of `E^∨` is the duality pairing. -/
-theorem eq_pairingDual_of_basis {ι : Type*} [Finite ι] (b : Module.Basis ι R (Module.Dual R E))
+theorem eq_pairingDual_of_basis {ι : Type*} (b : Module.Basis ι R (Module.Dual R E))
     (n : ℕ) (Φ : ⋀[R]^n (Module.Dual R E) →ₗ[R] Module.Dual R (⋀[R]^n E))
     (hΦ : ∀ v : Fin n → ι, Φ (exteriorPower.ιMulti R n fun k ↦ b (v k)) =
       listContractionDual n (List.ofFn fun k ↦ b (v k))) :
@@ -69,7 +69,7 @@ theorem eq_pairingDual_of_basis {ι : Type*} [Finite ι] (b : Module.Basis ι R 
 /-- Let `E` be finite free. A linear map `⋀ⁿ(E^∨) ⟶ (⋀ⁿ E)^∨` that is given by iterated contraction
 on the exterior products of the elements of a basis of `E^∨` is bijective. -/
 theorem bijective_of_listContractionDual_basis [Module.Free R E] [Module.Finite R E]
-    {ι : Type*} [Finite ι] (b : Module.Basis ι R (Module.Dual R E)) (n : ℕ)
+    {ι : Type*} (b : Module.Basis ι R (Module.Dual R E)) (n : ℕ)
     (Φ : ⋀[R]^n (Module.Dual R E) →ₗ[R] Module.Dual R (⋀[R]^n E))
     (hΦ : ∀ v : Fin n → ι, Φ (exteriorPower.ιMulti R n fun k ↦ b (v k)) =
       listContractionDual n (List.ofFn fun k ↦ b (v k))) :

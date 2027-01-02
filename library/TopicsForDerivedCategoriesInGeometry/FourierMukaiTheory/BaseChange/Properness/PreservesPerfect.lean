@@ -79,19 +79,7 @@ open DCAG.RelativelyQuasiPerfect
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-
-/-! ### Pseudo-coherence and `D^b_Coh` -/
-
-section Pushforward
-
-attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
-attribute [local instance] isGrothendieckAbelian_modules
-attribute [local instance 5000] modulePushforward_additive
-
-end Pushforward
 
 /-! ### Direct images of twists by perfect complexes -/
 

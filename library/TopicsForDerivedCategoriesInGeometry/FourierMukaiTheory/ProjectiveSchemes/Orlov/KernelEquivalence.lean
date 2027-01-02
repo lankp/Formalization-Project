@@ -227,7 +227,7 @@ theorem isEquivalence_fourierMukaiQCoh_of_twistPerfect (hL : IsAmple A.left L)
   have := Φ.essImage.isStableUnderRetracts_of_isClosedUnderCoproducts.{u}
   let J : PerfectDerivedCategory B.left ⥤ quasiCoherentDerivedCategory B.left :=
     ObjectProperty.ιOfLE fun _ h ↦ isQCohAll_of_isPerfect h
-  let _ : J.CommShift ℤ := ObjectProperty.commShift_ιOfLE _
+  let _ : J.CommShift ℤ := ObjectProperty.instCommShiftιOfLE _
   have : J.IsTriangulated := ObjectProperty.isTriangulated_ιOfLE _
   let G := fun l : ULift.{u} ℕ ↦ twistPerfect L (N + l.down : ℕ)
   have : (ObjectProperty.ofObj G).Nonempty :=

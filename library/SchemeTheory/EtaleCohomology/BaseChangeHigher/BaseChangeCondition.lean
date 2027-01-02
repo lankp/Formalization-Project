@@ -89,8 +89,6 @@ end DCAG.DerivedFunctor
 
 namespace DCAG.EtaleCohomology
 
-attribute [local instance] HasDerivedCategory.standard
-
 /-- Étale sheaves of abelian groups on a scheme have enough injectives. -/
 instance smallEtaleAbSheaf_enoughInjectives (X : Scheme.{u}) :
     EnoughInjectives (Sheaf (smallEtaleTopology X) Ab.{u + 1}) := by

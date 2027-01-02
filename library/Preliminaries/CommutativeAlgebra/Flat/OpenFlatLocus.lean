@@ -863,8 +863,6 @@ private theorem exists_open_flat_localized_tensor_of_isPushout
   exact Module.flat_localization_atPrime_tensor_of_isPushout (A := A) (B := B) q'.asIdeal
     ((he (PrimeSpectrum.comap (algebraMap B S) q')).mp hq')
 
-attribute [local instance] Algebra.TensorProduct.rightAlgebra
-
 section RingDiagram
 variable {I : Type u} [Preorder I]
   {A : I → Type u} [∀ i, CommRing (A i)]

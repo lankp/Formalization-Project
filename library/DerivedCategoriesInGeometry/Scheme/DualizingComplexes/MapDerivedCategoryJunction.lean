@@ -26,11 +26,6 @@ cochain complex `A`.
 
 open CategoryTheory CategoryTheory.Limits
 
--- `comp_preservesFiniteLimits` and `comp_preservesFiniteColimits` are lemmas rather than
--- instances, and exactness of `F ⋙ G` is needed to state the lemmas below.
-attribute [local instance] CategoryTheory.Limits.comp_preservesFiniteLimits
-  CategoryTheory.Limits.comp_preservesFiniteColimits
-
 namespace Dualizing
 
 universe w₁ w₂ w₃ v₁ v₂ v₃ u₁ u₂ u₃

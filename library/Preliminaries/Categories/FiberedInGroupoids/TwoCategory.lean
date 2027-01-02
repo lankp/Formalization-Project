@@ -30,6 +30,7 @@ universe v₁ v₂ u₁ u₂
 
 variable {𝒞 : Type u₁} [Category.{v₁} 𝒞]
 
+-- intended to be used with explicit universe parameters
 set_option linter.checkUnivs false in
 /-- The 2-category of categories fibred in groupoids over `𝒞`: the full sub-2-category of the
 2-category of categories over `𝒞`. Its 1-morphisms are the functors over `𝒞`, and its 2-morphisms

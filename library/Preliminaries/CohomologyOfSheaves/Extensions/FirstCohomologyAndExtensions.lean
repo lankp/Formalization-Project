@@ -44,9 +44,6 @@ universe u
 
 namespace DCAG.Cohomology.SpaceModules
 
-attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] HasExt.standard
-
 variable {X : Type u} [TopologicalSpace X]
     (R : Sheaf (Opens.grothendieckTopology X) RingCat.{u})
 
@@ -73,8 +70,6 @@ def globalSectionsIsoSectionsTop :
           intro U V i
           rw [← M.val.map_comp_apply]
           congr 2), by
-        change M.val.map (homOfLE (le_top : (⊤ : Opens X) ≤ ⊤)).op x = x
-        change M.val.map (𝟙 (op (⊤ : Opens X))) x = x
         exact congrArg (fun f ↦ f x) (M.val.map_id _)⟩⟩).toAddCommGrpIso)
     (by intro M N f; ext s; rfl)
 

@@ -37,8 +37,6 @@ universe u
 
 namespace AlgebraicGeometry
 
-attribute [local instance] etale_respectsIso
-
 variable (B : BigFppfSite.{u}) (W S : Scheme.{u}) (hW : B.Contains W) (hS : B.Contains S)
   (h : B.obj hW ⟶ B.obj hS)
 

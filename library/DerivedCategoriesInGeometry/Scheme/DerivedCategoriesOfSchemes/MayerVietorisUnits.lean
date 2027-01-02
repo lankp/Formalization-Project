@@ -164,7 +164,7 @@ theorem isIso_derivedPullback_map_transitionApp [SheafedSpace.IsOpenImmersion k]
     rw [← Functor.map_comp, unit_comp_transitionApp i j k hk K]
 
 /-- The transition is natural in the object. -/
-def transition [SheafedSpace.IsOpenImmersion k] : restrictPush j ⟶ restrictPush k where
+def transition : restrictPush j ⟶ restrictPush k where
   app K := transitionApp i j k hk K
   naturality K L u := by
     apply hom_ext_of_derivedPullback k
@@ -180,7 +180,7 @@ def transition [SheafedSpace.IsOpenImmersion k] : restrictPush j ⟶ restrictPus
 omit [SheafedSpace.IsOpenImmersion i] in
 /-- The component of `transition` at `K` is `transitionApp`. -/
 @[simp]
-theorem transition_app [SheafedSpace.IsOpenImmersion k]
+theorem transition_app
     (K : DerivedCategory (SheafOfModules.{u} (structureSheafRing X))) :
     (transition i j k hk).app K = transitionApp i j k hk K := rfl
 

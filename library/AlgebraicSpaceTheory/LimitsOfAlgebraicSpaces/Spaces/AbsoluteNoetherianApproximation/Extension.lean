@@ -146,7 +146,7 @@ theorem toScheme_map_ambientProjection_app (j : Q.indexTypeᵒᵖ) :
 /-- `V` is the limit of the schemes `Vⱼ`. -/
 def isLimitAmbientProjection :
     IsLimit ((toScheme B _ B.contains_terminal).mapCone (Cone.mk V (ambientProjection Q))) :=
-  (Q.ambientCone_isLimit.whiskerEquivalence (orderDualEquivalence Q.indexType).symm).ofIsoLimit
+  (Q.isLimitAmbientCone.whiskerEquivalence (orderDualEquivalence Q.indexType).symm).ofIsoLimit
     (Cone.ext (Iso.refl _) (fun j ↦
       (Category.id_comp _).trans (toScheme_map_ambientProjection_app Q j).symm))
 
@@ -241,7 +241,7 @@ theorem isPullback_ambientProjection (j : Q.indexTypeᵒᵖ) :
       ((toScheme B _ B.contains_terminal).map ((chartInclusion Q).app j))
       ((toScheme B _ B.contains_terminal).map ((ambientProjection Q).app j)) := by
   have hsq := isPullback_of_isLimit_of_cartesian Q.inclusion
-    (fun g ↦ Q.transition_isPullback g) Q.openCone_isLimit Q.ambientCone_isLimit
+    (fun g ↦ Q.transition_isPullback g) Q.isLimitOpenCone Q.isLimitAmbientCone
     ((toScheme B _ B.contains_terminal).map ι).opensRange.ι
       (fun x ↦ (Q.inclusion_compatibility x).symm)
     (OrderDual.toDual j.unop)

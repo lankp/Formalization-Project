@@ -50,10 +50,6 @@ universe u
 
 namespace AlgebraicGeometry.RingedSite
 
-attribute [local instance] ringSheafSectionsCommRing presheafOfModulesMonoidalCategory
-  curriedTensorPreservesZeroMorphisms curriedTensorObjPreservesZeroMorphisms
-  curriedTensorAdditive curriedTensorObjAdditive hasFiniteBiproducts_sheafOfModules
-
 variable (X : RingedSite.{u, u, u})
 
 /-- The zero morphism of sheaves of modules sends every local section to zero. -/

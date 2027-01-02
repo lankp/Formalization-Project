@@ -57,8 +57,6 @@ attribute [local instance 10000] HasDerivedCategory.standard
 -- As in AxiomMath's `Spaces/Perfect/RelativelyPerfectDerivedTensor`: this instance reaches
 -- sheafification on a slice of the small étale site through universes that do not unify.
 attribute [-instance] DCAG.ConstantSheaf.hasWeakSheafify_addCommGrp_of_univLE
-attribute [local instance] RingedSite.sliceRestrictionPreservesFiniteLimits
-  RingedSite.sliceRestrictionPreservesFiniteColimits
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

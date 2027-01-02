@@ -70,7 +70,6 @@ private theorem exists_prime_fiber_comap_eq {R R' A A' : Type u}
     Ideal.Fiber.algebraMap_baseChange_includeRight R R' A A' p p', hmem, Ideal.over_def q' q,
     Ideal.mem_comap]
 
-attribute [local instance] Algebra.TensorProduct.rightAlgebra in
 /-- Let `R → A` be of finite type, `A' = R' ⊗_R A`, and `q'` a prime of `A'` over the primes `q` of
 `A`, `p'` of `R'` and `p` of `R`. Then `κ(p') ⊗_{R'} A'_{q'}` is a complete intersection over
 `κ(p')` if and only if `κ(p) ⊗_R A_q` is one over `κ(p)`. -/
@@ -79,7 +78,7 @@ theorem isCompleteIntersection_fiber_baseChange_iff
     [Algebra R R'] [Algebra R A] [Algebra R A'] [Algebra R' A'] [Algebra A A']
     [IsScalarTower R R' A'] [IsScalarTower R A A'] [Algebra.IsPushout R R' A A']
     [Algebra.FiniteType R A]
-    (p : Ideal R) [p.IsPrime] (q : Ideal A) [q.IsPrime] [q.LiesOver p]
+    (p : Ideal R) [p.IsPrime] (q : Ideal A) [q.IsPrime]
     (p' : Ideal R') [p'.IsPrime] [p'.LiesOver p]
     (q' : Ideal A') [q'.IsPrime] [q'.LiesOver q] [q'.LiesOver p'] :
     IsCompleteIntersection p'.ResidueField (p'.Fiber (Localization.AtPrime q')) ↔

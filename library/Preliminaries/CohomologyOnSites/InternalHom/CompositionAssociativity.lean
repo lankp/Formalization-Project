@@ -45,9 +45,6 @@ namespace AlgebraicGeometry.RingedSite
 
 variable (X : RingedSite.{u, u, u})
 
-attribute [local instance] ringSheafSectionsCommRing presheafOfModulesMonoidalCategory
-  curriedTensorPreservesZeroMorphisms curriedTensorObjPreservesZeroMorphisms
-
 section Associativity
 
 variable {K L M N : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ}

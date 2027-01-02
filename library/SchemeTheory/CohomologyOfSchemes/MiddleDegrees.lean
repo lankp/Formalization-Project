@@ -446,7 +446,6 @@ theorem range_laurentCechDiffRestrict_le_ker :
       ≤ LinearMap.ker (laurentCechDiffRestrict R n d (q + 1)) := by
   rintro _ ⟨b, rfl⟩
   refine LinearMap.mem_ker.2 (Subtype.ext ?_)
-  change laurentCechDiff R n (laurentCechDiff R n (b : LaurentCochain R n)) = 0
   exact LinearMap.congr_fun laurentCechDiff_comp_self (b : LaurentCochain R n)
 
 /-- If every cocycle of degree `q + 1` is the differential of a cochain of degree `q`, then the

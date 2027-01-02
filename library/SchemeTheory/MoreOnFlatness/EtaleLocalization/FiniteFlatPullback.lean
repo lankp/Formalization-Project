@@ -114,8 +114,6 @@ private theorem comap_isWeaklyAssociatedPrime_of_iso_extendScalars {R S : Type u
   have : IsScalarTower R S N := .of_algebraMap_smul fun _ _ ↦ rfl
   let e' := (ModuleCat.restrictScalars φ).mapIso e
   have hT : IsWeaklyAssociatedPrime R (S ⊗[R] M) (q.comap φ) := by
-    change IsWeaklyAssociatedPrime R
-      ((ModuleCat.restrictScalars φ).obj ((ModuleCat.extendScalars φ).obj M)) _
     exact Module.weaklyAssociatedPrimes_subset_of_injective (f := e'.hom.hom)
       e'.toLinearEquiv.injective
       (comap_isWeaklyAssociatedPrime_of_finite (R := R) (S := S) (M := N) inferInstance q h)

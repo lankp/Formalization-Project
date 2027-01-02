@@ -179,7 +179,6 @@ noncomputable def openPreimageFactorization
     have hrV : Set.range jV.hom.base = (V : Set Y) := Opens.set_range_inclusion' V
     rw [hrV, Set.range_subset_iff]
     intro x
-    change f.hom.base (jU.hom.base x) ∈ V
     have hxU : (ConcreteCategory.hom (F.map jU).base) x ∈ U := by
       have hrU : Set.range jU.hom.base = (U : Set X) := Opens.set_range_inclusion' U
       have hxrange : jU.hom.base x ∈ Set.range jU.hom.base := Set.mem_range_self x

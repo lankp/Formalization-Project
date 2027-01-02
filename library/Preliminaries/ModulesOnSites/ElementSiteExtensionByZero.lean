@@ -134,7 +134,6 @@ noncomputable def directSumPresheaf (G : PresheafOfModules.{u} ((proj K).op ⋙ 
     rw [presheafRestriction_ι_apply K S G (f ≫ g) t (K.map g (K.map f t)) (by simp),
       presheafRestriction_ι_apply K S G f t (K.map f t) rfl,
       presheafRestriction_ι_apply K S G g (K.map f t) (K.map g (K.map f t)) rfl]
-    change @Eq (↑(∐ presheafSummands K S G Z)) _ _
     exact congrArg
       (fun y : G.obj (op (elt K Z (K.map g (K.map f t)))) =>
         Sigma.ι (presheafSummands K S G Z) (K.map g (K.map f t)) y)
@@ -307,8 +306,6 @@ theorem extensionByZeroPresheafSectionIso_inv_ι
         (restrictedRingSheaf K J JD R) ⟶ (restrictedRingSheaf K J JD R)).hom).unit.app
           G.val).app (op (elt K (op V) t))) := by
   apply heq_of_eq
-  change Sigma.ι (extensionByZeroSummands K J JD R G V) t ≫
-    (directSumComparison K R.obj G.val).app (op V) = _
   exact Sigma.ι_comp_desc (f := extensionByZeroSummands K J JD R G V)
     (P := ((PresheafOfModules.pullback (F := proj K)
       (𝟙 ((proj K).op ⋙ R.obj))).obj G.val).obj (op V))

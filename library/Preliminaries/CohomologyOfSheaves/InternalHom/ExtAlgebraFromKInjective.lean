@@ -43,15 +43,6 @@ namespace DCAG.SheafOfModules
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
-  SheafOfModules.symmetricCategorySheafTensor SheafOfModules.monoidalPreadditiveSheafTensor
-  SheafOfModules.monoidalClosedSheafTensor
-  SheafOfModules.preservesColimit_tensorRight_sheafTensor
-  DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorAdditive
-  DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorObjAdditive monoidalSpace' symmetricSpace'
-  monoidalPreadditiveSpace' monoidalClosedSpace' preservesColimitTensorRightSpace'
-  preservesFiniteColimitsTensorRight' preservesFiniteColimitsTensorLeft'
-
 variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
   [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u}]
   [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{u}]

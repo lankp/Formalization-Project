@@ -139,8 +139,6 @@ public lemma fiberEquiv_lof (p q : ℤ)
     fiberEquiv A B (DirectSum.lof R _ _ (p, q) x) =
       DirectSum.lof R _ _ (p + q)
         (DirectSum.lof R _ _ ⟨(p, q), rfl⟩ x) := by
-  change DirectSum.sigmaFiberAddEquiv (fun pq : ℤ × ℤ ↦ pq.1 + pq.2)
-      (DirectSum.of (fun pq : ℤ × ℤ ↦ A.grading pq.1 ⊗[R] B.grading pq.2) (p, q) x) = _
   exact DirectSum.sigmaFiberAddEquiv_of
     (β := fun pq : ℤ × ℤ ↦ A.grading pq.1 ⊗[R] B.grading pq.2)
     (fun pq : ℤ × ℤ ↦ pq.1 + pq.2) (p, q) x
@@ -351,7 +349,6 @@ public lemma differential_sq_tmul (p : ℤ) (a : A.grading p) (b : B.A) :
 public lemma differential_sq_zero_total :
     tensorProductDifferential A B ∘ₗ tensorProductDifferential A B = 0 := by
   apply LinearMap.ext; intro x
-  change tensorProductDifferential A B (tensorProductDifferential A B x) = 0
   obtain ⟨t, rfl⟩ := (GradedTensorProduct.of R A.grading B.grading).surjective x
   induction t using TensorProduct.inductionOn with
   | add x y hx hy => simp [map_add, hx, hy]
@@ -395,8 +392,6 @@ public lemma tmul_add_right (x : A.A) (y y' : B.A) :
 public lemma units_smul_tmul_left (u : ℤˣ) (x : A.A) (y : B.A) :
     ((u • x) ᵍ⊗ₜ[R] y : A.grading ᵍ⊗[R] B.grading) =
       u • (x ᵍ⊗ₜ[R] y) := by
-  change (GradedTensorProduct.of R A.grading B.grading) ((u • x) ⊗ₜ[R] y) =
-    u • (GradedTensorProduct.of R A.grading B.grading) (x ⊗ₜ[R] y)
   exact of_zsmul_tmul A B u x y
 
 /-- A unit scalar on the second factor of a graded pure tensor can be taken out. -/

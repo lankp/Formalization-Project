@@ -474,7 +474,7 @@ private theorem nonempty_single_residue_iso_restrictScalars
 
 /-- If `RHom(κ, K)` is `κ` in degree zero, then `Extⁱ(κ, K) = 0` for all large `i`. -/
 private theorem residueExtVanish_of_normalization
-    {R : Type u} [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
+    {R : Type u} [CommRing R] [IsLocalRing R]
     (K : DerivedCategory (ModuleCat.{max v u} R))
     (hNorm : Nonempty
       ((derivedHom.{u, v} (IsLocalRing.residue R)).obj K ≅
@@ -506,7 +506,7 @@ private theorem residueExtVanish_of_normalization
 
 /-- If `RHom(κ, K)` is `κ` in degree zero, then `Hom(κ, K) ≠ 0`. -/
 private theorem residueHom_nontrivial_of_normalization
-    {R : Type u} [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
+    {R : Type u} [CommRing R] [IsLocalRing R]
     (K : DerivedCategory (ModuleCat.{max v u} R))
     (hNorm : Nonempty
       ((derivedHom.{u, v} (IsLocalRing.residue R)).obj K ≅

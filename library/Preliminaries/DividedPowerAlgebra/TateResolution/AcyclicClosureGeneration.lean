@@ -45,7 +45,7 @@ namespace DividedPowers.TateResolution.Resolution
 universe u v w
 
 attribute [local instance] Resolution.ring Resolution.algebra Resolution.graded Resolution.strict
-  Resolution.dga Resolution.compatible
+  Resolution.dga
 
 variable {R : Type u} {S : Type v} {σ : Type w} [CommRing R] [CommRing S] [Algebra R S]
   {φ : MvPolynomial σ R →ₐ[R] S} (T : Resolution R S σ φ)

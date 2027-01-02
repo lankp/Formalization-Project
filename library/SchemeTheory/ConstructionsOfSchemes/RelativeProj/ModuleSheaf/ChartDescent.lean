@@ -35,7 +35,6 @@ opens `W ≤ W'` the sheaf of `ℳ(W')` on `Proj 𝒜(W')` restricts to the shea
 open CategoryTheory AlgebraicGeometry TopologicalSpace Opposite HomogeneousIdeal
 open AlgebraicGeometry.ProjectiveSpectrum.Proj
 open DCAG.ProjModuleComparison DCAG.GradedLocalization
-open scoped DCAG.GradedLocalization
 
 universe u
 

@@ -73,7 +73,7 @@ The proof uses AxiomMath's `isQuasiSeparated_of_mono`,
 
 ### Formal statements
 
-* `Rj_*` is `AlgebraicSpace.push j` (AxiomMath's `smallEtaleDerivedModulePushforward`) on all of
+* `Rj_*` is `AlgebraicSpace.push j` (AxiomMath's `derivedModulePushforward`) on all of
   `D(𝒪_U)`; it lands in `D_qc(X)` by
   `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj` ([Stacks, Tag 08FA] (1)).
 * The declarations of this file state the lemma on `D(𝒪)`: "preserves small coproducts" is the
@@ -113,15 +113,10 @@ open DCAG.AlgebraicSpace
 
 universe u
 
--- overrides AxiomMath's global `ChaoticComparison.sheafOfModules_hasDerivedCategory`
+-- overrides AxiomMath's global `ChaoticComparison.instHasDerivedCategorySheafOfModules`
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
-attribute [local instance] pointTopology
-
-attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
-  preservesFiniteColimits_etaleModulePullback
+attribute [local instance] etaleModulePullback_additive preservesFiniteColimits_etaleModulePullback
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

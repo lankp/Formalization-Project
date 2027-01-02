@@ -61,13 +61,7 @@ section GradedAction
 
 attribute [-instance] CategoryTheory.GrothendieckTopology.IsLocalSite.toHasLimitsOfShape
 
-attribute [local instance] monoidalCategoryPresheafOfModules symmetricCategoryPresheafOfModules
-
-/- Instance search does not match `TensorSheafification.structureSheaf` with the structure sheaf of
-a scheme; the instances of `DCAG.SchemeModulesSpelling` do. -/
-attribute [local instance] DCAG.SheafOfModules.tensorRightEquiv
-  DCAG.SchemeModulesSpelling.sectionRingGradedRing
-  DCAG.SchemeModulesSpelling.sectionRingGradingGradedRing
+attribute [local instance] monoidalCategoryPresheafOfModules
 
 open MonoidalCategory DirectSum
 
@@ -232,15 +226,6 @@ end GradedAction
 section LocalTriviality
 
 attribute [-instance] CategoryTheory.GrothendieckTopology.IsLocalSite.toHasLimitsOfShape
-
-/-- The module structure over the sections of `𝒪_X` on the sections of a module over an open, for
-the sections as an object of `ModuleCat`. -/
-@[instance_reducible]
-def moduleOfSections {Y : Scheme.{u}} (M : Y.Modules) (V : Y.Opens) :
-    Module (Y.presheaf.obj (op V)) (M.val.obj (op V)) :=
-  (M.val.obj (op V)).isModule
-
-attribute [local instance] moduleOfSections
 
 /-- Over an open on which `P` is isomorphic to the structure sheaf, the restriction of `A ⊗ P` is
 isomorphic to that of `A`. -/

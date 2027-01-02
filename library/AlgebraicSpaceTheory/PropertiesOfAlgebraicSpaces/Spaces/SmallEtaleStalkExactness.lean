@@ -99,10 +99,6 @@ private theorem stalkSetMap_injective_of_components
     induction b using Quot.inductionOn with
     | _ b =>
       have := smallEtaleNeighborhood_isFiltered B S hS X hX x
-      change (SmallEtaleNeighborhood.sections (x := x) Q).ιColimitType
-          a.1 (α.app (Opposite.op a.1.unop.chart) a.2) =
-        (SmallEtaleNeighborhood.sections (x := x) Q).ιColimitType
-          b.1 (α.app (Opposite.op b.1.unop.chart) b.2) at hab
       obtain ⟨k, f, g, h⟩ :=
         (Functor.ιColimitType_eq_iff_of_isFiltered
           (F := SmallEtaleNeighborhood.sections (x := x) Q)
@@ -338,9 +334,6 @@ omit hX in
 private theorem pointFiber_preservesFiniteLimits {C : Type (u + 1)} [Category.{u} C]
     {J : GrothendieckTopology C} (p : J.Point.{u}) :
     PreservesFiniteLimits (p.presheafFiber (A := Type (max (u + 1) w))) := by
-  change PreservesFiniteLimits
-    ((Functor.whiskeringLeft _ _ _).obj (Functor.Elements.π p.fiber).op ⋙
-      colim (J := p.fiber.Elementsᵒᵖ) (C := Type (max (u + 1) w)))
   exact comp_preservesFiniteLimits _ _
 
 /-- The stalk at a geometric point of a presheaf of sets on the small étale site preserves finite

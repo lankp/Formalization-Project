@@ -97,7 +97,6 @@ private theorem exists_ne_zero_of_generatingSections {X : Scheme.{u}} [Nonempty 
   have hs : σ.s = fun i ↦ SheafOfModules.sectionsMap (0 : M ⟶ M) (σ.s i) := by
     funext i
     ext V
-    change (σ.s i).val V = 0
     rw [← PresheafOfModules.sections_property (σ.s i) (homOfLE (le_top (a := V.unop))).op]
     exact (congrArg (M.val.map _) (h i)).trans (map_zero _)
   have hzero : M.freeHomEquiv.symm σ.s ≫ 𝟙 M = M.freeHomEquiv.symm σ.s ≫ (0 : M ⟶ M) :=

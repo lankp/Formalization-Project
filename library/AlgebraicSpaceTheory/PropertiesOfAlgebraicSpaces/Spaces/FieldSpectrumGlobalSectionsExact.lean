@@ -123,7 +123,6 @@ def separableSpecMap : separableSpecObject B S hS K V e L ⟶ V :=
     rfl)
 
 /-- The underlying morphism of schemes of `separableSpecMap` is `separableSpecHom`. -/
-@[simp]
 theorem toScheme_map_separableSpecMap :
     (BigFppfOver.toScheme B S hS).map (separableSpecMap B S hS K V e L) =
       separableSpecHom B S hS K V e L := rfl
@@ -172,7 +171,6 @@ def separableChartAut (σ : L ≃ₐ[K] L) :
     rw [← Functor.map_comp, separableSpecAut_comp_separableSpecMap]))
 
 /-- The underlying morphism of schemes of the action of `σ` on the separable chart is `Spec σ`. -/
-@[simp]
 theorem toScheme_map_toOver_map_separableChartAut (σ : L ≃ₐ[K] L) :
     (BigFppfOver.toScheme B S hS).map
         ((SmallEtale.toOver B S hS (yoneda.obj V)).map (separableChartAut B S hS K V e L σ)) =
@@ -291,7 +289,6 @@ def separableChartHomOfScheme (L : Type u) [Field L] [Algebra K L] [FiniteDimens
     rw [← yoneda_map_representableChartOverHom, ← Functor.map_comp, separableSpecOverHom_comp]))
 
 /-- The underlying morphism of schemes of `separableChartHomOfScheme L W h hh` is `h`. -/
-@[simp]
 theorem toScheme_map_separableChartHomOfScheme (L : Type u) [Field L] [Algebra K L]
     [FiniteDimensional K L] [Algebra.IsSeparable K L] (W : SmallEtale B S hS (yoneda.obj V))
     (h : Spec (.of L) ⟶ chartScheme W)

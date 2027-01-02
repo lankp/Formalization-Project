@@ -49,13 +49,7 @@ universe u
 
 namespace DCAG.PullbackUnitSection
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-  DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
-  DCAG.SheafInternalHom.isMonoidal_localIso
-  DCAG.SheafInternalHom.isLocalization_sheafify DCAG.SheafInternalHom.monoidalCategory
-  DCAG.SheafInternalHom.sheafifyMonoidal DCAG.SheafInternalHom.braidedCategory
-  DCAG.SheafInternalHom.schemeMonoidalCategory
-  DCAG.SectionRingGeometric.schemeBraidedCategory
+attribute [local instance] DCAG.SheafInternalHom.schemeMonoidalCategory
 
 variable {Y Y' : Scheme.{u}} (j : Y' ⟶ Y)
 
@@ -156,7 +150,6 @@ theorem globalSection_unitPullback :
       (ConcreteCategory.hom (Scheme.Modules.Hom.app (unitPullbackHom j) ⊤) : _ → _) :=
     (ConcreteCategory.bijective_of_isIso _).1
   refine hinj ?_
-  change (unitPullbackHom j).app ⊤ _ = (unitPullbackHom j).app ⊤ _
   rw [← DCAG.SectionProduct.globalSection_comp _ _ (unitPullback j) (unitPullbackHom j),
     unitPullback_comp_unitPullbackHom, unitPullbackHom_eq]
   change globalSection Y' (𝟙_ Y'.Modules) (𝟙 (𝟙_ Y'.Modules)) =

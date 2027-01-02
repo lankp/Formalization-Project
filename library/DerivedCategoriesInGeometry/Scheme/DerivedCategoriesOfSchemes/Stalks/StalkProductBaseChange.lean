@@ -45,10 +45,11 @@ derived tensor product, stalk, specialization, base change
 
 public section
 
+open AlgebraicGeometry.Scheme.Modules (derivedPullback)
 open CategoryTheory DerivedCategory RingTheory.TorProducts CochainComplex.DerivedTensor
   CochainComplex.DerivedExtensionScalars
 open DCAG.ModuleSkyscraper (modulesStalkFunctor)
-open DCAG.Duality
+open DCAG.Duality hiding derivedPullback
 
 universe u
 
@@ -162,7 +163,7 @@ private theorem exists_homologyMap_derivedStalkTensorExtensionIso_product
       (e : (homologyFunctor (ModuleCat.{u} (W.presheaf.stalk v)) n).obj
         ((derivedStalkFunctor v).obj E)) (m : (modulesStalkFunctor Y (p v)).obj M),
       (homologyFunctor (ModuleCat.{u} R) (n + 0)).map (derivedStalkTensorExtensionIso ρ E
-          ((dpull p).obj ((singleFunctor _ 0).obj M))).hom
+          ((derivedPullback p).obj ((singleFunctor _ 0).obj M))).hom
         (product _ _ n 0 (extendClass ρ _ n e) (extendClass ρ _ 0 (p.pullbackStalkClass v M m))) =
         c₂ • extendClass ρ _ (n + 0) (p.stalkProduct v E M n e m) := by
   obtain ⟨c₂, h₂⟩ := exists_map_product_extendClass_eq_smul ρ n
@@ -177,7 +178,7 @@ private theorem exists_homologyMap_product_extendClass : ∃ c : K,
       (e : (homologyFunctor (ModuleCat.{u} (W.presheaf.stalk v)) n).obj
         ((derivedStalkFunctor v).obj E)) (m : (modulesStalkFunctor Y (p v)).obj M),
       (homologyFunctor (ModuleCat.{u} K) (n + 0)).map (derivedStalkTensorBaseChange h hρ E
-          ((dpull p).obj ((singleFunctor Y.Modules 0).obj M)))
+          ((derivedPullback p).obj ((singleFunctor Y.Modules 0).obj M)))
         (product _ _ n 0 (extendClass (algebraMap R K) _ n (extendClass ρ _ n e))
           (extendClass (algebraMap R K) _ 0 (extendClass ρ _ 0 (p.pullbackStalkClass v M m)))) =
       c • extendClass ρ' _ (n + 0) (p.stalkProduct x E M n (derivedStalkSpecialization h E n e)
@@ -187,7 +188,7 @@ private theorem exists_homologyMap_product_extendClass : ∃ c : K,
   obtain ⟨c₃, h₃⟩ := exists_derivedStalkSpecialization_product_eq h n
   refine ⟨c₁ * algebraMap R K c₂ * ρ' c₃, fun p M E e m ↦ ?_⟩
   let H := homologyFunctor (ModuleCat.{u} K) (n + 0)
-  let F := (dpull p).obj ((singleFunctor _ 0).obj M)
+  let F := (derivedPullback p).obj ((singleFunctor _ 0).obj M)
   let D' := (totalDerivedExtensionScalars.{u, u, u} (algebraMap R K)).functor
   have hs : derivedStalkSpecialization h _ (n + 0) (p.stalkProduct v E M n e m) =
       c₃ • p.stalkProduct x E M n (derivedStalkSpecialization h E n e)
@@ -255,7 +256,7 @@ theorem exists_homologyMap_derivedStalkTensorBaseChange_product : ∃ c : K,
       (E : DerivedCategory W.Modules) [((homologyFunctor W.Modules n).obj E).IsQuasicoherent]
       [IsIso ((derivedStalkBaseChange h hρ).app E)]
       [IsIso ((derivedStalkBaseChange h hρ).app
-        ((dpull p).obj ((singleFunctor Y.Modules 0).obj M)))]
+        ((derivedPullback p).obj ((singleFunctor Y.Modules 0).obj M)))]
       (a) (b) (e : (homologyFunctor (ModuleCat.{u} (W.presheaf.stalk x)) n).obj
         ((derivedStalkFunctor x).obj E)) (m : (modulesStalkFunctor Y (p x)).obj M),
       (homologyFunctor (ModuleCat.{u} K) n).map ((derivedStalkBaseChange h hρ).app E) a =
@@ -263,7 +264,7 @@ theorem exists_homologyMap_derivedStalkTensorBaseChange_product : ∃ c : K,
       (homologyFunctor (ModuleCat.{u} K) 0).map ((derivedStalkBaseChange h hρ).app _) b =
         extendClass ρ' _ 0 (p.pullbackStalkClass x M m) →
       (homologyFunctor (ModuleCat.{u} K) (n + 0)).map (derivedStalkTensorBaseChange h hρ E
-          ((dpull p).obj ((singleFunctor Y.Modules 0).obj M))) (product _ _ n 0 a b) =
+          ((derivedPullback p).obj ((singleFunctor Y.Modules 0).obj M))) (product _ _ n 0 a b) =
         c • extendClass ρ' _ (n + 0) (p.stalkProduct x E M n e m) := by
   obtain ⟨c, hc⟩ := exists_homologyMap_product_extendClass h hρ n
   refine ⟨c, fun {Y} p M _ E _ _ _ a b e m ha hb ↦ ?_⟩

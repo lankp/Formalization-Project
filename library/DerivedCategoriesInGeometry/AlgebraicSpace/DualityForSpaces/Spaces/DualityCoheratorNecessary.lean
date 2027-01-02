@@ -62,9 +62,6 @@ universe u
 namespace AlgebraicGeometry.Space.UncoheratedTrace
 
 attribute [local instance] spaceModulesHasDerivedCategory
-attribute [local instance] enoughInjectives_modules_ringUniverse
-attribute [local instance] isGrothendieckAbelian_modules_ringUniverse
-attribute [local instance 5000] modulePushforward_additive
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 

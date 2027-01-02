@@ -55,7 +55,6 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.QcohExtension
 
-attribute [local instance] preservesBinaryBiproducts_of_preservesBinaryProducts
 attribute [local instance] preservesBinaryBiproducts_of_preservesBinaryCoproducts
 
 /-! ### Sections over an affine open -/

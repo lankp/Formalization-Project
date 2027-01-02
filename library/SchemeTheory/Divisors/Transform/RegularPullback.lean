@@ -117,7 +117,6 @@ effective Cartier divisor. -/
 theorem isPullbackDefined_blowUpToBase (D : X.IdealSheafData)
     (hD : DCAG.Divisors.IsEffectiveCartierDivisor D) :
     DCAG.Divisors.IsPullbackDefined (blowUpToBase I) D := by
-  change DCAG.Divisors.IsEffectiveCartierDivisor (D.comap (blowUpToBase I))
   refine DCAG.Divisors.isEffectiveCartierDivisor_of_forall_exists_affineOpen _ fun x ↦ ?_
   set b : blowUp I ⟶ X := blowUpToBase I
   obtain ⟨V, hV, hxV, t, ht, hDt⟩ :=

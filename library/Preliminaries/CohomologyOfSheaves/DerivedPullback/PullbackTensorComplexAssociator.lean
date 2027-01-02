@@ -42,7 +42,7 @@ universe u
 namespace DCAG.Cohomology.DerivedPullbackTensor
 
 attribute [local instance] abelianModulesSheafTensor monoidalModules symmetricModules
-  monoidalPreadditiveModules monoidalClosedModules hasTensorModules monoidalComplexes
+  monoidalPreadditiveModules monoidalClosedModules hasTensorModules
   modulePullback_preservesAntidiagonalCoproducts liftMonoidal
 
 attribute [local implicit_reducible] structureSheafRing

@@ -51,8 +51,6 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.GradedProperCohomology
 
-attribute [local instance] HasDerivedCategory.standard
-
 /-! ### Cohomology as a module -/
 
 /-- The cohomology `Hᵖ(X, N)` as a module over `Γ(X, 𝒪_X)`. -/

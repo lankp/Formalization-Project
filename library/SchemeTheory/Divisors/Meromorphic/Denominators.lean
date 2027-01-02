@@ -51,7 +51,6 @@ namespace CategoryTheory.SheafOfModules
 /-- A morphism of sheaves of modules is a monomorphism iff it is injective on all sections. -/
 private theorem mono_iff_forall_app_injective {C : Type u} [SmallCategory C]
     {J : GrothendieckTopology C} {R : Sheaf J RingCat.{u}}
-    [HasWeakSheafify J AddCommGrpCat.{u}]
     {M N : SheafOfModules.{u} R} (f : M ⟶ N) :
     Mono f ↔ ∀ V, Function.Injective ((f.val.app V).hom) := by
   rw [← (SheafOfModules.toSheaf R).mono_map_iff_mono, Sheaf.Hom.mono_iff_presheaf_mono,
@@ -64,7 +63,6 @@ private theorem mono_iff_forall_app_injective {C : Type u} [SmallCategory C]
 monomorphism. -/
 theorem mono_of_forall_app_injective {C : Type u} [SmallCategory C]
     {J : GrothendieckTopology C} {R : Sheaf J RingCat.{u}}
-    [HasWeakSheafify J AddCommGrpCat.{u}]
     {M N : SheafOfModules.{u} R} (f : M ⟶ N)
     (h : ∀ V, Function.Injective ((f.val.app V).hom)) : Mono f :=
   (mono_iff_forall_app_injective f).2 h
@@ -72,7 +70,6 @@ theorem mono_of_forall_app_injective {C : Type u} [SmallCategory C]
 /-- A monomorphism of sheaves of modules is injective on sections over every object. -/
 theorem app_injective_of_mono {C : Type u} [SmallCategory C]
     {J : GrothendieckTopology C} {R : Sheaf J RingCat.{u}}
-    [HasWeakSheafify J AddCommGrpCat.{u}]
     {M N : SheafOfModules.{u} R} {f : M ⟶ N} (hf : Mono f) (V : Cᵒᵖ) :
     Function.Injective ((f.val.app V).hom) :=
   (mono_iff_forall_app_injective f).1 hf V

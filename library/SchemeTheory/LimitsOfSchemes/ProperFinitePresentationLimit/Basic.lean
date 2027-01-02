@@ -35,13 +35,13 @@ namespace AlgebraicGeometry
 variable {X Y S : Scheme.{u}}
 
 /-- The inverse system of the closed subschemes of `Y` of finite presentation over `Y` that contain
-`X`, for a closed immersion `j : X ⟶ Y`. -/
-abbrev properStageDiagram (j : X ⟶ Y) [IsClosedImmersion j] :
+the scheme-theoretic image of `j : X ⟶ Y`. -/
+abbrev properStageDiagram (j : X ⟶ Y) :
     (FinitePresentationSubscheme j.ker)ᵒᵖ ⥤ Scheme.{u} :=
   subschemeDiagram j.ker ⋙ Over.forget Y
 
 /-- The structure morphisms of `AlgebraicGeometry.properStageDiagram` over a base `S` of `Y`. -/
-def properStageStructure (j : X ⟶ Y) [IsClosedImmersion j] (p : Y ⟶ S) :
+def properStageStructure (j : X ⟶ Y) (p : Y ⟶ S) :
     properStageDiagram j ⟶ (Functor.const (FinitePresentationSubscheme j.ker)ᵒᵖ).obj S where
   app i := ((subschemeDiagram j.ker).obj i).hom ≫ p
   naturality i i' g := by
@@ -49,7 +49,7 @@ def properStageStructure (j : X ⟶ Y) [IsClosedImmersion j] (p : Y ⟶ S) :
     rw [Category.comp_id, ← Category.assoc, Over.w ((subschemeDiagram j.ker).map g)]
 
 /-- The projections from `X` to the stages of `AlgebraicGeometry.properStageDiagram`. -/
-abbrev properStageCone (j : X ⟶ Y) [IsClosedImmersion j] :
+abbrev properStageCone (j : X ⟶ Y) :
     (Functor.const (FinitePresentationSubscheme j.ker)ᵒᵖ).obj X ⟶ properStageDiagram j :=
   ((Over.forget Y).mapCone (finitePresentationCone j (le_refl j.ker))).π
 
@@ -60,7 +60,7 @@ def isLimitProperStageCone (j : X ⟶ Y) [IsClosedImmersion j] [CompactSpace Y]
   isLimitOfPreserves (Over.forget Y) (isLimitFinitePresentationConeOfQcqs j)
 
 /-- A projection `X ⟶ X_i` followed by the closed immersion `X_i ⟶ Y` is `j`. -/
-private theorem properStageCone_app_comp_hom (j : X ⟶ Y) [IsClosedImmersion j]
+private theorem properStageCone_app_comp_hom (j : X ⟶ Y)
     (i : (FinitePresentationSubscheme j.ker)ᵒᵖ) :
     (properStageCone j).app i ≫ ((subschemeDiagram j.ker).obj i).hom = j :=
   Over.w ((finitePresentationCone j (le_refl j.ker)).π.app i)
@@ -75,13 +75,13 @@ theorem isClosedImmersion_properStageCone_app (j : X ⟶ Y) [IsClosedImmersion j
   exact IsClosedImmersion.of_comp_isClosedImmersion _ ((subschemeDiagram j.ker).obj i).hom
 
 /-- Every stage is of finite presentation over `S` if `Y` is. -/
-theorem finitePresentation_properStageStructure_app (j : X ⟶ Y) [IsClosedImmersion j] (p : Y ⟶ S)
+theorem finitePresentation_properStageStructure_app (j : X ⟶ Y) (p : Y ⟶ S)
     (hp : FinitePresentation p) (i : (FinitePresentationSubscheme j.ker)ᵒᵖ) :
     FinitePresentation ((properStageStructure j p).app i) :=
   (finitePresentation_subschemeDiagram_obj j.ker i).comp hp
 
 /-- `AlgebraicGeometry.properStageCone` is a cone over `S`. -/
-theorem properStageCone_comp_properStageStructure (j : X ⟶ Y) [IsClosedImmersion j] (p : Y ⟶ S) :
+theorem properStageCone_comp_properStageStructure (j : X ⟶ Y) (p : Y ⟶ S) :
     properStageCone j ≫ properStageStructure j p =
       (Functor.const (FinitePresentationSubscheme j.ker)ᵒᵖ).map (j ≫ p) := by
   ext i

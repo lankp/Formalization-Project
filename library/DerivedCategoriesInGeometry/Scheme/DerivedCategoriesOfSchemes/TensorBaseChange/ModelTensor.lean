@@ -132,8 +132,6 @@ variable {R A R' A' R₀ : Type u}
   [IsScalarTower R A A'] [IsScalarTower R R' A']
   [Algebra R R₀] [Algebra R₀ R'] [IsScalarTower R R₀ R']
 
-attribute [local instance] Algebra.TensorProduct.rightAlgebra
-
 local notation "B₀" => A ⊗[R] R₀
 
 variable (X : Type u) [AddCommGroup X] [Module A X] (W : ModuleCat.{u} A')
@@ -161,8 +159,6 @@ variable {R A R' A' R₀ : Type u}
   [Algebra R A] [Algebra R R'] [Algebra R A'] [Algebra A A'] [Algebra R' A']
   [IsScalarTower R A A'] [IsScalarTower R R' A']
   [Algebra R R₀] [Algebra R₀ R'] [IsScalarTower R R₀ R']
-
-attribute [local instance] Algebra.TensorProduct.rightAlgebra
 
 local notation "B₀" => A ⊗[R] R₀
 

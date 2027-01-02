@@ -26,7 +26,7 @@ def gradedSign (R : Type u) [Ring R] (n : ℤ) : R := (-1 : R) ^ n.natAbs
 variable {R : Type u} [Ring R]
 
 /-- The image of `Int.negOnePow n` in a ring `R` is `gradedSign R n`. -/
-@[simp] theorem intCast_negOnePow (n : ℤ) : ((n.negOnePow : ℤ) : R) = gradedSign R n :=
+theorem intCast_negOnePow (n : ℤ) : ((n.negOnePow : ℤ) : R) = gradedSign R n :=
   Int.coe_negOnePow R n
 
 /-- The sign with exponent zero is `1`. -/

@@ -67,7 +67,6 @@ private lemma restrictScalars_smul_eq_zero {C : Type*} [Category C]
     (U : Cᵒᵖ) (a : R.obj U) (ha : (α.app U).hom a = 0)
     (m : ((PresheafOfModules.restrictScalars α).obj M').obj U) :
     a • m = 0 := by
-  change a • (show (ModuleCat.restrictScalars (α.app U).hom).obj (M'.obj U) from m) = 0
   exact (congrArg (fun r : R'.obj U ↦ r • (show M'.obj U from m)) ha).trans (zero_smul _ _)
 
 variable {Z X : RingedSpace.{u, u}} (i : Z ⟶ X)
@@ -262,10 +261,6 @@ private lemma modulePullback_unit_stalk_bijective_at_image
   intro m
   obtain ⟨V, hxV, s, rfl⟩ := TopCat.Presheaf.exists_germ_eq G.val.presheaf m
   refine (congrArg (fun t ↦ ePull ((ConcreteCategory.hom pullSt) t)) (hηgerm V hxV s)).trans ?_
-  change ePull (TopCat.Presheaf.stalkPushforward AddCommGrpCat.{u} i.hom.base F.val.presheaf z
-    (TopCat.Presheaf.germ (C := AddCommGrpCat.{u})
-      ((TopCat.Presheaf.pushforward AddCommGrpCat.{u} i.hom.base).obj
-        F.val.presheaf) V (i.hom.base z) hxV ((η.val.app (op V)) s))) = _
   refine (congrArg (fun t ↦ ePull t) (TopCat.Presheaf.stalkPushforward_germ_apply
     AddCommGrpCat.{u} i.hom.base F.val.presheaf V z hxV (η.val.app (op V) s))).trans ?_
   exact hePull V hxV s
@@ -299,7 +294,6 @@ private lemma modulePullback_unit_stalk_bijective_off_range
     change (ConcreteCategory.hom
       ((TopCat.Presheaf.stalkFunctor CommRingCat.{u} x).map i.hom.c)) 1 = 0
     rw [map_one]
-    change (1 : q.stalk x) = 0
     exact (CommRingCat.subsingleton_of_isTerminal
       (ClosedImmersionSheaves.isTerminalStalkPushforwardOfNotMemRange
         i.hom.base Z.sheaf.property hi x hx)).elim _ _

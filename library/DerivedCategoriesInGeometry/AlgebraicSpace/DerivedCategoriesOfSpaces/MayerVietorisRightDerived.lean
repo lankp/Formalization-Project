@@ -184,13 +184,11 @@ namespace AlgebraicGeometry.Space
 
 open CategoryTheory.PushforwardMayerVietoris
 
-attribute [local instance] etaleModulePullback_additive
-  preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
-  HasDerivedCategory.standard
-  smallEtaleRingedSite_hasSheafify_addCommGrpCat
+attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
+  preservesFiniteColimits_etaleModulePullback smallEtaleRingedSite_hasSheafify_addCommGrpCat
   smallEtaleRingedSite_wEqualsLocallyBijective_addCommGrpCat
 
-attribute [local instance] hasInjectiveResolutions_modules enoughInjectives_modules
+attribute [local instance] hasInjectiveResolutions_modules
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 

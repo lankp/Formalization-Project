@@ -479,7 +479,6 @@ private lemma isIso_baseChangeComparison_app
   apply (ConcreteCategory.isIso_iff_bijective (τ.app M)).mpr
   have he : (τ.app M : _ → _) = w.symm ∘ ψ ∘ u := by
     funext x
-    change τ.app M x = w.symm (w (τ.app M (u.symm (u x))))
     exact ((w.symm_apply_apply _).trans (congrArg _ (u.symm_apply_apply x))).symm
   rw [he]
   exact w.symm.bijective.comp ((hψ.symm ▸ e.bijective).comp u.bijective)
@@ -489,8 +488,6 @@ end UnderivedBaseChange
 section RelativeFlatComparison
 
 universe uS uB v
-attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] TotalDerivedExtensionScalars.isLeftDerived
 open scoped ChangeOfRings
 
 private lemma isIso_of_comp_eq {C : Type*} [Category* C] {X Y Z X₁ X₂ X₃ : C} {f : X ⟶ Y}

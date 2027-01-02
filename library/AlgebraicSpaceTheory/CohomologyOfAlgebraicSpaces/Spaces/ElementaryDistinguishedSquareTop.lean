@@ -28,14 +28,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] pointTopology
-
-attribute [local instance] hasInjectiveResolutions_modules enoughInjectives_modules
-  etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
-  preservesFiniteColimits_etaleModulePullback
-  smallEtaleRingedSite_hasSheafify_addCommGrpCat
-  smallEtaleRingedSite_wEqualsLocallyBijective_addCommGrpCat
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- An open subspace `U` of `X` and the identity of `X` form an elementary distinguished square. -/

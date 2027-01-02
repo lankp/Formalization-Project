@@ -65,8 +65,6 @@ open DCAG.AlgebraicSpace
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- An algebraic space is **quasi-compact and quasi-separated** (GL26 §2.2): quasi-compact
@@ -138,8 +136,6 @@ namespace DCAG.Mates
 open DCAG.AlgebraicSpace
 
 universe u
-
-attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
   (f : Y ⟶ X)

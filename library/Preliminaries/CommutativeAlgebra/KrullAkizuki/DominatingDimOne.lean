@@ -78,7 +78,7 @@ lemma isUnit_of_isUnit_range (R : Type*) [CommRing R]
 /-- If a valuation subring `V` dominates `R` (via `LocalSubring.range (algebraMap R K) ≤ V`), then
 any element of the maximal ideal of `R` has valuation `< 1` in `V`. -/
 lemma valuation_lt_one_of_mem_maximalIdeal
-    (R : Type*) [CommRing R] [IsDomain R] [IsLocalRing R]
+    (R : Type*) [CommRing R] [IsLocalRing R]
     (K : Type*) [Field K] [Algebra R K] [IsFractionRing R K]
     (V : ValuationSubring K) (hle : LocalSubring.range (algebraMap R K) ≤ V.toLocalSubring) (r : R)
     (hr : r ∈ IsLocalRing.maximalIdeal R) :
@@ -106,7 +106,7 @@ lemma div_mem_of_valuation_le (K : Type*) [Field K] (V : ValuationSubring K) (a 
 `𝔪 S` is contained in the principal ideal `x S` for some nonzero `x ∈ 𝔪`, then `S` has a
 height one prime lying over `𝔪`. -/
 lemma exists_height_one_prime_comap_eq_maximalIdeal
-    (R : Type*) [CommRing R] [IsDomain R] [IsLocalRing R]
+    (R : Type*) [CommRing R] [IsLocalRing R]
     (K : Type*) [Field K] [Algebra R K] [IsFractionRing R K]
     (S : Subring K) (hRS : (algebraMap R K).range ≤ S) [IsNoetherianRing S]
     (V : ValuationSubring K) (hleV : LocalSubring.range (algebraMap R K) ≤ V.toLocalSubring)
@@ -201,8 +201,8 @@ lemma exists_subring_finiteType_height_one_prime
 /-- If the prime `q` of `S` lies over the maximal ideal of `R`, then the localization `S_q`
 dominates `R`. -/
 lemma range_le_ofPrime_of_comap_eq_maximalIdeal
-    (R : Type*) [CommRing R] [IsDomain R] [IsLocalRing R]
-    (K : Type*) [Field K] [Algebra R K] [IsFractionRing R K]
+    (R : Type*) [CommRing R] [IsLocalRing R]
+    (K : Type*) [Field K] [Algebra R K]
     (S : Subring K) (hRS : (algebraMap R K).range ≤ S) (q : Ideal S) [q.IsPrime]
     (hq : letI : Algebra R S := algebraOfRange S hRS
           q.comap (algebraMap R S) = IsLocalRing.maximalIdeal R) :

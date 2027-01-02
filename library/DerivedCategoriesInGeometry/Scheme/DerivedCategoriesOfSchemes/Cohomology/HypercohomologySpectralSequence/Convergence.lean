@@ -223,8 +223,8 @@ theorem isZero_hypercohomology_single (N : ℕ)
 
 /-- The second page of the hypercohomology spectral sequence vanishes outside the columns
 `0 ≤ p < N`, where `N` is a bound for the cohomology of quasi-coherent modules on `X`. -/
-theorem isZero_hypercohomologySpectralSequence_page_two (X : Scheme.{u}) [CompactSpace X]
-    [QuasiSeparatedSpace X] (K : QuasicoherentDerivedCategory X) (N : ℕ)
+theorem isZero_hypercohomologySpectralSequence_page_two (X : Scheme.{u})
+    (K : QuasicoherentDerivedCategory X) (N : ℕ)
     (hN : ∀ (M : SheafOfModules.{u} (structureSheafRing X.toRingedSpace)), M.IsQuasicoherent →
       ∀ p : ℤ, (N : ℤ) ≤ p → IsZero (((groupSections X).rightDerivedPlus p).obj M))
     (p j : ℤ) (hp : p < 0 ∨ (N : ℤ) ≤ p) :

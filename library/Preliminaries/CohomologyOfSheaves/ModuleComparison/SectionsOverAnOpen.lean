@@ -62,8 +62,6 @@ instance sheafSections_additive {C : Type u} [SmallCategory C] (J : Grothendieck
 variable {X : Type u} [TopologicalSpace X] (R : Sheaf (Opens.grothendieckTopology X) RingCat.{u})
   (U : Opens X)
 
-attribute [local instance] ModuleSheafCohomology.toSheaf_preservesFiniteColimits
-
 /-- Module-valued sections over an open form an additive functor. -/
 instance moduleEvaluation_additive : (SheafOfModules.evaluation R (op U)).Additive := by
   unfold SheafOfModules.evaluation

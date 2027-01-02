@@ -232,8 +232,7 @@ compatibly with `U`. -/
 theorem exists_common_isAdmissibleBlowup_isOpenImmersion {S U X₁ X₂ : Scheme.{u}}
     [CompactSpace S] [QuasiSeparatedSpace S]
     (fU : U ⟶ S) (f₁ : X₁ ⟶ S) (f₂ : X₂ ⟶ S)
-    [LocallyOfFiniteType fU] [QuasiCompact fU] [IsSeparated fU]
-    [LocallyOfFiniteType f₁] [QuasiCompact f₁] [IsSeparated f₁]
+    [QuasiCompact fU] [LocallyOfFiniteType f₁] [QuasiCompact f₁] [IsSeparated f₁]
     [LocallyOfFiniteType f₂] [QuasiCompact f₂] [IsSeparated f₂]
     (u₁ : U ⟶ X₁) (u₂ : U ⟶ X₂) [IsOpenImmersion u₁] [IsOpenImmersion u₂]
     (hu₁ : u₁ ≫ f₁ = fU) (hu₂ : u₂ ≫ f₂ = fU) :

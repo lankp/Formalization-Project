@@ -69,12 +69,11 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- The rank `r` Fitting stratum of a finite type quasi-coherent module `F` on `S`: the open
-part of the Fitting closed subscheme of index `r - 1` lying over the complement of the Fitting
-closed subscheme of index `r`, recorded together with its morphism to `S` as an object of
-`Over S`. -/
+/-- The rank `r` Fitting stratum of a module `F` on `S`: the open part of the Fitting closed
+subscheme of index `r - 1` lying over the complement of the Fitting closed subscheme of index `r`,
+recorded together with its morphism to `S` as an object of `Over S`. -/
 public noncomputable def fittingRankStratum {S : Scheme.{u}} (F : S.Modules)
-    [F.IsFiniteType] [F.IsQuasicoherent] (r : ℕ) : Over S :=
+    (r : ℕ) : Over S :=
   Over.mk
     (((fittingClosedSubscheme F ((r : ℤ) - 1)).hom ⁻¹ᵁ fittingGeneratorOpen F r).ι ≫
       (fittingClosedSubscheme F ((r : ℤ) - 1)).hom)
@@ -83,7 +82,7 @@ public noncomputable def fittingRankStratum {S : Scheme.{u}} (F : S.Modules)
 is the inclusion of an open subscheme followed by a closed immersion. -/
 @[stacks 05P8 "property (3): the rank r stratum is a locally closed subscheme"]
 public theorem isImmersion_fittingRankStratum {S : Scheme.{u}} (F : S.Modules)
-    [F.IsFiniteType] [F.IsQuasicoherent] (r : ℕ) :
+    (r : ℕ) :
     IsImmersion (fittingRankStratum F r).hom := by
   dsimp [fittingRankStratum]
   infer_instance
@@ -143,7 +142,7 @@ private theorem range_subset_range_preimage_ι_iff {T Z S : Scheme.{u}} (a : T �
 /-- A scheme `T` over `S` maps over `S` to the Fitting closed subscheme of index `r - 1` exactly
 when `r = 0` or the Fitting ideal sheaf of index `r - 1` pulls back to zero on `T`. -/
 private theorem exists_factorsThrough_fittingClosedSubscheme_iff {S T : Scheme.{u}}
-    (F : S.Modules) [F.IsFiniteType] [F.IsQuasicoherent] (r : ℕ) (f : T ⟶ S) :
+    (F : S.Modules) (r : ℕ) (f : T ⟶ S) :
     (∃ a : T ⟶ (fittingClosedSubscheme F ((r : ℤ) - 1)).left,
       a ≫ (fittingClosedSubscheme F ((r : ℤ) - 1)).hom = f) ↔
       r = 0 ∨ (fittingIdeal F ((r : ℤ) - 1)).comap f = ⊥ := by

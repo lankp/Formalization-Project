@@ -93,8 +93,6 @@ noncomputable def comparisonUnitIso (Q : Sheaf (SpacesEtale.topology B S hS X) (
 /-- The isomorphism `comparisonUnitIso` is the unit of `comparisonAdjunction`. -/
 theorem comparisonUnitIso_hom (Q : Sheaf (SpacesEtale.topology B S hS X) (Type u)) :
     (comparisonUnitIso B S hS X Q).hom = (comparisonAdjunction B S hS X).unit.app Q := by
-  change (smallEtaleComparisonRestriction B S hS X).asEquivalence.toAdjunction.unit.app Q ≫
-    _ = _
   exact Adjunction.unit_rightAdjointUniq_hom_app
     (smallEtaleComparisonRestriction B S hS X).asEquivalence.toAdjunction
     (comparisonAdjunction B S hS X) Q

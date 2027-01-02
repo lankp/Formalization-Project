@@ -41,8 +41,6 @@ open CategoryTheory Cech TensorProduct
 variable {R : Type u} [CommRing R] (S : Type v) [CommRing S] [Algebra R S]
 variable {r : ℕ} (f : Fin r → R)
 
-attribute [local instance] LocalizedModule.moduleOfIsLocalization
-
 /-- The category structure on glueing data together with the canonical functor and the functor of
 compatible global sections. The equations on pure tensors and denominator-one fractions pin the
 comparison maps of the canonical object to the canonical localization isomorphisms. -/

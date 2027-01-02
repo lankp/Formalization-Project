@@ -42,8 +42,11 @@ The properties of the notions of
 
 @[expose] public noncomputable section
 
+open AlgebraicGeometry.Scheme.Modules
+  (derivedPullback derivedPullbackTensorIso derivedPushforward derivedTensor)
 open CategoryTheory Limits AlgebraicGeometry
-open DCAG.CategoricalPreliminaries DCAG.Duality
+open DCAG.CategoricalPreliminaries
+open DCAG.Duality hiding derivedPullback derivedPushforward derivedTensor
 open DerivedCategoryB (derivedCategoryB)
 open DCAG.AlgebraicGeometry.ProperSupportCoherent
   (isPseudoCoherent_of_derivedCategoryBBounded_isCoherent)
@@ -63,15 +66,17 @@ variable {W' W X Y : Scheme.{u}} (e : W' ⟶ W) [IsIso e] {p : W ⟶ X} {q : W �
 $M \mapsto \mathbf{R}(qe)_*(\mathbf{L}(pe)^*M \otimes^{\mathbf{L}} \mathbf{L}e^*A)$ and
 $M \mapsto \mathbf{R}q_*(\mathbf{L}p^*M \otimes^{\mathbf{L}} A)$ are isomorphic. -/
 def spanPullbackIso (hp : e ≫ p = p') (hq : e ≫ q = q') (A : DerivedCategory W.Modules) :
-    dpull p' ⋙ dtenR W' ((dpull e).obj A) ⋙ dpush q' ≅ dpull p ⋙ dtenR W A ⋙ dpush q :=
+    derivedPullback p' ⋙ (derivedTensor W').flip.obj ((derivedPullback e).obj A) ⋙
+      derivedPushforward q' ≅
+        derivedPullback p ⋙ (derivedTensor W).flip.obj A ⋙ derivedPushforward q :=
   Functor.isoWhiskerRight (Scheme.Modules.derivedPullbackFactorIso e p p' hp).symm
-      (dtenR W' ((dpull e).obj A) ⋙ dpush q') ≪≫
-    Functor.isoWhiskerLeft (dpull p)
-      (Functor.isoWhiskerRight (dpullTensorIso e A).symm (dpush q') ≪≫
-        Functor.isoWhiskerLeft (dtenR W A ⋙ dpull e)
+      ((derivedTensor W').flip.obj ((derivedPullback e).obj A) ⋙ derivedPushforward q') ≪≫
+    Functor.isoWhiskerLeft (derivedPullback p)
+      (Functor.isoWhiskerRight (derivedPullbackTensorIso e A).symm (derivedPushforward q') ≪≫
+        Functor.isoWhiskerLeft ((derivedTensor W).flip.obj A ⋙ derivedPullback e)
           (Scheme.Modules.derivedPushforwardFactorIso e q q' hq).symm ≪≫
-        Functor.isoWhiskerLeft (dtenR W A)
-          (Functor.isoWhiskerRight (Scheme.Modules.derivedUnitIso e).symm (dpush q)))
+        Functor.isoWhiskerLeft ((derivedTensor W).flip.obj A)
+          (Functor.isoWhiskerRight (Scheme.Modules.derivedUnitIso e).symm (derivedPushforward q)))
 
 end Isomorphism
 
@@ -82,13 +87,14 @@ section Swap
 /-- The complex $\mathbf{L}s^*A$ is the derived pullback of $A$ along the exchange of the
 factors. -/
 theorem swapKernel_eq (A : DerivedCategory (pullback f₁ f₂).Modules) :
-    swapKernel f₁ f₂ A = (dpull (pullbackSymmetry f₂ f₁).hom).obj A := rfl
+    swapKernel f₁ f₂ A = (derivedPullback (pullbackSymmetry f₂ f₁).hom).obj A := rfl
 
 /-- The integral transform with kernel $\mathbf{L}s^*A$ is
 $M \mapsto \mathbf{R}(p_1)_*(\mathbf{L}p_2^*M \otimes^{\mathbf{L}} A)$. -/
 def fourierMukaiSwapKernelIso (A : DerivedCategory (pullback f₁ f₂).Modules) :
     fourierMukai f₂ f₁ (swapKernel f₁ f₂ A) ≅
-      dpull (pullback.snd f₁ f₂) ⋙ dtenR (pullback f₁ f₂) A ⋙ dpush (pullback.fst f₁ f₂) :=
+      derivedPullback (pullback.snd f₁ f₂) ⋙ (derivedTensor (pullback f₁ f₂)).flip.obj A ⋙
+        derivedPushforward (pullback.fst f₁ f₂) :=
   spanPullbackIso (pullbackSymmetry f₂ f₁).hom (pullbackSymmetry_hom_comp_snd f₂ f₁)
     (pullbackSymmetry_hom_comp_fst f₂ f₁) A
 

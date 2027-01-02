@@ -90,8 +90,7 @@ def topCochainEquiv (R : Type u) [CommRing R] (m : ℕ) (d : ℤ) :
         exact x.2
       · rw [ite_eq_right hS]
         exact zero_mem _
-    · change (if S = Finset.univ then (x : (Fin (m + 1 + 1) → ℤ) →₀ R) else 0) = 0
-      refine ite_eq_right fun hSu => hS ?_
+    · refine ite_eq_right fun hSu => hS ?_
       rw [hSu, Finset.card_univ, Fintype.card_fin]
     · exact Subtype.ext (by simp)
 

@@ -37,8 +37,6 @@ public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 
-attribute [local instance] HasDerivedCategory.standard
-
 universe u w w'
 
 namespace DCAG.AlgebraicGeometry.HigherDirectImageQcoh

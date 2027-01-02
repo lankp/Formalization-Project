@@ -125,12 +125,12 @@ private lemma commShift_whiskerLeft_bifunctorComparisonRight (M₁ :
 private lemma commShift_bifunctorComparisonRight_kFlatQY (M₁ :
     (CochainComplex.KFlatBifunctor.kFlatObjects
       (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf)).FullSubcategory) :
-    letI := DCAG.Cohomology.KFlatDerivedPullback.derivedPullback_commShift f
+    letI := DCAG.Cohomology.KFlatDerivedPullback.instCommShiftDerivedPullback f
     letI := derivedTensorCommShift₂Int Y
     letI := derivedTensorCommShift₂Int X
     NatTrans.CommShift (Functor.bifunctorComparisonRight (derivedPullbackTensorIso f).hom
       ((kFlatQY (Y := Y)).obj M₁)) ℤ := by
-  let := DCAG.Cohomology.KFlatDerivedPullback.derivedPullback_commShift f
+  let := DCAG.Cohomology.KFlatDerivedPullback.instCommShiftDerivedPullback f
   let := derivedTensorCommShift₂Int Y
   let := derivedTensorCommShift₂Int X
   let := derivedPullbackAdditive f
@@ -141,12 +141,12 @@ private lemma commShift_bifunctorComparisonRight_kFlatQY (M₁ :
 /-- **Stacks 079U**: the isomorphism $\mathbf Lf^*(K \otimes^{\mathbf L} L) \cong
 \mathbf Lf^*K \otimes^{\mathbf L} \mathbf Lf^*L$ commutes with the shifts of `L`, for every `K`. -/
 theorem commShift_derivedPullbackTensorIsoRight (K : DerivedCategory (Modules Y)) :
-    letI := DCAG.Cohomology.KFlatDerivedPullback.derivedPullback_commShift f
+    letI := DCAG.Cohomology.KFlatDerivedPullback.instCommShiftDerivedPullback f
     letI := derivedTensorCommShift₂Int Y
     letI := derivedTensorCommShift₂Int X
     NatTrans.CommShift
       (Functor.bifunctorComparisonRight (derivedPullbackTensorIso f).hom K) ℤ := by
-  let := DCAG.Cohomology.KFlatDerivedPullback.derivedPullback_commShift f
+  let := DCAG.Cohomology.KFlatDerivedPullback.instCommShiftDerivedPullback f
   let := derivedTensorCommShift₂Int Y
   let := derivedTensorCommShift₂Int X
   have := commShift_bifunctorComparisonRight_kFlatQY f ((kFlatQY (Y := Y)).objPreimage K)

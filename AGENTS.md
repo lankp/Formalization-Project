@@ -13,11 +13,13 @@ theory and derived categories, free for others to use.  Contributing it to Mathl
 - **The preprints are the source of truth**: the current versions in `manuscripts/<KEY>/main.tex`,
   registered in `sources.toml`.  A Lean rendering that turns out false or vacuous is wrong, not the
   manuscript.  No definition or statement is weakened to ease a proof.
-- **The proofs are the manuscripts' proofs**: the same steps, in the same order, through the same
-  intermediate statements.  Where a step is missing or cannot stand, supply what is missing, keep every
-  other step, and report it (principle 3).  Another proof than the printed one needs the maintainer's yes first.
+- **The proofs are the manuscripts' proofs**, for every single step: the same steps, in the same order, through
+  the same intermediate statements; where the print cites a source for an argument, by the proof of that source.
+  Where a step is missing or cannot stand, supply what is missing, keep every other step, and report it
+  (principle 3).  Another proof than the printed one needs the maintainer's yes first.
 - **What the libraries have is not proved again**: use the theorem of Mathlib or AxiomMath by its name,
-  and name it in the docstring.
+  and name it in the docstring.  In a printed proof it stands for a step only where the print cites the fact or
+  gives no argument.
 
 1. **Direct tasks.**  A task names its results, its files, its exact target statements and what counts
    as done.  A blocked task reports the obstacle at once and takes the next item.
@@ -278,6 +280,31 @@ commands.  `/mathlib-review` reviews a change against this file; the `improve` s
 - **Lean and Mathlib move together**: `lean-toolchain` and the Mathlib revision change only with the orchestrator.
 - **Usage.**  The maintainer sets how many sessions work at once.  While a task is open, no container stands
   idle.
+
+## Orchestrators
+
+`coordination/ORCHESTRATOR.md` has the procedures, `coordination/STATE.md` the present state, and
+`coordination/TWO-ORCHESTRATORS.md` the division between two.  Each of them keeps to this order, for every result:
+
+| Step | Who | What |
+|---|---|---|
+| 1. Step table | author | the printed steps, quoted, each with the lemma that gives it, or "gap, filled by …" |
+| 2. Before the proof | orchestrator | the table is read against the print; no proof begins before |
+| 3. Proof | author | as printed; gaps are filled and recorded |
+| 4. Reading against the print | another session | lists the printed steps from the manuscript alone, then finds each in Lean |
+| 5. Reading for quality | another session | the whole difference, with `/mathlib-review` |
+| 6. Checks | another session | `scripts/verify_all.sh --ci` on the exact head; for the third tier the full build, pins, linters, comparator and kernel |
+| 7. Merge | orchestrator | only if `coordination/scripts/check_steps.py` and `check_quality.py` block nothing |
+| 8. Publication | orchestrator | the public run is read, and a red one is repaired at once |
+
+- **No exception** to the print is allowed by an orchestrator or a worker.  A printed step that is wrong goes to the
+  maintainer: its words, the reason, a proposal.  The step waits.
+- **Nothing is merged with a promise to repair it later.**  A finding goes back to the author first.
+- **The maintainer decides** on the print, on statements, on what is released and on the number of sessions.  A
+  manuscript that is not released appears in nothing public.
+- **The maintainer's chat** gets decisions and finished manuscripts; all else stands in `coordination/STATE.md`.
+- **Sessions work in few, large commands with short output**, since each command reads the whole conversation again.  A
+  session at rest is woken only for work, and a new task goes to a session with a short conversation.
 
 ## Reporting & Documentation
 

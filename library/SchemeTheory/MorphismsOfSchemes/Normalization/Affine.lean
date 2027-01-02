@@ -193,7 +193,6 @@ lemma genericPointsAffineOpenEquiv_asIdeal {X : Scheme.{u}} {U : X.Opens}
     ⟨f x, by
       change closure {f x} ∈ irreducibleComponents (PrimeSpectrum Γ(X, U))
       rw [← hcl]
-      change f '' (genericPoints.component η).1 ∈ irreducibleComponents _
       exact (ce.symm (genericPoints.component η)).property⟩
   have hcomp : genericPoints.component η' = ce.symm (genericPoints.component η) :=
     Subtype.ext hcl.symm
@@ -447,8 +446,6 @@ lemma genericPreimageSectionsRingEquiv_comp_app
     rw [Scheme.fromSpecResidueField_apply]
     exact η.2
   rw [genericPreimageSectionsRingEquiv_eval_component X U η]
-  change f.app U ≫ W.topIso.inv ≫ m.appTop ≫
-      (Scheme.ΓSpecIso (X.residueField η.1.1)).hom = _
   have hle' : ⊤ ≤ (X.fromSpecResidueField η.1.1) ⁻¹ᵁ U := by
     simpa only [hm] using hle
   calc
@@ -607,7 +604,6 @@ lemma genericPreimageSectionsRingEquivFractionRingAffine_commutes
   let eQ : FractionRing Γ(X, U) ≃+* FractionRing A :=
     IsFractionRing.ringEquivOfRingEquiv eR.symm
   unfold genericPreimageSectionsRingEquivFractionRingAffine
-  change eQ (eS ((Scheme.fromGenericPointResidueFields X).app U (eR a))) = _
   change eQ (eS (algebraMap Γ(X, U)
     Γ(Scheme.genericPointResidueSpectrum X,
       Scheme.fromGenericPointResidueFields X ⁻¹ᵁ U) (eR a))) = _

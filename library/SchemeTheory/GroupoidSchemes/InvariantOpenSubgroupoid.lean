@@ -250,7 +250,6 @@ def invariantComp (hV : IsInvariantOpen G V) :
       openOver G.arrows (invariantArrows G V) :=
   openOverLift (invariantComposables G V hV ≫ G.comp) (invariantArrows G V) (by
     intro x
-    change ((invariantComposables G V hV ≫ G.comp).left ≫ G.source.left).base x ∈ V
     exact mem_of_eq_comp_ι _ (invariantComposables_comp_comp_source_left G V hV) x)
 
 /-- The restricted composition morphism is compatible with the composition morphism of `G`. -/

@@ -104,14 +104,12 @@ lemma idealPowerAnnihilatorSubmodule_isSheaf
   rw [map_zero]
   refine (F.val.restrictₛₗ g.op).map_smulₛₗ a _ |>.trans ?_
   let t : F.val.obj (op Y) := F.val.presheaf.map g.op (F.val.presheaf.map f s)
-  change (X.ringCatSheaf.obj.map g.op).hom a • t = 0
   have helem : t = ConcreteCategory.hom (F.val.presheaf.map ((g ≫ f.unop).op)) s :=
     (F.val.presheaf.map_comp_apply f g.op s).symm
   have hmem : t ∈ N.obj (op Y) := by
     rw [helem]
     exact hg
   have hz := hmem (op Y) (𝟙 _) _ ((idealPower I n).toSubmodule.map g.op ha)
-  change (X.ringCatSheaf.obj.map g.op).hom a • F.val.presheaf.map (𝟙 _) t = 0 at hz
   have hid : ConcreteCategory.hom (F.val.presheaf.map (𝟙 (op Y))) t = t :=
     congr($(F.val.presheaf.map_id (op Y)) t)
   exact (congrArg (fun z ↦ (X.ringCatSheaf.obj.map g.op).hom a • z) hid).symm.trans hz

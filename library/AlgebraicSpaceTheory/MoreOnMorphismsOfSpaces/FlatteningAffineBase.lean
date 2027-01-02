@@ -50,8 +50,6 @@ namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-attribute [local instance] pointTopology
-
 /-! ### Charts over an open subspace of the target -/
 
 section

@@ -166,8 +166,6 @@ instance irreducibleSpace_proj [IsDomain R] :
   · intro i
     have hSpec : IrreducibleSpace
         (Spec (CommRingCat.of (Away (polyGrading R n) (MvPolynomial.X i.down)))) := by
-      change IrreducibleSpace
-        (PrimeSpectrum (Away (polyGrading R n) (MvPolynomial.X i.down)))
       infer_instance
     exact ((AlgebraicGeometry.Proj.basicOpenIsoSpec (polyGrading R n)
       (MvPolynomial.X i.down) (X_mem_one R n i.down)

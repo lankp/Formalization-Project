@@ -51,14 +51,14 @@ public import Preliminaries.Tags.StacksAttribute
 /-!
 # The abelian category of coherent modules
 
-Let `X` be a locally Noetherian scheme.
+Let `X` be a scheme.
 
 ## Main results
 
 * `AlgebraicGeometry.isCoherent_kernel`, `AlgebraicGeometry.isCoherent_cokernel`: the kernel and the
   cokernel of a homomorphism of coherent modules on `X` are coherent.
 * `AlgebraicGeometry.isWeakSerreClass_coherentModules`: the coherent modules form a weak Serre
-  subcategory of the modules on `X`.
+  subcategory of the modules on `X`, if `X` is locally Noetherian.
 
 ## References
 
@@ -80,17 +80,15 @@ theorem isWeakSerreClass_coherentModules (X : Scheme.{u}) :
     @ObjectProperty.IsWeakSerreClass X.Modules _ _ (fun F => F.IsCoherent) :=
   DCAG.SheafOfModules.coherentModules_isWeakSerreClass (R := X.ringCatSheaf)
 
-/-- **Stacks 01Y0.** The kernel of a map of coherent modules on a locally Noetherian scheme is
-coherent. -/
+/-- **Stacks 01Y0.** The kernel of a map of coherent modules on a scheme is coherent. -/
 @[stacks 01Y0 "kernel"]
-theorem isCoherent_kernel {X : Scheme.{u}} [IsLocallyNoetherian X] {F G : X.Modules}
+theorem isCoherent_kernel {X : Scheme.{u}} {F G : X.Modules}
     [F.IsCoherent] [G.IsCoherent] (φ : F ⟶ G) : (kernel φ).IsCoherent :=
   DCAG.SheafOfModules.isCoherent_kernel φ
 
-/-- **Stacks 01Y0.** The cokernel of a map of coherent modules on a locally Noetherian scheme is
-coherent. -/
+/-- **Stacks 01Y0.** The cokernel of a map of coherent modules on a scheme is coherent. -/
 @[stacks 01Y0 "cokernel"]
-theorem isCoherent_cokernel {X : Scheme.{u}} [IsLocallyNoetherian X] {F G : X.Modules}
+theorem isCoherent_cokernel {X : Scheme.{u}} {F G : X.Modules}
     [F.IsCoherent] [G.IsCoherent] (φ : F ⟶ G) : (cokernel φ).IsCoherent :=
   DCAG.SheafOfModules.isCoherent_cokernel φ
 

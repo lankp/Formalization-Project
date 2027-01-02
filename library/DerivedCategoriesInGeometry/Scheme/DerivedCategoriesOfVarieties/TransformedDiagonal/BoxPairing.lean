@@ -40,9 +40,6 @@ finite locally free.  Then `(a, b) ↦ a ⊠ b` identifies `Hom(ℰ, ℰ') ⊗�
 
 @[expose] public noncomputable section
 
--- The locally small models of the derived categories.
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 open CategoryTheory CategoryTheory.Limits MonoidalCategory Opposite
 open DCAG.FiniteLocallyFree DCAG.Cohomology.PerfectComplexes
 open DCAG.SheafOfModules.TensorStalkRingedSpace
@@ -72,7 +69,6 @@ def unitHomLinearEquiv (X : Over (Spec (.of k))) (M : X.left.Modules) :
     map_add' := fun _ _ ↦ rfl
     map_smul' := fun c φ ↦ by
       rw [RingHom.id_apply]
-      change Scheme.Modules.Hom.app ((baseScalar k X c).app _ ≫ φ) ⊤ (1 : Γ(X.left, ⊤)) = _
       exact (φ.val.app (op ⊤)).hom.map_smul (baseRingToSections k X (op ⊤) c)
         (1 : Γ(X.left, ⊤))
     invFun := Scheme.Modules.unitHomEquivTop M

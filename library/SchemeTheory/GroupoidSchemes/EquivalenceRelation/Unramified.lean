@@ -60,8 +60,6 @@ private theorem diagonal_surjective_of_field_injective
   let r₁ : Over.mk p ⟶ X := Over.homMk (g ≫ pullback.fst f.left f.left)
     (by simp [p])
   let r₂ : Over.mk p ⟶ X := Over.homMk (g ≫ pullback.snd f.left f.left) (by
-    change (g ≫ pullback.snd f.left f.left) ≫ X.hom =
-      g ≫ pullback.fst f.left f.left ≫ X.hom
     rw [← Over.w f]
     simpa using
       (congrArg (fun z ↦ g ≫ z ≫ Y.hom) pullback.condition).symm)

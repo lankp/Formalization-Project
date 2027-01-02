@@ -54,7 +54,7 @@ namespace DCAG.AlgebraicSpace
 open DerivedCategoryB (derivedCategoryB derivedCategoryBBounded IsBounded)
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] isGrothendieckAbelian_modules hasExactColimitsOfShape_nat_modules
+attribute [local instance] hasExactColimitsOfShape_nat_modules
 attribute [local instance] etaleModulePullback_additive
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
 
@@ -200,7 +200,7 @@ theorem derivedCategoryBBounded_isCountablyGenerated_push
       ((DCAG.DerivedFunctor.homotopyMap (modulePushforward B S hS j)).totalRightDerivedUnit
         DerivedCategory.Qh (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ))) hE.2 n)
       ((DerivedCategory.homologyFunctor _ n).mapIso
-        ((smallEtaleDerivedModulePushforwardIso B S hS j).app E)).symm
+        ((derivedModulePushforwardIsoTotalRightDerived B S hS j).app E)).symm
   exact ⟨((Perfectness.dbqc_iff _).2 ⟨⟨a, b + N, Perfectness.isGE_push j E a ha, hN E hq b hb⟩,
     fun n ↦ (hc n).isQuasicoherentOnSite⟩).1, hc⟩
 

@@ -215,7 +215,7 @@ compose to the identity. -/
 private theorem pullbackRingSheafMapOfNatTrans_hom_comp_inv.{w, w', v, v', t, t'}
     {C : Type t} [Category.{v} C] {D : Type t'} [Category.{v'} D]
     (J : GrothendieckTopology C) {K : GrothendieckTopology D}
-    [J.HasSheafCompose (forget RingCat.{w})] [K.HasSheafCompose (forget RingCat.{w'})]
+    [K.HasSheafCompose (forget RingCat.{w'})]
     {Φ Φ' : Sheaf K (Type w') ⥤ Sheaf J (Type w)}
     [PreservesFiniteProducts Φ] [PreservesFiniteProducts Φ']
     (O : Sheaf K RingCat.{w'}) (ε : Φ ≅ Φ') :

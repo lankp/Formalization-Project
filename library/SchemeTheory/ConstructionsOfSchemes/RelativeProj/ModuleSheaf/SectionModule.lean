@@ -44,12 +44,12 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
+public import Preliminaries.CommutativeAlgebra.GradedAlgebra.DegreeAction
 public import Preliminaries.CommutativeAlgebra.ProjectiveSpectrum.Topology
 public import Preliminaries.CommutativeAlgebra.Spectrum.Prime.Topology
 public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.LeftGradedModule
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjModuleRestriction
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.RelativeProjSectionRings
-public import SchemeTheory.ConstructionsOfSchemes.GradedLocalization.ModuleMaps
 
 /-!
 # The graded module of sections of a graded module
@@ -81,7 +81,6 @@ sections of its pieces is a graded `𝒜(U)`-module, and restriction is semiline
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite DirectSum
-open scoped DCAG.GradedLocalization
 
 universe u
 

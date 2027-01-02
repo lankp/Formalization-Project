@@ -59,10 +59,11 @@ theorem boundedCoherentDerived_tensor {X W : Scheme.{u}} [AlgebraicGeometry.IsNo
     (hK : boundedCoherentDerived W K) (hp : IsRelativelyPerfectOver p K)
     {A : DerivedCategory X.Modules} (hA : boundedCoherentDerived X A) :
     boundedCoherentDerived W
-      (((derivedTensorProductFunctor W.toRingedSpace.sheaf).obj K).obj ((dpull p).obj A)) := by
+      (((derivedTensorProductFunctor W.toRingedSpace.sheaf).obj K).obj
+        ((Scheme.Modules.derivedPullback p).obj A)) := by
   have h := hp.2 A ⟨hA.1, boundedCoherentDerived_le_isQuasicoherent _ A hA⟩
   have hc := RingedSpace.isPseudoCoherent_derivedTensorProduct W.toRingedSpace
-    (canonicalDerivedTensorProduct _) K ((dpull p).obj A)
+    (canonicalDerivedTensorProduct _) K ((Scheme.Modules.derivedPullback p).obj A)
     (isPseudoCoherent_of_derivedCategoryBBounded_isCoherent
       _ K hK)
     (DerivedFibreBetti.isPseudoCoherent_derivedPullback p A
@@ -92,7 +93,7 @@ theorem boundedCoherentDerived_tensor_fst {A : DerivedCategory Y₁.Modules}
     (hA : boundedCoherentDerived Y₁ A) :
     boundedCoherentDerived (pullback f₁ f₂)
       (((derivedTensorProductFunctor (pullback f₁ f₂).toRingedSpace.sheaf).obj E).obj
-        ((dpull (pullback.fst f₁ f₂)).obj A)) := by
+        ((Scheme.Modules.derivedPullback (pullback.fst f₁ f₂)).obj A)) := by
   have ⟨_, _, _⟩ := isNoetherian_of_isProper f₁ f₂
   exact boundedCoherentDerived_tensor _ hE.mem_boundedCoherentDerived hE.isRelativelyPerfectOver.1
     hA
@@ -103,7 +104,7 @@ theorem boundedCoherentDerived_tensor_snd {A : DerivedCategory Y₂.Modules}
     (hA : boundedCoherentDerived Y₂ A) :
     boundedCoherentDerived (pullback f₁ f₂)
       (((derivedTensorProductFunctor (pullback f₁ f₂).toRingedSpace.sheaf).obj E).obj
-        ((dpull (pullback.snd f₁ f₂)).obj A)) := by
+        ((Scheme.Modules.derivedPullback (pullback.snd f₁ f₂)).obj A)) := by
   have ⟨_, _, _⟩ := isNoetherian_of_isProper f₁ f₂
   exact boundedCoherentDerived_tensor _ hE.mem_boundedCoherentDerived hE.isRelativelyPerfectOver.2
     hA

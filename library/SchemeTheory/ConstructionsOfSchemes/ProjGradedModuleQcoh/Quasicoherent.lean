@@ -36,7 +36,7 @@ localization of its global sections.
 
 @[expose] public section
 
-open CategoryTheory TopologicalSpace Opposite TopCat DirectSum DCAG.GradedLocalization
+open CategoryTheory TopologicalSpace Opposite TopCat DirectSum
 open AlgebraicGeometry
 
 namespace AlgebraicGeometry.ProjectiveSpectrum.Proj
@@ -52,7 +52,6 @@ noncomputable def restrictIsoOfIsoOver {X Y : Scheme.{u}} (N : X.Modules)
 
 attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 attribute [local implicit_reducible] PresheafOfModules.presheaf SheafOfModules.toSheaf
-attribute [local instance] ProjectiveSpectrum.isPrime
 attribute [local instance_reducible] ProjectiveSpectrum.top
 
 universe v w t r

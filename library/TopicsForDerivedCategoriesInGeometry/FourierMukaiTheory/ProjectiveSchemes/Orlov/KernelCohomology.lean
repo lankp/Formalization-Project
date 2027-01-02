@@ -62,7 +62,7 @@ theorem DiagonalResolution.boundedCoherentDerived_transformedPostnikov
   have : IsNoetherian (pullback A.hom B.hom) := ⟨⟩
   have hP (n : ℕ) : IsPerfect (X := (pullback A.hom B.hom).toRingedSpace)
       (AlgebraicGeometry.transformedTerm A B R F R.isPerfect_single_right n) :=
-    isPerfect_dtenR _ _ (RingedSpace.KFlatDerivedPullback.isPerfect_derivedPullback.{u} _ _
+    isPerfect_derivedTensor _ _ (RingedSpace.KFlatDerivedPullback.isPerfect_derivedPullback.{u} _ _
       (R.leftPerfect n).property) (RingedSpace.KFlatDerivedPullback.isPerfect_derivedPullback.{u} _
         _ (F.obj (rightPerfect A R R.isPerfect_single_right n)).property)
   have h := (R.transformedPostnikov B F hF hFF).prop_obj

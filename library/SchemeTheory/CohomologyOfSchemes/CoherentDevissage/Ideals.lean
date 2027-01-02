@@ -147,7 +147,6 @@ theorem mem_of_isIso_restrict {M : X.Modules} (K : M.Submodule) (U : X.Opens)
   let a := Scheme.Modules.Hom.app ((Scheme.Modules.restrictFunctor U.ι).map K.ι) W
   have ha : IsIso a := by dsimp [a]; infer_instance
   obtain ⟨t, ht⟩ := (AddCommGrpCat.epi_iff_surjective a).mp inferInstance s
-  change t.val = s at ht
   exact ht ▸ t.property
 
 /-- An inclusion of submodules `A ≤ B` is an isomorphism over `U` if every section of `B` over an
@@ -180,7 +179,6 @@ theorem isIso_restrict_ι_of_isUnit (H : (SheafOfModules.unit X.ringCatSheaf).Su
   have htH : (X.presheaf.map k.op) t ∈ H.toSubmodule.obj (op W') := H.toSubmodule.map k.op ht
   have htUnit : IsUnit ((X.presheaf.map k.op) t) := by
     have := hu.map (X.presheaf.map (homOfLE hWV).op).hom
-    change IsUnit ((X.presheaf.map (homOfLE hWV).op) ((X.presheaf.map (homOfLE hVU).op) t)) at this
     rwa [← CommRingCat.comp_apply, ← Functor.map_comp] at this
   have htop (a : Γ(X, W')) : a ∈ H.toSubmodule.obj (op W') := by
     obtain ⟨v, hv⟩ := htUnit

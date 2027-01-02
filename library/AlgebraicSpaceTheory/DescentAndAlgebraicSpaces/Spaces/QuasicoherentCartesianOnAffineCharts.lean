@@ -169,8 +169,6 @@ theorem faithfullyFlat_pi_affineEtaleChartRings {U : AffineEtale B S hS F}
     (hflat : ∀ i, Flat ((AffineEtale.toScheme B S hS F).map (g i))) :
     (RingHom.pi
       (fun i ↦ ((affineEtaleChartRings B S hS F).map (g i).op).hom)).FaithfullyFlat := by
-  change (RingHom.pi
-    (fun i ↦ (((AffineEtale.toScheme B S hS F).map (g i)).appTop).hom)).FaithfullyFlat
   exact AlgebraicGeometry.Scheme.faithfullyFlat_pi_appTop
     (fun i ↦ (AffineEtale.toScheme B S hS F).obj (V i))
     (fun i ↦ (AffineEtale.toScheme B S hS F).map (g i)) hcover

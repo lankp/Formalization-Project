@@ -55,10 +55,6 @@ coefficients in `M`:
 
 @[expose] public noncomputable section
 
--- The locally small models of the derived categories, which are not global instances.
-attribute [local instance] ModuleCat.hasDerivedCategory
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 open DCAG.AlgebraicGeometry.ProjPolyChart
 open DCAG.AlgebraicGeometry.TopDegreeBaseChange
@@ -204,8 +200,6 @@ theorem preservesColimitsOfShape_T (d : ℤ) (J : Type u) :
   (preservesColimitsOfSize_geometricFactorFormula R (W R n) (O R n d)).preservesColimitsOfShape
 
 section Scalars
-
-attribute [local instance] AlgebraicGeometry.modulesLinear baseSectionsAlgebra
 
 /-- `p : ℙⁿ_R ⟶ Spec R` is quasi-compact, being proper. -/
 instance : QuasiCompact (W R n).hom := by

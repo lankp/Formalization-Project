@@ -82,8 +82,6 @@ theorem range_pointsMap_offExceptional_ι :
         (offExceptional B S hS w c Z').ι) =
       (exceptionalPreimageSet B S hS w c (Z'.1.preimage c.hom))ᶜ := by
   rw [exceptionalPreimageSet_eq_preimage]
-  change Set.range (pointsMap B S hS _ ((offCentrePreimage B S hS c Z').preimage
-    (strictTransformPullbackToBlowUp B S hS w c).hom).ι) = _
   rw [range_pointsMap_preimage_ι, range_pointsMap_preimage_ι, range_pointsMap_preimage_ι]
   have hc0 : Set.range (pointsMap B S hS (openComplementOfClosedSubspace B S hS A' Z').1.toFunctor
       (openComplementOfClosedSubspace B S hS A' Z').1.ι) =

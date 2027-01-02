@@ -40,7 +40,7 @@ def IsCohenMacaulay (X : Scheme.{u}) : Prop :=
 
 /-- A scheme is Cohen–Macaulay if and only if every point has an affine open neighbourhood whose
 ring of sections is Noetherian and Cohen–Macaulay. -/
-@[simp] theorem isCohenMacaulay_iff (X : Scheme.{u}) :
+theorem isCohenMacaulay_iff (X : Scheme.{u}) :
     IsCohenMacaulay X ↔
       ∀ x : X, ∃ U : X.affineOpens, x ∈ U.val ∧
         ∃ h : IsNoetherianRing Γ(X, U.val),

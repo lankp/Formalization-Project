@@ -54,8 +54,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 open AlgebraicGeometry.SheafOfModules DCAG.Sheaves.RingedToposModules
 open DCAG.Sheaves.ToposPushforward
 
-attribute [local instance] FinallySmall.preservesColimitsOfShape_of_isFiltered
-
 universe v' u' u m
 
 /-- The colimit of a filtered diagram of abelian groups is zero if the colimit of the underlying

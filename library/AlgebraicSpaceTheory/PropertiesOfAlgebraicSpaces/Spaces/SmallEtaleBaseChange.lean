@@ -172,9 +172,6 @@ noncomputable def smallBaseChangeSpacesProjection {X Y : AlgebraicSpaces B S hS}
   app V := ObjectProperty.homMk (yoneda.map (hf.snd V.1.hom))
   naturality {V W} k := by
     refine ObjectProperty.hom_ext _ ?_
-    change yoneda.map ((smallBaseChange B S hS f hf).map k).hom.left ≫
-        yoneda.map (hf.snd W.1.hom) =
-      yoneda.map (hf.snd V.1.hom) ≫ yoneda.map k.hom.left
     exact ((yoneda.map_comp _ _).symm.trans
       (congrArg (fun q ↦ yoneda.map q)
         (smallBaseChange_map_snd B S hS f hf k))).trans (yoneda.map_comp _ _)

@@ -105,9 +105,6 @@ theorem evalPair_smul_left (T : Bimodule A B) {N : DifferentialGradedModule.{u, 
     {q p : ℤ} (r : R) (y : N.grading q) (f : (homDualModule T).grading p) :
     evalPair T (r • y) f = r • evalPair T y f := by
   refine Subtype.ext (LinearMap.ext fun t ↦ ?_)
-  change MulOpposite.op ((((homDualPresentation T).homogeneousEquiv p) f).1 t) •
-      (r • (y : N.M)) =
-    r • MulOpposite.op ((((homDualPresentation T).homogeneousEquiv p) f).1 t) • (y : N.M)
   exact smul_comm _ r _
 
 /-- The comparison on a pair of homogeneous pieces, as an `R`-bilinear map. -/
@@ -279,8 +276,6 @@ theorem evalTotal_balance_graded (T : Bimodule A B) (N : DifferentialGradedModul
   intro k t
   rw [homogeneousEquiv_evalGraded_apply, homogeneousEquiv_evalGraded_apply,
     homDualBimodule_action_apply T n p k b f t]
-  change MulOpposite.op ((((homDualPresentation T).homogeneousEquiv p) f).1
-      (t : T.rightModule.M)) • (MulOpposite.op (b : B.A) • (y : N.M)) = _
   rw [smul_smul, ← MulOpposite.op_mul]
 
 /-- The pairing satisfies the graded Leibniz rule on homogeneous elements. -/
@@ -472,7 +467,6 @@ theorem evalHomotopyNatTrans_app (T : Bimodule A B)
       (tensorCompFunctorQuotientIso (homDualBimodule T)).inv.app N ≫
         (toHomotopyCategory A).map ((evalModuleNatTrans T).app N) ≫
           (homHomotopyDescent T.rightModule T.leftAction).inv.app N := by
-  change (evalHomotopyNatTransAux T).app N = _
   rfl
 
 /-- The natural transformation `- ⊗_B S ⟶ Hom^•_B(T, -)` of functors `K(B, d) ⥤ D(A, d)`. -/

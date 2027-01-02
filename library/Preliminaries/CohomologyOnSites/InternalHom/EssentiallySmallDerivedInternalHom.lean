@@ -59,8 +59,6 @@ def sheafHomComplexSmallBifunctor :
   map k :=
     { app := fun M ↦ homMapSmall X k.unop (𝟙 M)
       naturality := fun M M' m ↦ by
-        change homMapSmall X (𝟙 _) m ≫ homMapSmall X k.unop (𝟙 M') =
-          homMapSmall X k.unop (𝟙 M) ≫ homMapSmall X (𝟙 _) m
         rw [← homMapSmall_comp, ← homMapSmall_comp, Category.comp_id, Category.id_comp,
           Category.comp_id, Category.id_comp] }
   map_id K := NatTrans.ext (funext fun M ↦ homMapSmall_id X K.unop M)

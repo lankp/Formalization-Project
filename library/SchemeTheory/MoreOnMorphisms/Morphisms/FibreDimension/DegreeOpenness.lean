@@ -201,7 +201,6 @@ private lemma lift_injective_fiber_points_to_open {X S : Scheme.{u}} (f : X ⟶ 
   let e : pullback (pullback.snd g f) W.ι ≅ pullback g (W.ι ≫ f) :=
     pullbackLeftPullbackSndIso g f W.ι
   have hj (i : Fin n) : x i ∈ Set.range j.base := by
-    change x i ∈ Set.range (pullback.fst (pullback.snd g f) W.ι).base
     rw [IsOpenImmersion.range_pullbackFst, Scheme.Opens.opensRange_ι]
     exact hW i
   have hz (i : Fin n) : j ((hj i).choose) = x i := (hj i).choose_spec

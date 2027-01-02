@@ -45,7 +45,6 @@ universe u
 namespace DCAG.AlgebraicGeometry.ProperSupportCoherent
 
 attribute [local instance 2000] HasDerivedCategory.standard
-attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
 
 section DerivedPushforward
 

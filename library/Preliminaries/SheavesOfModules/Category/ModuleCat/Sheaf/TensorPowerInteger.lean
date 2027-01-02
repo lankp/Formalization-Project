@@ -333,7 +333,6 @@ theorem powFunctorIsoApp_succ_hom (n p : ℤ) (h : n + 1 = p) (X : D) :
 constraint of `L`. -/
 theorem powAppOne_eq (X : D) : powAppOne L X = whiskerLeftIso X (powOneIso L).symm := by
   apply Iso.ext
-  change (powFunctorIsoApp L 1 X).hom = X ◁ (powOneIso L).inv
   refine (powFunctorIsoApp_succ_hom L 0 1 rfl X).trans ?_
   change 𝟙 (X ⊗ L) ≫ ((ρ_ X).inv ▷ L) ≫ (α_ X (𝟙_ D) L).hom ≫ (X ◁ 𝟙 (𝟙_ D ⊗ L)) =
     X ◁ (λ_ L).inv
@@ -417,7 +416,6 @@ theorem powAppUnit_hom (n : ℤ) :
     (powAppUnit L n).hom = (powLeftUnitor L (pow L n)).inv := by
   induction n using Int.induction_on with
   | zero =>
-      change (ρ_ (𝟙_ D)).inv = (λ_ (𝟙_ D)).inv
       exact MonoidalCategory.unitors_inv_equal.symm
   | succ i ih =>
       exact (powAppUnit_hom_iff L i (i + 1) rfl).2 ih

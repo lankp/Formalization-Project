@@ -55,8 +55,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : AlgebraicSpaces B S hS}
 

@@ -51,7 +51,6 @@ private theorem existsUnique_section (hZ : Presieve.IsSheaf J Z)
   let s : Presieve.FamilyOfElements Z R.arrows := fun W k hk ↦ (g (i k hk)).app (op W) (x k hk)
   have hs : s.Compatible := by
     intro W₁ W₂ P e₁ e₂ k₁ k₂ h₁ h₂ he
-    change Z.map e₁.op ((g _).app _ _) = Z.map e₂.op ((g _).app _ _)
     rw [← NatTrans.naturality_apply, ← NatTrans.naturality_apply]
     refine hg _ _ _ _ _ ?_
     rw [hx', hx', he]

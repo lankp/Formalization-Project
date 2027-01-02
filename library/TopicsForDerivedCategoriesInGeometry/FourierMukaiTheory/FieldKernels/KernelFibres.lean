@@ -38,9 +38,10 @@ base changes of their inclusions.
 
 @[expose] public noncomputable section
 
+open AlgebraicGeometry.Scheme.Modules (derivedPullback)
 open AlgebraicGeometry CategoryTheory Limits
 open DCAG.CategoricalPreliminaries DCAG.IntegralTransform
-open DCAG.Duality
+open DCAG.Duality hiding derivedPullback
 open DCAG.KunnethLowDegree (flat_of_spec_field)
 open DCAG.CompleteIntersection
 
@@ -149,7 +150,7 @@ The kernel $E^r$ is any $A$. -/
 @[paper Lan26n "lem:fibers" "(2, first claim)"]
 def swapKernelTransformSkyscraperIso (A : DerivedCategory (pullback f₁ f₂).Modules) :
     (fourierMukai f₂ f₁ (swapKernel f₁ f₂ A)).obj (skyscraperObj Y₂ y) ≅
-      (dpull (fibreInclusionSnd f₁ f₂ hy)).obj A :=
+      (derivedPullback (fibreInclusionSnd f₁ f₂ hy)).obj A :=
   integralTransformSkyscraperIsoFibre f₂ f₁ hy (swapKernel f₁ f₂ A) ≪≫
     (Scheme.Modules.derivedPullbackFactorIso (fibreInclusion f₂ f₁ hy)
       (pullbackSymmetry f₂ f₁).hom _ rfl).app A

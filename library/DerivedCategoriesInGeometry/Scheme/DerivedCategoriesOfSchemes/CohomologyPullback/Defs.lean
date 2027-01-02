@@ -24,7 +24,6 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Coho
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 
-attribute [local instance] SheafOfModules.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 universe u

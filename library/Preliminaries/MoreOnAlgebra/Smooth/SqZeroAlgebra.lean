@@ -107,13 +107,13 @@ theorem sqZeroRingHom_snd {A R M : Type u} [CommRing A] [CommRing R] [AddCommGro
 
 /-- The first component of a section of a square-zero extension written in terms of the two
 inclusions. -/
-theorem fst_inl_add_inr {R M : Type u} [CommRing R] [AddCommGroup M] [Module R M] (r : R)
+theorem fst_inl_add_inr {R M : Type u} [CommRing R] [AddCommGroup M] (r : R)
     (m : M) : (TrivSqZeroExt.inl r + TrivSqZeroExt.inr m : TrivSqZeroExt R M).fst = r := by
   simp
 
 /-- The second component of a section of a square-zero extension written in terms of the two
 inclusions. -/
-theorem snd_inl_add_inr {R M : Type u} [CommRing R] [AddCommGroup M] [Module R M] (r : R)
+theorem snd_inl_add_inr {R M : Type u} [CommRing R] [AddCommGroup M] (r : R)
     (m : M) : (TrivSqZeroExt.inl r + TrivSqZeroExt.inr m : TrivSqZeroExt R M).snd = m := by
   simp
 

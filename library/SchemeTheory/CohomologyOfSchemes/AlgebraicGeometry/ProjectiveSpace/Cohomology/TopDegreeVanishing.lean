@@ -32,8 +32,6 @@ open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-attribute [local instance] MvPolynomial.gradedAlgebra
-
 namespace DCAG.ProjectiveSpace.Cohomology
 
 /-- `Hⁿ(ℙⁿ_R, 𝒪(d)) = 0` for `d > -n - 1`, where `n = m + 1`. -/

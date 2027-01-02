@@ -273,12 +273,10 @@ def fMapRestrictionEquiv
     funext d s
     refine (nat d (identityChartDiagram B S hS f hf d.U) (𝟙 _)
       (chartDiagramTargetMap B S hS f hf d) rfl s).trans ?_
-    change F.obj.map (𝟙 _) _ = _
     exact ConcreteCategory.congr_hom (F.obj.map_id _) _
   right_inv α := by
     refine Sheaf.hom_ext (NatTrans.ext (funext fun U ↦
       TypeCat.homEquiv.injective (funext fun s ↦ ?_)))
-    change α.hom.app U (G.obj.map (𝟙 _) s) = _
     exact congrArg (fun t ↦ α.hom.app U t) (ConcreteCategory.congr_hom (G.obj.map_id _) s)
 
 /-! ### The structure map of an étale morphism is invertible -/
@@ -315,7 +313,6 @@ private theorem fMapEquivPushforwardHomRingUniverse_symm_fSharp_app
   refine (smallEtaleRingedToposHom_chart B S hS f (identityChartDiagram B S hS f hf U) s).trans ?_
   change Scheme.Γ.map (op ((BigFppfOver.toScheme B S hS).map (𝟙 _))) s = s
   rw [(BigFppfOver.toScheme B S hS).map_id]
-  change Scheme.Γ.map (𝟙 _) s = s
   exact ConcreteCategory.congr_hom (Scheme.Γ.map_id _) s
 
 /-- The homomorphism `f⁻¹𝒪_Y ⟶ 𝒪_X` of an étale morphism is an isomorphism. -/

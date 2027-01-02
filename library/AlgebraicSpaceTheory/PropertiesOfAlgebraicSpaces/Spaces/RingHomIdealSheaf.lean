@@ -96,7 +96,6 @@ theorem ringHom_imageSubmodule_idealMultipleι_obj_of_isAffine (M : Modules.{u, 
     Submodule.map_span]
   refine le_antisymm (Submodule.span_le.2 ?_) ?_
   · rintro _ ⟨_, ⟨a, ha, s, rfl⟩, rfl⟩
-    change (ι.val.app (op U)) ((idealMultipleFactor _ M J ha).val.app (op U) s) ∈ _
     rw [ringHomIdealMultipleFactor_ι_app]
     exact Submodule.smul_mem_smul (Ideal.mem_map_of_mem _ ha) Submodule.mem_top
   · refine Submodule.smul_le.2 fun b hb s _ ↦ ?_
@@ -133,7 +132,6 @@ theorem ringHomIdealSheaf_obj_of_isAffine (I : Ideal A) (U : SmallEtale B S hS X
     (SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf
       (smallEtaleRingedSite B S hS X hX).O))
     (SheafOfModules.isQuasicoherentOnSite_unit _) I U hU
-  change (ringHomIdealSheaf X hX φ I).obj (op U) = _
   refine h.trans ?_
   exact (Ideal.smul_eq_mul _ _).trans (Ideal.mul_top _)
 

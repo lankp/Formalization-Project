@@ -65,7 +65,6 @@ theorem ι_whiskerLeft_termwiseTensorSingleIso_inv (p : ℤ)
     have := HomologicalComplex.congr_hom ((tensorSingleIso N).hom_inv_id_app K) p
     rw [HomologicalComplex.comp_f, HomologicalComplex.id_f, tensorSingleIso_hom_f] at this
     exact this
-  change HomologicalComplex.ιTensorObj K L p 0 p h ≫ (K ◁ g).f p ≫ _ = _
   rw [reassoc_of% h1, h2]
   exact Category.comp_id _
 
@@ -75,7 +74,6 @@ theorem ι_whiskerLeft_single_eq_zero (p q n : ℤ) (hq : q ≠ 0)
     HomologicalComplex.ιMapBifunctor K L (curriedTensor (ModuleCat.{u} S)) (ComplexShape.up ℤ)
         p q n h ≫ (K ◁ g).f n = 0 := by
   have h1 := HomologicalComplex.Monoidal.ι_whiskerLeft K g p q n h
-  change HomologicalComplex.ιTensorObj K L p q n h ≫ (K ◁ g).f n = 0
   rw [h1]
   have hz : IsZero (((CochainComplex.singleFunctor (ModuleCat.{u} S) 0).obj N).X q) :=
     HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) 0 N q hq
@@ -289,10 +287,6 @@ theorem ι_modelMapE_eq_zero (M : CochainComplex (ModuleCat.{u} A) ℤ) (p q n :
       (NatIso.mapHomologicalComplex (Functor.isoWhiskerRight (baseChangeIsoExtendScalars A A')
         (ModuleCat.restrictScalars (modelRingMap R A R' A' R₀))) (ComplexShape.up ℤ)).hom.app
           M).f n) := rfl
-  change HomologicalComplex.ιMapBifunctor
-      (((baseChangeFunctor A B₀).mapHomologicalComplex (ComplexShape.up ℤ)).obj M)
-      (((baseChangeFunctor R₀ B₀).mapHomologicalComplex (ComplexShape.up ℤ)).obj F)
-      (curriedTensor (ModuleCat.{u} B₀)) (ComplexShape.up ℤ) p q n h ≫ _ = _
   exact (congrArg (_ ≫ ·) hc).trans ((Category.assoc _ _ _).symm.trans
     ((congrArg (· ≫ _) h1).trans zero_comp))
 
@@ -342,19 +336,7 @@ theorem baseSideMap_tmul (X : ModuleCat.{u} A) (s : R₀)
       ((s • augmentation F ε w) ⊗ₜ[R, algebraMap R R'] y :
         (ModuleCat.extendScalars (algebraMap R R')).obj
           ((ModuleCat.restrictScalars (algebraMap R A)).obj X)) := by
-    change (TensorProduct.congr (algebraRestrictLinearEquiv R R')
-      (LinearEquiv.refl R ((ModuleCat.restrictScalars (algebraMap R A)).obj X)))
-        (baseTensorLinearEquiv (R := R) (R₀ := R₀) (R' := R')
-          ((ModuleCat.restrictScalars (algebraMap R A)).obj X)
-          ((s ⊗ₜ[R] y) ⊗ₜ[R₀] augmentation F ε w)) = _
     exact (congrArg _ (baseTensorLinearEquiv_tmul _ _ _ _)).trans (TensorProduct.congr_tmul _ _ _ _)
-  change ((restrictScalarsSquareHom R A R' A' R₀).app
-      ((ModuleCat.extendScalars (algebraMap A A')).obj X)).hom
-        (((squareTermComparison R A R' A').app X).hom
-          (((baseTensorIso ≪≫ Functor.isoWhiskerRight (baseChangeIsoExtendScalars R R')
-            (ModuleCat.restrictScalars (algebraMap R₀ R'))).hom.app
-              ((ModuleCat.restrictScalars (algebraMap R A)).obj X)).hom
-            ((s ⊗ₜ[R] y) ⊗ₜ[R₀] augmentation F ε w))) = _
   let φ := ((restrictScalarsSquareHom R A R' A' R₀).app
     ((ModuleCat.extendScalars (algebraMap A A')).obj X)).hom
   exact (congrArg (fun z ↦ φ (((squareTermComparison R A R' A').app X).hom z)) e1).trans
@@ -426,10 +408,6 @@ theorem modelMapE_restrict_summand (M : CochainComplex (ModuleCat.{u} A) ℤ) (p
       (modelTermAdd (R := R) (A := A) (R' := R') (A' := A') (R₀ := R₀) (M.X p)
         (((a ⊗ₜ[R] r) ⊗ₜ[A] x) ⊗ₜ[B₀] ((c₁ ⊗ₜ[R] c₂) ⊗ₜ[R₀] augmentation F ε w))) = _
   rw [modelTermAdd_tmul, TensorProduct.congr_tmul]
-  change _ = (baseSideMap (R := R) (A := A) (R' := R') (A' := A') (R₀ := R₀) F ε (M.X p)).hom
-      (baseChangeSwap (R := R) (A := A) (R₀ := R₀)
-        ((ModuleCat.restrictScalars (algebraMap R A)).obj (M.X p))
-        ((c₁ ⊗ₜ[R] c₂) • ((a ⊗ₜ[R] r) ⊗ₜ[A] x)) ⊗ₜ[R₀] w)
   refine Eq.trans ?_ (congrArg (fun t : R₀ ⊗[R] (ModuleCat.restrictScalars (algebraMap R A)).obj
     (M.X p) ↦ (baseSideMap (R := R) (A := A) (R' := R') (A' := A')
     (R₀ := R₀) F ε (M.X p)).hom (t ⊗ₜ[R₀] w))

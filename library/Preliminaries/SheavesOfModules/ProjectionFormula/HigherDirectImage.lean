@@ -17,8 +17,6 @@ public import SchemeTheory.PropertiesOfSchemes.InvertiblePullback.Basic
 
 ## Main results
 
-* `DCAG.ProjectionFormula.isInvertible_structureRingSheaf`: an invertible module on a scheme is
-  invertible over `DCAG.RingedSpace.structureRingSheaf`.
 * `DCAG.ProjectionFormula.isInvertible_schemeModulesPullback`: the inverse image of an invertible
   module is invertible.
 * `DCAG.ProjectionFormula.isInvertible_tensorPowerOfFamily`: the tensor powers of the members of a
@@ -100,14 +98,6 @@ instance preservesInjectiveObjects_tensorRightInvertible :
 
 end Invertible
 
-/-- An invertible module on a scheme is invertible over `DCAG.RingedSpace.structureRingSheaf`. -/
-theorem isInvertible_structureRingSheaf :
-    DCAG.SheafOfModules.IsInvertible Y.toRingedSpace.sheaf.obj
-      (structureRingSheaf Y.toRingedSpace).property G :=
-  hG
-
-attribute [local instance] isInvertible_structureRingSheaf
-
 /-- The inverse image of an invertible module is invertible. -/
 instance isInvertible_schemeModulesPullback :
     DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
@@ -131,8 +121,6 @@ def pushforwardTensorRightNatTrans :
 end Zero
 
 section Fold
-
-attribute [local instance] AlgebraicGeometry.SheafOfModules.isInvertible_pullback
 
 variable {X Y : Scheme.{u}} {r : ℕ} (f : X ⟶ Y) (L : Fin r → Y.Modules)
   [∀ j, DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 (L j)]

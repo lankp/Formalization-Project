@@ -155,8 +155,6 @@ open DCAG.AmpleProjectiveImmersion
 
 variable (n : ℕ) (S : Scheme.{u})
 
-attribute [local instance] MvPolynomial.gradedAlgebra
-
 /-- For an affine scheme `S`, the module `𝒪(1)` on `ℙⁿ_S` is ample. -/
 theorem isAmple_projectiveSpaceTwistingSheaf [IsAffine S] :
     IsAmple (projectiveSpaceOver n S) (projectiveSpaceTwistingSheaf n S) :=
@@ -177,7 +175,7 @@ variable {X S : Scheme.{u}}
 /-- If `M` is the pullback of `𝒪(1)` under an immersion into a projective space over an affine base,
 it is the pullback of a relatively ample module under an immersion over the base. -/
 theorem hasRelativeTwistImmersion_of_hasImmersionTwistOver [IsAffine S] (f : X ⟶ S)
-    (M : X.Modules) [IsInvertibleModule X M] (h : HasImmersionTwistOver f M) :
+    (M : X.Modules) (h : HasImmersionTwistOver f M) :
     DCAG.RelativeVeryAmple.HasRelativeTwistImmersion f M := by
   obtain ⟨n, i, hi, hover, ⟨e⟩⟩ := h
   exact ⟨projectiveSpaceOver n S, pullback.fst (terminal.from S) (terminal.from _),

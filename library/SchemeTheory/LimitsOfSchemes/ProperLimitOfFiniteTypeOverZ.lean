@@ -112,8 +112,8 @@ theorem eventually_isProper_morphismAt {I : Type u} [Preorder I] [Nonempty I]
     [IsDirected I (· ≤ ·)] (D : LimitNoetherianSituation.{u, u} I)
     {X Y : Scheme.{u}} {pX : X ⟶ D.limitScheme} {pY : Y ⟶ D.limitScheme}
     (f : X ⟶ Y) (hf : f ≫ pY = pX)
-    [QuasiSeparated pX] [LocallyOfFiniteType pX] [QuasiCompact pX]
-    [QuasiSeparated pY] [LocallyOfFiniteType pY] [QuasiCompact pY]
+    [QuasiCompact pX]
+    [QuasiSeparated pY] [QuasiCompact pY]
     [IsProper f] [CompactSpace D.limitScheme] [QuasiSeparatedSpace D.limitScheme]
     (GX : GoodDiagram D pX) (GY : GoodDiagram D pY)
     (i₀ : I) (hX : GX.index ≤ i₀) (hY : GY.index ≤ i₀)

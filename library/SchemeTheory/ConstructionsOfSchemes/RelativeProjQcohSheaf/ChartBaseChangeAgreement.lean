@@ -182,8 +182,6 @@ theorem chartVeronese_baseChange_toFun {V : S.AffineZariskiSite} {V' : S'.Affine
       (RelativeProjBaseChangeTwist.sectionBaseChange A g V V' hVV) ψ').toFun n y := by
   obtain ⟨V, hVa⟩ := V
   obtain ⟨V', hV'a⟩ := V'
-  change U.ι ''ᵁ (⊤ : Opens U.toScheme.toRingedSpace.carrier) = V at hV
-  change U'.ι ''ᵁ (⊤ : Opens U'.toScheme.toRingedSpace.carrier) = V' at hV'
   subst hV
   subst hV'
   exact ((veroneseSections_restrict_toFun_image A U L _ ψU hψU n y).symm.trans

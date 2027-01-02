@@ -369,8 +369,6 @@ theorem isCohomologyReesFiniteOfGradedModule_of_baseChange [IsNoetherianRing A]
   have : IsNoetherianRing (reesAlgebra I) := Algebra.FiniteType.isNoetherianRing A (reesAlgebra I)
   have hfinB : Module.Finite ↥(reesAlgebra I) (gradedCohomologySum M p) :=
     moduleFinite_gradedCohomologySum M p f' F' cmp
-  change Module.Finite (⨁ n, ↥(reesGrading I n))
-    (⨁ n, gradedCohomologyPiece I X M p n)
   exact Module.Finite.of_surjective
     (σ := (DirectSum.decomposeRingEquiv (reesGrading I)).toRingHom)
     { toFun := (natIntSumEquiv I X M p hneg).symm

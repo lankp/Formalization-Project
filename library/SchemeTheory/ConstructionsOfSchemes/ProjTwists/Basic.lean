@@ -10,6 +10,7 @@ module
 public import Mathlib.Algebra.GradedMulAction
 public import Mathlib.LinearAlgebra.TensorProduct.Associator
 public import Mathlib.RingTheory.GradedAlgebra.Basic
+public import Preliminaries.CommutativeAlgebra.GradedAlgebra.DegreeAction
 public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
@@ -93,8 +94,7 @@ abbrev shiftedGrading {M : Type v} {τ : Type t} [SetLike τ M] (𝒨 : ℤ → 
 tensors of homogeneous elements whose degrees add to `k`. -/
 def tensorGrading {S : Type u} {M : Type v} {N : Type v'} [CommRing S]
     [AddCommGroup M] [Module S M] [AddCommGroup N] [Module S N]
-    {τ : Type t} [SetLike τ M] [AddSubgroupClass τ M]
-    {υ : Type t'} [SetLike υ N] [AddSubgroupClass υ N]
+    {τ : Type t} [SetLike τ M] {υ : Type t'} [SetLike υ N]
     (𝒨 : ℤ → τ) (𝒩 : ℤ → υ) (k : ℤ) : AddSubgroup (M ⊗[S] N) :=
   AddSubgroup.closure {z | ∃ i j : ℤ, i + j = k ∧
     ∃ m : M, m ∈ 𝒨 i ∧ ∃ n : N, n ∈ 𝒩 j ∧ z = m ⊗ₜ[S] n}
@@ -103,8 +103,8 @@ def tensorGrading {S : Type u} {M : Type v} {N : Type v'} [CommRing S]
 of the tensor grading when `i + j = k`. -/
 theorem tmul_mem_tensorGrading {S : Type u} {M : Type v} {N : Type v'} [CommRing S]
     [AddCommGroup M] [Module S M] [AddCommGroup N] [Module S N]
-    {τ : Type t} [SetLike τ M] [AddSubgroupClass τ M]
-    {υ : Type t'} [SetLike υ N] [AddSubgroupClass υ N]
+    {τ : Type t} [SetLike τ M]
+    {υ : Type t'} [SetLike υ N]
     (𝒨 : ℤ → τ) (𝒩 : ℤ → υ) {i j k : ℤ} (hij : i + j = k)
     {m : M} (hm : m ∈ 𝒨 i) {n : N} (hn : n ∈ 𝒩 j) :
     m ⊗ₜ[S] n ∈ tensorGrading 𝒨 𝒩 k :=
@@ -117,8 +117,8 @@ theorem map_mem_of_mem_tensorGrading {S : Type u} {M : Type v} {N : Type v'}
     {P : Type v''} [CommRing S]
     [AddCommGroup M] [Module S M] [AddCommGroup N] [Module S N]
     [AddCommGroup P] [Module S P]
-    {τ : Type t} [SetLike τ M] [AddSubgroupClass τ M]
-    {υ : Type t'} [SetLike υ N] [AddSubgroupClass υ N]
+    {τ : Type t} [SetLike τ M]
+    {υ : Type t'} [SetLike υ N]
     {ω : Type t''} [SetLike ω P] [AddSubgroupClass ω P]
     (𝒨 : ℤ → τ) (𝒩 : ℤ → υ) (Q : ω) (f : M ⊗[S] N →ₗ[S] P) (k : ℤ)
     (hf : ∀ i j : ℤ, i + j = k → ∀ m : M, m ∈ 𝒨 i → ∀ n : N, n ∈ 𝒩 j → f (m ⊗ₜ[S] n) ∈ Q)
@@ -185,11 +185,6 @@ theorem mul_mem_integerGrading [GradedRing 𝒮] {i j : ℤ} {x y : S}
 end Mul
 
 section Twists
-
-/-- The degrees of a graded ring act on the degrees of an integer-graded module by addition.
-`SetLike.GradedSMul 𝒮 𝒨` refers to this action. -/
-local instance instVAddNatInt : VAdd ℕ ℤ where
-  vadd n z := (n : ℤ) + z
 
 /-- Multiplication maps the graded tensor product of two twists of the regular module into the twist
 by the sum of the indices. -/

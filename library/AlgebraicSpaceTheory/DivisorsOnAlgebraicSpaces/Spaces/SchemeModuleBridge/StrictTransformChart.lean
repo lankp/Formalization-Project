@@ -251,7 +251,6 @@ theorem exists_comp_chartOpens_map_eq {T : SmallEtale B S hS F}
   refine ⟨ObjectProperty.homMk (CostructuredArrow.homMk hsite ?_), ?_⟩
   · have hc : yoneda.map i.hom.left ≫ yoneda.map (chartOpenOverι B S hS T O') ≫ T.obj.hom =
         U''.obj.hom := CostructuredArrow.w i.hom
-    change yoneda.map hsite ≫ yoneda.map (chartOpenOverι B S hS T O'') ≫ T.obj.hom = U''.obj.hom
     rw [← hc]
     have h1 := congrArg (fun k ↦ yoneda.map k ≫ T.obj.hom) hι
     simp only [Functor.map_comp, Category.assoc] at h1

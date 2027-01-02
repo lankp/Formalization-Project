@@ -31,8 +31,8 @@ The derived categories are the locally small ones of
 * [Stacks Project, Tag 08FE](https://stacks.math.columbia.edu/tag/08FE)
 -/
 
--- The locally small derived categories of modules, of sheaves of modules and of `𝒪_X`-modules.
-attribute [local instance] ModuleCat.hasDerivedCategory
+-- The locally small models of `D(R)` for sheaves of modules on a small site and of `D(𝒪_X)`, which
+-- are not global instances.
 attribute [local instance] SheafOfModules.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 

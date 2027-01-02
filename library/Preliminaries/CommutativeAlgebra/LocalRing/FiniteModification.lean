@@ -203,9 +203,9 @@ private lemma not_two_le_depth_of_isArtinianRing (R : Type u) [CommRing R] [IsNo
   not_two_le_depth_of_ringKrullDim_le_one R
     ((ringKrullDim_le_zero_of_artinian R h).trans zero_le_one)
 
-/-- An Artinian local ring has dimension zero, so it is not of dimension one. -/
+/-- An Artinian ring has dimension at most zero, so it is not of dimension one. -/
 private lemma not_isArtinianRing_of_ringKrullDim_eq_one (R : Type u) [CommRing R]
-    [IsNoetherianRing R] [IsLocalRing R] (hdim : ringKrullDim R = 1) : ¬ IsArtinianRing R := by
+    [IsNoetherianRing R] (hdim : ringKrullDim R = 1) : ¬ IsArtinianRing R := by
   intro h
   have h0 := ringKrullDim_le_zero_of_artinian R h
   rw [hdim] at h0
@@ -315,9 +315,9 @@ private lemma not_hasSmallFiniteExtension_of_isRegularLocalRing (R : Type u) [Co
 
 /-! ### Existence -/
 
-/-- A Noetherian local ring which is not Artinian has dimension at least one. -/
+/-- A Noetherian ring which is not Artinian has dimension at least one. -/
 private lemma one_le_ringKrullDim_of_not_isArtinianRing (R : Type u) [CommRing R]
-    [IsNoetherianRing R] [IsLocalRing R] (h : ¬ IsArtinianRing R) : 1 ≤ ringKrullDim R := by
+    [IsNoetherianRing R] (h : ¬ IsArtinianRing R) : 1 ≤ ringKrullDim R := by
   rw [isArtinianRing_iff_krullDimLE_zero, Ring.krullDimLE_iff] at h
   exact (WithBot.one_le_iff_pos _).2 (lt_of_not_ge h)
 

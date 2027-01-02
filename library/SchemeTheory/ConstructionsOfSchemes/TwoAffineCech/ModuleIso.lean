@@ -50,8 +50,6 @@ def alternatingCechModuleObjLinearMap (φ : F ⟶ F') (p : ℕ) :
     map_add' := fun s t ↦ Subtype.ext (map_add (cochainMap U φ.mapPresheaf p) s.1 t.1)
     map_smul' := fun a s ↦ Subtype.ext (by
       funext i
-      change φ.app _ ((baseRingHom f (CechCochains.inter U i)).hom a • s.1 i) =
-        (baseRingHom f (CechCochains.inter U i)).hom a • φ.app _ (s.1 i)
       exact Scheme.Modules.Hom.app_smul φ _ _) }
 
 /-- The map given by a composite is the composite of the maps. -/

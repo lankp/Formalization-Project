@@ -41,10 +41,6 @@ section FlatRepresentatives
 
 universe u v w d u' v' w' d'
 
--- The sections universes are free, so Mathlib's size-restricted instances do not supply the
--- sheaf-condition composition that `AlgebraicGeometry.SheafOfModules.IsFlat` is stated through.
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-
 variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [HasSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasDerivedCategory.{d} (RingedSite.Modules.{u, v, w} X)]
@@ -113,8 +109,8 @@ variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
 theorem hasTorAmplitude_derivedPullbackOfToposHom (f : RingedToposHom X Y)
     (T : DerivedTensorProduct Y.toRingedSite) (T' : DerivedTensorProduct X.toRingedSite)
     (E : RingedSite.DerivedModules Y.toRingedSite) (a b : ℤ)
-    (hamp : HasTorAmplitude T E a b) :
-    HasTorAmplitude T' ((derivedPullback f).obj E) a b := by
+    (hamp : HasTorAmplitude.{u', v', w'} T E a b) :
+    HasTorAmplitude.{u, v, w} T' ((derivedPullback f).obj E) a b := by
   refine hasTorAmplitude_obj_of_preservesFlatRepresentatives (derivedPullback f) a b
     (fun K hflat hzero ↦ ?_) T T' E hamp
   have := RingedToposHom.pullbackModules_additive f

@@ -39,8 +39,6 @@ universe u
 
 attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance] DCAG.RelativeProj.Situation.sectionModuleDecomposition
 
 namespace DCAG.ProjModuleComparison
 

@@ -249,7 +249,6 @@ kernel. -/
 private theorem ker_awayMap {S B : Type u} [CommRing S] [CommRing B] (g : S →+* B) (s : S) :
     RingHom.ker (IsLocalization.Away.map (Localization.Away s) (Localization.Away (g s)) g s) =
       (RingHom.ker g).map (algebraMap S (Localization.Away s)) := by
-  change RingHom.ker (IsLocalization.map (Localization.Away (g s)) g _) = _
   exact IsLocalization.ker_map (Localization.Away (g s)) g (Submonoid.map_powers g s)
 
 /-- If the kernel of `P → A` is Koszul-regular, then `RHom_P(A, P)` is locally on `Spec(A)` a shift

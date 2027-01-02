@@ -42,7 +42,6 @@ universe u
 
 namespace DCAG.Duality.TwistedInverseImageDuality
 
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 attribute [local instance 10000] HasDerivedCategory.standard
 
 section Formula

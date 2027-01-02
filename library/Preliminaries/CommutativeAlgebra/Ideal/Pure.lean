@@ -95,7 +95,6 @@ private lemma le_ker_algebraMap_of_forall_exists_eq_mul (A : Type*) [CommRing A]
   refine (IsLocalization.map_eq_zero_iff
     (Submonoid.comap (Ideal.Quotient.mk I).toMonoidHom ⊥) A x).2
       ⟨⟨1 - y, one_sub_mem_onePlus hy⟩, ?_⟩
-  change (1 - y) * x = 0
   linear_combination hyeq
 
 /-! ### Localizations at primes -/

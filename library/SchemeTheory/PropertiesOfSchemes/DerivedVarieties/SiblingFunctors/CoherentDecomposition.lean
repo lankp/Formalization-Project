@@ -168,8 +168,6 @@ end IsolatedPoint
 
 section Decomposition
 
-attribute [local instance 100000] CoherentAbelian.coherentModulesAbelian
-
 /-- The category of coherent modules has finite biproducts. It is an abbreviation, so that instance
 search sees the biproducts of the abelian structure. -/
 abbrev cohHasFiniteBiproducts (X : Scheme.{u}) :

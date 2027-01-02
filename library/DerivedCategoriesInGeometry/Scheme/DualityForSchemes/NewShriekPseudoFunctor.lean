@@ -47,7 +47,6 @@ open DCAG.Duality.TwistedInverseImageDuality (Std pull stdMonoidal stdSymmetric 
 open DCAG.DerivedPullback (schemeFactorIso)
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] stdMonoidal stdSymmetric stdMonoidalClosed
 
 variable {X Y Z T : Scheme.{u}}
 

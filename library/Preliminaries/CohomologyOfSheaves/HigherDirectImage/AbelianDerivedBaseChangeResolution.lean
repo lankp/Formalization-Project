@@ -68,7 +68,6 @@ open CategoryTheory CategoryTheory.Limits
 namespace DCAG.Cohomology.BaseChange
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
 
 variable {A B C D : Type*} [Category* A] [Category* B] [Category* C] [Category* D]
   [Abelian A] [Abelian B] [Abelian C] [Abelian D]
@@ -199,7 +198,7 @@ omit [EnoughInjectives A] [EnoughInjectives B] [EnoughInjectives C] [PreservesFi
 quasi-isomorphism `τ(K) ≫ F'(ψ)` to quasi-isomorphisms of the extended complexes, read through
 the comparisons `DCAG.DerivedIndexing.mapExtendIso`. -/
 theorem extend_quasiIso_of_quasiIso {ι ι' : Type*} {c : ComplexShape ι} {c' : ComplexShape ι'}
-    (E : c.Embedding c') [E.IsRelIff] (K : HomologicalComplex A c) (L : HomologicalComplex C c)
+    (E : c.Embedding c') (K : HomologicalComplex A c) (L : HomologicalComplex C c)
     (ψ : (G'.mapHomologicalComplex c).obj K ⟶ L) [QuasiIso ψ]
     (h : QuasiIso ((NatTrans.mapHomologicalComplex τ c).app K ≫
       (F'.mapHomologicalComplex c).map ψ)) :

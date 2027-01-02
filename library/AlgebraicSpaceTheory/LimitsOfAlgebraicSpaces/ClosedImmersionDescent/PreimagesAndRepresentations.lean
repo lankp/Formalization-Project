@@ -150,12 +150,9 @@ def isLimitPreimageCone [Nonempty J] (hσ : ∀ j, cg.π.app j ≫ τ.app j = σ
     exact h2)
   fac s j := by
     apply (cancel_mono (V.preimage (τ.app j)).ι).1
-    change hcg.lift (preimageConeDown τ V s) ≫ cg.π.app j
-      = s.π.app j ≫ (V.preimage (τ.app j)).ι
     exact hcg.fac (preimageConeDown τ V s) j
   uniq s m hm := by
     apply (cancel_mono (V.preimage σ).ι).1
-    change m ≫ (V.preimage σ).ι = hcg.lift (preimageConeDown τ V s)
     refine hcg.uniq (preimageConeDown τ V s) _ fun j => ?_
     change (m ≫ (preimageCone τ V hσ).π.app j) ≫ (V.preimage (τ.app j)).ι
       = s.π.app j ≫ (V.preimage (τ.app j)).ι

@@ -32,8 +32,6 @@ universe u
 
 namespace DCAG.Duality
 
-attribute [local instance 100000] HasDerivedCategory.standard
-
 /-- The coherent modules on a scheme, as an object property. -/
 def coherentObjects (X : Scheme.{u}) : ObjectProperty X.Modules := fun F => F.IsCoherent
 

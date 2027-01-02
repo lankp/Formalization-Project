@@ -7,9 +7,9 @@ this library needs; names of modules.
 -/
 module
 
+public import Mathlib.AlgebraicGeometry.IdealSheaf.Basic
 public import Mathlib.AlgebraicGeometry.Modules.Sheaf
 public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.CohomologyOfSchemes.ResolutionsAndBounds.ProductIdealSheaf
 
 /-!
 # Ideals with support in a closed subset
@@ -20,8 +20,6 @@ Let `X` be a scheme.
 
 * `AlgebraicGeometry.ideal_eq_top_of_le_compl_support`: the sections of a quasi-coherent ideal over
   an affine open which does not meet its support are the unit ideal.
-* `AlgebraicGeometry.coe_support_openComplementIdeal`: the support of the ideal of the reduced
-  complement of an open.
 
 ## References
 
@@ -52,12 +50,6 @@ public lemma ideal_eq_top_of_le_compl_support (I : X.IdealSheafData) (V : X.affi
   have hsupp : V.2.fromSpec p ∈ (I.support : Set X) ∩ (V : Set X) :=
     (I.coe_support_inter V) ▸ himg
   exact hV hsupp.2 hsupp.1
-
-/-- The support of `Scheme.IdealSheafData.complementIdeal U` is the complement of `U`. -/
-@[simp]
-public lemma coe_support_openComplementIdeal (U : X.Opens) :
-    (((Scheme.IdealSheafData.complementIdeal U).support : Closeds X) : Set X) = ((U : Set X))ᶜ :=
-  Scheme.IdealSheafData.coe_support_vanishingIdeal _
 
 end AlgebraicGeometry
 

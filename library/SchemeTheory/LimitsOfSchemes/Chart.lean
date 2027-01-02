@@ -59,7 +59,6 @@ lemma HasAwayNumerators.surjective_awayMap {A : Subalgebra ℤ R} {r : R} (hr : 
     apply Algebra.adjoin_le
     intro x hx
     obtain ⟨a, n, hax⟩ := hnum x hx
-    change x ∈ g.range
     refine ⟨algebraMap A (Localization.Away rA) a * IsLocalization.Away.invSelf rA ^ n, ?_⟩
     have hmap : g.toRingHom (algebraMap A (Localization.Away rA) a *
         IsLocalization.Away.invSelf rA ^ n) =

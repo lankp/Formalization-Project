@@ -59,7 +59,6 @@ theorem dense_preimage_of_isAdmissibleBlowup {Y Y' : Scheme.{u}} (U : Y.Opens)
   have h := (dense_compl_support_of_isEffectiveCartierDivisor _
     (isPullbackDefined_blowUpToBase K D hD)).preimage e.hom.isOpenEmbedding.isOpenMap
   refine h.mono fun y hy ↦ ?_
-  change e.hom y ∉ (D.comap (blowUpToBase K)).support at hy
   rw [Scheme.IdealSheafData.support_comap] at hy
   exact fun h ↦ hy (by rwa [Scheme.Hom.comp_apply] at h)
 
@@ -76,7 +75,6 @@ theorem exists_exceptionalIdeal_support_eq_compl {S : Scheme.{u}} [CompactSpace 
   obtain ⟨I, hI, hIU⟩ := exists_isFiniteType_support_eq_compl S U hU
   refine ⟨I, (finitePresentation_subschemeι_iff_isFiniteType I).mpr hI,
     hIU ▸ disjoint_compl_right, ?_⟩
-  change ((I.comap (blowUpToBase I)).support : Set (blowUp I)) = _
   rw [Scheme.IdealSheafData.support_comap, TopologicalSpace.Closeds.coe_preimage, hIU,
     Set.preimage_compl, Scheme.Hom.coe_preimage]
 

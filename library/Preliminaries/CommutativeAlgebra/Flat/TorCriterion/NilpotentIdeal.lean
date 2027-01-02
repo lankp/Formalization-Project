@@ -72,7 +72,6 @@ theorem flat_quotient_of_tor1_vanishes
     intro K
     rw [← rTensor_restrictScalars_injective_iff]
     set P : Submodule R (R ⧸ J) := K.restrictScalars R with hPdef
-    change Function.Injective (LinearMap.rTensor M (P.subtype))
     have hkill : J • (⊤ : Submodule R ((R ⧸ J) ⧸ P)) = ⊥ := by
       rw [eq_bot_iff, Submodule.smul_le]
       intro r hr x _

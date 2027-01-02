@@ -12,8 +12,8 @@ functors and mates
 The `#print axioms` lines of the declarations of the modules of
 `library/lean/DerivedCategoriesAndAlgebraicGeometryFull.lean` on the
 upper shriek functor of étale morphisms, dualizing complexes, Gorenstein morphisms, relative Serre
-functors, the base change maps of the right adjoint of the direct image and the base change
-morphisms of integral transforms; each must report only `propext`, `Classical.choice` and
+functors, compactifications, the base change maps of the right adjoint of the direct image and the
+base change morphisms of integral transforms; each must report only `propext`, `Classical.choice` and
 `Quot.sound`.  It needs the full AxiomMath build.
 -/
 
@@ -209,3 +209,178 @@ morphisms of integral transforms; each must report only `propext`, `Classical.ch
 #print axioms DCAG.Duality.exists_iso_pullbackQCoh_map_qcqsTrace
 #print axioms DCAG.Duality.isIso_qcqsTrace_app
 #print axioms DCAG.Duality.isIso_pullbackQCoh_map_qcqsTrace
+
+-- The two constructions of the `^*`-`^×` base change map agree
+-- (`library/TopicsForDerivedCategoriesInGeometry/BaseChange/Adjoints/BetaBaseChangeMap.lean`)
+#print axioms DCAG.BaseChange.theta_eq_squareBaseChange
+#print axioms DCAG.BaseChange.dqcPullPushData_adj_eq_quasicoherentDerivedModuleAdjunction
+#print axioms DCAG.BaseChange.betaLeftMate_eq_rightAdjointBaseChange_map
+#print axioms DCAG.BaseChange.upperTimesBeta_eq_quasicoherentDerivedRightAdjointBaseChangeMap
+#print axioms DCAG.BaseChange.isIso_upperTimesBeta_app_iff
+#print axioms DCAG.BaseChange.isIso_upperTimesBeta_app_of_isProper
+#print axioms DCAG.BaseChange.betaStructure_eq_quasicoherentDerivedRightAdjointBaseChangeMap
+
+-- Upper shriek base change along a proper flat morphism
+-- (`library/TopicsForDerivedCategoriesInGeometry/BaseChange/Adjoints/UpperShriekBaseChange.lean`)
+#print axioms DCAG.BaseChange.isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_congr
+#print axioms DCAG.BaseChange.isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper
+#print axioms DCAG.BaseChange.rightAdjointBaseChange_map_eq_mateEquiv_inv
+
+-- Killing a map into an object supported off an open subspace
+-- (`library/TopicsForDerivedCategoriesInGeometry/Duality/Annihilator.lean`)
+#print axioms DCAG.Duality.exists_annihilator
+
+-- Flat base change for `g^×` over algebraic spaces
+-- (`library/TopicsForDerivedCategoriesInGeometry/Duality/BaseChange.lean`)
+#print axioms DCAG.Duality.upperTimesBaseChange
+#print axioms DCAG.Duality.isIso_upperTimesBaseChange_app_of_isAffine
+
+-- The map `χ(f,E,G) : Lf^*E ⊗^L f^×G ⟶ f^×(E ⊗^L G)` over algebraic spaces
+-- (`library/TopicsForDerivedCategoriesInGeometry/Duality/Chi.lean`)
+#print axioms DCAG.Duality.chi_naturality
+#print axioms DCAG.Duality.isIso_chi_of_perf
+#print axioms DCAG.Duality.isIso_chi_of_perf_of_isNoethSepFpHom
+
+-- Two compactifications are dominated by a third
+-- (`library/TopicsForDerivedCategoriesInGeometry/Duality/Domination.lean`)
+#print axioms DCAG.Duality.isPullback_of_isOpenImmersion_of_denseRange
+#print axioms DCAG.Duality.exists_closure_fibreProduct
+#print axioms DCAG.Duality.exists_dominating_compactification
+#print axioms DCAG.Duality.nonempty_upperShriek_iso
+
+-- The self-fibre product of an étale morphism and base change of the upper shriek functor
+-- (`library/TopicsForDerivedCategoriesInGeometry/Duality/EtaleShriek.lean`)
+#print axioms DCAG.Duality.pullQcIdIso
+#print axioms DCAG.Duality.selfFibreFstIso
+#print axioms DCAG.Duality.selfFibreSndIso
+
+-- The base change map of `g^×` along a flat morphism, tested on a perfect generator
+-- (`library/TopicsForDerivedCategoriesInGeometry/Duality/FlatBaseChange.lean`)
+#print axioms DCAG.Duality.isIso_upperTimesBaseChangeMap_app_of_isIso_of_reflects
+#print axioms DCAG.Duality.isIso_upperTimesBaseChange_app_of_isEtale
+
+-- Flat base change for `g^×` and `f^!` on `D^+_qc`
+-- (`library/TopicsForDerivedCategoriesInGeometry/Duality/FlatBoundedBaseChange.lean`)
+#print axioms DCAG.Duality.isIso_upperTimesBaseChange_app_comp
+#print axioms DCAG.Duality.isIso_upperTimesBaseChange_app_of_comp
+#print axioms DCAG.Duality.isIso_upperTimesBaseChange_app_of_isFlat
+#print axioms DCAG.Duality.isIso_shriekBaseChange_app_of_isFlat
+
+-- Flat base change for `g^×` where the base change has finite Tor-dimension
+-- (`library/TopicsForDerivedCategoriesInGeometry/Duality/FlatPerfectBaseChange.lean`)
+#print axioms DCAG.Duality.isIso_upperTimesBaseChange_app_of_isFlat_of_isPerfect
+
+-- `f^!` does not change along a morphism of compactifications
+-- (`library/TopicsForDerivedCategoriesInGeometry/Duality/Independence.lean`)
+#print axioms DCAG.Duality.upperShriekIsoOfHom
+
+-- Killing a map into the kernel of a finite localization
+-- (`library/TopicsForDerivedCategoriesInGeometry/Duality/Kill.lean`)
+#print axioms DCAG.Duality.exists_kill
+#print axioms DCAG.Duality.exists_kill_of_locallySmall
+
+-- Compactifications exist (Nagata, Stacks 0F4D), and so do the data defining `ρ`
+-- (`library/TopicsForDerivedCategoriesInGeometry/Duality/Nagata.lean`)
+#print axioms DCAG.Duality.nonempty_compactification
+#print axioms DCAG.Duality.nonempty_rhoData
+#print axioms DCAG.Duality.isFiniteType_of_isNoethSepFpHom
+#print axioms DCAG.Duality.nonempty_rhoData_of_isNoethSepFpHom
+
+-- Restriction to an open subspace on `D_qc`: the kernel is detected by a compact object
+-- (`library/TopicsForDerivedCategoriesInGeometry/Duality/OpenKernel.lean`)
+#print axioms DCAG.Duality.isIso_openAdj_counit
+#print axioms DCAG.Duality.exists_isCompactObject_isZero_pull_forall_isIso_unit
+#print axioms DCAG.Duality.exists_kill_open
+
+-- The base change map of `g^×` along an étale chart, on all of `D_qc`, for `g` proper and perfect
+-- (`library/TopicsForDerivedCategoriesInGeometry/Duality/PerfectBaseChange.lean`)
+#print axioms DCAG.Duality.isPerfect_of_isFlat_of_isLocallyOfFinitePresentation
+#print axioms DCAG.Duality.isIso_upperTimesBaseChange_app_of_isEtale_of_isPerfect
+#print axioms DCAG.Duality.isPerfect_pull_push_of_isPerfect
+#print axioms DCAG.Duality.isIso_upperTimesBaseChange_app_of_isOpenImmersion_of_isPerfect
+
+-- Projective compactification of a morphism between affine schemes
+-- (`library/TopicsForDerivedCategoriesInGeometry/Duality/Projective.lean`)
+#print axioms DCAG.Duality.exists_isOpenImmersion_isProper_of_isAffine
+#print axioms DCAG.Duality.exists_siteCompactification_of_isAffine
+#print axioms DCAG.Duality.exists_compactification_dplusCoh_upperShriek
+
+-- For proper `g`, the functor `g^×` commutes with restriction to opens on `D^+_qc`
+-- (`library/TopicsForDerivedCategoriesInGeometry/Duality/ProperRestriction.lean`)
+#print axioms DCAG.Duality.isZero_pull_of_forall_exists_comp_eq_zero
+#print axioms DCAG.Duality.exists_comp_eq_zero_upperTimes
+#print axioms DCAG.Duality.isZero_pull_upperTimes_of_isProper
+#print axioms DCAG.Duality.isIso_upperTimesBaseChange_app_of_isZero
+#print axioms DCAG.Duality.isIso_upperTimesBaseChange_app_of_isOpenImmersion
+
+-- The map `ρ(f,g)` is invertible when `g ∘ f` is proper
+-- (`library/TopicsForDerivedCategoriesInGeometry/Duality/RhoComposite.lean`)
+#print axioms DCAG.Duality.isZero_upperTimes_of_range_subset
+#print axioms DCAG.Duality.isIso_pull_upperTimesBaseChange_app_of_isZero
+#print axioms DCAG.Duality.isIso_rho_app_of_isProper_comp
+
+-- GL26 Lemma 2.21, case (2): `ρ(f,g)` is invertible when `g` is proper
+-- (`library/TopicsForDerivedCategoriesInGeometry/Duality/RhoProper.lean`)
+#print axioms DCAG.Duality.isIso_upperTimesBaseChange_app_of_isClosed
+#print axioms DCAG.Duality.isIso_rho_app_of_isProper
+
+-- GL26 Lemma 2.23, first part: flat base change for `f^!`, over algebraic spaces
+-- (`library/TopicsForDerivedCategoriesInGeometry/Duality/ShriekBaseChange.lean`)
+#print axioms DCAG.Duality.shriekBaseChange
+#print axioms DCAG.Duality.isIso_shriekBaseChange_app_of_isEtale
+#print axioms DCAG.Duality.isIso_shriekBaseChange_app_of_isOpenImmersion
+
+-- `f^!` preserves `D^+_qc`
+-- (`library/TopicsForDerivedCategoriesInGeometry/Duality/ShriekBounded.lean`)
+#print axioms DCAG.Duality.dplusQc_upperShriek
+
+-- The map `σ(f,E,G) : Lf^*E ⊗^L f^!G ⟶ f^!(E ⊗^L G)` over algebraic spaces
+-- (`library/TopicsForDerivedCategoriesInGeometry/Duality/Sigma.lean`)
+#print axioms DCAG.Duality.sigma_naturality
+#print axioms DCAG.Duality.isIso_sigma_of_perf
+#print axioms DCAG.Duality.isIso_chi_and_isIso_sigma_of_perf
+
+-- Coproducts can be tested after a flat surjective pullback
+-- (`library/TopicsForDerivedCategoriesInGeometry/Duality/TorLocus/CoproductDescent.lean`)
+#print axioms DCAG.Duality.reflectsIsomorphisms_pullQc
+#print axioms DCAG.Duality.preservesCoproducts_of_comp_pullQc
+
+-- Direct images along flat morphisms and `(-)^×`
+-- (`library/TopicsForDerivedCategoriesInGeometry/Duality/TorLocus/FlatDirectImage.lean`)
+#print axioms DCAG.Duality.pushQcPullQcIso
+#print axioms DCAG.Duality.pushQcUpperTimesIso
+#print axioms DCAG.Duality.preservesColimit_comp_of_preservesColimit
+
+-- The localizing argument for natural transformations out of `D_qc(Z)`
+-- (`library/TopicsForDerivedCategoriesInGeometry/Duality/TorLocus/Localizing.lean`)
+#print axioms DCAG.Duality.isIso_of_isIso_app_of_isCompactObject
+
+-- Base change after a flat morphism from a source of finite Tor-dimension
+-- (`library/TopicsForDerivedCategoriesInGeometry/Duality/TorLocus/Pasting.lean`)
+#print axioms DCAG.Duality.isIso_pullQc_map_upperTimesBaseChange_app
+
+-- Cancelling a smooth morphism from a perfect composite, for algebraic spaces
+-- (`library/TopicsForDerivedCategoriesInGeometry/Duality/TorLocus/PerfectCancellation.lean`)
+#print axioms DCAG.Duality.isPerfect_of_comp_of_isSmooth
+
+-- Coproducts and `g^×` for a morphism that factors through a proper perfect one
+-- (`library/TopicsForDerivedCategoriesInGeometry/Duality/TorLocus/ProjectiveCoproducts.lean`)
+#print axioms DCAG.Duality.preservesCoproducts_upperTimes_of_isProper_of_isPerfect
+#print axioms DCAG.Duality.preservesCoproducts_upperTimes_comp_pullQc_of_isPerfect
+
+-- The functor `g^×` and restriction to open subspaces on all of `D_qc`
+-- (`library/TopicsForDerivedCategoriesInGeometry/Duality/UnboundedRestriction.lean`)
+#print axioms DCAG.Duality.annihilates_of_isPerfect_pull
+#print axioms DCAG.Duality.isZero_pull_upperTimes_of_isPerfect_pull
+#print axioms DCAG.Duality.isIso_upperTimesBaseChange_app_of_isPerfect_pull
+#print axioms DCAG.Duality.isPerfect_pull_push_of_isIso
+#print axioms DCAG.Duality.isIso_upperTimesBaseChange_app_of_isIso
+
+-- GL26 Lemmas 6.11 and 10.1 over algebraic spaces
+-- (`library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/BaseChange/CubeIsomorphisms.lean`)
+#print axioms DCAG.BaseChange.isIso_alpha_app_of_isFlat
+#print axioms DCAG.BaseChange.isIso_beta_app_of_flatBaseChangeLeftQc
+#print axioms DCAG.BaseChange.flatBaseChangePulled
+#print axioms DCAG.BaseChange.flatBaseChangeLeftQc_of_isFlat
+#print axioms DCAG.BaseChange.isIso_beta_app_of_isFlat
+#print axioms DCAG.BaseChange.isIso_beta_app_of_qcqs

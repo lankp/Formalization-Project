@@ -90,7 +90,7 @@ right adjoint (Stacks 0G24).  The hypothesis `hto` says that an object without n
 the `X n` has none from them. -/
 theorem nonempty_fullyFaithful_of_isSphericalFamily (hX : IsSphericalFamily X d θ)
     (hto : ∀ F : C, (∀ (n : ℤ) (b : F ⟶ X n), b = 0) → ∀ (n : ℤ) (a : X n ⟶ F), a = 0)
-    [T.CommShift ℤ] [T.IsTriangulated] [T.IsLeftAdjoint] [T.IsRightAdjoint] :
+    [T.CommShift ℤ] [T.IsLeftAdjoint] [T.IsRightAdjoint] :
     Nonempty T.FullyFaithful := by
   have h0 (A B : C) (h : Subsingleton (A ⟶ B⟦(0 : ℤ)⟧)) (a : A ⟶ B) : a = 0 := by
     rw [← cancel_mono ((shiftFunctorZero C ℤ).inv.app B)]

@@ -65,7 +65,7 @@ lemma exists_shrinkingPlan_source {S X : Scheme.{u}} {s : S} {f : X ⟶ S} {F : 
     have hsub : S₃ ≤ S₂ := fun t ht ↦ by
       obtain ⟨q, hq', rfl⟩ := B.smooth_surjOn t ht
       exact hXS (hB.le hq').1
-    have Bt := ShrinkingPlan.restrict pt At A.g_y S₃ B.base_section B.base_standard hsub B.mem_base
+    have Bt := ShrinkingPlan.restrict pt At A.g_y S₃ B.baseSection B.base_standard hsub B.mem_base
     rw [← hB] at Bt
     exact ⟨S₃, X₃, W, hXU, ⟨⟨B, Bt⟩⟩⟩
 

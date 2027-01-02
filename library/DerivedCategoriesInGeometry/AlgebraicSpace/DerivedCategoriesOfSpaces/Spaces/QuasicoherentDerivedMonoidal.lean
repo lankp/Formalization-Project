@@ -39,10 +39,6 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
-
-attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (X : AlgebraicSpaces B S hS)
 
 /-- The monoidal structure on `D(𝒪_X)`, with the derived tensor product and the unit `𝒪_X`. -/

@@ -96,7 +96,7 @@ def limFunctor : (BigFppfOver B S hS)ᵒᵖ ⥤ Type (u + 1) where
     ρ.limFunctor.obj T = LimPoint ρ T.unop := rfl
 
 /-- The functor `limFunctor` maps `τ` to the restriction along `τ`. -/
-@[simp] theorem limFunctor_map {T T' : (BigFppfOver B S hS)ᵒᵖ} (τ : T ⟶ T')
+theorem limFunctor_map {T T' : (BigFppfOver B S hS)ᵒᵖ} (τ : T ⟶ T')
     (ξ : LimPoint ρ T.unop) : ρ.limFunctor.map τ ξ = ξ.restrict τ.unop := rfl
 
 end GradedAlgebraRestriction

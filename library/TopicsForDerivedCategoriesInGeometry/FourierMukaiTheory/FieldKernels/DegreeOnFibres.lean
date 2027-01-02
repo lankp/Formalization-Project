@@ -33,7 +33,8 @@ integral, then $\omega_{Y_1}$ has degree zero on every curve in this closed subs
 
 @[expose] public section
 
-open AlgebraicGeometry CategoryTheory Limits DCAG.Duality
+open AlgebraicGeometry CategoryTheory Limits
+open DCAG.Duality hiding derivedPullback derivedTensor
 open DCAG.DerivedTensor.RingedSite (derivedTensorProductFunctor)
 open DCAG.AlgebraicGeometry.ProperSupportCoherent
   (isPseudoCoherent_of_derivedCategoryBBounded_isCoherent)
@@ -62,7 +63,8 @@ theorem exists_isInvertible_dualizingSheaf_iso_of_isGorenstein {k : Type u} [Fie
     [QuasiCompact f] [IsLocallyNoetherian Z] [IsIntegral Z] (i : C ⟶ Z)
     (hC : ∀ c, Dualizing.IsGorensteinLocalRing (Z.presheaf.stalk (i c))) :
     ∃ N : C.Modules, DCAG.SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2 N ∧
-      Nonempty ((dpull i).obj ((DerivedCategory.singleFunctor Z.Modules 0).obj (dualizingSheaf f)) ≅
+      Nonempty ((derivedPullback i).obj
+        ((DerivedCategory.singleFunctor Z.Modules 0).obj (dualizingSheaf f)) ≅
         (DerivedCategory.singleFunctor C.Modules 0).obj N) := by
   obtain ⟨L, hL, ⟨a⟩, -⟩ := exists_isInvertible_derivedPullback_dualizingSheaf_iso f
   let j := IsOpenImmersion.lift (fieldGorensteinLocus f).ι i (by
@@ -71,7 +73,7 @@ theorem exists_isInvertible_dualizingSheaf_iso_of_isGorenstein {k : Type u} [Fie
     exact hC c)
   exact ⟨(Scheme.Modules.pullback j).obj L, inferInstance,
     ⟨((Scheme.Modules.derivedPullbackFactorIso j _ i (IsOpenImmersion.lift_fac _ _ _)).app
-      _).symm ≪≫ (dpull j).mapIso a ≪≫
+      _).symm ≪≫ (derivedPullback j).mapIso a ≪≫
         (nonempty_derivedPullback_single_iso_of_isInvertible j L).some⟩⟩
 
 namespace IsPartnerKernel
@@ -173,8 +175,9 @@ include hE hG
 $y'$, then $\mathbf{L}(\iota_{y'}')^*E \otimes^{\mathbf{L}}
 f_1^!\mathcal{O}_{\operatorname{Spec}(k)} \cong \mathbf{L}(\iota_{y'}')^*E[d]$. -/
 theorem nonempty_dualizingTwist_fibre_iso [IsIntegral Y₁] :
-    Nonempty ((dtenR Y₁ (dualizingComplex f₁)).obj ((dpull (fibreInclusionSnd f₁ f₂ hy')).obj E) ≅
-      ((dpull (fibreInclusionSnd f₁ f₂ hy')).obj E)⟦(natDim Y₁ : ℤ)⟧) := by
+    Nonempty (((derivedTensor Y₁).flip.obj (dualizingComplex f₁)).obj
+      ((derivedPullback (fibreInclusionSnd f₁ f₂ hy')).obj E) ≅
+      ((derivedPullback (fibreInclusionSnd f₁ f₂ hy')).obj E)⟦(natDim Y₁ : ℤ)⟧) := by
   obtain ⟨_, _, _⟩ := isNoetherian_of_isProper f₁ f₂
   let ι := fibreInclusionSnd f₁ f₂ hy'
   let c := pointOfClosedPoint f₂ y' hy'
@@ -187,20 +190,23 @@ theorem nonempty_dualizingTwist_fibre_iso [IsIntegral Y₁] :
     (isPseudoCoherent_dualizingComplex f₂) (natDim Y₁ : ℤ) fun p ↦ by
       rw [pointOfClosedPoint_apply]
       exact ⟨e⟩
-  obtain ⟨b⟩ := nonempty_dpull_unit_shift_iso f₁ (natDim Y₁ : ℤ)
-  obtain ⟨r⟩ := nonempty_dtenR_unit_shift_iso ((dpull ι).obj E) (natDim Y₁ : ℤ)
-  let i₁ : (dpull ι).obj ((dpull (pullback.fst f₁ f₂)).obj (dualizingComplex f₁)) ≅
+  obtain ⟨b⟩ := nonempty_derivedPullback_unit_shift_iso f₁ (natDim Y₁ : ℤ)
+  obtain ⟨r⟩ := nonempty_derivedTensor_unit_shift_iso ((derivedPullback ι).obj E) (natDim Y₁ : ℤ)
+  let i₁ : (derivedPullback ι).obj
+      ((derivedPullback (pullback.fst f₁ f₂)).obj (dualizingComplex f₁)) ≅
       dualizingComplex f₁ :=
     (Scheme.Modules.derivedPullbackFactorIso ι (pullback.fst f₁ f₂) (𝟙 Y₁)
-      (fibreInclusionSnd_fst f₁ f₂ hy')).app _ ≪≫ (dpullIdIso Y₁).app _
-  let i₂ : (dpull ι).obj ((dpull (pullback.snd f₁ f₂)).obj (dualizingComplex f₂)) ≅ _ :=
+      (fibreInclusionSnd_fst f₁ f₂ hy')).app _ ≪≫ (AlgebraicGeometry.derivedPullbackIdIso Y₁).app _
+  let i₂ : (derivedPullback ι).obj
+      ((derivedPullback (pullback.snd f₁ f₂)).obj (dualizingComplex f₂)) ≅ _ :=
     (Scheme.Modules.derivedPullbackFactorIso ι (pullback.snd f₁ f₂) (f₁ ≫ c)
       (fibreInclusionSnd_snd f₁ f₂ hy')).app _ ≪≫
     ((Scheme.Modules.derivedPullbackFactorIso f₁ c (f₁ ≫ c) rfl).app _).symm ≪≫
-      (dpull f₁).mapIso a ≪≫ b
-  let T := (derivedTensorProductFunctor Y₁.toRingedSpace.sheaf).obj ((dpull ι).obj E)
-  exact ⟨(T.mapIso i₁).symm ≪≫ ((dpullTensorIso ι _).app E).symm ≪≫ (dpull ι).mapIso t ≪≫
-    (dpullTensorIso ι _).app E ≪≫ T.mapIso i₂ ≪≫ r⟩
+      (derivedPullback f₁).mapIso a ≪≫ b
+  let T := (derivedTensorProductFunctor Y₁.toRingedSpace.sheaf).obj ((derivedPullback ι).obj E)
+  exact ⟨(T.mapIso i₁).symm ≪≫ ((Scheme.Modules.derivedPullbackTensorIso ι _).app E).symm ≪≫
+    (derivedPullback ι).mapIso t ≪≫
+    (Scheme.Modules.derivedPullbackTensorIso ι _).app E ≪≫ T.mapIso i₂ ≪≫ r⟩
 
 /-- **The twist of the cohomology sheaves.**  Let $e \colon U \to Y_1$ be the inclusion of the
 Gorenstein locus and $L$ an invertible sheaf on $U$ with
@@ -211,26 +217,29 @@ theorem exists_isInvertible_homology_tensor_iso [IsIntegral Y₁] :
     ∃ L : (fieldGorensteinLocus f₁).toScheme.Modules,
       DCAG.SheafOfModules.IsInvertible (fieldGorensteinLocus f₁).toScheme.presheaf
         (fieldGorensteinLocus f₁).toScheme.ringCatSheaf.2 L ∧
-      Nonempty ((dpull (fieldGorensteinLocus f₁).ι).obj
+      Nonempty ((derivedPullback (fieldGorensteinLocus f₁).ι).obj
           ((DerivedCategory.singleFunctor Y₁.Modules 0).obj (dualizingSheaf f₁)) ≅
         (DerivedCategory.singleFunctor _ 0).obj L) ∧
       ∀ i : ℤ, Nonempty (tensorObjRingedSpace _ ((DerivedCategory.homologyFunctor _ i).obj
-          ((dpull (fieldGorensteinLocus f₁).ι).obj
-            ((dpull (fibreInclusionSnd f₁ f₂ hy')).obj E))) L ≅
-        (DerivedCategory.homologyFunctor _ i).obj ((dpull (fieldGorensteinLocus f₁).ι).obj
-          ((dpull (fibreInclusionSnd f₁ f₂ hy')).obj E))) := by
+          ((derivedPullback (fieldGorensteinLocus f₁).ι).obj
+            ((derivedPullback (fibreInclusionSnd f₁ f₂ hy')).obj E))) L ≅
+        (DerivedCategory.homologyFunctor _ i).obj ((derivedPullback (fieldGorensteinLocus f₁).ι).obj
+          ((derivedPullback (fibreInclusionSnd f₁ f₂ hy')).obj E))) := by
   obtain ⟨_, _, _⟩ := isNoetherian_of_isProper f₁ f₂
   obtain ⟨L, hL, ⟨a⟩, ⟨b⟩⟩ := exists_isInvertible_derivedPullback_dualizingSheaf_iso f₁
   obtain ⟨t⟩ := hE.nonempty_dualizingTwist_fibre_iso hy' hG
   let u := (fieldGorensteinLocus f₁).ι
-  let F := (dpull (fibreInclusionSnd f₁ f₂ hy')).obj E
+  let F := (derivedPullback (fibreInclusionSnd f₁ f₂ hy')).obj E
   let T := (derivedTensorProductFunctor
-    (fieldGorensteinLocus f₁).toScheme.toRingedSpace.sheaf).obj ((dpull u).obj F)
-  let r : (dpull u).obj (F⟦(natDim Y₁ : ℤ)⟧) ≅ ((dpull u).obj F)⟦(natDim Y₁ : ℤ)⟧ :=
+    (fieldGorensteinLocus f₁).toScheme.toRingedSpace.sheaf).obj ((derivedPullback u).obj F)
+  let r : (derivedPullback u).obj (F⟦(natDim Y₁ : ℤ)⟧) ≅
+      ((derivedPullback u).obj F)⟦(natDim Y₁ : ℤ)⟧ :=
     ((Scheme.Modules.derivedPullback u).commShiftIso (natDim Y₁ : ℤ)).app F
-  obtain ⟨s⟩ := nonempty_dtenR_iso_of_shift ((T.mapIso (b ≪≫ (shiftFunctor _ _).mapIso a)).symm ≪≫
-    ((dpullTensorIso u _).app F).symm ≪≫ (dpull u).mapIso t ≪≫ r)
-  exact ⟨L, hL, ⟨a⟩, nonempty_homology_tensor_iso_of_dtenR_iso L s⟩
+  obtain ⟨s⟩ := nonempty_derivedTensor_iso_of_shift
+      ((T.mapIso (b ≪≫ (shiftFunctor _ _).mapIso a)).symm ≪≫
+    ((Scheme.Modules.derivedPullbackTensorIso u _).app F).symm ≪≫ (derivedPullback u).mapIso t ≪≫
+      r)
+  exact ⟨L, hL, ⟨a⟩, nonempty_homology_tensor_iso_of_derivedTensor_iso L s⟩
 
 end Twist
 
@@ -241,7 +250,7 @@ include hE
 /-- The complex $\mathbf{L}(\iota_{y'}')^*E$ is pseudo-coherent. -/
 theorem isPseudoCoherent_fibre :
     RingedSpace.IsPseudoCoherent (X := Y₁.toRingedSpace)
-      ((dpull (fibreInclusionSnd f₁ f₂ hy')).obj E) :=
+      ((derivedPullback (fibreInclusionSnd f₁ f₂ hy')).obj E) :=
   have : AlgebraicGeometry.IsNoetherian (pullback f₁ f₂) := (isNoetherian_of_isProper f₁ f₂).2.2
   DerivedFibreBetti.isPseudoCoherent_derivedPullback _ _
     (isPseudoCoherent_of_derivedCategoryBBounded_isCoherent _ E hE.mem_boundedCoherentDerived)
@@ -251,8 +260,8 @@ variable {Z : Scheme.{u}} [AlgebraicGeometry.IsNoetherian Z] (g : Z ⟶ Y₁)
 /-- The cohomology sheaves of $\mathbf{L}g^*\mathbf{L}(\iota_{y'}')^*E$ are coherent for a morphism
 $g \colon Z \to Y_1$ of Noetherian schemes. -/
 theorem isCoherent_homology_pullback_fibre (m : ℤ) :
-    ((DerivedCategory.homologyFunctor Z.Modules m).obj ((dpull g).obj
-      ((dpull (fibreInclusionSnd f₁ f₂ hy')).obj E))).IsCoherent :=
+    ((DerivedCategory.homologyFunctor Z.Modules m).obj ((derivedPullback g).obj
+      ((derivedPullback (fibreInclusionSnd f₁ f₂ hy')).obj E))).IsCoherent :=
   have : AlgebraicGeometry.IsNoetherian (pullback f₁ f₂) := (isNoetherian_of_isProper f₁ f₂).2.2
   isCoherent_homology_of_isPseudoCoherent Z _
     (DerivedFibreBetti.isPseudoCoherent_derivedPullback g _ (hE.isPseudoCoherent_fibre hy')) m
@@ -262,13 +271,14 @@ $\mathbf{L}g^*\mathbf{L}(\iota_{y'}')^*E$ has a nonzero stalk at $z$. -/
 theorem exists_mem_supp_homology_pullback_fibre {z : Z}
     (hz : fibreInclusionSnd f₁ f₂ hy' (g z) ∈ derivedSupp E) :
     ∃ m : ℤ, z ∈ SheafOfModules.supp ((DerivedCategory.homologyFunctor Z.Modules m).obj
-      ((dpull g).obj ((dpull (fibreInclusionSnd f₁ f₂ hy')).obj E))) := by
+      ((derivedPullback g).obj ((derivedPullback (fibreInclusionSnd f₁ f₂ hy')).obj E))) := by
   obtain ⟨_, _, _⟩ := isNoetherian_of_isProper f₁ f₂
-  refine (mem_derivedSupp_iff ((dpull g).obj ((dpull (fibreInclusionSnd f₁ f₂ hy')).obj E)) z).1 ?_
+  refine (mem_derivedSupp_iff
+    ((derivedPullback g).obj ((derivedPullback (fibreInclusionSnd f₁ f₂ hy')).obj E)) z).1 ?_
   have h₁ := derivedSupp_derivedPullback_of_isPseudoCoherent g (hE.isPseudoCoherent_fibre hy')
   have h₂ := derivedSupp_derivedPullback_of_boundedCoherentDerived (fibreInclusionSnd f₁ f₂ hy')
     hE.mem_boundedCoherentDerived
-  have h₃ : g z ∈ derivedSupp ((dpull (fibreInclusionSnd f₁ f₂ hy')).obj E) :=
+  have h₃ : g z ∈ derivedSupp ((derivedPullback (fibreInclusionSnd f₁ f₂ hy')).obj E) :=
     (congrArg (g z ∈ ·) h₂).mpr hz
   exact (congrArg (z ∈ ·) h₁).mpr h₃
 
@@ -305,7 +315,8 @@ theorem invertibleCurveDegree_dualizingSheaf_eq_zero [IsIntegral Y₁] [IsClosed
     [IsCurve k (i ≫ f₁)] (hC : ∀ c, fibreInclusionSnd f₁ f₂ hy' (i c) ∈ derivedSupp E)
     (N : C.Modules)
     [DCAG.SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2 N]
-    (e : (dpull i).obj ((DerivedCategory.singleFunctor Y₁.Modules 0).obj (dualizingSheaf f₁)) ≅
+    (e : (derivedPullback i).obj
+      ((DerivedCategory.singleFunctor Y₁.Modules 0).obj (dualizingSheaf f₁)) ≅
       (DerivedCategory.singleFunctor C.Modules 0).obj N) :
     invertibleCurveDegree k (i ≫ f₁)
       (IsCurve.topologicalKrullDim_eq_one (k := k) (f := i ≫ f₁)).le N = 0 := by
@@ -320,14 +331,14 @@ theorem invertibleCurveDegree_dualizingSheaf_eq_zero [IsIntegral Y₁] [IsClosed
       hj).mpr (hC _))
   have hcoh := hE.isCoherent_homology_pullback_fibre hy' u m
   obtain ⟨n⟩ := nonempty_iso_pullback_of_derivedPullback_iso (N := N) j L
-    ((dpull j).mapIso a.symm ≪≫
+    ((derivedPullback j).mapIso a.symm ≪≫
       (Scheme.Modules.derivedPullbackFactorIso j u i hj).app _ ≪≫ e)
   obtain ⟨g⟩ := nonempty_pullback_tensor_iso j (hT m).some
   obtain ⟨g'⟩ := nonempty_tensor_iso_congr g n
   have : AlgebraicGeometry.IsNoetherian (pullback f₁ f₂) := (isNoetherian_of_isProper f₁ f₂).2.2
   have := LocallyOfFiniteType.isLocallyNoetherian i
   have := isCoherent_pullback j ((DerivedCategory.homologyFunctor _ m).obj
-    ((dpull u).obj ((dpull (fibreInclusionSnd f₁ f₂ hy')).obj E)))
+    ((derivedPullback u).obj ((derivedPullback (fibreInclusionSnd f₁ f₂ hy')).obj E)))
   refine invertibleCurveDegree_eq_zero_of_tensor_iso k (i ≫ f₁) N _ ?_ g'
   have := hcoh.isFiniteType
   rw [DCAG.Modules.supp_pullback]

@@ -238,7 +238,7 @@ theorem chartImmersion_comp_specMap_C_comp_isoSpec_inv {X Y : Scheme.{u}} (f : X
 section TildeTransport
 
 /-- If `ω` over `Γ(X, U)` gives `K` on `U`, it does so at the locally small derived category. -/
-theorem nonempty_restrict_iso_of_isTildeModelOn {X : Scheme.{u}} [IsLocallyNoetherian X]
+theorem nonempty_restrict_iso_of_isTildeModelOn {X : Scheme.{u}}
     {K : DerivedCategory X.Modules} {U : X.Opens} {hU : IsAffineOpen U}
     {ω : @DerivedCategory (ModuleCat.{u} Γ(X, U)) _ _ (HasDerivedCategory.standard _)}
     (h : IsTildeModelOnAnyModel K U hU ω) :
@@ -675,8 +675,6 @@ theorem upperShriekStructureSheafCharts {S : Scheme.{u}} [AlgebraicGeometry.IsNo
 
 open ChartCompactification _root_.DCAG.Duality.ProjectiveSpace
   _root_.AlgebraicGeometry.ProjectiveSpace DCAG.AlgebraicGeometry.ProjPolyChart
-
-attribute [local instance] MvPolynomial.gradedAlgebra
 
 /-- **Stacks Project, Tag 0BV2, second assertion.** Let `S` be Noetherian, `f : X ⟶ Y` a morphism of
 `FTS S` and `E` in `D⁺_QCoh(𝒪_Y)`.  Let `U = Spec A` and `V = Spec R` be affine opens with

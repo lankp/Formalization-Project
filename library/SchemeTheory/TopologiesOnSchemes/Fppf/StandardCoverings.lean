@@ -92,7 +92,6 @@ private theorem exists_isCovering_tautologicallyEquivalent_of_sources_iso_aux1
   classical
   constructor
   · refine ⟨id, fun i ↦ ⟨e i, ?_⟩⟩
-    change (e i).hom ≫ B.inclusion.map (g i) = U.f i
     exact he i
   · refine ⟨id, fun i ↦ ⟨(e i).symm, ?_⟩⟩
     change (e i).inv ≫ U.f i = B.inclusion.map (g i)

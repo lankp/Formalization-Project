@@ -293,7 +293,6 @@ lemma comp_fSharp_forget (g : RingedToposHom Y Z) (f : RingedToposHom X Y) :
         pullbackRingSheafMap Z.J g.toToposHom.pushforward
           ((DCAG.forgetCommRingSheaf Y.J).map f.fSharp) :=
       forgetCommRingSheaf_map_pullbackCommRingSheafMap Z.J g.toToposHom.pushforward f.fSharp
-    change (sheafCompose Z.J (forget CommRingCat.{w''})).map _ = _
     rw [sheafCompose_forget_map_eq_forgetCommRingSheaf_map, e]
     exact ringSheafMap_pullbackRingSheafMap Z.J g.toToposHom.pushforward _
   have h3 : Z.forgetRing.map (pushforwardCommRingCompIso f.toToposHom g.toToposHom X.O).hom =

@@ -199,7 +199,6 @@ section SheafHom
 -- it, and at plain priority the derived category of the modules of the equi-universe model is
 -- found at another model, so that the internal Hom of the model does not typecheck against it.
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] hasMapBifunctor_sheafTensor_smallEtaleModel
 
 variable (X : AlgebraicSpaces B S hS)
 

@@ -122,9 +122,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-attribute [local instance]
-  _root_.AlgebraicGeometry.SmallEtale.preservesFiniteLimits_associatedModule
-
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {A : Type u} [CommRing A] (hA : B.Contains (Spec (CommRingCat.of A)))

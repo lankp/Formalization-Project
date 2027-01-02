@@ -123,8 +123,7 @@ private lemma isIso_homotopyUnit_app_singleFunctor_obj (N : SheafOfModules.{u} (
   have : IsIso η := HomologicalComplex.Hom.isIso_of_components η
   exact inferInstanceAs (IsIso ((HomotopyCategory.quotient _ _).map η))
 
-variable [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
-  [EnoughInjectives (SheafOfModules.{u} (ringSheaf X.O))]
+variable [EnoughInjectives (SheafOfModules.{u} (ringSheaf X.O))]
   [PreservesFiniteLimits f.pullbackTopos] [PreservesFiniteColimits f.pullbackTopos]
   [(pullbackOnHomotopy f).HasLeftDerivedFunctor
     (HomotopyCategory.quasiIso (SheafOfModules.{u} (ringSheaf Y.O)) (ComplexShape.up ℤ))]
@@ -188,7 +187,6 @@ end DCAG.Cohomology.DerivedPullbackPushforwardAdjunction
 namespace DCAG.Cohomology.CompareTopologies
 
 attribute [local instance] HasDerivedCategory.standard
-  AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
 
 variable (S : RingedSite.{u, u, u}) {J' : GrothendieckTopology S.C} (h : J' ≤ S.J)
   [HasSheafify S.J AddCommGrpCat.{u}] [S.J.WEqualsLocallyBijective AddCommGrpCat.{u}]

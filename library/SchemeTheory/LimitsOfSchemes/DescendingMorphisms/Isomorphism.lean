@@ -35,10 +35,11 @@ open CategoryTheory Limits
 
 namespace AlgebraicGeometry
 
-/-- If the base change of a morphism to a stage is an isomorphism, so is its base change to a later
-stage. -/
-private lemma isIso_overPullback_map_of_isLimit {I : Type v} [Category.{w} I] [IsCofiltered I]
-    (S : I ⥤ Scheme.{u}) [∀ {i j : I} (g : i ⟶ j), IsAffineHom (S.map g)]
+/-- Let `c` be a cone over `S` and `h : i ⟶ i₀`. If the base change of a morphism over `S i₀` along
+`c.pt ⟶ S i₀` is an isomorphism, then so is the base change along `c.pt ⟶ S i` of its base change to
+`S i`. -/
+private lemma isIso_overPullback_map_of_cone {I : Type v} [Category.{w} I]
+    (S : I ⥤ Scheme.{u})
     (c : Cone S) (i₀ i : I) (h : i ⟶ i₀) {X₀ Y₀ : Over (S.obj i₀)} (f₀ : X₀ ⟶ Y₀)
     [IsIso ((Over.pullback (c.π.app i₀)).map f₀).left] :
     IsIso ((Over.pullback (c.π.app i)).map ((Over.pullback (S.map h)).map f₀)).left := by
@@ -118,8 +119,6 @@ private lemma exists_isIso_baseChange_of_isClosedImmersion {I : Type v} [Categor
     [∀ {i j : I} (g : i ⟶ j), IsAffineHom (S.map g)]
     (c : Cone S) (hc : IsLimit c) (i₀ : I)
     (X₀ Y₀ : Over (S.obj i₀)) (f₀ : X₀ ⟶ Y₀)
-    [CompactSpace (S.obj i₀)] [QuasiSeparatedSpace (S.obj i₀)]
-    [CompactSpace X₀.left] [QuasiSeparatedSpace X₀.left]
     [CompactSpace Y₀.left] [QuasiSeparatedSpace Y₀.left]
     [LocallyOfFinitePresentation f₀.left]
     [IsIso ((Over.pullback (c.π.app i₀)).map f₀).left] [IsClosedImmersion f₀.left] :
@@ -146,13 +145,11 @@ private lemma exists_isIso_baseChange_of_isClosedImmersion {I : Type v} [Categor
   have : IsIso ((Over.pullback (cD.π.app idI)).obj X).hom := by
     apply (isIso_structural_pullback_comp_iff (cD.π.app idI) p (Over.mk f₀.left)).mp
     rw [hlim]
-    change IsIso (pullback.snd f₀.left (pullback.snd (c.π.app i₀) Y₀.hom))
     exact (isIso_pullback_snd_iff_isIso_overPullback_map _ X₀ Y₀ f₀).mpr inferInstance
   obtain ⟨k, g, hk⟩ := exists_isIso_structural_baseChange D cD hcD idI X
     ⟨inferInstance, inferInstance, inferInstance⟩
   have hdirect := (isIso_structural_pullback_comp_iff (D.map g) p (Over.mk f₀.left)).mpr hk
   rw [hp] at hdirect
-  change IsIso (pullback.snd f₀.left (pullback.snd (S.map k.hom) Y₀.hom)) at hdirect
   exact ⟨k.left, k.hom, (isIso_pullback_snd_iff_isIso_overPullback_map _ X₀ Y₀ f₀).mp hdirect⟩
 
 /-- A scheme affine over a quasi-compact quasi-separated scheme is quasi-compact and
@@ -184,7 +181,7 @@ lemma exists_isIso_baseChange_of_isIso_limitBaseChange
   let Yᵢ : Over (S.obj i) := (Over.pullback (S.map hi)).obj Y₀
   let fᵢ : Xᵢ ⟶ Yᵢ := (Over.pullback (S.map hi)).map f₀
   have : IsIso ((Over.pullback (c.π.app i)).map fᵢ).left :=
-    isIso_overPullback_map_of_isLimit S c i₀ i hi f₀
+    isIso_overPullback_map_of_cone S c i₀ i hi f₀
   have : LocallyOfFinitePresentation fᵢ.left := by
     dsimp [fᵢ]
     exact MorphismProperty.overPullbackMap (P := @LocallyOfFinitePresentation) (S.map hi) f₀

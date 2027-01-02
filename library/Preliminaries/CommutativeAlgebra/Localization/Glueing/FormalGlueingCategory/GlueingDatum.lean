@@ -49,8 +49,6 @@ open CategoryTheory Cech TensorProduct
 variable {R : Type u} [CommRing R] (S : Type v) [CommRing S] [Algebra R S]
 variable {r : ℕ} (f : Fin r → R)
 
-attribute [local instance] LocalizedModule.moduleOfIsLocalization
-
 /-- The underlying `R`-module of an `S`-module. -/
 noncomputable abbrev restrictFromTarget (M : ModuleCat.{w} S) : ModuleCat.{w} R :=
   (ModuleCat.restrictScalars (algebraMap R S)).obj M
@@ -305,7 +303,7 @@ def compatibleSections (comparison : LocalizationComparisons f)
       rw [map_smul, map_smul, hx.2, map_smul]
 
 /-- The localization of `g` sends `m / 1` to `g m / 1`. -/
-@[simp] theorem localizedMap_mk {M N : Type*} [AddCommGroup M] [Module R M]
+theorem localizedMap_mk {M N : Type*} [AddCommGroup M] [Module R M]
     [AddCommGroup N] [Module R N] (s : Finset (Fin r)) (g : M →ₗ[R] N) (m : M) :
     localizedMap f s g (LocalizedModule.mkLinearMap (cechSub f s) M m) =
       LocalizedModule.mkLinearMap (cechSub f s) N (g m) :=
@@ -357,12 +355,10 @@ noncomputable def comp (g : ModuleGlueingMap S f comparison X Y)
   generic := g.generic ≫ h.generic
   localPiece i := g.localPiece i ≫ h.localPiece i
   alpha_compatibility i m := by
-    change Z.alpha i (LocalizedModule.mkLinearMap _ _ (h.generic (g.generic m))) = _
     refine (h.alpha_compatibility i _).trans ?_
     refine (congrArg _ (g.alpha_compatibility i m)).trans ?_
     simp [TensorProduct.map_map]
   alphaIJ_compatibility i j m := by
-    change Z.alphaIJ i j (LocalizedModule.mkLinearMap _ _ (h.localPiece i (g.localPiece i m))) = _
     refine (h.alphaIJ_compatibility i j _).trans ?_
     refine (congrArg _ (g.alphaIJ_compatibility i j m)).trans ?_
     change ((localizedMap f {i} _).comp (localizedMap f {i} _)) _ = _
@@ -429,7 +425,6 @@ noncomputable def restrictModuleOfEquiv (A : Type*) [CommRing A] [Algebra R A]
   right_inv _ := rfl
   map_add' _ _ := rfl
   map_smul' a m := by
-    change (algebraMap R A a) • (show M from m) = a • (show M from m)
     exact IsScalarTower.algebraMap_smul (M := M) A a m
 
 /-- The restriction of the canonical local component has the usual localized scalar action. -/
@@ -487,7 +482,7 @@ noncomputable def canonicalAlpha (M : ModuleCat.{w} R) (i : Fin r) :
   IsLocalizedModule.iso _ (AlgebraTensorModule.lTensor S S (canonicalLocalMk f M i))
 
 /-- The map `canonicalAlpha` sends `(s ⊗ m) / 1` to `s ⊗ (m / 1)`. -/
-@[simp] theorem canonicalAlpha_mk (M : ModuleCat.{w} R) (i : Fin r) (s : S) (m : M) :
+theorem canonicalAlpha_mk (M : ModuleCat.{w} R) (i : Fin r) (s : S) (m : M) :
     canonicalAlpha S f M i
       (LocalizedModule.mkLinearMap (Submonoid.powers (algebraMap R S (f i))) _ (s ⊗ₜ[R] m)) =
       s ⊗ₜ[R] canonicalLocalMk f M i m :=
@@ -518,7 +513,7 @@ noncomputable def canonicalAlphaIJ (M : ModuleCat.{w} R) (i j : Fin r) :
 
 /-- The map `canonicalAlphaIJ` sends `m / 1 / 1` in `(M_{fᵢ})_{fⱼ}` to `m / 1 / 1` in
 `(M_{fⱼ})_{fᵢ}`. -/
-@[simp] theorem canonicalAlphaIJ_mk (M : ModuleCat.{w} R) (i j : Fin r) (m : M) :
+theorem canonicalAlphaIJ_mk (M : ModuleCat.{w} R) (i j : Fin r) (m : M) :
     canonicalAlphaIJ f M i j
       (LocalizedModule.mkLinearMap (cechSub f {j}) _ (canonicalLocalMk f M i m)) =
       LocalizedModule.mkLinearMap (cechSub f {i}) _ (canonicalLocalMk f M j m) := by
@@ -529,14 +524,14 @@ noncomputable def canonicalAlphaIJ (M : ModuleCat.{w} R) (i j : Fin r) :
   exact IsLocalizedModule.linearEquiv_apply _ _ _ m
 
 /-- Any comparison of iterated localizations sends `m / 1 / 1` to `m / 1`. -/
-@[simp] theorem iterated_mk (comparison : LocalizationComparisons f)
+theorem iterated_mk (comparison : LocalizationComparisons f)
     (M : Type w) [AddCommGroup M] [Module R M] (s t : Finset (Fin r)) (m : M) :
     comparison.iterated M s t (LocalizedModule.mkLinearMap (cechSub f t) _
       (LocalizedModule.mkLinearMap (cechSub f s) _ m)) =
       LocalizedModule.mkLinearMap (cechSub f (s ∪ t)) _ m := comparison.iterated_mk _ _ _ _
 
 /-- The inverse of a comparison of iterated localizations sends `m / 1` to `m / 1 / 1`. -/
-@[simp] theorem iterated_symm_mk (comparison : LocalizationComparisons f)
+theorem iterated_symm_mk (comparison : LocalizationComparisons f)
     (M : Type w) [AddCommGroup M] [Module R M] (s t : Finset (Fin r)) (m : M) :
     (comparison.iterated M s t).symm (LocalizedModule.mkLinearMap (cechSub f (s ∪ t)) _ m) =
       LocalizedModule.mkLinearMap (cechSub f t) _
@@ -544,7 +539,7 @@ noncomputable def canonicalAlphaIJ (M : ModuleCat.{w} R) (i j : Fin r) :
   rw [LinearEquiv.symm_apply_eq, iterated_mk]
 
 /-- Reindexing along `s = t` sends `m / 1` to `m / 1`. -/
-@[simp] theorem cechModCongr_mk (M : Type*) [AddCommGroup M] [Module R M]
+theorem cechModCongr_mk (M : Type*) [AddCommGroup M] [Module R M]
     {s t : Finset (Fin r)} (h : s = t) (m : M) :
     cechModCongr f h (LocalizedModule.mkLinearMap (cechSub f s) M m) =
       LocalizedModule.mkLinearMap (cechSub f t) M m := by subst t; rfl
@@ -567,8 +562,6 @@ noncomputable def canonicalDatum (M : ModuleCat.{max u v w} R) :
   alpha := canonicalAlpha S f M
   alphaIJ := canonicalAlphaIJ f M
   alpha_compatibility i j m := by
-    change TensorProduct.map _ _ (TensorProduct.map _ _ (canonicalAlpha S f M i _)) =
-      TensorProduct.map _ _ (canonicalAlpha S f M j _)
     induction m using TensorProduct.inductionOn with
     | tmul s m => simp only [canonicalAlpha_mk, TensorProduct.map_tmul,
         LinearMap.id_apply, LinearEquiv.coe_coe, canonicalAlphaIJ_mk]
@@ -646,7 +639,6 @@ noncomputable def canonicalDatumMap {M N : ModuleCat.{max u v w} R} (g : M ⟶ N
     | tmul s m =>
       change canonicalAlpha S f N i (LocalizedModule.mkLinearMap _ _ (s ⊗ₜ[R] g m)) = _
       rw [canonicalAlpha_mk]
-      change _ = TensorProduct.map _ _ (canonicalAlpha S f M i _)
       rw [canonicalAlpha_mk, TensorProduct.map_tmul]
       exact congrArg (TensorProduct.mk R S _ s) (canonicalLocalMap_mk f g i m).symm
     | add x y hx hy => simp_all only [map_add]
@@ -663,7 +655,6 @@ noncomputable def canonicalFunctor :
       map_id M := by
         apply ModuleGlueingMap.ext
         · apply ModuleCat.hom_ext
-          change AlgebraTensorModule.lTensor S S (LinearMap.id (M := M)) = LinearMap.id
           exact AlgebraTensorModule.lTensor_id
         · funext i
           apply ModuleCat.hom_ext
@@ -671,8 +662,6 @@ noncomputable def canonicalFunctor :
       map_comp g h := by
         apply ModuleGlueingMap.ext
         · apply ModuleCat.hom_ext
-          change AlgebraTensorModule.lTensor S S (h.hom.comp g.hom) =
-            (AlgebraTensorModule.lTensor S S h.hom).comp (AlgebraTensorModule.lTensor S S g.hom)
           exact AlgebraTensorModule.lTensor_comp _ _
         · funext i
           ext x

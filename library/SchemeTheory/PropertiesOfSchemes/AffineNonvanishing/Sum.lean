@@ -159,7 +159,6 @@ theorem isAffineOpen_nonvanishingOpen_add
   obtain ⟨h₂, hh₂, ha₂⟩ := key v hv
   have hsum : h₁ + h₂ = 1 := by
     refine hbij.injective ?_
-    change (h₁ + h₂) • _ = (1 : X.presheaf.obj _) • _
     rw [add_smul, hh₁, hh₂, one_smul]
     exact (eval_sectionsOfTop_add M _ u v).symm
   refine AlgebraicGeometry.isAffineOpen_of_isAffineOpen_basicOpen _ {h₁, h₂} ?_ ?_

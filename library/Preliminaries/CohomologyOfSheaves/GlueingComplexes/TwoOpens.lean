@@ -177,14 +177,14 @@ private lemma comp_biprodLift_components {C : Type*} [Category C] [Preadditive C
   · rw [← Category.assoc, ← hχ, biprod.lift_snd]
 
 private lemma mapBiprodFst {C D : Type*} [Category C] [Category D] [HasZeroMorphisms C]
-    [HasZeroMorphisms D] [HasBinaryBiproducts C] [HasBinaryBiproducts D] (F : C ⥤ D)
+    [HasZeroMorphisms D] [HasBinaryBiproducts C] (F : C ⥤ D)
     [F.PreservesZeroMorphisms] {X Y : C} [PreservesBinaryBiproduct X Y F] :
     (F.mapBiprod X Y).hom ≫ biprod.fst = F.map biprod.fst := by
   rw [Functor.mapBiprod_hom]
   exact biprod.lift_fst _ _
 
 private lemma mapBiprodSnd {C D : Type*} [Category C] [Category D] [HasZeroMorphisms C]
-    [HasZeroMorphisms D] [HasBinaryBiproducts C] [HasBinaryBiproducts D] (F : C ⥤ D)
+    [HasZeroMorphisms D] [HasBinaryBiproducts C] (F : C ⥤ D)
     [F.PreservesZeroMorphisms] {X Y : C} [PreservesBinaryBiproduct X Y F] :
     (F.mapBiprod X Y).hom ≫ biprod.snd = F.map biprod.snd := by
   rw [Functor.mapBiprod_hom]
@@ -538,7 +538,7 @@ private lemma isIso_map_comp_fst_and_snd {C D : Type u} [Category C] [Category D
 /-- The restriction to `U` of the map `Rj_{V*} B ⟶ Rj_{W*}(B|_W)` is an isomorphism. -/
 private lemma restrictedPushforwardRestrictionMap_isIso {X U V W : RingedSpace.{u, u}}
     (jU : U ⟶ X) (jV : V ⟶ X) (iU : W ⟶ U) (iV : W ⟶ V)
-    [SheafedSpace.IsOpenImmersion jU] [SheafedSpace.IsOpenImmersion jV]
+    [SheafedSpace.IsOpenImmersion jU]
     [SheafedSpace.IsOpenImmersion iV] (h : IsPullback iU iV jU jV) (B : DerivedModules V) :
     IsIso ((derivedRestrict jU).map (pushforwardRestrictionMap jV iV B)) := by
   let RV := derivedPush jV
@@ -741,8 +741,8 @@ private lemma natTransportSimple {C D : Type*} [Category C] [Category D] {G F : 
 /-- One direction of `overlap_eq_iff_mid`. It is a separate lemma since the two together take too
 long. -/
 private lemma overlap_eq_of_mid {X U V W : RingedSpace.{u, u}} (jU : U ⟶ X) (jV : V ⟶ X)
-    (iU : W ⟶ U) (iV : W ⟶ V) [SheafedSpace.IsOpenImmersion jU]
-    [SheafedSpace.IsOpenImmersion jV] (h : iU ≫ jU = iV ≫ jV) {A : DerivedModules U}
+    (iU : W ⟶ U) (iV : W ⟶ V)
+    (h : iU ≫ jU = iV ≫ jV) {A : DerivedModules U}
     {B : DerivedModules V} (c : (derivedRestrict iU).obj A ≅ (derivedRestrict iV).obj B)
     (F : DerivedModules X) (u : F ⟶ (derivedPush jU).obj A) (v : F ⟶ (derivedPush jV).obj B)
     (hmid : (restrictEqIso h).inv.app F ≫
@@ -776,8 +776,8 @@ private lemma overlap_eq_of_mid {X U V W : RingedSpace.{u, u}} (jU : U ⟶ X) (j
 
 /-- The other direction of `overlap_eq_iff_mid`. -/
 private lemma mid_of_overlap_eq {X U V W : RingedSpace.{u, u}} (jU : U ⟶ X) (jV : V ⟶ X)
-    (iU : W ⟶ U) (iV : W ⟶ V) [SheafedSpace.IsOpenImmersion jU]
-    [SheafedSpace.IsOpenImmersion jV] (h : iU ≫ jU = iV ≫ jV) {A : DerivedModules U}
+    (iU : W ⟶ U) (iV : W ⟶ V)
+    (h : iU ≫ jU = iV ≫ jV) {A : DerivedModules U}
     {B : DerivedModules V} (c : (derivedRestrict iU).obj A ≅ (derivedRestrict iV).obj B)
     (F : DerivedModules X) (u : F ⟶ (derivedPush jU).obj A) (v : F ⟶ (derivedPush jV).obj B)
     (hoverlap : (derivedRestrict iU).map ((derivedRestrict jU).map u ≫
@@ -1361,7 +1361,6 @@ theorem eq_zero_of_restrict_eq_zero {X U V W : RingedSpace.{u, u}} (jU : U ⟶ X
       Adjunction.homEquiv_unit, Functor.map_zero, comp_zero]
   have hψ : (φ ≫ ι)⟦(1 : ℤ)⟧' = 0 := by
     rw [hg]
-    change g ≫ δ = 0
     rw [hg0, zero_comp]
   have hψ' : φ ≫ ι = 0 :=
     (shiftFunctor (DerivedModules X) (1 : ℤ)).map_injective (by rw [hψ, Functor.map_zero])

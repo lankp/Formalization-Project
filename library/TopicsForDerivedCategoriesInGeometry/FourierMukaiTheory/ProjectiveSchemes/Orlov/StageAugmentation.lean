@@ -65,11 +65,11 @@ namespace AlgebraicGeometry
 variable {k : Type u} [Field k]
 
 /-- The isomorphism `Ψ'_K(𝒪_Δ[0]) ≅ K` is natural in `K`. -/
-theorem kernelIntegralTransformMap_app_diagonalTransformIso_hom {X : Scheme.{u}}
+theorem kernelIntegralTransformMap_app_diagonalIso_hom {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsSeparated f] {K K' : DerivedCategory X.Modules} (a : K ⟶ K') :
-    (kernelIntegralTransformMap f f a).app _ ≫ (diagonalTransformIso f K').hom =
-      (diagonalTransformIso f K).hom ≫ a := by
-  have h₁ := (kernelIntegralTransformMap f f a).naturality (diagonalKernelIsoSingle f).inv
+    (kernelIntegralTransformMap f f a).app _ ≫ (kernelIntegralTransformDiagonalIso f K').hom =
+      (kernelIntegralTransformDiagonalIso f K).hom ≫ a := by
+  have h₁ := (kernelIntegralTransformMap f f a).naturality (diagonalKernelIsoDiagonalModule f).inv
   have h₂ := (fourierMukaiDiagonalKernelIso f).hom.naturality a
   exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) h₁.symm).trans
     ((Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) h₂).trans (Category.assoc _ _ _).symm)))
@@ -122,7 +122,8 @@ theorem exists_stageAugmentation (m : ℕ) (hm : 1 ≤ m) :
     e₂ ≪≫ (((ObjectProperty.ι _).commShiftIso (m : ℤ)).app (R.perfectBoxPostnikov.obj m)).symm
   let q := e₂'.inv ≫ T.mor₂ ≫ e₃.hom
   refine ⟨T.obj₁, fun K ↦ ObjectProperty.homMk ((kernelIntegralTransform A.hom A.hom K.obj).map q ≫
-    (diagonalTransformIso A.hom K.obj).hom), ?_, h₁, h₁', fun {K K'} a ↦ ?_, fun K ↦ ?_⟩
+    (kernelIntegralTransformDiagonalIso A.hom K.obj).hom), ?_, h₁, h₁',
+    fun {K K'} a ↦ ?_, fun K ↦ ?_⟩
   · have : (boundedCoherentDerived (pullback A.hom A.hom)).IsClosedUnderIsomorphisms :=
       DerivedCategoryB.derivedCategoryBBounded_isClosedUnderIsomorphisms _
         (DCAG.AlgebraicGeometry.ProperSupportCoherent.isCoherent_isWeakSerre _)
@@ -133,11 +134,11 @@ theorem exists_stageAugmentation (m : ℕ) (hm : 1 ≤ m) :
       ((boundedCoherentDerived _).prop_of_iso e₃.symm boundedCoherentDerived_single_diagonalModule)
   · ext
     have h₁ := (kernelIntegralTransformMap A.hom A.hom a.hom).naturality q
-    have h₂ := kernelIntegralTransformMap_app_diagonalTransformIso_hom A.hom a.hom
+    have h₂ := kernelIntegralTransformMap_app_diagonalIso_hom A.hom a.hom
     exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) h₁.symm).trans
       ((Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) h₂).trans (Category.assoc _ _ _).symm)))
   · exact exists_distTriang_map_comp (kernelIntegralTransform A.hom A.hom K.obj) hT e₂' e₃
-      (diagonalTransformIso A.hom K.obj)
+      (kernelIntegralTransformDiagonalIso A.hom K.obj)
 
 end DiagonalResolution
 

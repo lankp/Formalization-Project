@@ -82,7 +82,7 @@ attribute [local instance] GradedDPAlgebra.ring GradedDPAlgebra.algebra
 
 attribute [local instance] gradedLimitGradedAlgebra gradedLimitStrictlyGradedComm
 
-attribute [local instance] TateDatum.dga TateDatum.compatible
+attribute [local instance] TateDatum.dga
 
 variable {R : Type u} [CommRing R]
 

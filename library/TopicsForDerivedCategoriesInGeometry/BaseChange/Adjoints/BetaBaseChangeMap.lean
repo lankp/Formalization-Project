@@ -73,8 +73,6 @@ open DCAG.AlgebraicSpace DCAG.IntegralTransform DCAG.Mates
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {X' X Z' Z : Sp B S hS} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'} {q' : X' ⟶ X}
 
@@ -247,16 +245,3 @@ theorem betaStructure_eq_quasicoherentDerivedRightAdjointBaseChangeMap
     (upperTimesBeta_eq_quasicoherentDerivedRightAdjointBaseChangeMap sq hθ hTor)
 
 end DCAG.BaseChange
-
-#print axioms DCAG.BaseChange.theta_eq_squareBaseChange
-open DCAG.BaseChange in
-#print axioms dqcPullPushData_adj_eq_quasicoherentDerivedModuleAdjunction
-open DCAG.BaseChange in
-#print axioms betaLeftMate_eq_rightAdjointBaseChange_map
-open DCAG.BaseChange in
-#print axioms upperTimesBeta_eq_quasicoherentDerivedRightAdjointBaseChangeMap
-#print axioms DCAG.BaseChange.isIso_upperTimesBeta_app_iff
-open DCAG.BaseChange in
-#print axioms isIso_upperTimesBeta_app_of_isProper
-open DCAG.BaseChange in
-#print axioms betaStructure_eq_quasicoherentDerivedRightAdjointBaseChangeMap

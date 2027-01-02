@@ -432,8 +432,10 @@ end IsLocalRing.IsHenselization
 
 open IsLocalRing.IsHenselization in
 /-- Let `q` be a prime of `S` over the prime `p` of `R` with `κ(p) = κ(q)`, and let `κ^sep` be a
-separable algebraic closure. The local map `(R_p)^{sh} → (S_q)^{sh}` over `(R_p)^h` that induces the
-identity of `κ^sep` gives an isomorphism `(S_q)^h ⊗_{(R_p)^h} (R_p)^{sh} ≅ (S_q)^{sh}`. -/
+field over them, for instance a separable algebraic closure; let `(R_p)^{sh}` and `(S_q)^{sh}` be
+the henselizations with residue field `κ^sep`. The map `(R_p)^{sh} → (S_q)^{sh}` over `(R_p)^h` that
+induces the identity of `κ^sep` gives an isomorphism `(S_q)^h ⊗_{(R_p)^h} (R_p)^{sh} ≅ (S_q)^{sh}`.
+-/
 @[stacks 0C2Z]
 theorem IsLocalRing.IsHenselization.exists_algEquiv_tensorProduct_strictHenselization_atPrime
     {R : Type u} {S : Type v} [CommRing R] [CommRing S] [Algebra R S] (p : Ideal R) (q : Ideal S)
@@ -444,8 +446,6 @@ theorem IsLocalRing.IsHenselization.exists_algEquiv_tensorProduct_strictHenseliz
       (ResidueField.map (algebraMap (Localization.AtPrime p) (Localization.AtPrime q))))
     (ksep : Type w) [Field ksep] [Algebra (ResidueField (Localization.AtPrime p)) ksep]
     [Algebra (ResidueField (Localization.AtPrime q)) ksep]
-    [IsSepClosure (ResidueField (Localization.AtPrime p)) ksep]
-    [IsSepClosure (ResidueField (Localization.AtPrime q)) ksep]
     (hksep : ∀ a, algebraMap (ResidueField (Localization.AtPrime q)) ksep
       (ResidueField.map (algebraMap (Localization.AtPrime p) (Localization.AtPrime q)) a) =
         algebraMap (ResidueField (Localization.AtPrime p)) ksep a)
@@ -456,7 +456,6 @@ theorem IsLocalRing.IsHenselization.exists_algEquiv_tensorProduct_strictHenseliz
     [Algebra (Localization.AtPrime p) Sh] [Algebra Rh Sh]
     [IsScalarTower (Localization.AtPrime p) Rh Sh]
     [IsScalarTower (Localization.AtPrime p) (Localization.AtPrime q) Sh]
-    [IsLocalHom (algebraMap Rh Sh)]
     (Rsh : Type z) [CommRing Rsh] [IsLocalRing Rsh] [Algebra (Localization.AtPrime p) Rsh]
     [Algebra Rh Rsh] [IsScalarTower (Localization.AtPrime p) Rh Rsh]
     [IsHenselization (Localization.AtPrime p) ksep Rsh]

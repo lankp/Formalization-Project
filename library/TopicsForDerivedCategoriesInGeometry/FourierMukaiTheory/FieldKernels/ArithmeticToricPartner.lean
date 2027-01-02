@@ -147,7 +147,7 @@ theorem exists_isToricVariety_of_forall_iso
     (hφ : ∀ y : (fieldExtensionProj K (Over.mk f₁) ⁻¹ᵁ hE.pointLocusFst).toScheme,
       IsClosed ({y} : Set _) → Nonempty ((fourierMukai (pullback.snd f₁ (fieldExtensionMap k K))
         (pullback.snd f₂ (fieldExtensionMap k K))
-          ((dpull (productBaseChangeProj K f₁ f₂)).obj E)).obj
+          ((derivedPullback (productBaseChangeProj K f₁ f₂)).obj E)).obj
             (skyscraperObj _ (Scheme.Opens.ι _ y)) ≅
         (skyscraperObj _ (Scheme.Opens.ι _ (φ'.hom.left y)))⟦m⟧)) :
     ∃ (_ : ModObj T' ((fieldExtension K).obj (Over.mk f₂)))
@@ -222,8 +222,8 @@ theorem exists_iso_of_isArithmeticToric (hE : IsPartnerKernel f₁ f₂ E)
       (L : hE.pointLocusFst.toScheme.Modules)
       (_ : DCAG.SheafOfModules.IsInvertible hE.pointLocusFst.toScheme.presheaf
         hE.pointLocusFst.toScheme.ringCatSheaf.2 L) (m : ℤ),
-      Nonempty ((dpull (baseChangeInclusion f₁ f₂ hE.pointLocusFst.ι)).obj E ≅
-        (dpush (pullback.lift (f := hE.pointLocusFst.ι ≫ f₁) (g := f₂) (𝟙 _)
+      Nonempty ((derivedPullback (baseChangeInclusion f₁ f₂ hE.pointLocusFst.ι)).obj E ≅
+        (derivedPushforward (pullback.lift (f := hE.pointLocusFst.ι ≫ f₁) (g := f₂) (𝟙 _)
           (φ.hom ≫ overOpenι (Z := Over.mk f₂) hE.pointLocusSnd).left
             ((Category.id_comp _).trans
               (Over.w (φ.hom ≫ overOpenι (Z := Over.mk f₂) hE.pointLocusSnd)).symm))).obj

@@ -328,7 +328,6 @@ theorem iSup_nonvanishingOpen_eq_top [IsAffine S]
     (generatingSections hqc P) t
   obtain ⟨b, hb⟩ := exists_eval_generatingSections_s hqc P a
   refine TopologicalSpace.Opens.mem_iSup.2 ⟨b, ?_⟩
-  change t ∈ DCAG.Ample.nonvanishingLocus P.L (P.twisting.degreeOneSectionHom b)
   rw [← hb]
   exact (DCAG.NonvanishingSpelling.stalkNonvanishingLocus_eq T P.L
     ((generatingSections hqc P).s a)).le ha

@@ -278,8 +278,6 @@ end Pi
 
 section Affine
 
-attribute [local instance 2000] _root_.HasDerivedCategory.standard
-
 /-- Let `R → S_i` be finitely many ring maps such that `R → ∏ S_i` is faithfully flat, and `M` a
 complex of `R`-modules. If the complexes associated with `M ⊗_R S_i` are `m`-pseudo-coherent, then
 so is the complex associated with `M`. -/

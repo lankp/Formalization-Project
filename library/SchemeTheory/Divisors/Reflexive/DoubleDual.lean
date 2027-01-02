@@ -91,10 +91,6 @@ public noncomputable def evalHom (F : X.Modules) {U : X.Opens} (f : Γ(F, U)) :
         F.presheaf.map W'.unop.hom.op f := by
       rw [← F.presheaf.map_comp_apply]
       congr 1
-    change evalAt F (V := W'.unop.left)
-        ((dualSheaf F).presheaf.map (homOfLE hle).op lam) (F.presheaf.map W'.unop.hom.op f) =
-      X.presheaf.map (homOfLE hle).op
-        (evalAt F (V := W.unop.left) lam (F.presheaf.map W.unop.hom.op f))
     rw [← h3]
     exact evalAt_map F hle lam (F.presheaf.map W.unop.hom.op f)
 
@@ -112,9 +108,6 @@ public theorem evalHom_restrict (F : X.Modules) {U V : X.Opens} (hle : V ≤ U) 
   refine dualPairing_ext (F := dualSheaf F) (fun W lam => ?_)
   refine Eq.trans ?_ (dualPairing_map (dualSheaf F) hle
     (evalHom F f : Γ(dualSheaf (dualSheaf F), U)) W lam).symm
-  change evalAt F (V := W.left) lam
-      (F.presheaf.map W.hom.op (F.presheaf.map (homOfLE hle).op f)) =
-    evalAt F (V := W.left) lam (F.presheaf.map (W.hom ≫ homOfLE hle).op f)
   exact congrArg (evalAt F (V := W.left) lam) (F.presheaf.map_comp_apply _ _ f).symm
 
 /-- Evaluation at a sum of sections. -/

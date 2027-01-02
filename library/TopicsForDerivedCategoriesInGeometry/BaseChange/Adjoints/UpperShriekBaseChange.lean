@@ -81,9 +81,6 @@ open DCAG.AlgebraicSpace DCAG.Duality DCAG.IntegralTransform
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
-
 section Mate
 
 universe v₁ v₂ v₃ v₄ u₁ u₂ u₃ u₄
@@ -368,10 +365,3 @@ theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper {X Y
       hVN hf'p hf'fl hf'fp hs₂f _)
 
 end DCAG.BaseChange
-
-open DCAG.BaseChange in
-#print axioms isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_congr
-open DCAG.BaseChange in
-#print axioms isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper
-open DCAG.BaseChange in
-#print axioms rightAdjointBaseChange_map_eq_mateEquiv_inv

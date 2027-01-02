@@ -234,13 +234,10 @@ theorem supportOfSheaf_eq_iUnion_image_supportOfSection
       ⟨FieldValuedPoint.map B S hS _ U.obj.hom r.val, r.property⟩
     let N : SmallEtaleNeighborhood p := ⟨U, r.val.value, rfl⟩
     refine ⟨p, ?_, ?_⟩
-    · change (FieldValuedPoint.map B S hS _ U.obj.hom r.val).class B S hS X =
-        pointsMap B S hS _ U.obj.hom y
-      rw [← hr]
+    · rw [← hr]
       exact (pointsMap_class B S hS _ U.obj.hom r.val).symm
     · intro hn
       have hz := (subsingleton_stalkSet_iff B S hS X hX F p).mp hn N σ
-      change r.image ∈ (largestOpenZeroLocus B S hS X F U σ).1 at hz
       exact hy (hr ▸ hz)
 
 /-! ### The support of a sheaf under a surjection -/

@@ -44,8 +44,6 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.ProjectiveBundleVanishing
 
-attribute [local instance] HasDerivedCategory.standard
-
 /-! ### Degree-one generators from a local trivialization -/
 
 section Generators

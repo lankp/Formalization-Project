@@ -49,7 +49,7 @@ abbrev limitChart : cV.pt ⟶ limit D.quotients :=
 omit [IsCofiltered J] in
 /-- The limit chart followed by the projection to `Xⱼ` is the projection to `Vⱼ` followed by the
 quotient map `Vⱼ ⟶ Xⱼ`. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 theorem limitChart_π (j : J) :
     D.limitChart cV ≫ limit.π D.quotients j = cV.π.app j ≫ D.chartMap j :=
   limit.lift_π _ _

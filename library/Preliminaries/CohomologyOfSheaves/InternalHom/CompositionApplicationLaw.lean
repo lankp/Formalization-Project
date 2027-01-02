@@ -174,8 +174,6 @@ theorem toTensor_naturality_right (A : CochainComplex (StructureSheafModules Rc)
 
 section Chain
 
-attribute [local instance] DCAG.SheafOfModules.monoidalSpace'
-attribute [local instance 10000] CochainComplex.symmetricCategory
 attribute [local instance 100000] monoidalCategoryStructComplexesAC
 
 /-- The associator of total tensor products of complexes. -/
@@ -242,10 +240,6 @@ theorem curryHomEquiv_curryHomEquiv_doubleContraction_space
 end Chain
 
 section Model
-
-attribute [local instance] DCAG.SheafOfModules.monoidalSpace'
-attribute [local instance 10000] CochainComplex.symmetricCategory
-attribute [local instance 100000] monoidalCategoryStructComplexesAC
 
 /-- The morphism from the derived to the total tensor product is compatible with the associators. -/
 theorem derivedAssociator_toTensor_tot (A B D : CochainComplex (StructureSheafModules Rc) ℤ) :

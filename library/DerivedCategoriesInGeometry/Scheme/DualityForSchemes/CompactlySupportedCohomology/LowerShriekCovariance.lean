@@ -31,11 +31,7 @@ along `h` maps `D^b_{Coh}(𝒪_X)` into `D^b_{Coh}(𝒪_U)`.
 
 @[expose] public noncomputable section
 
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite
-
-attribute [local instance] CategoryTheory.uliftCategory
 
 universe v u u₁ u₂ u₃ u₄ u₅ u₆
 
@@ -43,10 +39,6 @@ namespace AlgebraicGeometry
 
 open DCAG.Duality DCAG.Duality.TwistedInverseImageDuality
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 10000] CategoryTheory.Functor.hasLeftKanExtension_of_type
-  CategoryTheory.Functor.hasPointwiseLeftKanExtension_of_type
-attribute [local instance] DCAG.Cohomology.ProjectionFormulaPerfect.hasSheafifyOpens
-  DCAG.Cohomology.ProjectionFormulaPerfect.wEqualsLocallyBijectiveOpens
 attribute [local instance] DCAG.AssociatedSheaf.abelianModulesRingSheaf
 
 variable {S : Scheme.{u}} [IsNoetherian S] {U X Y : FTS S}

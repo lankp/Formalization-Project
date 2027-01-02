@@ -124,7 +124,6 @@ private lemma finrank_fiber_le_iff_exists_span_atPrime
     rw [← hfin]
     apply (finrank_le_iff_exists_fin_span k).2
     refine ⟨fun i ↦ 1 ⊗ₜ[A] g i, ?_⟩
-    change Submodule.span K (Set.range (TensorProduct.mk A K L 1 ∘ g)) = ⊤
     have hm := (IsLocalRing.map_tensorProduct_mk_eq_top (R := A)
       (N := Submodule.span A (Set.range g))).2 hg
     rw [Submodule.map_span, ← Set.range_comp] at hm
@@ -538,7 +537,6 @@ private theorem quotient_mk_eq_zero_of_smul_eq_zero
     (f : R) (y : M) (hy : f • y = 0) :
     (Submodule.Quotient.mk y : M ⧸ LinearMap.ker (LinearMap.lsmul R M f)) = 0 := by
   rw [Submodule.Quotient.mk_eq_zero]
-  change (LinearMap.lsmul R M f) y = 0
   simpa using hy
 
 private theorem quotient_smul_eq_of_mul_eq

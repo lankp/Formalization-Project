@@ -65,7 +65,6 @@ def kernelSubmodule {C : Type u} [Category.{u} C] {J : GrothendieckTopology C}
         exact map_zero _ }
   isSheaf := by
     intro U s hs
-    change f.val.app U s = 0
     have hN : Presieve.IsSheaf J (N.val.presheaf ⋙ forget AddCommGrpCat.{u}) :=
       (isSheaf_iff_isSheaf_of_type J _).mp
         (GrothendieckTopology.HasSheafCompose.isSheaf _ N.isSheaf)

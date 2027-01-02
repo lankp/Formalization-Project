@@ -58,7 +58,6 @@ public noncomputable def ffAddEquiv {C D : Type*} [Category C] [Category D]
   right_inv := hF.homEquiv.right_inv
   map_add' := by
     intro f g
-    change F.map (f + g) = F.map f + F.map g
     simp
 
 /-- Transporting hom-groups along isomorphisms of source and target is additive. -/

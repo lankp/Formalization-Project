@@ -249,7 +249,6 @@ theorem etaleFiniteLocallyFreeDominates_of_hasLocallyQuasiFiniteRefinement {S : 
     EtaleFiniteLocallyFreeDominates 𝒰 := by
   obtain ⟨𝒵, ⟨r⟩, hprops⟩ := h𝒰
   have hmap (k : 𝒵.I₀) : Flat (𝒵.f k) ∧ LocallyOfFinitePresentation (𝒵.f k) := by
-    change (@Flat ⊓ @LocallyOfFinitePresentation) (𝒵.f k)
     exact 𝒵.map_prop k
   have : Scheme.JointlySurjective Scheme.fppfPrecoverage := by
     change Scheme.JointlySurjective (Scheme.precoverage (@Flat ⊓ @LocallyOfFinitePresentation))

@@ -30,25 +30,14 @@ universe u
 
 namespace DCAG.SheafOfModules
 
-attribute [local instance] HasDerivedCategory.standard
-
 attribute [local instance_reducible] CategoryTheory.sheafCompose
   DCAG.SheafOfModules.Tensor.ringSheaf
-
-attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
-  SheafOfModules.symmetricCategorySheafTensor SheafOfModules.monoidalPreadditiveSheafTensor
-  SheafOfModules.monoidalClosedSheafTensor
-  SheafOfModules.preservesColimit_tensorRight_sheafTensor
 
 variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
   [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u}]
   [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-attribute [local instance] DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorAdditive
-  DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorObjAdditive
-
-attribute [local instance] monoidalSpace' symmetricSpace' monoidalPreadditiveSpace'
-  monoidalClosedSpace'
+attribute [local instance] monoidalSpace' symmetricSpace'
 
 /-- `- ⊗_{O_X} 𝒢` commutes with colimits. -/
 local instance preservesColimitTensorRightSpace' {T : Type*} [Category T]

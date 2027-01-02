@@ -70,13 +70,8 @@ namespace AlgebraicGeometry.ProjectiveSpectrum.Proj
 
 universe u v w t
 
-attribute [local instance] ProjectiveSpectrum.isPrime
 attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 attribute [local instance_reducible] ProjectiveSpectrum.top
-
-/-- The grading action used for a naturally graded ring acting on an integer-graded module. -/
-local instance instVAddNatIntStandardOpen : VAdd ℕ ℤ where
-  vadd n z := (n : ℤ) + z
 
 variable {S : Type u} {M : Type v} {σ : Type w} {τ : Type t}
   [CommRing S] [AddCommGroup M] [Module S M]

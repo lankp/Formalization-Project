@@ -131,7 +131,7 @@ theorem affineCohomologyBaseChangeIso_globalSmul
   exact endComm_comp
     (tensorLeftObjIso_comm (cohomologyTensorFunctorUnitIso B S hS D.f hV₀ D.F i).symm
       (D.baseModuleMul V₀ V₀' b))
-    (endComm_comp ((cohomologyTensorComparison B S hS D.f hV₀ hXqc hXqs D.F i).naturality
+    (endComm_comp ((cohomologyTensorComparison B S hS D.f hV₀ D.F i).naturality
         (D.baseModuleMul V₀ V₀' b))
       (endComm_comp (D.map_pushforwardTensorChartIso_globalSmul_comm V₀ V₀' hg' hV₀ hV₀' b i)
         (endComm_comp (D.map_modulePushforwardChartIso_inv_globalSmul_comm hg' V₀' hV₀'

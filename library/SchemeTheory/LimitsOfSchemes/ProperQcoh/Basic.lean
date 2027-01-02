@@ -33,8 +33,6 @@ open CategoryTheory AlgebraicGeometry
 
 universe u
 
-attribute [local instance] HasDerivedCategory.standard
-
 namespace DCAG.AlgebraicGeometry.ProperQuasicoherent
 
 variable {X Y : Scheme.{u}} (f : X ⟶ Y) (F : X.Modules) (i : ℕ)

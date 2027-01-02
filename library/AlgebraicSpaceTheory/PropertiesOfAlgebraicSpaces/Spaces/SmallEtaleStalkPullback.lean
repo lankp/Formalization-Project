@@ -67,8 +67,6 @@ def smallBaseChangeFiberMap (i : Z ⟶ X) (hi : yoneda.relativelyRepresentable i
       Category.assoc _ _ _
     have h₂ : (p ≫ hi.snd U.1.hom) ≫ f.hom.left =
         p ≫ (hi.snd U.1.hom ≫ f.hom.left) := Category.assoc _ _ _
-    change (p ≫ ((smallBaseChange B S hS i hi).map f).hom.left) ≫ hi.snd V.1.hom =
-      (p ≫ hi.snd U.1.hom) ≫ f.hom.left
     exact h₁.trans ((congrArg (p ≫ ·) (smallBaseChange_map_snd B S hS i hi f)).trans h₂.symm)
 
 /-- The element of `yoneda.map p ≫ f` is `f(p)`. -/

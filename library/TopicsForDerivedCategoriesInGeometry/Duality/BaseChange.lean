@@ -166,6 +166,3 @@ theorem isIso_upperTimesBaseChange_app_of_isAffine {U' U : BigFppfOver B S hS}
     (torIndependent_of_isFlat g hv) (HasFiniteTorDimension.of_isFlat hv) E hE
 
 end DCAG.Duality
-
-#print axioms DCAG.Duality.upperTimesBaseChange
-#print axioms DCAG.Duality.isIso_upperTimesBaseChange_app_of_isAffine

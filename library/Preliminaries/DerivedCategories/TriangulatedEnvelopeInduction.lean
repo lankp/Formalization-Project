@@ -64,7 +64,6 @@ private lemma isTriangulated_of_distTriang (T : ObjectProperty C) [T.IsClosedUnd
   have : T.IsTriangulatedClosed₂ := .mk' hext₂
   have : T.IsStableUnderShift ℤ := by
     refine ⟨fun a ↦ ⟨fun Y hY ↦ ?_⟩⟩
-    change T (Y⟦a⟧)
     induction a using Int.induction_on with
     | zero => exact T.prop_of_iso ((shiftFunctorZero C ℤ).symm.app Y) hY
     | succ n ih =>

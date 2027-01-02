@@ -42,7 +42,7 @@ open scoped TensorProduct
 prime `q` as soon as its fibre `T ⊗ M_q` over `T = B_q / 𝔭 B_q`, `𝔭 = q ∩ A`, is free. -/
 theorem free_localizedModule_of_free_quotient
     {A B M : Type*} [CommRing A] [CommRing B] [Algebra A B]
-    [IsNoetherianRing A] [IsNoetherianRing B]
+    [IsNoetherianRing B]
     [AddCommGroup M] [Module A M] [Module B M] [IsScalarTower A B M]
     [Module.Finite B M] [Module.Flat A M] (q : Ideal B) [q.IsPrime]
     (hfree : Module.Free (Localization.AtPrime q ⧸ (q.under A).map

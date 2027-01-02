@@ -72,7 +72,7 @@ theorem rightOrthogonal_shiftClosure_ofObj_inverse {ι : Type*} (K : ι → C) (
 
 /-- An equivalence that commutes with the shift maps a weakly generating family to a weakly
 generating family. -/
-theorem isWeakTriangulatedGenerator_ofObj_of_equivalence [HasZeroObject C] [HasZeroObject D]
+theorem isWeakTriangulatedGenerator_ofObj_of_equivalence
     {ι : Type*} (K : ι → C) (hK : (ofObj K).IsWeakTriangulatedGenerator) :
     (ofObj fun i ↦ e.functor.obj (K i)).IsWeakTriangulatedGenerator := fun X hX ↦
   (Functor.map_isZero e.functor (hK _ (rightOrthogonal_shiftClosure_ofObj_inverse e K X hX))).of_iso

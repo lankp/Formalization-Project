@@ -79,7 +79,6 @@ theorem exists_mem_overOpen_of_specField (X : Over S) (d : ℕ) {ι : Type*} (V 
   obtain ⟨i, hi⟩ := hV (g x)
   refine ⟨i, ?_⟩
   rintro _ ⟨y, rfl⟩
-  change g y ∈ V i
   rwa [Subsingleton.elim (α := (Spec (CommRingCat.of k) : Type u)) y x]
 
 /-! ### Schemes over an open of the base -/
@@ -116,7 +115,6 @@ theorem range_subset_of_hom {V : S.Opens} {H : Over V.toScheme} {T : Over S}
 def liftToOpenMap {V : S.Opens} {T' T : Over S} (f : T' ⟶ T) (h' : Set.range T'.hom ⊆ V)
     (h : Set.range T.hom ⊆ V) : liftToOpen T' h' ⟶ liftToOpen T h :=
   Over.homMk f.left (by
-    change f.left ≫ IsOpenImmersion.lift V.ι T.hom _ = IsOpenImmersion.lift V.ι T'.hom _
     exact IsOpenImmersion.lift_uniq _ _ _ _
       ((Category.assoc _ _ _).trans ((congrArg (f.left ≫ ·) (liftToOpen_hom_ι T h)).trans
         (Over.w f))))
@@ -125,11 +123,9 @@ def liftToOpenMap {V : S.Opens} {T' T : Over S} (f : T' ⟶ T) (h' : Set.range T
 def homLiftEquiv {V : S.Opens} {H : Over V.toScheme} (T : Over S) (h : Set.range T.hom ⊆ V) :
     (T ⟶ (Over.map V.ι).obj H) ≃ (liftToOpen T h ⟶ H) where
   toFun a := Over.homMk a.left (by
-    change a.left ≫ H.hom = IsOpenImmersion.lift V.ι T.hom _
     exact IsOpenImmersion.lift_uniq _ _ _ _ ((Category.assoc _ _ _).trans (by
       simpa using Over.w a)))
   invFun b := Over.homMk b.left (by
-    change b.left ≫ H.hom ≫ V.ι = T.hom
     exact (Category.assoc _ _ _).symm.trans
       ((congrArg (· ≫ V.ι) (Over.w b)).trans (liftToOpen_hom_ι T h)))
   left_inv a := Over.OverMorphism.ext rfl
@@ -158,7 +154,7 @@ def ambientLiftIso (X : Over S) {V : S.Opens} (T : Over S) (h : Set.range T.hom 
   (isPullback_liftToOpen X T h).isoPullback
 
 /-- The isomorphism `(X ×_S V) ×_V T ≅ X ×_S T` commutes with the projections to `T`. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 theorem ambientLiftIso_hom_hom (X : Over S) {V : S.Opens} (T : Over S)
     (h : Set.range T.hom ⊆ V) :
     (ambientLiftIso X T h).hom ≫ ((Over.pullback T.hom).obj X).hom =

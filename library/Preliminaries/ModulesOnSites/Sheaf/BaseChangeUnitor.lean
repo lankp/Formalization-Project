@@ -93,8 +93,6 @@ lemma unitComparison_comp (M : PresheafOfModules.{u} R') (g : unit R' ⟶ M) :
   apply sections_ext
   intro X
   rw [restrictScalarsSectionsEquiv_val]
-  change Hom.app ((restrictScalars.{u} α).map g) X
-      (Hom.app (unitToRestrictScalarsUnit α) X (1 : R.obj X)) = Hom.app g X (1 : R'.obj X)
   exact congrArg _ (unitToRestrictScalarsUnit_app_one ..)
 
 /-- The canonical morphism `L (unit R) ⟶ unit R'` is an isomorphism. -/
@@ -180,9 +178,6 @@ lemma unitComparison_comp (M : SheafOfModules.{u} R') (g : unit R' ⟶ M) :
   apply PresheafOfModules.sections_ext
   intro X
   rw [restrictScalarsSectionsEquiv_val]
-  change PresheafOfModules.Hom.app ((restrictScalars.{u} α).map g).val X
-      (PresheafOfModules.Hom.app (unitToRestrictScalarsUnit α).val X (1 : R.obj.obj X)) =
-    PresheafOfModules.Hom.app g.val X (1 : R'.obj.obj X)
   exact congrArg _ (unitToRestrictScalarsUnit_val_app_one ..)
 
 /-- The canonical morphism `L (unit R) ⟶ unit R'` is an isomorphism. -/

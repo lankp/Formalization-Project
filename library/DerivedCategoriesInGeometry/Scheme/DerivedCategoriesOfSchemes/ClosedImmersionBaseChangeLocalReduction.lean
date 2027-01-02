@@ -58,8 +58,6 @@ section Square
 
 variable {Z' X' Z X : Scheme.{u}} {i' : Z' ⟶ X'} {g : Z' ⟶ Z} {f : X' ⟶ X} {i : Z ⟶ X}
 
-attribute [local instance] isLeftDerived_alphaG isLeftDerived_alphaH
-
 open DCAG.Cohomology.DerivedBaseChange DCAG.DerivedPullback.Composition
   DCAG.DerivedStalkAssemblyChase in
 /-- The local identity `LocalBaseChangeIdentityAt` at `w` and `P` implies the equality of derived

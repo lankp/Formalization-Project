@@ -32,10 +32,6 @@ prime is.
 * [Stacks Project, Tag 00HN](https://stacks.math.columbia.edu/tag/00HN)
 -/
 
--- The locally small derived categories, which are not global instances.
-attribute [local instance] ModuleCat.hasDerivedCategory
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry

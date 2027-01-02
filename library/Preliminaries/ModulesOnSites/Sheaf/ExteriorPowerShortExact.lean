@@ -149,7 +149,6 @@ theorem unitalHom_homogeneousProd (φ : _root_.SheafOfModules.GradedAlgebra.Unit
       wedgeProd D U n fun i => (φ.app 1).val.app U (z i) := by
   induction n with
   | zero =>
-      change (φ.app 0).val.app U (B.one.eval U) = D.one.eval U
       exact φ.map_one U
   | succ n ih =>
       change (φ.app ((n : ℤ) + 1)).val.app U

@@ -38,14 +38,14 @@ namespace AlgebraicGeometry
 structure GeometricPoint (S : Scheme.{u}) where
   /-- The algebraically closed residue field of the geometric point. -/
   residueField : Type u
-  [field_residueField : Field residueField]
+  [fieldResidueField : Field residueField]
   [isAlgClosed_residueField : IsAlgClosed residueField]
   /-- The morphism from the spectrum of the residue field to the scheme. -/
   hom : Spec (.of residueField) ⟶ S
 
 namespace GeometricPoint
 
-attribute [instance] field_residueField isAlgClosed_residueField
+attribute [instance] fieldResidueField isAlgClosed_residueField
 
 /-- The spectrum of the field of a geometric point. -/
 abbrev source {S : Scheme.{u}} (s : GeometricPoint S) : Scheme.{u} :=

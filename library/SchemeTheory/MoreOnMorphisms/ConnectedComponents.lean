@@ -57,8 +57,6 @@ theorem geometricallyConnected_fiber_locus_pullback
         GeometricallyConnected ((pullback.snd f g).fiberToSpecResidueField y')} =
       g ⁻¹' {y : Y | GeometricallyConnected (f.fiberToSpecResidueField y)} := by
   ext y'
-  change GeometricallyConnected ((pullback.snd f g).fiberToSpecResidueField y') ↔
-    GeometricallyConnected (f.fiberToSpecResidueField (g y'))
   have h := isPullback_fiberToSpecResidueField_of_isPullback (IsPullback.of_hasPullback f g) y'
   have he : GeometricallyConnected ((pullback.snd f g).fiberToSpecResidueField y') ↔
       GeometricallyConnected (pullback.snd (f.fiberToSpecResidueField (g y'))

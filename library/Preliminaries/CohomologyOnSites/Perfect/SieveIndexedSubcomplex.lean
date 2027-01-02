@@ -53,8 +53,6 @@ universe u
 
 namespace DCAG.Sites.ExtensionByZero
 
-attribute [local instance] Abelian.hasFiniteBiproducts
-
 variable {C : Type u} [SmallCategory.{u} C] {J : GrothendieckTopology C}
   [HasSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   (O : Sheaf J RingCat.{u})

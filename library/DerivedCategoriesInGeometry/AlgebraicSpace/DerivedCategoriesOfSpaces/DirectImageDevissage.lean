@@ -85,8 +85,6 @@ namespace DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] etaleModulePullback_additive
-  preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {Z : AlgebraicSpaces B S hS}
   (P : ObjectProperty (DerivedCategory (Space.Modules.{u, u} B S hS Z.1 Z.2)))

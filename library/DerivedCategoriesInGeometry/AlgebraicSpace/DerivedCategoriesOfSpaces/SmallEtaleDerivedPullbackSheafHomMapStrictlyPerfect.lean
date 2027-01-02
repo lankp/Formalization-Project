@@ -59,7 +59,6 @@ namespace AlgebraicGeometry.Space
 universe u
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] hasMapBifunctor_sheafTensor_smallEtaleModel
 attribute [local instance 2000] abelianSmallEtaleModules
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}

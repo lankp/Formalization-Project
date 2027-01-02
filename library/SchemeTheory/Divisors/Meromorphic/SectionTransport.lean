@@ -55,7 +55,6 @@ theorem bijective_stalkLinearMap (L N : X.Modules) (f : L ⟶ N) [IsIso f] (x : 
   change Function.Bijective (ConcreteCategory.hom
     ((TopCat.Presheaf.stalkFunctor Ab x).map (Scheme.Modules.Hom.mapPresheaf f)))
   have : IsIso (Scheme.Modules.Hom.mapPresheaf f) := by
-    change IsIso ((Scheme.Modules.toPresheaf X).map f)
     exact Functor.map_isIso (Scheme.Modules.toPresheaf X) f
   exact ConcreteCategory.bijective_of_isIso _
 

@@ -94,7 +94,6 @@ private theorem mem_smul_top_of_baseChange_eq_zero {A P : Type*} [CommRing A] [A
   let S := A ⧸ J
   let f : S ⊗[A] ↥K →ₗ[S] S ⊗[A] P := K.subtype.baseChange S
   have hh := b.property
-  change f b.val = 0 at hh
   rw [hb] at hh
   have hh' := congrArg (TensorProduct.quotTensorEquivQuotSMul P J) hh
   change (TensorProduct.quotTensorEquivQuotSMul P J)
@@ -176,7 +175,6 @@ private theorem tensor_subtype_kernel_transition_eq_zero
       dsimp only [eK]
       simp only [LinearMap.lTensor_tmul, Submodule.subtype_apply, hb,
         AlgebraTensorModule.cancelBaseChange_tmul, one_smul, LinearMap.rTensor_tmul]
-      change g a ⊗ₜ[A] x = 0
       refine Submodule.smul_induction_on
         (mem_smul_top_of_mem_inf hAR (mem_smul_top_of_baseChange_eq_zero hb)) ?_ ?_
       · intro r hr x _

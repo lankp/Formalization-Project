@@ -106,8 +106,6 @@ degree `p + q` indexed by `(p, q)`. -/
 theorem absModFiberEquiv_lof (p q : ℤ) (x : L.grading p ⊗[R] N.grading q) :
     absModFiberEquiv L N (DirectSum.lof R _ _ (p, q) x) =
       DirectSum.lof R _ _ (p + q) (DirectSum.lof R _ _ ⟨(p, q), rfl⟩ x) := by
-  change DirectSum.sigmaFiberAddEquiv (fun pq : ℤ × ℤ ↦ pq.1 + pq.2)
-      (DirectSum.of (fun pq : ℤ × ℤ ↦ L.grading pq.1 ⊗[R] N.grading pq.2) (p, q) x) = _
   exact DirectSum.sigmaFiberAddEquiv_of
     (β := fun pq : ℤ × ℤ ↦ L.grading pq.1 ⊗[R] N.grading pq.2)
     (fun pq : ℤ × ℤ ↦ pq.1 + pq.2) (p, q) x
@@ -261,7 +259,6 @@ theorem absModDifferential_sq_tmul (p : ℤ) (b : L.grading p) (a : N.M) :
 theorem absModDifferential_sq :
     absModDifferential L N ∘ₗ absModDifferential L N = 0 := by
   refine LinearMap.ext fun x ↦ ?_
-  change absModDifferential L N (absModDifferential L N x) = 0
   induction x using TensorProduct.inductionOn with
   | add x y hx hy => simp [map_add, hx, hy]
   | tmul b a =>

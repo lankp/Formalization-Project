@@ -220,7 +220,6 @@ lemma isPullback_sigmaι_sigmaMap {Y : I → Scheme.{u}}
   constructor
   · rintro ⟨x, hx⟩
     obtain ⟨j, z, rfl⟩ := (AlgebraicGeometry.sigmaOpenCover Y).exists_eq y
-    change Sigma.ι X i x = Limits.Sigma.map α (Sigma.ι Y j z) at hx
     have heq : Sigma.ι X i x = Sigma.ι X j (α j z) :=
       hx.trans (sigmaMap_sigmaι_apply α j z)
     have hij : i = j :=

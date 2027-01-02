@@ -15,6 +15,7 @@ public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.AdjunctionUnc
 public import Preliminaries.CohomologyOfSheaves.ExtensionByZero.RestrictionOfKInjectives
 public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.LocalizationComparison
 public import Preliminaries.CohomologyOfSheaves.RestrictExact
+public import Preliminaries.CohomologyOfSheaves.SupportedComplexes.ClosedSubsetPullbackRightExact
 public import Preliminaries.DerivedCategories.HomotopyCategory.AdjunctionComparison
 public import Preliminaries.DerivedCategories.HomotopyCategory.ExactFunctorHomology
 public import Preliminaries.HomologicalAlgebra.Preadditive.Injective.Adjunction
@@ -32,9 +33,8 @@ Let `j : U ⟶ X` be an open immersion of schemes.
 
 ## Main results
 
-* `AlgebraicGeometry.preservesFiniteLimits_modulePullback_of_isOpenImmersion`,
-  `AlgebraicGeometry.preservesFiniteColimits_modulePullback_of_isOpenImmersion`: the pullback of
-  modules along `j` is exact.
+* `AlgebraicGeometry.preservesFiniteLimits_modulePullback_of_isOpenImmersion`: the pullback of
+  modules along `j` is left exact.
 
 ## References
 
@@ -62,14 +62,6 @@ theorem preservesFiniteLimits_modulePullback_of_isOpenImmersion {U X : Scheme.{u
     preservesFiniteLimits_of_natIso (Scheme.Modules.restrictFunctorIsoPullback j)
   exact h
 
-/-- The pullback of modules along an open immersion of schemes is right exact. -/
-theorem preservesFiniteColimits_modulePullback_of_isOpenImmersion {U X : Scheme.{u}}
-    (j : U ⟶ X) [IsOpenImmersion j] :
-    PreservesFiniteColimits (modulePullback j.toLRSHom.toShHom) :=
-  let : (modulePullback j.toLRSHom.toShHom).IsLeftAdjoint :=
-    (modulePullbackPushforwardAdjunction j.toLRSHom.toShHom).isLeftAdjoint
-  inferInstance
-
 /-- For an additive functor `G` isomorphic to the identity, the identity of the derived category
 extends the functor that `G` induces on the homotopy category. -/
 def _root_.CategoryTheory.Functor.qhCompIdIso {C : Type*} [Category C] [Abelian C]
@@ -86,7 +78,7 @@ def openDerivedPushforwardRestrictionIso {U X : Scheme.{u}} (j : U ⟶ X) [IsOpe
     (derivedPullback j.toLRSHom.toShHom).obj
       ((derivedPushforward j.toLRSHom.toShHom).obj E) ≅ E := by
   haveI := preservesFiniteLimits_modulePullback_of_isOpenImmersion j
-  haveI := preservesFiniteColimits_modulePullback_of_isOpenImmersion j
+  haveI := RingedSpaceModuleAdjunction.preservesFiniteColimits_modulePullback j.toLRSHom.toShHom
   let Ur := U.toRingedSpace
   let jR : Ur ⟶ X.toRingedSpace := j.toLRSHom.toShHom
   let iR : Ur ⟶ Ur := 𝟙 Ur

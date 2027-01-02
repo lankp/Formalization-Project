@@ -58,8 +58,6 @@ attribute [local instance] DCAG.AssociatedSheaf.abelianModulesRingSheaf
 attribute [local implicit_reducible] structureSheafRing CategoryTheory.sheafCompose
   AlgebraicGeometry.SheafedSpace.sheaf TopCat.Sheaf
 
-attribute [local instance] Scheme.Modules.restrictFunctor_preservesFiniteLimits
-
 /-! ### Dévissage along a triangulated functor out of `D(R)` -/
 
 /-- Let `Φ : D(R) ⥤ D(A)` be a triangulated functor and `T` a property of objects of `D(A)` that

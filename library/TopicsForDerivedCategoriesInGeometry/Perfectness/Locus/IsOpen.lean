@@ -89,7 +89,6 @@ identity. -/
 theorem tautological_hom {X : AlgebraicSpaces B S hS} (x : Representative X) :
     (AlgebraicSpace.tautological hS x.contained x.toBase).hom = 𝟙 x.space :=
   ObjectProperty.hom_ext _ (by
-    change yonedaEquiv.symm (𝟙 _) = 𝟙 _
     ext T f
     exact Category.comp_id f)
 

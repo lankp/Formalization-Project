@@ -55,7 +55,6 @@ theorem isIso_of_isInvertible_of_tensorHomBijective {L M H : C} (c : H ⊗ L ⟶
       intro a
       refine (Equiv.ofBijective _ (hc Z)).injective ?_
       rw [Equiv.apply_symm_apply]
-      change (a ≫ φ) ▷ L ≫ c = _
       simp [comp_whiskerRight, Category.assoc, hφ]
     have key : (fun a : Z ⟶ M ⊗ h.inv ↦ a ≫ φ) =
         (Equiv.ofBijective _ (hc Z)).symm ∘

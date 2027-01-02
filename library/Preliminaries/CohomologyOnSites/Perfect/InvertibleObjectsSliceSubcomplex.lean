@@ -66,8 +66,6 @@ universe u
 
 namespace AlgebraicGeometry.RingedSite.InvertibleDerived
 
-attribute [local instance] Abelian.hasFiniteBiproducts
-
 variable {X : RingedSite.{u, u, u}}
 
 section Terminal

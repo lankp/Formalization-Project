@@ -356,7 +356,6 @@ theorem map_mem_of_isElementaryDistinguishedSquare
   obtain ⟨R, hR, hRp⟩ := exists_covering_eq_or_factor_of_isElementaryDistinguishedSquare hsq T'
     (yoneda.map g.hom.left ≫ T.1.hom) (hw.symm.trans (Category.assoc _ _ _).symm)
   refine N.isSheaf _ ((SmallEtale.topology B S hS Ve).superset_covering (fun T'' p hp ↦ ?_) hR)
-  change M.val.map (jV.map p).op (M.val.map g.op x) ∈ N.obj (op T'')
   have hp' : yoneda.map p.hom.left ≫ T'.1.hom = T''.1.hom := CostructuredArrow.w p.hom
   rcases hRp p hp with heq | ⟨c, hc⟩
   · let q : T'' ⟶ T := ObjectProperty.homMk (CostructuredArrow.homMk

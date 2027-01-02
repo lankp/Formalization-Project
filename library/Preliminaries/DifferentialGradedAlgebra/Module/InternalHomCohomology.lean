@@ -78,8 +78,6 @@ theorem homOfCocycle_cocyclesEquiv_gradedCocyclesMap (h : P ⟶ P')
       homOfCocycle B ((homModulePresentation A B N L P).cocyclesEquiv 0 c) ≫ h := by
   refine Hom.ext ?_
   have hval := homModuleFunctor_map_homogeneousEquiv A B N L h 0 (c : _)
-  change ((homModulePresentation A B N L P').homogeneousEquiv 0
-      (((homModuleFunctor A B N L).map h).gradedMap 0 (c : _))).1 = _
   exact congrArg Subtype.val hval
 
 /-- The isomorphism `H^0(Hom^•_B(N, -)) ≅ Hom_{K(B, d)}(N, -)` of functors on right differential

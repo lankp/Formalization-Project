@@ -65,8 +65,6 @@ prime over `I`. -/
 private theorem minimal_mem_zeroLocus_iff {R : Type*} [CommRing R] {I : Ideal R}
     {q : PrimeSpectrum R} :
     Minimal (· ∈ PrimeSpectrum.zeroLocus (I : Set R)) q ↔ q.asIdeal ∈ I.minimalPrimes := by
-  change Minimal (fun p : PrimeSpectrum R ↦ I ≤ p.asIdeal) q ↔
-    Minimal (fun J : Ideal R ↦ J.IsPrime ∧ I ≤ J) q.asIdeal
   exact ⟨fun hq ↦ ⟨⟨q.isPrime, hq.1⟩, fun p hp hpq ↦ hq.2 (y := ⟨p, hp.1⟩) hp.2 hpq⟩,
     fun hq ↦ ⟨hq.1.2, fun r hr hrq ↦ hq.2 ⟨r.isPrime, hr⟩ hrq⟩⟩
 

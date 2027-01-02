@@ -77,7 +77,7 @@ noncomputable section
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-attribute [local instance] instIsPrimeAsIdealSpec tildeStalkModule
+attribute [local instance] instIsPrimeAsIdealSpec
 
 variable {X : Scheme.{u}} (R : CommRingCat.{u}) (j : Spec R ⟶ X) [IsOpenImmersion j]
   (G : X.Modules) (N : ModuleCat.{u} R)

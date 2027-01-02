@@ -146,8 +146,6 @@ namespace DCAG.SheafOfModules.TensorPower
 
 open DCAG.SheafOfModules DCAG.Equivalence
 
-attribute [local instance] monoidalCategoryPresheafOfModules symmetricCategoryPresheafOfModules
-
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (O : Cᵒᵖ ⥤ CommRingCat.{w})
   (hO : Presheaf.IsSheaf J (ringPresheaf O))

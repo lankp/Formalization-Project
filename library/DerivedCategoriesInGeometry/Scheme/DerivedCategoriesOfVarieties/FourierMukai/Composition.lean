@@ -10,6 +10,8 @@ module
 
 import Preliminaries.Tags.StacksAttribute
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Intersection.TorFormula.CoherentTorSheaves
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Modules.DerivedFunctors.Defs
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Modules.DerivedFunctors.PullbackTensor
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedPullback
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.QuasiCoherent
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Perfect.BaseChangeFour.FlatBaseChange
@@ -24,18 +26,14 @@ public import SchemeTheory.MoreOnMorphisms.Perfect.TorIndependence
 /-!
 # Derived functors of morphisms of schemes
 
-Short names for the derived pullback, the derived direct image and the derived tensor product on
-schemes, with what the composition of Fourier-Mukai functors [Stacks, Tag 0FYS] needs of them:
-quasi-coherent cohomology is preserved, derived pullback is monoidal, and there is a base change
-map.
+What the composition of Fourier-Mukai functors [Stacks, Tag 0FYS] needs of the derived pullback, the
+derived direct image and the derived tensor product on schemes: quasi-coherent cohomology is
+preserved, derived pullback is monoidal, and there is a base change map.
 
 ## Main definitions
 
-* `AlgebraicGeometry.dpull`, `AlgebraicGeometry.dpush`, `AlgebraicGeometry.dtenR`: `L p^*`, `R p_*`
-  and `- ⊗^𝐋 A`.
 * `AlgebraicGeometry.IsQCohAll`: all cohomology sheaves are quasi-coherent.
 * `AlgebraicGeometry.dbaseChange`: the base change map `R f_* ⋙ L g^* ⟶ L g'^* ⋙ R f'_*`.
-* `AlgebraicGeometry.dpullTensorIso`: `L p^*(M ⊗^𝐋 A) ≅ L p^*M ⊗^𝐋 L p^*A`, naturally in `M`.
 
 ## References
 
@@ -50,8 +48,9 @@ map.
 
 @[expose] public noncomputable section
 
+open AlgebraicGeometry.Scheme.Modules (derivedPullback derivedPushforward derivedTensor)
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
-open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces
+open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces hiding derivedPullback derivedPushforward
 open DCAG.DerivedTensor.RingedSite
 
 universe u
@@ -60,7 +59,7 @@ namespace AlgebraicGeometry
 
 attribute [local instance 100000] HasDerivedCategory.standard
 
-/-! ### Short names for the three derived functors -/
+/-! ### The derived functors and quasi-coherent cohomology -/
 
 section Notation
 
@@ -233,8 +232,8 @@ def fourierMukaiConvolutionTensor (K : DerivedCategory (pullback f g).Modules)
     DerivedCategory (fourierMukaiTripleProduct f g h).Modules :=
   (((derivedTensorProductFunctor
         (fourierMukaiTripleProduct f g h).toRingedSpace.sheaf).flip.obj
-      ((derivedPullback (fourierMukaiPr23 f g h).toLRSHom.toShHom).obj K')).obj
-    ((derivedPullback (fourierMukaiPr12 f g h).toLRSHom.toShHom).obj K))
+      ((derivedPullback (fourierMukaiPr23 f g h)).obj K')).obj
+    ((derivedPullback (fourierMukaiPr12 f g h)).obj K))
 
 /-- **The convolution kernel** ([Stacks, Tag 0FYS]):
 `K'' = R pr_{13,*}(L pr_{12}^* K ⊗^𝐋_{𝒪_{X ×_S Y ×_S Z}} L pr_{23}^* K')`, a complex on `X ×_S Z`.
@@ -242,25 +241,10 @@ def fourierMukaiConvolutionTensor (K : DerivedCategory (pullback f g).Modules)
 @[stacks 0FYS "the convolution kernel `K''`"]
 def fourierMukaiConvolution (K : DerivedCategory (pullback f g).Modules)
     (K' : DerivedCategory (pullback g h).Modules) : DerivedCategory (pullback f h).Modules :=
-  (derivedPushforward (fourierMukaiPr13 f g h).toLRSHom.toShHom).obj
+  (derivedPushforward (fourierMukaiPr13 f g h)).obj
     (fourierMukaiConvolutionTensor f g h K K')
 
 end Convolution
-
-/-- `L p^* : D(𝒪_W) ⥤ D(𝒪_V)`, the derived pullback along a morphism of schemes. An abbreviation, so
-that the lemmas on ringed spaces apply. -/
-abbrev dpull (p : V ⟶ W) : DerivedCategory W.Modules ⥤ DerivedCategory V.Modules :=
-  derivedPullback p.toLRSHom.toShHom
-
-/-- `R p_* : D(𝒪_V) ⥤ D(𝒪_W)`, the derived direct image along a morphism of schemes. An
-abbreviation, so that the lemmas on ringed spaces apply. -/
-abbrev dpush (p : V ⟶ W) : DerivedCategory V.Modules ⥤ DerivedCategory W.Modules :=
-  derivedPushforward p.toLRSHom.toShHom
-
-/-- `- ⊗^𝐋 A` on `D(𝒪_W)`. An abbreviation, so that the lemmas on ringed spaces apply. -/
-abbrev dtenR (W : Scheme.{u}) (A : DerivedCategory W.Modules) :
-    DerivedCategory W.Modules ⥤ DerivedCategory W.Modules :=
-  (derivedTensorProductFunctor W.toRingedSpace.sheaf).flip.obj A
 
 /-- All cohomology sheaves of a complex on a scheme are quasi-coherent. -/
 abbrev IsQCohAll (A : DerivedCategory W.Modules) : Prop :=
@@ -282,8 +266,9 @@ lemma shHom_comp_eq {U V V' W : Scheme.{u}} {p : U ⟶ V} {q : V ⟶ W} {p' : U 
 /-- **[Stacks, Tag 0D5S] for schemes**, at two factorizations of one morphism:
 `L q^* ⋙ L p^* ≅ L q'^* ⋙ L p'^*` when `p ≫ q = p' ≫ q'`, both sides being the derived
 pullback along that common composite. -/
-public def dpullCompIsoEq {U V V' W : Scheme.{u}} (p : U ⟶ V) (q : V ⟶ W) (p' : U ⟶ V')
-    (q' : V' ⟶ W) (hpq : p ≫ q = p' ≫ q') : dpull q ⋙ dpull p ≅ dpull q' ⋙ dpull p' := by
+public def derivedPullbackCompIsoEq {U V V' W : Scheme.{u}} (p : U ⟶ V) (q : V ⟶ W) (p' : U ⟶ V')
+    (q' : V' ⟶ W) (hpq : p ≫ q = p' ≫ q') : derivedPullback q ⋙ derivedPullback p ≅
+      derivedPullback q' ⋙ derivedPullback p' := by
   refine DCAG.DerivedPullback.Composition.derivedPullbackCompIsoCanonical
       p.toLRSHom.toShHom q.toLRSHom.toShHom ≪≫ ?_ ≪≫
     (DCAG.DerivedPullback.Composition.derivedPullbackCompIsoCanonical
@@ -291,19 +276,19 @@ public def dpullCompIsoEq {U V V' W : Scheme.{u}} (p : U ⟶ V) (q : V ⟶ W) (p
   exact eqToIso (by rw [shHom_comp_eq hpq])
 
 /-- Derived pullback preserves quasi-coherent cohomology [Stacks, Tag 08DW]. -/
-lemma isQCohAll_dpull (p : V ⟶ W) {A : DerivedCategory W.Modules} (hA : IsQCohAll A) :
-    IsQCohAll ((dpull p).obj A) :=
+lemma isQCohAll_derivedPullback (p : V ⟶ W) {A : DerivedCategory W.Modules} (hA : IsQCohAll A) :
+    IsQCohAll ((derivedPullback p).obj A) :=
   fun j ↦ DCAG.Duality.isQuasicoherent_homology_derivedPullback_anyModel p A hA j
 
 /-- The derived tensor product preserves quasi-coherent cohomology [Stacks, Tag 08DX]. -/
-lemma isQCohAll_dtenR {A B : DerivedCategory W.Modules} (hA : IsQCohAll A)
-    (hB : IsQCohAll B) : IsQCohAll ((dtenR W B).obj A) :=
+lemma isQCohAll_derivedTensor {A B : DerivedCategory W.Modules} (hA : IsQCohAll A)
+    (hB : IsQCohAll B) : IsQCohAll (((derivedTensor W).flip.obj B).obj A) :=
   fun j ↦ TorFormula.isQuasicoherent_homology_derivedTensor W A B hA hB j
 
 /-- Quasi-coherence is preserved by derived direct image along a quasi-compact and
 quasi-separated morphism, [Stacks, Tag 08D5] part (1). -/
-private lemma isQCohAll_dpush (p : V ⟶ W) [QuasiCompact p] [QuasiSeparated p]
-    {A : DerivedCategory V.Modules} (hA : IsQCohAll A) : IsQCohAll ((dpush p).obj A) :=
+private lemma isQCohAll_derivedPushforward (p : V ⟶ W) [QuasiCompact p] [QuasiSeparated p]
+    {A : DerivedCategory V.Modules} (hA : IsQCohAll A) : IsQCohAll ((derivedPushforward p).obj A) :=
   fun j => isQuasicoherent_derivedPushforward p ⟨A, hA⟩ j
 
 /-! ### Quasi-coherence of the convolution kernel -/
@@ -319,7 +304,7 @@ lemma isQCohAll_fourierMukaiConvolutionTensor
     {K : DerivedCategory (pullback f g).Modules} (hK : IsQCohAll K)
     {K' : DerivedCategory (pullback g h).Modules} (hK' : IsQCohAll K') :
     IsQCohAll (fourierMukaiConvolutionTensor f g h K K') :=
-  isQCohAll_dtenR (isQCohAll_dpull _ hK) (isQCohAll_dpull _ hK')
+  isQCohAll_derivedTensor (isQCohAll_derivedPullback _ hK) (isQCohAll_derivedPullback _ hK')
 
 variable [QuasiCompact f] [QuasiSeparated f] [QuasiCompact g] [QuasiSeparated g]
   [QuasiCompact h] [QuasiSeparated h]
@@ -341,7 +326,7 @@ theorem isQuasicoherent_homology_fourierMukaiConvolution
     (j : ℤ) :
     ((DerivedCategory.homologyFunctor (pullback f h).Modules j).obj
       (fourierMukaiConvolution f g h K K')).IsQuasicoherent :=
-  isQCohAll_dpush _ (isQCohAll_fourierMukaiConvolutionTensor f g h hK hK') j
+  isQCohAll_derivedPushforward _ (isQCohAll_fourierMukaiConvolutionTensor f g h hK hK') j
 
 end ConvolutionQCoh
 
@@ -351,33 +336,14 @@ end Notation
 
 section Comparisons
 
-/-- An isomorphism `T(-, -) ⋙ P ≅ T'(P -, P -)` of bifunctors gives, for each `A`, an isomorphism of
-functors `(- ⊗ A) ⋙ P ≅ P ⋙ (- ⊗ P A)`, where `⊗` stands for `T` and `T'`. -/
-def flipWhiskerIso {C D : Type*} [Category C] [Category D]
-    {T : C ⥤ C ⥤ C} {T' : D ⥤ D ⥤ D} {P : C ⥤ D}
-    (e : Functor.uncurry.obj T ⋙ P ≅ P.prod P ⋙ Functor.uncurry.obj T') (A : C) :
-    T.flip.obj A ⋙ P ≅ P ⋙ T'.flip.obj (P.obj A) := by
-  refine NatIso.ofComponents (fun M ↦ e.app (M, A)) ?_
-  intro M N a
-  have hn := e.hom.naturality (X := (M, A)) (Y := (N, A)) (a, 𝟙 A)
-  dsimp at hn ⊢
-  simpa only [CategoryTheory.Functor.map_id, Category.comp_id] using hn
-
 variable {V W : Scheme.{u}}
-
-/-- Derived pullback is monoidal [Stacks, Tag 079U]: `(- ⊗^𝐋 A) ⋙ L p^* ≅ L p^* ⋙ (- ⊗^𝐋 L p^* A)`.
--/
-def dpullTensorIso (p : V ⟶ W) (A : DerivedCategory W.Modules) :
-    dtenR W A ⋙ dpull p ≅ dpull p ⋙ dtenR V ((dpull p).obj A) :=
-  flipWhiskerIso (DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackTensorIso
-    p.toLRSHom.toShHom) A
 
 /-- The base change map `R f_* ⋙ L g^* ⟶ L g'^* ⋙ R f'_*` of a commutative square of schemes
 [Stacks, Tag 08HY]. An abbreviation, so that the lemmas on ringed spaces apply. -/
 abbrev dbaseChange {X' X S' S : Scheme.{u}} (g' : X' ⟶ X) (f' : X' ⟶ S') (f : X ⟶ S)
     (g : S' ⟶ S) (sq : g'.toLRSHom.toShHom ≫ f.toLRSHom.toShHom =
       f'.toLRSHom.toShHom ≫ g.toLRSHom.toShHom) :
-    dpush f ⋙ dpull g ⟶ dpull g' ⋙ dpush f' :=
+    derivedPushforward f ⋙ derivedPullback g ⟶ derivedPullback g' ⋙ derivedPushforward f' :=
   DCAG.Cohomology.DerivedBaseChange.derivedBaseChangeSquare g'.toLRSHom.toShHom
     f'.toLRSHom.toShHom f.toLRSHom.toShHom g.toLRSHom.toShHom sq
 

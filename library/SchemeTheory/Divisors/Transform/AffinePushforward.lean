@@ -76,7 +76,6 @@ private lemma preservesFiniteColimits_restrictScalars {C : Type u} [SmallCategor
     PreservesFiniteColimits (SheafOfModules.restrictScalars.{u} α) := by
   have h : PreservesFiniteColimits
       (SheafOfModules.restrictScalars.{u} α ⋙ SheafOfModules.toSheaf R) := by
-    change PreservesFiniteColimits (SheafOfModules.toSheaf.{u} R')
     exact ModuleSheafCohomology.toSheaf_preservesFiniteColimits _ R'
   have h2 : PreservesFiniteColimits (SheafOfModules.toSheaf.{u} R) :=
     ModuleSheafCohomology.toSheaf_preservesFiniteColimits _ R

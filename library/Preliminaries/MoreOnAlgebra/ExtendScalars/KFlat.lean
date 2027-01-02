@@ -41,9 +41,6 @@ open CategoryTheory CategoryTheory.Functor CategoryTheory.MonoidalCategory Homol
 
 namespace CochainComplex.DerivedTensor.KFlatDerived
 
-attribute [local instance] ModuleCat.liftedModuleMonoidalStruct
-  ModuleCat.liftedModuleMonoidal ModuleCat.liftedModuleMonoidalPreadditive
-
 section Single
 
 universe v u

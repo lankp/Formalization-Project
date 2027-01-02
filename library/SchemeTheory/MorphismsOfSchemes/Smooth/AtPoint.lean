@@ -133,14 +133,12 @@ private lemma exists_isAffineOpen_smooth_appLE_of_smoothAt
   have : Smooth g := smooth_ι_comp_of_smooth_resLE f W hfW
   let xW : W.toScheme := ⟨x, hxW⟩
   have hxWV : xW ∈ g ⁻¹ᵁ V := by
-    change f x ∈ V
     exact hxV
   obtain ⟨_, ⟨A, hA, rfl⟩, hxA, hAV⟩ :=
     W.toScheme.isBasis_affineOpens.exists_subset_of_mem_open hxWV
       (V.isOpen.preimage g.continuous)
   have hA'V : W.ι ''ᵁ A ≤ f ⁻¹ᵁ V := by
     intro y hy
-    change y ∈ W.ι.base '' A at hy
     obtain ⟨z, hz, rfl⟩ := hy
     simpa [g] using hAV hz
   refine ⟨W.ι ''ᵁ A, hA.image_of_isOpenImmersion _,

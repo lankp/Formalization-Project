@@ -77,9 +77,6 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [local instance] additive_extendScalars_representedAffineRingHom
-  additive_pullbackModules_representedSpaceMap
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 section Comparison
@@ -266,8 +263,6 @@ theorem isIso_smallEtaleDerivedBaseChangeComp_pullbackQComparison_of_quasicohere
 end AffineSquare
 
 section Condition
-
-attribute [local instance] BigFppfSite.hasPullbacks_schemes
 
 variable {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'}
   {g' : X' ⟶ X}

@@ -66,7 +66,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] DCAG.AffineTilde.preservesFiniteColimits_tildeFunctor
-  Scheme.Modules.restrictFunctor_preservesFiniteLimits
 
 namespace DCAG.Duality
 

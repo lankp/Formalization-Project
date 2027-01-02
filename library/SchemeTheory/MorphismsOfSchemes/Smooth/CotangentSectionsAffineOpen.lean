@@ -110,9 +110,6 @@ isomorphism `AlgebraicGeometry.Scheme.Opens.topIso` between `Γ(X, U)` and `Γ(U
 theorem toPullbackSectionsHom_smul (b : Γ(X, U)) (s : Γ(cotangentSheaf f, U)) :
     toPullbackSectionsHom f (b • s)
       = (U.ι.appLE U ⊤ (le_of_eq U.ι_preimage_self.symm)).hom b • toPullbackSectionsHom f s := by
-  change ((pullbackCotangentSheaf f U.ι).presheaf.map
-      (homOfLE (le_of_eq U.ι_preimage_self.symm)).op).hom
-    ((pullbackCotangentUnitApp f U.ι U).hom (b • s)) = _
   exact (congrArg _ (pullbackCotangentUnitApp_smul f U.ι U b s)).trans
     (Scheme.Modules.map_smul _ _ _ _)
 
@@ -212,7 +209,6 @@ theorem existsUnique_linearMap_comp_universalD (hU : IsAffineOpen U) (hV : IsAff
     Module.compHom M (U.topIso.hom.hom : Γ((U : Scheme.{u}),
       (⊤ : (U : Scheme.{u}).Opens)) →+* Γ(X, U))
   have hM : ∀ (r : Γ(X, U)) (m : M), r • m = ρ r • m := fun r m ↦ by
-    change r • m = U.topIso.hom.hom (U.topIso.inv.hom r) • m
     exact (congrArg (· • m) (ConcreteCategory.congr_hom U.topIso.inv_hom_id r)).symm
   have hρ : ∀ r : Γ(X, U),
       ρ r = (U.ι.appLE U ⊤ (le_of_eq U.ι_preimage_self.symm)).hom r := fun r ↦

@@ -9,6 +9,7 @@ module
 
 public import Mathlib.Algebra.GradedMulAction
 public import Mathlib.RingTheory.GradedAlgebra.HomogeneousLocalization
+public import Preliminaries.CommutativeAlgebra.GradedAlgebra.DegreeAction
 public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
@@ -22,15 +23,6 @@ abbreviated `MLocAll`, is a module over it.
 @[expose] public section
 
 open DirectSum
-
-/-- The action of `ℕ` on `ℤ` by addition. -/
-local instance instVAddNatInt : VAdd ℕ ℤ where
-  vadd n z := (n : ℤ) + z
-
-/-- The action of `ℕ` on `ℤ` is addition. -/
-@[simp]
-theorem vadd_nat_int (n : ℕ) (z : ℤ) : n +ᵥ z = (n : ℤ) + z :=
-  rfl
 
 section GradedSetup
 

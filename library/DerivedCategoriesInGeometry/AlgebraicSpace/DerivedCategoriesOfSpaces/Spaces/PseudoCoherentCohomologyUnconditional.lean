@@ -150,7 +150,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The `𝒪_F`-modules form an abelian category.  The priority is high because the instance
 `SheafOfModules.instAbelian` applies to the same goal with modules in a larger
 universe. -/
-noncomputable instance (priority := high) modules_abelian :
+noncomputable instance (priority := high) instAbelianModules :
     Abelian (Modules.{u, u} B S hS F hF) :=
   SheafOfModules.instAbelian
     ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O))
@@ -161,9 +161,6 @@ instance smallEtaleRingedSite_hasSheafCompose_over :
     ∀ V : (smallEtaleRingedSite B S hS F hF).C,
       ((smallEtaleRingedSite B S hS F hF).J.over V).HasSheafCompose
         (forget₂ RingCat.{u} AddCommGrpCat.{u}) := by
-  change ∀ V : SmallEtale B S hS F,
-    ((SmallEtale.topology B S hS F).over V).HasSheafCompose
-      (forget₂ RingCat.{u} AddCommGrpCat.{u})
   infer_instance
 
 /-- Let `F` be an algebraic space over a scheme `S`.  If an object `E` of `D(𝒪_F)` is

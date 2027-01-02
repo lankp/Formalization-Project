@@ -138,8 +138,7 @@ theorem exists_ge_etale_quotient_of_directed [IsDirectedOrder ι]
 
 /-- Finitely many polynomials over the colimit `A` are the images of polynomials over some `G j`,
 where `j` may be taken above any given index. -/
-theorem exists_ge_forall_map_eq_square_of_directed [IsDirectedOrder ι] [Nonempty ι]
-    [DirectedSystem G fun i j h ↦ f i j h]
+theorem exists_ge_forall_map_eq_square_of_directed [IsDirectedOrder ι]
     (hφ : ∀ i j (h : i ≤ j) (x : G i), φ j (f i j h x) = φ i x)
     (hsurj : ∀ a : A, ∃ (i : ι) (x : G i), φ i x = a)
     {κ : Type*} [Finite κ] (g : κ → MvPolynomial κ A) (i₀ : ι) :

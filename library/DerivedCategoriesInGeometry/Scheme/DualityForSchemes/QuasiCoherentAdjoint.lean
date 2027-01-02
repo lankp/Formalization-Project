@@ -41,9 +41,7 @@ Complexes on `Spec R` with quasi-coherent cohomology are closed under direct sum
 
 @[expose] public noncomputable section
 
--- The locally small derived categories, which are not global instances.
-attribute [local instance] ModuleCat.hasDerivedCategory
-attribute [local instance] SheafOfModules.hasDerivedCategory
+-- The locally small model of `D(𝒪_X)` for a scheme `X`, which is not a global instance.
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits CategoryTheory.ObjectProperty

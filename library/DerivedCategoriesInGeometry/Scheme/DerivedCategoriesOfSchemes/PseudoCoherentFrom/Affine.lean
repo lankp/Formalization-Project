@@ -191,7 +191,6 @@ public theorem isDirectSummandOfFiniteFree_tilde_of_finite_free {A : Type u} [Co
     fun _ ↦ structureModule (Spec (CommRingCat.of A)).toRingedSpace
   let eFree : SheafOfModules.free.{u} (ULift.{u} (Fin n)) ≅
       finiteFree (Spec (CommRingCat.of A)).toRingedSpace n := by
-    change SheafOfModules.free.{u} (ULift.{u} (Fin n)) ≅ ⨁ V₀
     exact (biproduct.isoCoproduct U₀).symm ≪≫
       biproduct.whiskerEquiv (f := U₀) (g := V₀) Equiv.ulift (fun _ ↦ Iso.refl _)
   let e : F.obj M ≅ finiteFree (Spec (CommRingCat.of A)).toRingedSpace n :=

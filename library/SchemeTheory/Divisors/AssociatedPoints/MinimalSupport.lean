@@ -99,9 +99,6 @@ theorem mem_associatedPoints_of_mem_supp_of_specialization (X : Scheme.{u})
   have hnoeth : IsNoetherianRing Γ(X, W) := IsLocallyNoetherian.component_noetherian ⟨W, hW⟩
   have hstack : IsStrictlyAssociatedPrime Γ(X, W) Γ(F, W)
       (hW.primeIdealOf ⟨x, hxW⟩).asIdeal := by
-    change (hW.primeIdealOf ⟨x, hxW⟩).asIdeal.IsPrime ∧ ∃ m : Γ(F, W),
-      (⊥ : Submodule Γ(X, W) Γ(F, W)).colon (Submodule.span Γ(X, W) {m}) =
-        (hW.primeIdealOf ⟨x, hxW⟩).asIdeal
     obtain ⟨hprime, m, hm⟩ := isAssociatedPrime_iff.mp
       (show IsAssociatedPrime (hW.primeIdealOf ⟨x, hxW⟩).asIdeal Γ(F, W) from
         Module.mem_associatedPrimes_of_minimal_mem_support hminp)

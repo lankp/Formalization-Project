@@ -42,9 +42,6 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [local instance] hasProductsOfShape_nat_modules_ringUniverse
-  enoughInjectives_modules_ringUniverse isGrothendieckAbelian_modules_ringUniverse
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (U : BigFppfOver B S hS)
   [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
 

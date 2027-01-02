@@ -33,7 +33,6 @@ a graded submodule.  There is a degree `d₀` such that a homogeneous element `x
 @[expose] public noncomputable section
 
 open DirectSum
-open scoped DCAG.GradedLocalization
 
 namespace DCAG.AlgebraicGeometry.ProjLargeDegreeSections
 

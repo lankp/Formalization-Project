@@ -74,8 +74,6 @@ universe v u
 
 namespace DCAG.DerivedQCoh
 
-attribute [local instance] Scheme.Modules.restrictFunctor_preservesFiniteLimits
-
 /-! ### Restricting an equivalence to full subcategories -/
 
 /-- An equivalence `e : A ≌ B` that maps `P` to `Q`, and whose inverse maps `Q` to `P`, restricts to

@@ -157,7 +157,6 @@ private theorem exists_isLocallyFreeData_pullback {X Y : TopCat.{u}} (f : X ⟶ 
   have : PreservesColimitsOfSize.{u, u} (G k) := hG k
   have hcomp : IsIso (((q.generators k).map (G k) (eUnit k).some).π ≫ (eM k).some.hom) :=
     inferInstance
-  change IsIso (((q.generators k).map (G k) (eUnit k).some).ofEpi (eM k).some.hom).π
   exact Eq.mpr (congrArg IsIso (SheafOfModules.GeneratingSections.ofEpi_π
     ((q.generators k).map (G k) (eUnit k).some) (eM k).some.hom)) hcomp
 

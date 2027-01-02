@@ -162,7 +162,6 @@ theorem isFinite_normalization {X : Scheme.{u}} (hNagata : IsNagataScheme X)
   let f := fromGenericPointResidueFields X
   let : QuasiCompact f := quasiCompactFromGenericPointResidueFields X hX
   let : QuasiSeparated f := quasiSeparatedFromGenericPointResidueFields X
-  change IsFinite f.fromNormalization
   refine isFinite_fromNormalization f hNagata
     (genericPointResidueSpectrum_finite_irreducibleComponents X) fun x ↦ ?_
   exact fg_top_of_essFiniteType_residueFieldMap f x.1 (RingHom.FiniteType.of_surjective _

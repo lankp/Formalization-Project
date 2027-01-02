@@ -60,8 +60,7 @@ instance isSerreClass_op : P.op.IsSerreClass where
   toIsClosedUnderExtensions := ⟨fun hS h₁ h₃ ↦ P.prop_X₂_of_shortExact hS.unop h₃ h₁⟩
 
 attribute [local instance] preservesFiniteLimits_ι_of_isWeakSerreClass
-  preservesFiniteColimits_ι_of_isWeakSerreClass comp_preservesFiniteLimits
-  comp_preservesFiniteColimits preservesFiniteLimits_op preservesFiniteColimits_op
+  preservesFiniteColimits_ι_of_isWeakSerreClass
 
 private instance additive_opEquivalence_inverse : P.opEquivalence.inverse.Additive := ⟨rfl⟩
 

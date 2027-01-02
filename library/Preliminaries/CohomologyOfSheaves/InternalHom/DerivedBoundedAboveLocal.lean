@@ -54,7 +54,7 @@ theorem isLE_of_locally_exactAt_sections
     fun U hU ↦ (ShortComplex.ab_exact_iff _).mp (hK U hU n hn)
 
 attribute [local instance] HasDerivedCategory.standard
-  LocalCokernel.overFunctor_preservesFiniteLimits LocalCokernel.overFunctor_preservesFiniteColimits
+  LocalCokernel.overFunctor_preservesFiniteLimits
 
 variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
   [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u}]

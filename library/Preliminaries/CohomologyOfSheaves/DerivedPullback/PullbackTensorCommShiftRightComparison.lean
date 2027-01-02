@@ -51,7 +51,7 @@ universe u
 attribute [local instance] HasDerivedCategory.standard
 
 open AlgebraicGeometry.RingedSpace.KFlatDerivedPullback (Modules)
-open DCAG.Cohomology.KFlatDerivedPullback (derivedPullback_commShift)
+open DCAG.Cohomology.KFlatDerivedPullback (instCommShiftDerivedPullback)
 open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces (derivedPullback)
 
 attribute [local implicit_reducible] structureSheafRing
@@ -166,7 +166,7 @@ theorem rightComparisonPinnedApp_commShift :
     (letI := curriedComplexesTensorOfPullbacksCommShift₂Int f
     letI := curriedComplexesTotalPullbackCommShift₂Int f
     NatTrans.CommShift (rightComparisonPinnedApp f K) ℤ) := by
-  let := derivedPullback_commShift f
+  let := instCommShiftDerivedPullback f
   let : ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor X.sheaf).obj
       ((derivedPullback f).obj (DerivedCategory.Q.obj K))).CommShift ℤ :=
     (derivedTensorCommShift₂Int X).commShiftObj _
@@ -269,7 +269,7 @@ theorem rightComparisonPinnedFlipApp_commShift :
     (letI := curriedComplexesTensorOfPullbacksCommShift₂Int f
     letI := curriedComplexesTotalPullbackCommShift₂Int f
     NatTrans.CommShift (rightComparisonPinnedFlipApp f L) ℤ) := by
-  let := derivedPullback_commShift f
+  let := instCommShiftDerivedPullback f
   let : ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor X.sheaf).flip.obj
       ((derivedPullback f).obj (DerivedCategory.Q.obj L))).CommShift ℤ :=
     (derivedTensorCommShift₂Int X).commShiftFlipObj _

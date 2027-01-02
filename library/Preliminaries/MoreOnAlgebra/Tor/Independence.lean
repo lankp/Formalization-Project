@@ -394,13 +394,13 @@ private theorem flat_tensorProduct_lift_of_isLocalization_right
       (fun _ _ ↦ Commute.all _ _)).toRingHom := by
   exact RingHom.Flat.tensorProduct_lift_swap f _ (flat_tensorProduct_lift_of_isLocalization U f hf)
 
-/-- For primes `p` of `A` and `q` of `B` over the prime `r` of `R`, the map from the base change of
-`Torᵢ(A, B)` over `R` to `Torᵢ(A_p, B_q)` over `R_r` is an isomorphism. -/
+/-- For primes `p` of `A`, `q` of `B` and `r` of `R` with compatible homomorphisms `R_r → A_p` and
+`R_r → B_q`, the map from the base change of `Torᵢ(A, B)` over `R` to `Torᵢ(A_p, B_q)` over `R_r` is
+an isomorphism. -/
 theorem isIso_torExtensionMap_atPrime
     (R A B : Type u) [CommRing R] [CommRing A] [CommRing B]
     [Algebra R A] [Algebra R B]
     (r : PrimeSpectrum R) (p : PrimeSpectrum A) (q : PrimeSpectrum B)
-    [p.asIdeal.LiesOver r.asIdeal] [q.asIdeal.LiesOver r.asIdeal]
     [Algebra (Localization.AtPrime r.asIdeal) (Localization.AtPrime p.asIdeal)]
     [Algebra (Localization.AtPrime r.asIdeal) (Localization.AtPrime q.asIdeal)]
     [IsScalarTower R (Localization.AtPrime r.asIdeal) (Localization.AtPrime p.asIdeal)]
@@ -442,7 +442,6 @@ private theorem TorIndependent.localization_atPrime (h : TorIndependent R A B) :
     Localization.AtPrime.algebraOfLiesOver r.asIdeal p.asIdeal
   let : Algebra (Localization.AtPrime r.asIdeal) (Localization.AtPrime q.asIdeal) :=
     Localization.AtPrime.algebraOfLiesOver r.asIdeal q.asIdeal
-  change TorIndependent _ _ _
   rw [torIndependent_iff_subsingleton_tor] at h ⊢
   intro i hi
   let : Subsingleton (TorChangeOfRings.torObj R i A B) := h i hi

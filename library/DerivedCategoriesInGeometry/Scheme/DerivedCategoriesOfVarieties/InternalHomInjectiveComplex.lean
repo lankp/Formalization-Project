@@ -107,8 +107,6 @@ theorem surjective_internalHomMapLeft_app
     DCAG.Cohomology.Localization.injective_over
       (Opens.grothendieckTopology X) _ U K
   have hmono : Mono (f.over U) := by
-    change Mono ((SheafOfModules.overFunctor
-      (DCAG.SheafOfModules.Tensor.ringSheaf O) U).map f)
     infer_instance
   let R' := (DCAG.SheafOfModules.Tensor.ringSheaf O).over U
   let hx : A'.over U ⟶ K.over U := (SheafOfModules.fullyFaithfulForget R').preimage x

@@ -105,8 +105,6 @@ instance flat_isLocalAtSource_fpqc :
   have : MorphismProperty.RespectsIso (@Flat : MorphismProperty Scheme.{u}) :=
     (HasRingHomProperty.instIsZariskiLocalAtSource (P := @Flat) (Q := RingHom.Flat)).toRespects
   refine MorphismProperty.IsLocalAtSource.mk_of_iff fun {X Y} f R hR ↦ ?_
-  change R ∈ (Scheme.qcPrecoverage ⊓
-    Scheme.precoverage (@Flat : MorphismProperty Scheme.{u})) X at hR
   constructor
   · intro hf U g hg
     exact MorphismProperty.comp_mem (@Flat : MorphismProperty Scheme.{u}) g f
@@ -120,7 +118,6 @@ instance flat_isLocalAtSource_fpqc :
     have : Flat (g ≫ f) := h hg
     have hgf' := Flat.stalkMap (g ≫ f) y
     rw [Scheme.Hom.stalkMap_comp] at hgf'
-    change ((g.stalkMap y).hom.comp (f.stalkMap (g y)).hom).Flat at hgf'
     have : Flat g := hR.2.2 hg
     exact (flat_iff_flat_comp_of_local_homs
       (f.stalkMap (g y)).hom (g.stalkMap y).hom (Flat.stalkMap g y)).2 hgf'
@@ -135,13 +132,10 @@ instance stalkwiseInjective_isLocalAtSource_fpqc :
   have : (stalkwise (fun f ↦ Function.Injective f) : MorphismProperty Scheme.{u}).RespectsIso :=
     stalkwise_respectsIso RingHom.injective_respectsIso
   refine MorphismProperty.IsLocalAtSource.mk_of_iff fun {X Y} f R hR ↦ ?_
-  change R ∈ (Scheme.qcPrecoverage ⊓ Scheme.precoverage
-    (@Flat : MorphismProperty Scheme.{u})) X at hR
   constructor
   · intro hf U g hg y
     have : Flat g := hR.2.2 hg
     rw [Scheme.Hom.stalkMap_comp]
-    change Function.Injective ((g.stalkMap y).hom.comp (f.stalkMap (g y)).hom)
     have hinj : Function.Injective (g.stalkMap y).hom := by
       have hgy : (g.stalkMap y).hom.Flat := Flat.stalkMap g y
       let := (g.stalkMap y).hom.toAlgebra

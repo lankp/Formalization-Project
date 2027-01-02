@@ -65,8 +65,6 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.HyperplaneTwistSequence
 
-attribute [local instance] HasDerivedCategory.standard
-
 /-! ### Tensoring on the right by an invertible module -/
 
 /-- The endofunctor `ℱ ↦ ℱ ⊗ ℳ` of the category of `𝒪_X`-modules, for an `𝒪_X`-module `ℳ`. -/

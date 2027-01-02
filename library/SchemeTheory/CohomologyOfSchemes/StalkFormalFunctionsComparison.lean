@@ -65,8 +65,6 @@ namespace DCAG.FormalFunctions
 
 open DCAG.Algebraization DCAG.Cohomology.FormalFunctions
 
-attribute [local instance] DCAG.Cohomology.AffineBase.baseSectionsAlgebra
-
 variable {X Y : Scheme.{u}}
 
 /-! ### Preliminaries -/

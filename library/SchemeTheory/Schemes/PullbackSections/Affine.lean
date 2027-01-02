@@ -145,11 +145,6 @@ theorem pullbackSection_comp {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z)
   dsimp only [Functor.id_obj] at hnat₂
   unfold pullbackSection
   rw [Iso.app_inv, hnat₁, pullbackComp_inv_unit, hnat₂]
-  change ConcreteCategory.hom (((Scheme.Modules.pullback f).obj
-      ((Scheme.Modules.pullback g).obj M)).val.map (homOfLE hf).op)
-    (ConcreteCategory.hom (((Scheme.Modules.pullback f).obj
-      ((Scheme.Modules.pullback g).obj M)).val.map
-        ((Opens.map f.base).map (homOfLE hg)).op) _) = _
   refine (PresheafOfModules.map_comp_apply
     (((Scheme.Modules.pullback f).obj ((Scheme.Modules.pullback g).obj M)).val)
     ((Opens.map f.base).map (homOfLE hg)).op (homOfLE hf).op

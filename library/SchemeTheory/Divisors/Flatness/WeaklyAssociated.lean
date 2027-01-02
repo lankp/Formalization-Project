@@ -136,7 +136,6 @@ noncomputable def relativeAssassin (f : X ⟶ S) (F : X.Modules) : Set X :=
 
 /-- A point lies in the relative assassin exactly when it is the image of an associated point
 of the restriction of the module to one of the fibres. -/
-@[simp]
 theorem mem_relativeAssassin (f : X ⟶ S) (F : X.Modules) (x : X) :
     x ∈ relativeAssassin f F ↔
       ∃ (s : S) (y : f.fiber s),

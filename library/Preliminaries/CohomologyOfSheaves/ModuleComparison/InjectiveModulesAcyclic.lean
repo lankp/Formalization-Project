@@ -43,8 +43,6 @@ namespace DCAG.Cohomology.ModuleComparison
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
-
 variable {C : Type u} [SmallCategory C] (J : GrothendieckTopology C) (U : C)
 
 /-- The abelian sheaf representing `Γ(U, -)`: the sheafification of the free abelian presheaf on

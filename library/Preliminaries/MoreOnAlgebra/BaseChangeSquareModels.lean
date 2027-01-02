@@ -40,7 +40,6 @@ universe uR uA uRp v
 
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] extendScalarsAdditiveOfRingHom
-attribute [local instance] Algebra.TensorProduct.rightAlgebra
 
 section Square
 

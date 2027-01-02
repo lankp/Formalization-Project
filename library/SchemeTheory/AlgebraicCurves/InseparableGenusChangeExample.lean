@@ -56,8 +56,6 @@ universe u
 
 namespace DCAG.Curves.InseparableGenus
 
-attribute [local instance] MvPolynomial.gradedAlgebra
-
 /-! ### Derivations of the coefficients -/
 
 /-- The derivation of `R[X]` that applies a derivation of `R` to the coefficients. -/

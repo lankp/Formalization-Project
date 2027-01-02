@@ -436,7 +436,7 @@ private lemma index_right_sub_left_of_exact_six
     [AddCommGroup A] [Module F A] [AddCommGroup X] [Module F X]
     [AddCommGroup B] [Module F B] [AddCommGroup C] [Module F C]
     [AddCommGroup Y] [Module F Y] [AddCommGroup D] [Module F D]
-    [FiniteDimensional F A] [FiniteDimensional F C]
+    [FiniteDimensional F C]
     (a : A →ₗ[F] X) (g : X →ₗ[F] B) (d : B →ₗ[F] C)
     (c : C →ₗ[F] Y) (o : Y →ₗ[F] D)
     (ha : Function.Injective a) (ho : Function.Surjective o)
@@ -458,7 +458,7 @@ private lemma index_middle_sub_first_of_exact_six
     [AddCommGroup A] [Module F A] [AddCommGroup X] [Module F X]
     [AddCommGroup B] [Module F B] [AddCommGroup C] [Module F C]
     [AddCommGroup Y] [Module F Y] [AddCommGroup D] [Module F D]
-    [FiniteDimensional F B] [FiniteDimensional F D]
+    [FiniteDimensional F B]
     (a : A →ₗ[F] X) (g : X →ₗ[F] B) (d : B →ₗ[F] C)
     (c : C →ₗ[F] Y) (o : Y →ₗ[F] D)
     (ha : Function.Injective a) (ho : Function.Surjective o)

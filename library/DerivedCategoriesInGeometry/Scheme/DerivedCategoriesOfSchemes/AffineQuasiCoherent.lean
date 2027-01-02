@@ -54,7 +54,6 @@ of the direct sums that compactness refers to.
 -- The derived categories in the locally small models, which are not global instances.
 attribute [local instance] ModuleCat.hasDerivedCategory
 attribute [local instance] SheafOfModules.hasDerivedCategory
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 @[expose] public noncomputable section
 

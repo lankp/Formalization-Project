@@ -183,7 +183,6 @@ theorem ofHom_toGeometricField_comp_fromLocalRing :
         ((T.strictHenselizationResidueEquiv.apply_symm_apply _).trans
           (T.strictHenselizationResidueEquiv_residue r).symm)
     _ = Scheme.stalkClosedPointTo s.hom r := by
-      change (algebraMap κ s.residueField) (residue R r) = _
       exact congrArg (fun φ : S.presheaf.stalk (s.hom (closedPoint s.residueField)) ⟶
           CommRingCat.of s.residueField ↦ φ r)
         (Scheme.residue_descResidueField (f := Scheme.stalkClosedPointTo s.hom))

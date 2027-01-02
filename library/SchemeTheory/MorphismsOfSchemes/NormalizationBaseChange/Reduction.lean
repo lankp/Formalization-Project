@@ -113,7 +113,6 @@ theorem isReduced_normalizationScheme (X : Scheme.{u})
   have := quasiCompactFromGenericPointResidueFields X hX
   have := quasiSeparatedFromGenericPointResidueFields X
   have := isReduced_genericPointResidueSpectrum X
-  change IsReduced (fromGenericPointResidueFields X).normalization
   infer_instance
 
 end AlgebraicGeometry.Scheme

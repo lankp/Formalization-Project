@@ -72,8 +72,6 @@ attribute [local implicit_reducible] CategoryTheory.sheafCompose
 
 namespace DCAG.RegularSequence.KoszulChainData
 
-attribute [local instance] HasDerivedCategory.standard
-
 variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
   [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u}]
   [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -432,8 +430,6 @@ theorem eval_restrict_cochainOneBasis (V : Opens ↥X)
       (cochainOneBasis Rc K l (op V)))) ?_
   exact (PresheafOfModules.naturality_apply ((augSingle Rc K).f 0).val (i ≫ g).op _).trans
     (((quotientSingle Rc (φ := φ)).X 0).val.map_comp_apply g.op i.op _)
-
-attribute [local instance] RingedSite.ringSheafSectionsCommRing
 
 /-- If the class of `b ∈ O♯(W)` in `O♯/I` is the restriction of the `l`-th value of the cocycle `c`,
 then `b` times the `l`-th coordinate of `x` has the class of that coordinate times the value of `c`

@@ -35,8 +35,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] pointTopology
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- An open subspace of an algebraic space is the open subspace given by its set of points. -/

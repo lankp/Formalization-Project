@@ -37,8 +37,6 @@ universe u v
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] pointTopology
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The space of points of the presheaf `F` is connected. -/

@@ -72,7 +72,6 @@ universe u
 namespace DCAG.Cohomology.ClosedImmersionBaseChange
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] isLeftDerived_alphaG isLeftDerived_alphaH
 
 section Square
 
@@ -80,7 +79,7 @@ variable {Z' X' Z X : Scheme.{u}} {i' : Z' ⟶ X'} {g : Z' ⟶ Z} {f : X' ⟶ X}
 
 /-- The comparison of the four local rings, against its counit equation. -/
 theorem stalkComparison_app_Q_comp_counit (sq : IsPullback i' g f i)
-    [AlgebraicGeometry.IsClosedImmersion i] (w : Z') (hpt : i (g w) = f (i' w))
+    (w : Z') (hpt : i (g w) = f (i' w))
     (K' : CochainComplex (ModuleCat.{u} (ToType (Z.presheaf.stalk (g w)))) ℤ) :
     (stalkComparison sq w hpt).app (DerivedCategory.Q.obj K') ≫
         (ModuleCat.restrictScalars.{u, u, u}
@@ -141,7 +140,7 @@ comparison of derived with degreewise extension of scalars, equals the composite
 extension of scalars of the stalk factorizations, the comparison `alphaG`, and `DerivedCategory.Q`
 of the underived comparison of the local rings at the stalk complex of `P`. -/
 theorem stalkComparison_app_derivedStalk_comp_counit (sq : IsPullback i' g f i)
-    [AlgebraicGeometry.IsClosedImmersion i] (w : Z') (hpt : i (g w) = f (i' w))
+    (w : Z') (hpt : i (g w) = f (i' w))
     (P : CochainComplex Z.Modules ℤ) :
     (stalkComparison sq w hpt).app
           ((AlgebraicGeometry.derivedStalkFunctor (g w)).obj (DerivedCategory.Q.obj P)) ≫

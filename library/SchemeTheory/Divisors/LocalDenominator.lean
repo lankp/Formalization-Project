@@ -297,9 +297,6 @@ theorem exists_nhds_toSheafifyMeromorphicTensor_app_eq
       ((toSheafifyMeromorphicTensor X L).app (op W)).hom z = s.eval (op W) := by
   have hLS : Presheaf.IsLocallySurjective (Opens.grothendieckTopology X)
       ((PresheafOfModules.toPresheaf _).map (toSheafifyMeromorphicTensor X L)) := by
-    change Presheaf.IsLocallySurjective (Opens.grothendieckTopology X)
-      (CategoryTheory.toSheafify (Opens.grothendieckTopology X)
-        (meromorphicTensorPresheaf X L).presheaf)
     infer_instance
   have hls := CategoryTheory.Presheaf.imageSieve_mem (Opens.grothendieckTopology X)
     ((PresheafOfModules.toPresheaf _).map (toSheafifyMeromorphicTensor X L))

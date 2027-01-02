@@ -298,7 +298,6 @@ noncomputable def exteriorAlgebraDescApp (n : ℤ) : exteriorAlgebraPiece n F �
     (exteriorAlgebraDescAppLin_naturality F D lam hsq _ f x).symm)
 
 /-- The image of `exteriorAlgebraDescApp` in the direct sum is `exteriorAlgebraTotalLift`. -/
-@[simp]
 theorem incl_exteriorAlgebraDescApp (n : ℤ) (X : Cᵒᵖ)
     (x : (exteriorAlgebraPiece n F).obj X) :
     D.incl n (PresheafOfModules.Hom.app (exteriorAlgebraDescApp F D lam hsq n) X x) =
@@ -434,7 +433,6 @@ noncomputable def symmetricAlgebraTotalLift (X : Cᵒᵖ) :
     (D.genLin_mul_comm lam hcomm X)
 
 /-- `symmetricAlgebraTotalLift` sends a generator to its image under `lam`. -/
-@[simp]
 theorem symmetricAlgebraTotalLift_ι (X : Cᵒᵖ) (m : F.obj X) :
     symmetricAlgebraTotalLift F D lam hcomm X (SymmetricAlgebra.ι _ _ m) =
       D.incl 1 (lam.app X m) :=
@@ -540,7 +538,6 @@ noncomputable def symmetricAlgebraDescApp (n : ℤ) : symPowInt n F ⟶ Q n wher
     (symmetricAlgebraDescAppLin_naturality F D lam hcomm _ f x).symm)
 
 /-- The image of `symmetricAlgebraDescApp` in the direct sum is `symmetricAlgebraTotalLift`. -/
-@[simp]
 theorem incl_symmetricAlgebraDescApp (n : ℤ) (X : Cᵒᵖ)
     (x : (symPowInt n F).obj X) :
     D.incl n (PresheafOfModules.Hom.app (symmetricAlgebraDescApp F D lam hcomm n) X x) =

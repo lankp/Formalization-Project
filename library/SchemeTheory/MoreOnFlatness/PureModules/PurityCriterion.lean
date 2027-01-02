@@ -71,15 +71,14 @@ theorem exists_specializes_fiberι_of_isPureAlong (P : PrePureSituation.{u})
       t := P.s
       specializes := hbase
       mapsToChosenPoint := by simp
-      X_T := P.X
+      XT := P.X
       toX := 𝟙 P.X
       toT := P.f
       isPullback := IsPullback.id_horiz P.f
       xi := x
       xi_liesOver := rfl } inferInstance
     (EtaleNeighborhood.isElementary_self P.S P.s) ⟨?_, ?_⟩
-  · change x ∈ DCAG.Divisors.relativeAssassin P.f ((Scheme.Modules.pullback (𝟙 P.X)).obj P.F)
-    rw [relativeAssassin_eq_of_moduleIso P.f ((Scheme.Modules.pullbackId P.X).app P.F)]
+  · rw [relativeAssassin_eq_of_moduleIso P.f ((Scheme.Modules.pullbackId P.X).app P.F)]
     exact hx
   · refine Set.eq_empty_iff_forall_notMem.mpr fun z hz => ?_
     obtain ⟨y, rfl⟩ := hz.2
@@ -109,7 +108,7 @@ theorem isPureAlong_of_etale {P : PrePureSituation.{u}} {X' : Scheme.{u}} (i : X
   let D' : ImpurityDiagram { S := P.S, X := X', f := i ≫ P.f, F := G, s := P.s } :=
     { T := D.T, g := D.g, t' := D.t', t := D.t, specializes := D.specializes
       mapsToChosenPoint := D.mapsToChosenPoint
-      X_T := pullback i D.toX
+      XT := pullback i D.toX
       toX := pullback.fst i D.toX
       toT := pullback.snd i D.toX ≫ D.toT
       isPullback := (IsPullback.of_hasPullback i D.toX).paste_vert D.isPullback

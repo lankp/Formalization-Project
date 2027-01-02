@@ -71,11 +71,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] DCAG.AffineTilde.preservesFiniteColimits_tildeFunctor
-attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
-  SheafOfModules.symmetricCategorySheafTensor SheafOfModules.monoidalPreadditiveSheafTensor
-  SheafOfModules.monoidalClosedSheafTensor
-  SheafOfModules.preservesColimit_tensorRight_sheafTensor
-  CochainComplex.symmetricCategory
 
 /-- The sheaves of modules on the slice site `Opens(X)/U` form an abelian category. -/
 local instance abelianSlice (X : Scheme.{u}) (U : X.Opens) :

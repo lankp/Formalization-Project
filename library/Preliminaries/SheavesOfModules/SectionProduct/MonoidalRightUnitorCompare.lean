@@ -53,7 +53,6 @@ theorem DCAG.AlgebraicGeometry.ThetaMul.tensorIso_eq
     {C : Type u} [Category.{u} C] {J : GrothendieckTopology C}
     (𝒪 : Cᵒᵖ ⥤ CommRingCat.{u})
     (h𝒪 : Presheaf.IsSheaf J (DCAG.ringPresheaf 𝒪))
-    [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
     [J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasWeakSheafify J AddCommGrpCat.{u}]
     (F G : SheafOfModules.{u} (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪)) :
     AlgebraicGeometry.SheafOfModules.tensorIso 𝒪 h𝒪 F G =
@@ -72,11 +71,7 @@ private theorem comp_eq_comp_id_comp {C : Type*} [Category C] {A B D : C} (a : A
     (i : B ⟶ B) (hi : i = 𝟙 B) (r : B ⟶ D) : a ≫ r = a ≫ i ≫ r := by
   rw [hi, Category.id_comp]
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-  DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
-  DCAG.SheafInternalHom.isMonoidal_localIso DCAG.SheafInternalHom.isLocalization_sheafify
-  DCAG.SheafInternalHom.monoidalCategory DCAG.SheafInternalHom.sheafifyMonoidal
-  DCAG.SheafInternalHom.schemeMonoidalCategory
+attribute [local instance] DCAG.SheafInternalHom.monoidalCategory
 
 open DCAG.SectionProduct (hStruct ofUnitHom)
 open DCAG.SheafOfModules (tensorObjIso sheafifyWhiskerLeft)

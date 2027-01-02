@@ -62,7 +62,7 @@ open _root_.CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open _root_.AlgebraicGeometry AlgebraicGeometry.Space DCAG.WeakApproximability
 open DCAG.AlgebraicSpace
 
-attribute [-instance] DCAG.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory
+attribute [-instance] DCAG.ModulesOnACategory.ChaoticComparison.instHasDerivedCategorySheafOfModules
 attribute [local instance] HasDerivedCategory.standard
   AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
   AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective

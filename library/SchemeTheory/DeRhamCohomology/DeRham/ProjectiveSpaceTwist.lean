@@ -77,8 +77,6 @@ end ChernClass
 
 end DCAG.AlgebraicGeometry.ProjectiveSpaceHodge
 
-attribute [local instance] MvPolynomial.gradedAlgebra
-
 namespace DCAG.ProjectiveBundleDeRham
 
 section ProjectiveSpace

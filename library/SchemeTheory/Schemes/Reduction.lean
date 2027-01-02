@@ -62,7 +62,6 @@ instance isReduced_reduction : IsReduced X.reduction :=
   inferInstanceAs (IsReduced (IdealSheafData.radical (⊥ : X.IdealSheafData)).subscheme)
 
 /-- The image of `X_red ⟶ X` is `X`. -/
-@[simp]
 theorem range_reductionι : Set.range X.reductionι = Set.univ := by
   change Set.range X.nilradical.subschemeι = Set.univ
   rw [IdealSheafData.range_subschemeι, support_nilradical]

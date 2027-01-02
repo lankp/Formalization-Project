@@ -30,8 +30,6 @@ namespace DCAG.Discriminant
 
 universe u v w
 
-attribute [local instance] algebraDualModule
-
 section General
 
 variable {A : Type u} {B : Type v} [CommRing A] [CommRing B] [Algebra A B]

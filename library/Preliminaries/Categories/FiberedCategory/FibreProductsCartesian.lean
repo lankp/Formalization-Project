@@ -116,7 +116,6 @@ private lemma lift_comp_eq_of_isStronglyCartesian
     (hw : p.obj w = Limits.pullback (p.map φ) (p.map g))
     (hb : p.map b = eqToHom hw ≫ Limits.pullback.fst (p.map φ) (p.map g))
     (hba : b ≫ φ = a ≫ g)
-    [Functor.IsStronglyCartesian p (p.map a) a]
     {t : 𝒮} {f' : t ⟶ x} {k : t ⟶ z} (hfk : f' ≫ φ = k ≫ g)
     {u : t ⟶ w} (hua : u ≫ a = k)
     (hu : p.map u = Limits.pullback.lift (p.map f') (p.map k)

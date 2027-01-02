@@ -47,8 +47,6 @@ Let `i : D ⟶ X` be the closed immersion of an effective Cartier divisor.  The 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open Opposite RingedSpaceModuleAdjunction
 
-attribute [local instance] HasDerivedCategory.standard
-
 universe u
 
 namespace DCAG.Divisors

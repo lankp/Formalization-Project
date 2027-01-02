@@ -131,7 +131,6 @@ private lemma fiberι_residueFieldMap_isIso {X S : Scheme.{u}} (f : X ⟶ S)
       isIso_residueFieldMap_fromSpecResidueField S s T.y
     infer_instance
   have : IsIso T.tensorInl := by
-    change IsIso (pushout.inl _ _)
     exact CategoryTheory.Limits.pushout_inl_iso_of_right_iso _ _
   have hT : IsIso (T.SpecTensorTo.residueFieldMap q) := by
     have h := Scheme.Pullback.isIso_residueFieldMap_specTensorTo_comp_residueFieldIso T q

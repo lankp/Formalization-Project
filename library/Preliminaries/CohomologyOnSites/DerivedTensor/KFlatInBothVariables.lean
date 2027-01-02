@@ -131,8 +131,7 @@ variable {C : Type u} [SmallCategory.{u} C] {J : GrothendieckTopology C}
   [HasWeakSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   (R : Sheaf J CommRingCat.{u})
 
-attribute [local instance] DCAG.SheafOfModules.Tensor.ringSheafPresheafMonoidalCategory
-  SheafOfModules.monoidalCategory _root_.SheafOfModules.monoidalCategory
+attribute [local instance] _root_.SheafOfModules.monoidalCategory
   _root_.SheafOfModules.symmetricCategory
 
 /-- **The tensor product of `O`-modules is symmetric**, as an isomorphism of bifunctors

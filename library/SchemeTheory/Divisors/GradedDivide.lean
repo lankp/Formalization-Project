@@ -69,8 +69,6 @@ def awayTwist : (⨁ n, ↥(𝒜 n)) →+* Localization.Away t :=
         map_zero' := by simp
         map_add' := by intro a b; push_cast; rw [map_add, map_add, add_mul] },
      by
-       change algebraMap B (Localization.Away t) (χ ((1 : 𝒜 0) : A)) *
-         IsLocalization.Away.invSelf t ^ 0 = 1
        simp,
      by
        intro i j ai aj

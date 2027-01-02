@@ -71,10 +71,6 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-/- The filtered colimits used to form the étale sheafification, through Mathlib's instance, so that
-the derived categories of `𝒪`-modules below are spelled as in the files of the derived pullback. -/
-attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
-
 attribute [local instance] additive_extendScalars_representedAffineRingHom
   additive_pullbackModules_representedSpaceMap
 

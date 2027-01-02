@@ -62,8 +62,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hX : IsAlgebraicSpace B S hS X)
 
@@ -84,8 +82,6 @@ attribute [local instance 10000] smallEtaleModulesAbelianAtSchemeUniverse in
 
 /-! ### Support is an invariant of an abelian sheaf on the small étale site -/
 
-attribute [local instance 10000] smallEtaleModulesAbelianAtSchemeUniverse
-  smallEtaleModulesHasDerivedCategory in
 include hX in
 /-- Isomorphic abelian sheaves on the small étale site of an algebraic space have the same support.
 -/
@@ -100,8 +96,6 @@ theorem supportOfSheaf_eq_of_sheafIso
 
 /-! ### Pseudo-coherence from a degree is monotone in that degree -/
 
-attribute [local instance 10000] smallEtaleModulesAbelianAtSchemeUniverse
-  smallEtaleModulesHasDerivedCategory in
 /-- An `a`-pseudo-coherent complex of `𝒪_X`-modules is `b`-pseudo-coherent for `b ≥ a`. -/
 theorem isPseudoCoherentComplexFrom_of_le
     (K : CochainComplex (Modules.{u, u} B S hS X hX) ℤ) {a b : ℤ}

@@ -72,8 +72,6 @@ end CochainComplex.KFlatBifunctor
 
 namespace DCAG.SheafOfModules.SiteEquivalenceDerivedTensor
 
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-
 variable {C : Type u} [Category.{v} C] {C' : Type u'} [Category.{v'} C']
   {J : GrothendieckTopology C} (J' : GrothendieckTopology C')
   (e : C' ≌ C) [e.functor.IsContinuous J' J] [e.inverse.IsContinuous J J']

@@ -46,9 +46,9 @@ universe u v w
 
 namespace Dualizing
 
-/-- If there is no nonzero morphism `X ⟶ Y⟦i - 1⟧`, there is none `X⟦1⟧ ⟶ Y⟦i⟧`. -/
+/-- If there is at most one morphism `X ⟶ Y⟦i - 1⟧`, there is at most one `X⟦1⟧ ⟶ Y⟦i⟧`. -/
 private lemma subsingleton_hom_shift_pos
-    {C : Type*} [Category C] [Preadditive C] [HasShift C ℤ]
+    {C : Type*} [Category C] [HasShift C ℤ]
     {X Y : C} (i : ℤ) (h : Subsingleton (X ⟶ Y⟦i - 1⟧)) :
     Subsingleton (X⟦(1 : ℤ)⟧ ⟶ Y⟦i⟧) := by
   let e := (shiftFunctorAdd' C (i - 1) 1 i (by lia)).app Y
@@ -87,7 +87,6 @@ private lemma extComparison_bijective_of_torsion_vanishing
   let T := hS.singleTriangle
   refine ⟨fun x y hxy ↦ ?_, extComparison_surjective_of_torsion_vanishing K i hnow⟩
   have hx : T.mor₂ ≫ (x - y) = 0 := by
-    change (DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).map S.g ≫ (x - y) = 0
     have hker : extComparison M K i (x - y) = 0 := by rw [map_sub, hxy, sub_self]
     rwa [extComparison_apply] at hker
   obtain ⟨z, hz⟩ := T.yoneda_exact₃ hS.singleTriangle_distinguished (x - y) hx
@@ -185,7 +184,6 @@ private lemma finiteLength_of_supportDim_zero
   have hTtop : T = ⊤ := by
     apply top_unique
     intro x hx
-    change x ∈ Ideal.primaryComponent M m
     rw [Ideal.primaryComponent_mem]
     refine ⟨n, ?_⟩
     rw [Submodule.mem_torsionBySet_iff]
@@ -275,7 +273,7 @@ has a regular element in the maximal ideal, and the quotient by it is nonzero wi
 smaller dimension. -/
 private lemma exists_regular_quotient_torsion_quotient
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
-    (M : Type (max v u)) [AddCommGroup M] [Module A M] [Module.Finite A M] [Nontrivial M]
+    (M : Type (max v u)) [AddCommGroup M] [Module A M] [Module.Finite A M]
     (d : ℕ) (hd : Module.supportDim A M = (d : WithBot ℕ∞)) (hdpos : 0 < d) :
     ∃ f ∈ IsLocalRing.maximalIdeal A,
       IsSMulRegular (quotientMaximalIdealPowerTorsion (A := A) M) f ∧

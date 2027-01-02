@@ -65,7 +65,7 @@ instance pushforward_preservesFiniteLimits {X Y : Scheme.{u}} (f : X ⟶ Y) :
   inferInstanceAs (PreservesFiniteLimits (modulePushforward (hom f)))
 
 /-- Modules on a scheme form an abelian category, stated for `SheafOfModules X.ringCatSheaf`. -/
-local instance sheafOfModules_abelian (X : Scheme.{u}) :
+local instance instAbelianSheafOfModules (X : Scheme.{u}) :
     Abelian (SheafOfModules.{u} X.ringCatSheaf) :=
   inferInstance
 

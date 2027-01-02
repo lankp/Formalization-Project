@@ -54,8 +54,6 @@ in the degrees from `-n` to `0`, the support of `H^i(K)` has dimension at most `
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits CategoryTheory.ObjectProperty
   TopologicalSpace
 
-attribute [local instance] HasDerivedCategory.standard
-
 universe w u
 
 namespace DCAG.Duality

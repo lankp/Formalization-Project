@@ -32,8 +32,8 @@ For each of the two sites, in the namespaces `AlgebraicGeometry.SmallEtale` and
 * `hasSheafify`: the sheafification exists.
 * `wEqualsLocallyBijective`: a morphism of presheaves becomes an isomorphism exactly if it is
   locally bijective.
-* `abelian_sheaf`, `isGrothendieckAbelian_sheaf`: the sheaves of abelian groups form a Grothendieck
-  abelian category.
+* `instAbelianSheaf`, `isGrothendieckAbelian_sheaf`: the sheaves of abelian groups form a
+  Grothendieck abelian category.
 -/
 
 @[expose] public section
@@ -68,7 +68,7 @@ instance wEqualsLocallyBijective : (topology B S hS).WEqualsLocallyBijective A :
 end Concrete
 
 /-- The sheaves of abelian groups on the small étale site form an abelian category. -/
-noncomputable instance abelian_sheaf :
+noncomputable instance instAbelianSheaf :
     Abelian (Sheaf (topology B S hS) AddCommGrpCat.{u}) :=
   CategoryTheory.sheafIsAbelian
 
@@ -101,7 +101,7 @@ instance wEqualsLocallyBijective : (topology B S hS).WEqualsLocallyBijective A :
 end Concrete
 
 /-- The sheaves of abelian groups on the small affine étale site form an abelian category. -/
-noncomputable instance abelian_sheaf :
+noncomputable instance instAbelianSheaf :
     Abelian (Sheaf (topology B S hS) AddCommGrpCat.{u}) :=
   CategoryTheory.sheafIsAbelian
 

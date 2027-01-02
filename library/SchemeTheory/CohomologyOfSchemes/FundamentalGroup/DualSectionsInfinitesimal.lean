@@ -116,8 +116,6 @@ universe u
 
 namespace DCAG.FundamentalGroup
 
-attribute [local instance] CategoryTheory.Abelian.toPreadditive
-
 /-! ### The dual base-change isomorphism at Mathlib's pullback -/
 
 /-- The isomorphism `g^*(N^∨) ≅ (g^* N)^∨` for a finite locally free module `N`. -/

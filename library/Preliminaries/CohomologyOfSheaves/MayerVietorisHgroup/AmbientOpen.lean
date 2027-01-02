@@ -55,10 +55,6 @@ universe v₁ v₂ u₁ u₂ u
 
 namespace DCAG.Cohomology.AmbientMayerVietoris
 
-attribute [local instance 2000] CategoryTheory.Abelian.hasBinaryBiproducts
-attribute [local instance]
-  CategoryTheory.Limits.preservesBinaryBiproducts_of_preservesBinaryProducts
-
 /-! ### Binary biproducts of functors, evaluated at an object -/
 
 section Biproducts
@@ -230,7 +226,6 @@ public theorem exact_ambientShortComplex_app :
   obtain ⟨s, hsU, hsV⟩ := sheafSections_glue_cover (sectionsPresheaf O M)
     (sectionsPresheaf_isSheaf O M) U V W hUV a b hcompat
   refine ⟨s, ?_⟩
-  change (ambientToCover O W U V hU hV).app M s = x
   have hfst : (biprod.fst : secF O U ⊞ secF O V ⟶ secF O U).app M
       ((ambientToCover O W U V hU hV).app M s) = a := by
     rw [← AddCommGrpCat.comp_apply, ambientToCover_comp_fst]

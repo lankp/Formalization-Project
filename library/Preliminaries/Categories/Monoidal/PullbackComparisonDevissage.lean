@@ -61,8 +61,7 @@ let `K ↦ K ⊗ G E` and `K ↦ G (F K ⊗ E)` be exact and commute with direct
 theorem isIso_projectionFormulaMap
     [Preadditive C] [HasZeroObject C] [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive]
     [Pretriangulated C] [HasCoproducts.{v₁} C]
-    [Preadditive D] [HasZeroObject D] [HasShift D ℤ] [∀ n : ℤ, (shiftFunctor D n).Additive]
-    [Pretriangulated D] (M : D)
+    (M : D)
     [(tensorRight (G.obj M)).CommShift ℤ] [(F ⋙ tensorRight M ⋙ G).CommShift ℤ]
     [(tensorRight (G.obj M)).IsTriangulated] [(F ⋙ tensorRight M ⋙ G).IsTriangulated]
     [∀ J : Type v₁, PreservesColimitsOfShape (Discrete J) (tensorRight (G.obj M))]

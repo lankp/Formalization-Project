@@ -38,9 +38,6 @@ are isomorphic.
 open CategoryTheory CategoryTheory.Limits Opposite
 open DCAG.Cohomology.SiteModules
 
-attribute [local instance] AlgebraicGeometry.Space.additive_smallBaseChangeModulePushforward
-  AlgebraicGeometry.Space.additive_smallBaseChangeModulePushforward_modules
-
 universe u
 
 namespace AlgebraicGeometry.Space

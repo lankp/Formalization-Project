@@ -79,8 +79,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-attribute [local instance] pointTopology
-
 /-- An affine morphism of algebraic spaces is representable by schemes, with affine base changes. -/
 private theorem relativelyRepresentable_and_presheaf_isAffineHom
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Y) (hX : IsAlgebraicSpace B S hS X)

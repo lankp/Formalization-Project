@@ -46,13 +46,9 @@ noncomputable def quotientPresheaf (I : IdealSubsheaf O) : Cᵒᵖ ⥤ CommRingC
       fun _ h => map_mem_sectionIdeal I f h)
   map_id X := by
     ext a
-    change Ideal.Quotient.mk (sectionIdeal I X) (O.obj.map (𝟙 X) a) =
-      Ideal.Quotient.mk (sectionIdeal I X) a
     exact congrArg _ (ConcreteCategory.congr_hom (O.obj.map_id X) a)
   map_comp {X Y Z} f g := by
     ext a
-    change Ideal.Quotient.mk (sectionIdeal I Z) (O.obj.map (f ≫ g) a) =
-      Ideal.Quotient.mk (sectionIdeal I Z) (O.obj.map g (O.obj.map f a))
     exact congrArg _ (ConcreteCategory.congr_hom (O.obj.map_comp f g) a)
 
 /-- The quotient maps `O(U) ⟶ O(U)/I(U)`. -/

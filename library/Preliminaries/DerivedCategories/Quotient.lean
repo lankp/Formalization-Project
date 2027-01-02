@@ -122,7 +122,7 @@ end CategoryTheory.ObjectProperty
 /-- The kernel of a functor `F` on a category with shifts, which consists of the objects `X` with
 `F(X⟦n⟧) = 0` for all `n`, is stable under retracts. -/
 private theorem isStableUnderRetracts_homologicalKernel {A : Type u'} [Category.{v'} A]
-    [HasShift C ℤ] [HasZeroMorphisms A] (F : C ⥤ A) :
+    [HasShift C ℤ] (F : C ⥤ A) :
     F.homologicalKernel.IsStableUnderRetracts where
   of_retract h hY n := (hY n).of_retract (h.map (shiftFunctor C n ⋙ F))
 

@@ -299,7 +299,6 @@ noncomputable def comparison :
   ((pullbackAdjunction f).homEquiv _ _).symm (comparisonTranspose f A B)
 
 /-- The adjoint transpose of `comparison` is `comparisonTranspose`. -/
-@[simp]
 lemma homEquiv_comparison :
     (pullbackAdjunction f).homEquiv ((Functor.uncurry.obj
       (DCAG.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} ⟨(Y).presheaf, (Y).IsSheaf⟩)).obj

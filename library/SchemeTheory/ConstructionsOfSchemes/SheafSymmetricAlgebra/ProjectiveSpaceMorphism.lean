@@ -103,7 +103,7 @@ def coordGradedHom (U : X.Opens) :
 
 /-- The homomorphism `coordGradedHom` maps the coefficients to `Γ(X, U)` and renames the variables.
 -/
-@[simp] theorem coordGradedHom_apply (U : X.Opens)
+theorem coordGradedHom_apply (U : X.Opens)
     (F : MvPolynomial (Fin (n + 1)) (ULift.{u} ℤ)) :
     coordGradedHom n U F =
       MvPolynomial.rename (ULift.up : Fin (n + 1) → coordIndex.{u} n)
@@ -111,7 +111,7 @@ def coordGradedHom (U : X.Opens) :
   rfl
 
 /-- The homomorphism `coordGradedHom` carries `Tᵢ` to `Tᵢ`. -/
-@[simp] theorem coordGradedHom_X (U : X.Opens) (i : Fin (n + 1)) :
+theorem coordGradedHom_X (U : X.Opens) (i : Fin (n + 1)) :
     coordGradedHom n U (MvPolynomial.X i) =
       MvPolynomial.X (ULift.up i : coordIndex.{u} n) := by
   rw [coordGradedHom_apply, MvPolynomial.map_X, MvPolynomial.rename_X]
@@ -302,7 +302,6 @@ theorem renameGradedHom_symm_comp_integralGradedHom (U : X.Opens) :
         (integralGradedHom ↥(siteRing X (op U)) n) =
       coordGradedHom n U :=
   GradedRingHom.ext fun F ↦ by
-    change MvPolynomial.rename _ (MvPolynomial.map _ F) = _
     exact (coordGradedHom_apply n U F).symm
 
 /-- The isomorphism `chartIsoProjPoly` is compatible with the morphisms to `ℙⁿ_ℤ`. -/

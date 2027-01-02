@@ -282,8 +282,8 @@ private lemma span_prod_cons_eq_inf
   exact Ideal.mul_le_inf
 
 private lemma regularSequence_prefix
-    {R M : Type*} [CommRing R] [IsLocalRing R] [AddCommGroup M]
-    [Module R M] [IsNoetherian R M] {xs ys : List R}
+    {R M : Type*} [CommRing R] [AddCommGroup M]
+    [Module R M] {xs ys : List R}
     (h : RingTheory.Sequence.IsRegular M (xs ++ ys)) :
     RingTheory.Sequence.IsRegular M xs := by
   refine ⟨(RingTheory.Sequence.isWeaklyRegular_append_iff M xs ys).mp h.toIsWeaklyRegular |>.1,
@@ -483,8 +483,6 @@ private lemma zeroLocus_idealStalk
   ext p
   let q := PrimeSpectrum.comap (X.presheaf.germ U x hxU).hom p
   have hqU : hU.fromSpec q ∈ U := hU.range_fromSpec.subset ⟨q, rfl⟩
-  change (I.ideal ⟨U, hU⟩).map (X.presheaf.germ U x hxU).hom ≤ p.asIdeal ↔
-    X.fromSpecStalk x p ∈ I.support
   rw [← hU.fromSpecStalk_eq_fromSpecStalk hxU,
     IsAffineOpen.fromSpecStalk]
   change (I.ideal ⟨U, hU⟩).map (X.presheaf.germ U x hxU).hom ≤ p.asIdeal ↔
@@ -659,7 +657,6 @@ private lemma idealStalk_eq_prod_component_stalks
   let : Fintype S := Fintype.ofFinite S
   let F : S → Ideal (X.presheaf.stalk (D.subschemeι y)) :=
     fun C ↦ IdealSheafData.stalk (componentIdeal D C.1) (D.subschemeι y)
-  change IdealSheafData.stalk D (D.subschemeι y) = ∏ C : S, F C
   rw [idealStalk_eq_iInf_component_stalks]
   have hprime : ∀ C ∈ (Finset.univ : Finset S), (F C).IsPrime :=
     fun C _ ↦ componentIdeal_stalk_isPrime_at_support D C.1 C.2
@@ -722,7 +719,6 @@ private lemma component_stalk_eq_parameter_ideal
   have hFG : (Finset.univ.prod F) = Finset.univ.prod G := by
     rw [← idealStalk_eq_prod_component_stalks D hCartier y, hprod]
     symm
-    change (∏ j, Ideal.span {(rs.take r).get j}) = _
     rw [← List.prod_ofFn]
     have heq : (List.ofFn fun j ↦ Ideal.span {(rs.take r).get j}) =
         (rs.take r).map (fun a ↦ Ideal.span {a}) :=
@@ -1011,7 +1007,6 @@ private lemma exists_component_generators
   choose a ha using hex
   refine ⟨J, (Finset.univ : Finset S).toList.map a, hJ, ?_, by simp [J], ?_, ?_⟩
   · rw [componentIntersection_support_eq_iInter]
-    change x ∈ (⨅ C ∈ J, (componentIdeal D C).support : Closeds X)
     simp only [Closeds.mem_iInf]
     intro C hC
     obtain ⟨C, _, rfl⟩ := Finset.mem_map.mp hC

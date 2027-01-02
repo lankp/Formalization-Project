@@ -278,7 +278,6 @@ noncomputable def stalkIso (x : X) : D.presheaf.stalk x ≅ D.obj x := asIso (D.
 theorem stalkIso_hom (x : X) : (D.stalkIso x).hom = D.stalkDesc x := rfl
 
 /-- The isomorphism `stalkIso x` sends the germ at `x` of a section `s` to its value `s x`. -/
-@[simp]
 theorem stalkIso_hom_germ (U : Opens X) (x : X) (hx : x ∈ U) (s : D.presheaf.obj (op U)) :
     (D.stalkIso x).hom (D.presheaf.germ U x hx s) = s.1 ⟨x, hx⟩ :=
   D.stalkDesc_germ U x hx s
@@ -333,7 +332,6 @@ theorem sheafHom_ofSections (U : Opens X) (p : MvPolynomial (Fin r) (X.presheaf.
   Subtype.ext (funext fun x ↦ φ.app_pres U x x.2 p)
 
 /-- The morphism of sheaves induced by `φ` acts on a section pointwise by `φ.app`. -/
-@[simp]
 theorem sheafMap_hom_app_coe (U : Opens X) (s : D.sheaf.presheaf.obj (op U)) (x : U) :
     ((φ.sheafMap.hom.app (op U)) s).1 x = φ.app x (s.1 x) := rfl
 

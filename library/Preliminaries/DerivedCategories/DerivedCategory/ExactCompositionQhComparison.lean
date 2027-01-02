@@ -51,9 +51,6 @@ The proofs are in term mode: `(F ⋙ G).mapHomologicalComplex c` and
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [local instance] CategoryTheory.Limits.comp_preservesFiniteLimits
-  CategoryTheory.Limits.comp_preservesFiniteColimits
-
 universe v₁ v₂ v₃ u₁ u₂ u₃
 
 namespace DCAG.DerivedFunctor

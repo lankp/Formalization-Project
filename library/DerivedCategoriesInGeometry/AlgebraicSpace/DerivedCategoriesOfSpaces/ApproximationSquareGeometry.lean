@@ -185,8 +185,7 @@ theorem exists_eds_represented (hVaff : IsAffineSpace B S hS Ve)
   have := compactSpace_of_isQuasiCompactSpace_yoneda_obj B S hS
     (isQuasiCompactSpace_of_iso B S hS (isoP ≪≫ e.symm) hUVqc)
   refine ⟨V₀, hV₀, O, ?_, eV, eI, ?_⟩
-  · change IsCompact (Set.range ((BigFppfOver.toScheme B S hS).map j).base)
-    exact isCompact_range ((BigFppfOver.toScheme B S hS).map j).base.hom.continuous
+  · exact isCompact_range ((BigFppfOver.toScheme B S hS).map j).base.hom.continuous
   · apply ObjectProperty.hom_ext
     change (isoP.hom ≫ e.inv ≫ yoneda.map isoBig.hom) ≫ yoneda.map (openSiteObjectHom B S hS V₀ O) =
       pullback.snd Uo.ι fV ≫ e₀.hom

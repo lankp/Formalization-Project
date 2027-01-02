@@ -47,7 +47,6 @@ theorem exists_maximal_isomorphism_open {X Y : Scheme.{u}} (f : Y ⟶ X) :
   refine ⟨U.ι ⁻¹ᵁ V, hxV, ?_⟩
   rw [(MorphismProperty.isomorphisms Scheme).arrow_mk_iso_iff
     (morphismRestrictRestrict f U (U.ι ⁻¹ᵁ V))]
-  change IsIso (f ∣_ U.ι ''ᵁ U.ι ⁻¹ᵁ V)
   rw [Scheme.Hom.image_preimage_eq_opensRange_inf,
     Scheme.Opens.opensRange_ι, inf_eq_right.mpr (le_sSup hV)]
   exact hV

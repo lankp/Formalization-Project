@@ -51,7 +51,6 @@ noncomputable def unitAppEquiv (hM : Presheaf.IsSheaf J M.presheaf) (U : Cᵒᵖ
     (bijective_unit_app_app_of_isSheaf α M hM U)
 
 /-- `unitAppEquiv` is the unit of the sheafification. -/
-@[simp]
 theorem unitAppEquiv_apply (hM : Presheaf.IsSheaf J M.presheaf) (U : Cᵒᵖ) (x : M.obj U) :
     unitAppEquiv α M hM U x = Hom.app ((sheafificationAdjunction α).unit.app M) U x :=
   rfl

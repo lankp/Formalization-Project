@@ -31,26 +31,13 @@ open DCAG.ExternalTensorPullback
 
 universe u
 
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.isQuasicoherent_pullback
-
 namespace DCAG.FibreProductAffineChart
 
 open _root_.AlgebraicGeometry RingHomClass
 
-attribute [local instance] Algebra.TensorProduct.rightAlgebra
-
 namespace Chart
 
 variable {X Y S : Scheme.{u}} {a : X ⟶ S} {b : Y ⟶ S} (c : Chart a b)
-
-attribute [local instance] leftModuleAlg leftModuleBase leftTower
-attribute [local instance] rightModuleAlg rightModuleBase rightTower
-attribute [local instance] DCAG.TensorProductPushout.rightModule
-  DCAG.TensorProductPushout.rightModule_isScalarTower
-  DCAG.TensorProductPushout.smulCommClass_right
-  DCAG.TensorProductPushout.pushoutModule
-  DCAG.TensorProductPushout.pushoutModule_isScalarTower
-attribute [local instance] boxModuleAlg boxModuleBase boxTower
 
 variable [Algebra Γ(S, c.base) Γ(X, c.left)] [Algebra Γ(S, c.base) Γ(Y, c.right)]
   (hl : ofHom (algebraMap Γ(S, c.base) Γ(X, c.left)) = c.leftHom)

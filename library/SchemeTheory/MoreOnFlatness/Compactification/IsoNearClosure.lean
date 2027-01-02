@@ -23,10 +23,10 @@ public import SchemeTheory.MoreOnFlatness.MoreMorphisms.AlmostBlowUp.Isomorphism
 ## Main results
 
 * `AlgebraicGeometry.exists_isAdmissibleBlowup_strictTransform_isIso_near_closure`: let `f : X ⟶ Y`
-  be a proper morphism of quasi-compact and quasi-separated schemes, `V` a quasi-compact open of `Y`
-  and `T ⊆ V` closed in `V`. If `f` is an isomorphism over an open between `T` and `V`, then after
-  some `V`-admissible blowup of `Y` the strict transform of `X` is isomorphic to the blowup over a
-  neighbourhood of the closure of the inverse image of `T`.
+  be a proper morphism to a quasi-compact and quasi-separated scheme, `V` a quasi-compact open of
+  `Y` and `T ⊆ V` closed in `V`. If `f` is an isomorphism over an open between `T` and `V`, then
+  after some `V`-admissible blowup of `Y` the strict transform of `X` is isomorphic to the blowup
+  over a neighbourhood of the closure of the inverse image of `T`.
 
 ## References
 
@@ -52,14 +52,12 @@ private theorem ker_ι_exceptional_compl_eq_bot {S : Scheme.{u}} (I : S.IdealShe
       (exceptionalIdeal I).support.isClosed.isOpen_compl⟩ : (blowUp I).Opens)).ker = ⊥ := by
   let p : pullback (𝟙 S) (blowUpToBase I) ⟶ blowUp I := pullback.snd (𝟙 S) (blowUpToBase I)
   have : IsIso p := by
-    change IsIso (pullback.snd (𝟙 S) (show blowUp I ⟶ S from blowUpToBase I))
     infer_instance
   let U : (blowUp I).Opens :=
     ⟨(exceptionalIdeal I).supportᶜ, (exceptionalIdeal I).support.isClosed.isOpen_compl⟩
   have hker : (p ⁻¹ᵁ U).ι.ker = ⊥ := (strictTransform_ideal_eq_ker (𝟙 S) I).symm.trans
     (strictTransformIdeal_eq_bot_of_flat_at_exceptional (𝟙 S) I
       fun x _ ↦ (Flat.iff_flat_stalkMap (𝟙 S)).mp inferInstance x)
-  change U.ι.ker = ⊥
   rw [← Scheme.Hom.ker_comp_of_isIso (p ∣_ U) U.ι, morphismRestrict_ι, Scheme.Hom.ker_comp, hker,
     Scheme.IdealSheafData.map_bot]
   exact Scheme.Hom.ker_eq_bot_of_isIso p
@@ -165,16 +163,14 @@ namespace AlgebraicGeometry
 
 open DCAG.Compactification
 
-/-- Let `f : X ⟶ Y` be a proper morphism of quasi-compact and quasi-separated schemes, `V` a
-quasi-compact open of `Y` and `T ∩ V` closed in `V`.  If `f` is an isomorphism over an open between
+/-- Let `f : X ⟶ Y` be a proper morphism to a quasi-compact and quasi-separated scheme, `V` a
+quasi-compact open of `Y` and `T ∩ V` closed in `V`. If `f` is an isomorphism over an open between
 `T` and `V`, then for some ideal of finite type with support outside `V` the strict transform of `X`
 is isomorphic to the blowup of `Y` over a neighbourhood of the closure of the inverse image of `T`.
 -/
 @[stacks 0F3W]
 theorem exists_isAdmissibleBlowup_strictTransform_isIso_near_closure
-    {X Y : Scheme.{u}} (f : X ⟶ Y) [IsProper f]
-    [CompactSpace X] [QuasiSeparatedSpace X]
-    [CompactSpace Y] [QuasiSeparatedSpace Y]
+    {X Y : Scheme.{u}} (f : X ⟶ Y) [IsProper f] [CompactSpace Y] [QuasiSeparatedSpace Y]
     (V : Y.Opens) (hV : IsCompact (V : Set Y))
     (T : Set Y) (hT : IsClosed (V.ι.base ⁻¹' T))
     (hiso : ∃ W : Y.Opens, W ≤ V ∧ T ⊆ (W : Set Y) ∧ IsIso (f ∣_ W)) :
@@ -193,9 +189,7 @@ theorem exists_isAdmissibleBlowup_strictTransform_isIso_near_closure
   have hU : ((blowUpToBase I ⁻¹ᵁ V : (blowUp I).Opens) : Set (blowUp I)) =
       ((exceptionalIdeal I).support : Set (blowUp I))ᶜ := by
     ext x
-    change blowUpToBase I x ∈ V ↔ x ∉ (I.comap (blowUpToBase I)).support
     rw [Scheme.IdealSheafData.support_comap]
-    change blowUpToBase I x ∈ V ↔ blowUpToBase I x ∉ (I.support : Set Y)
     simp [hIV]
   have : CompactSpace V.toScheme := isCompact_iff_compactSpace.mp hV
   have hq {Z : Scheme.{u}} (h : Z ⟶ Y) : QuasiCompact (h ⁻¹ᵁ V).ι :=

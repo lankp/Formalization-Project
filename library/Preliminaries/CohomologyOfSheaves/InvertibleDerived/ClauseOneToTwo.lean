@@ -56,7 +56,6 @@ namespace DCAG.Cohomology.InvertibleDerived
 
 variable (X : RingedSpace.{u, u})
 
-attribute [local instance] HasDerivedCategory.standard in
 /-- Let $M \otimes N \cong \mathcal O_X$ in $D(\mathcal O_X)$, and let $P$, $P'$ be strictly perfect
 complexes on $W$ which represent $M|_W$, $N|_W$. Then
 $\mathrm{Tot}(P \otimes P') \cong \mathcal O_W[0]$ in $D(\mathcal O_W)$. -/

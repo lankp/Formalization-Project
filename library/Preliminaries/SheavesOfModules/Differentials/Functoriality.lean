@@ -221,21 +221,14 @@ theorem existsUnique_compositeDerivation {X' X S' S : RingedSpace.{u, u}}
   let dpush := pushforwardUniversalDerivation f h'
   let D : SheafDerivation (inverseImageStructureMap h)
       ((RingedSpaceModuleAdjunction.modulePushforward f).obj M') := by
-    change PresheafOfModulesOfCommRing.Derivation' ((PresheafOfModules.restrictScalars
-      (Functor.whiskerRight φ (forget₂ CommRingCat RingCat))).obj Ωpush)
-        (inverseImageStructureMap h).hom
     exact SheafDifferentials.compDeriv dpush φ ψ hsq'
   refine ⟨D, ?_, ?_⟩
   · intro U a
-    change (SheafDifferentials.compDeriv dpush φ ψ
-      hsq').d a = _
     exact SheafDifferentials.compDeriv_d dpush φ ψ
       hsq' (U := .op U) a
   · intro D' hD'
     apply PresheafOfModulesOfCommRing.Derivation.ext
     ext U a
-    change D'.d a = (SheafDifferentials.compDeriv dpush φ ψ
-      hsq').d a
     rw [hD' U.unop a]
     exact (SheafDifferentials.compDeriv_d dpush φ ψ
       hsq' (U := U) a).symm
@@ -295,16 +288,12 @@ theorem existsUnique_differentialMap {X' X S' S : RingedSpace.{u, u}}
         (inverseImageStructureMap h) ((RingedSpaceModuleAdjunction.modulePushforward f).obj Ω') =>
           δ.d a) hm
     have hcomp := compositeDerivation_d f h h' g hcomm U a
-    change (((e c).val.app (.op U)).hom) (d.d a) =
-      (universalDerivation (inverseImageStructureMap h')).d
-        ((f.hom.c.app (.op U)).hom a)
     rw [hc]
     exact hfac'.trans hcomp
   · intro c' hc'
     have hfac' : d.postcomp (e c').val = D := by
       ext U a
       have hc := hc' U.unop a
-      change ((e c').val.app U).hom (d.d a) = D.d a
       exact hc.trans (compositeDerivation_d f h h' g hcomm U.unop a).symm
     exact e.injective ((hmunique (e c') hfac').trans hc.symm)
 

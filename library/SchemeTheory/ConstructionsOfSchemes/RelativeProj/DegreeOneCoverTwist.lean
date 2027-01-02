@@ -51,8 +51,6 @@ open DCAG.RelativeVeryAmple
 
 namespace DCAG.AlgebraicGeometry.ProjTwistDegreeOneCover
 
-attribute [local instance] ProjectiveSpectrum.isPrime
-
 variable {S M N : Type u} {σ τ υ : Type u} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
   [AddCommGroup M] [Module S M] [SetLike τ M] [AddSubgroupClass τ M]

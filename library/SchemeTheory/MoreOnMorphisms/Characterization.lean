@@ -95,7 +95,6 @@ private lemma weaklyEtale_morphismRestrict_of_iSup_eq {X Y : Scheme.{u}} (f : X 
     have hi : X.homOfLE (le_iSup U i) ≫ g = f.resLE V (U i) ((le_iSup U i).trans hU.le) := by
       rw [← cancel_mono V.ι]
       simp [g, Scheme.Hom.resLE, Category.assoc]
-    change WeaklyEtale (X.homOfLE (le_iSup U i) ≫ g)
     exact hi ▸ h i
   exact (MorphismProperty.cancel_left_of_respectsIso (P := @WeaklyEtale)
     (X.isoOfEq hU).hom (f ∣_ V)).mp hg

@@ -79,9 +79,8 @@ variable [HasDerivedCategory.{d}
 variable [hDer : ∀ V : X.C, HasDerivedCategory.{d}
     (SheafOfModules.{w} ((DCAG.SheafOfModules.Tensor.ringSheaf.{u, v, w} X.O).over V))]
 
--- Exactness of restriction to a slice, and the derived category of a slice.
+-- Exactness of restriction to a slice.
 attribute [local instance] ovFunctorLimits ovFunctorColimits
-  locallyOverRingSheafHasDerivedCategory
 
 omit [HasSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasDerivedCategory.{d}
@@ -151,8 +150,7 @@ end CoveringFamilies
 
 section ChosenRepresentative
 
-attribute [local instance] DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteLimits
-  DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits
+attribute [local instance] DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits
 
 variable (X : RingedSite.{u, v, w})
 variable [HasSheafify X.J AddCommGrpCat.{w}]

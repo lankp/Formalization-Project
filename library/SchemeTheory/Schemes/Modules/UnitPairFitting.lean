@@ -94,7 +94,6 @@ theorem unitPairMap_app_unitPairSectionsBasis (M : Matrix (Fin 2) (Fin 2) Γ(X, 
       ∑ i, M j i • unitPairSectionsBasis ⊤ i := by
   refine Eq.trans ?_ ((unitPairSectionsBasis (X := X) ⊤).equivFun_symm_apply (M j))
   rw [LinearEquiv.eq_symm_apply, unitPairSectionsBasis, Module.Basis.equivFun_ofEquivFun]
-  change unitPairSectionsEquiv ⊤ ((unitPairMap M).app ⊤ (unitPairSectionsBasis ⊤ j)) = M j
   have h {f : Scheme.unitModule X ⟶ unitPair X} {g : unitPair X ⟶ Scheme.unitModule X}
       {r : Γ(X, ⊤)} (hf : f ≫ unitPairMap M ≫ g = unitScalar r) :
       g.app ⊤ ((unitPairMap M).app ⊤ (f.app ⊤ (1 : Γ(X, ⊤)))) = r :=

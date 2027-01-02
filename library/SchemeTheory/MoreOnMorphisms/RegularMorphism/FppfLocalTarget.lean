@@ -136,7 +136,6 @@ public theorem isGeometricallyRegular_fiber_iff_of_isPullback {X Y U V : Scheme.
   let _ : Algebra (Y.residueField (g x)) (U.residueField x) :=
     (g.residueFieldMap x).hom.toAlgebra
   have _ : Algebra.EssFiniteType (Y.residueField (g x)) (U.residueField x) := by
-    change ((IsLocalRing.ResidueField.map (g.stalkMap x).hom)).EssFiniteType
     exact RingHom.EssFiniteType.residueFieldMap (LocallyOfFiniteType.stalkMap g x)
   have _ : IsLocallyNoetherian (f.fiber (g x)) := hnoeth
   have hpb := isPullback_fiberToSpecResidueField_of_isPullback h x

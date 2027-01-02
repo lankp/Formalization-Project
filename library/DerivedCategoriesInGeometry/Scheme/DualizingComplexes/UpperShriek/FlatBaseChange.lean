@@ -45,8 +45,6 @@ a polynomial presentation.  Then `P' = R'[x_1, …, x_n] → R' ⊗_R A` is a po
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
 
-attribute [local instance] HasDerivedCategory.standard
-
 universe u
 
 namespace Dualizing
@@ -95,7 +93,6 @@ theorem PolynomialPresentation.surjective_eval₂Hom
   let q : MvPolynomial (Fin p.variableCount) R' →+* TensorProduct R R' A :=
     MvPolynomial.eval₂Hom (algebraMap R' (TensorProduct R R' A))
       (fun i ↦ (1 : R') ⊗ₜ[R] p.toRingHom (MvPolynomial.X i))
-  change Function.Surjective q
   intro z
   induction z using TensorProduct.inductionOn with
   | tmul r a =>

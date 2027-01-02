@@ -52,15 +52,7 @@ universe u
 
 namespace DCAG.SectionTensorFormula
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-  DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
-  DCAG.SheafInternalHom.isMonoidal_localIso
-  DCAG.SheafInternalHom.isLocalization_sheafify DCAG.SheafInternalHom.monoidalCategory
-  DCAG.SheafInternalHom.sheafifyMonoidal DCAG.SheafInternalHom.braidedCategory
-  DCAG.SheafInternalHom.schemeMonoidalCategory
-  DCAG.SectionRingGeometric.schemeBraidedCategory
-  DCAG.SectionRingGeometric.schemePreadditive
-  DCAG.SectionRingGeometric.schemeTensorRightAdditive
+attribute [local instance] DCAG.SheafInternalHom.schemeMonoidalCategory
 
 variable {X : Scheme.{u}}
 
@@ -80,9 +72,6 @@ def mulPre (F G : X.Modules) (n : Γ(G, ⊤)) : F.val ⟶ (F ⊗ G).val where
   naturality := by
     intro U V f
     ext m
-    change tensorSection F G (F.presheaf.map f m) (DCAG.SectionExtension.resTop (unop V) n)
-      = (F ⊗ G).presheaf.map f
-        (tensorSection F G m (DCAG.SectionExtension.resTop (unop U) n))
     exact ((map_tensorSection F G f.unop m (DCAG.SectionExtension.resTop (unop U) n)).trans
       (congrArg (fun y ↦ tensorSection F G (F.presheaf.map f.unop.op m) y)
         (DCAG.SectionExtension.res_resTop n f.unop.le))).symm

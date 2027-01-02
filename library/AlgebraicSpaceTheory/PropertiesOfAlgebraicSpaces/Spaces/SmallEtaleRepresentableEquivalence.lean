@@ -50,7 +50,6 @@ noncomputable def yonedaCostructuredArrowOverEquiv {C : Type u} [Category.{v} C]
   inverse :=
     { obj := fun f ↦ CostructuredArrow.mk (yoneda.map f.hom)
       map := fun {X Y} g ↦ CostructuredArrow.homMk g.left (by
-        change yoneda.map g.left ≫ yoneda.map Y.hom = yoneda.map X.hom
         exact (yoneda.map_comp _ _).symm.trans (congrArg yoneda.map g.w)) }
   unitIso := NatIso.ofComponents (fun f ↦ CostructuredArrow.isoMk (Iso.refl _) (by
     have h : yoneda.map (yonedaEquiv f.hom) = f.hom := by
@@ -59,19 +58,16 @@ noncomputable def yonedaCostructuredArrowOverEquiv {C : Type u} [Category.{v} C]
     simpa using h)) (by
       intro X Y f
       apply CostructuredArrow.hom_ext
-      change f.left ≫ 𝟙 _ = 𝟙 _ ≫ f.left
       simp)
   counitIso := NatIso.ofComponents
     (fun f ↦ Over.isoMk (Iso.refl _) (by simpa using (yonedaEquiv_yoneda_map f.hom).symm))
     (by
       intro X Y f
       apply Over.OverMorphism.ext
-      change f.left ≫ 𝟙 _ = 𝟙 _ ≫ f.left
       simp)
   functor_unitIso_comp := by
     intro f
     apply Over.OverMorphism.ext
-    change 𝟙 _ ≫ 𝟙 _ = 𝟙 _
     simp
 
 /-- The image of a sieve under an equivalence commutes with pullback. -/
@@ -167,7 +163,6 @@ instance isClosedUnderIsomorphisms_isEtaleOver (U : BigFppfOver B S hS) :
       U.left.property).IsClosedUnderIsomorphisms where
   of_iso {V W} i hV := by
     change Etale (B.inclusion.map V.hom) at hV
-    change Etale (B.inclusion.map W.hom)
     have : IsIso i.hom.left := inferInstanceAs (IsIso ((Over.forget U.left).map i.hom))
     rw [← Over.w i.hom, Functor.map_comp] at hV
     exact (MorphismProperty.cancel_left_of_respectsIso (P := @Etale.{w})

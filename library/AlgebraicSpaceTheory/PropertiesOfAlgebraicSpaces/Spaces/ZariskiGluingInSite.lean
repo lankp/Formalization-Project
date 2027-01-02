@@ -51,8 +51,7 @@ namespace CategoryTheory
 /-- Glue data in a site whose inclusions generate a covering sieve, and whose `V (i, j)` are the
 fibre products of the inclusions, give a one-hypercover of the glued object. -/
 noncomputable def GlueData.oneHypercover {C : Type*} [Category.{v} C]
-    {J : GrothendieckTopology C} [HasPullbacks C] (D : CategoryTheory.GlueData C)
-    [HasMulticoequalizer D.diagram]
+    {J : GrothendieckTopology C} (D : CategoryTheory.GlueData C) [HasMulticoequalizer D.diagram]
     (hcover : Sieve.ofArrows D.U D.ι ∈ J D.glued)
     (hlim : ∀ i j, IsLimit (D.vPullbackCone i j)) : J.OneHypercover D.glued where
   I₀ := D.J

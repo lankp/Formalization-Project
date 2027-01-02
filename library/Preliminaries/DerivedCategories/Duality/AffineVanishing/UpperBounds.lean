@@ -93,7 +93,7 @@ def truncGETowerCone : E ⟶ ∏ᶜ fun n : ℕ ↦ (truncGETower A E).obj ⟨n�
   Pi.lift fun n ↦ (DerivedCategory.TStructure.t.truncGEπ (-(n : ℤ))).app E
 
 /-- The `n`-th component of `E ⟶ ∏ₙ τ_{≥ -n} E` is the truncation morphism `E ⟶ τ_{≥ -n} E`. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 theorem truncGETowerCone_comp_π (n : ℕ) :
     truncGETowerCone E ≫ Pi.π (fun n : ℕ ↦ (truncGETower A E).obj ⟨n⟩) n =
       (DerivedCategory.TStructure.t.truncGEπ (-(n : ℤ))).app E :=

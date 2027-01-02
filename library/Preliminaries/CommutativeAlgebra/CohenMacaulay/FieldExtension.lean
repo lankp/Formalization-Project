@@ -243,11 +243,4 @@ theorem isCohenMacaulay_self_iff {B : Type*} [CommRing B] :
   have := h _ hmem
   rwa [Module.supportDim_self_eq_ringKrullDim] at this
 
-open IsLocalRing RingTheory.Sequence
-
-open scoped TensorProduct
-
-attribute [local instance] Algebra.TensorProduct.rightAlgebra
-attribute [local instance] Localization.AtPrime.algebraOfLiesOver
-
 end DCAG.CohenMacaulay.BaseFieldExtension

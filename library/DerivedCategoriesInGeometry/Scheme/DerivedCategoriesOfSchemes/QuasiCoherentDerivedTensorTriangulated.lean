@@ -15,18 +15,15 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Quas
 public import Preliminaries.MoreOnAlgebra.Duality.CompactGeneration
 
 /-!
-# Tensoring and derived pullback on `D_QCoh` are exact functors
+# Derived pullback on `D_QCoh` is an exact functor
 
-Let `X` be a scheme. On `D_QCoh(𝒪_X)`, at the locally small model, the functor `K ↦ K ⊗ᴸ L`
-commutes with the shift and is exact for every `L`, and for a morphism `f : X ⟶ Y` so is the
-restricted derived pullback `Lf^*`, hence so is `K ↦ Lf^*K ⊗ᴸ M`. Each is the restriction of an
-exact functor of the ambient derived categories to the triangulated subcategories `D_QCoh`.
+For a morphism `f : X ⟶ Y` of schemes the restriction of the derived pullback `Lf^*` to `D_QCoh`,
+at the locally small model, commutes with the shift and is exact. Hence so is `K ↦ Lf^*K ⊗ᴸ M`,
+since `- ⊗ᴸ M` is exact on `D_QCoh(𝒪_X)`.
 
 ## Main results
 
-* `DCAG.Duality.commShift_quasiCoherentDerivedTensor_flip_obj`,
-  `DCAG.Duality.isTriangulated_quasiCoherentDerivedTensor_flip_obj`: `- ⊗ᴸ L` on `D_QCoh(𝒪_X)`.
-* `DCAG.Duality.commShift_quasiCoherentDerivedPullback_restrict`,
+* `DCAG.Duality.instCommShiftQuasiCoherentDerivedPullback`,
   `DCAG.Duality.isTriangulated_quasiCoherentDerivedPullback`: `Lf^*` on `D_QCoh`.
 * `DCAG.Duality.isTriangulated_quasiCoherentDerivedPullback_comp_tensor`: `Lf^*(-) ⊗ᴸ M`.
 
@@ -46,35 +43,6 @@ universe u
 
 namespace DCAG.Duality
 
-/-! ### Tensoring with a fixed object -/
-
-section Tensor
-
-variable (Z : Scheme.{u}) (L : quasiCoherentDerivedCategory Z)
-
-/-- `- ⊗ᴸ L` commutes with the shift on `D_QCoh(𝒪_Z)`, as the restriction of the derived tensor
-product of `D(𝒪_Z)`, which commutes with the shift in each variable. -/
-instance commShift_quasiCoherentDerivedTensor_flip_obj :
-    ((quasiCoherentDerivedTensor Z).flip.obj L).CommShift ℤ :=
-  letI : ((derivedTensor Z).flip.obj L.obj).CommShift ℤ :=
-    (DCAG.Cohomology.TorAmplitude.derTensor Z.toRingedSpace).commShiftLeft L.obj
-  Functor.CommShift.ofComp (quasiCoherentDerivedTensorFlipObjCompιIso Z L) ℤ
-
-/-- `- ⊗ᴸ L` is an exact functor on `D_QCoh(𝒪_Z)`: the derived tensor product is exact in each
-variable, and `D_QCoh(𝒪_Z)` is a triangulated subcategory of `D(𝒪_Z)`. -/
-instance isTriangulated_quasiCoherentDerivedTensor_flip_obj :
-    ((quasiCoherentDerivedTensor Z).flip.obj L).IsTriangulated := by
-  let : ((derivedTensor Z).flip.obj L.obj).CommShift ℤ :=
-    (DCAG.Cohomology.TorAmplitude.derTensor Z.toRingedSpace).commShiftLeft L.obj
-  have : ((derivedTensor Z).flip.obj L.obj).IsTriangulated :=
-    (DCAG.Cohomology.TorAmplitude.derTensor Z.toRingedSpace).exact_left L.obj
-  have : NatTrans.CommShift (quasiCoherentDerivedTensorFlipObjCompιIso Z L).hom ℤ :=
-    Functor.CommShift.ofComp_compatibility (quasiCoherentDerivedTensorFlipObjCompιIso Z L) ℤ
-  exact (Functor.isTriangulated_iff_comp_right
-    (quasiCoherentDerivedTensorFlipObjCompιIso Z L)).2 inferInstance
-
-end Tensor
-
 /-! ### Derived pullback -/
 
 section Pullback
@@ -86,7 +54,7 @@ variable {X Y : Scheme.{u}} (f : X ⟶ Y)
 
 /-- The restriction of `Lf^*` to `D_QCoh` commutes with the shift: `Lf^*` does on `D(𝒪)`, being left
 adjoint to `Rf_*`, and `D_QCoh` is stable under the shift. -/
-instance commShift_quasiCoherentDerivedPullback_restrict :
+instance instCommShiftQuasiCoherentDerivedPullback :
     (quasiCoherentDerivedPullback f hpull).CommShift ℤ :=
   letI := (derivedAdjunction f).leftAdjointCommShift ℤ
   Functor.CommShift.ofComp (quasiCoherentDerivedPullbackCompιIso f hpull) ℤ

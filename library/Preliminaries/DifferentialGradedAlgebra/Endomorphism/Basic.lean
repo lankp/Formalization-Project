@@ -64,8 +64,6 @@ noncomputable def endomorphismDGA (M : CochainComplex (ModuleCat.{u} R) ℤ) :
         SetLike.mul_mem_graded a.property b.property⟩ : h.algebra.grading (n + m)) = c :=
       Subtype.ext hc.symm
     rw [hc']
-    change h.algebraHom (n + m) c =
-      X.comp (show n + m = n + m from rfl) (h.algebraHom n a) (h.algebraHom m b)
     exact hcomp
   · intro n a
     change h.algebraHom (n + 1) ⟨h.algebra.d a, h.algebra.d_mem n a a.property⟩ =

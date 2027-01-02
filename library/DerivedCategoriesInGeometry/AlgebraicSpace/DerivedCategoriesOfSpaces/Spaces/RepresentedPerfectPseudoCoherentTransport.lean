@@ -126,9 +126,7 @@ instance isIso_representedStructureMapInverse :
   rw [← ObjectProperty.isIso_hom_iff]
   exact IsIso.id _
 
-attribute [local instance 10000] HasDerivedCategory.standard smallEtaleRingedSite_hasSheafify
-  smallEtaleRingedSite_wEqualsLocallyBijective smallEtaleRingedSite_hasSheafify_over
-  smallEtaleRingedSite_wEqualsLocallyBijective_over
+attribute [local instance 10000] HasDerivedCategory.standard
 
 /-- The equivalence from modules on the small étale site of `T` to those on `h_T` takes perfect
 objects to perfect objects. -/

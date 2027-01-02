@@ -77,7 +77,7 @@ universe v u w
 
 namespace DCAG.SheafOfModules
 
-attribute [local instance] monoidalCategoryPresheafOfModules symmetricCategoryPresheafOfModules
+attribute [local instance] monoidalCategoryPresheafOfModules
 
 attribute [local implicit_reducible] TensorSheafification.structureSheaf
 
@@ -99,7 +99,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify J AddCommGrpCat.{w}]
 
-attribute [local instance] monoidalCategory braidedCategory symmetricCategory
+attribute [local instance] monoidalCategory braidedCategory
 
 /-- The localized monoidal category of sheaves of modules. -/
 abbrev SheafLocalizedMonoidal :=
@@ -111,15 +111,11 @@ noncomputable def sheafifyMonoidal : (sheafifyFunctor O hO).Monoidal :=
   show (Localization.Monoidal.toMonoidalCategory (sheafifyFunctor O hO)
     (localIso (J := J) O) (sheafifyUnitIso O hO)).Monoidal from inferInstance
 
-attribute [local instance] sheafifyMonoidal
-
 /-- Sheafification is a braided functor for `monoidalCategory` and `braidedCategory`. -/
 @[instance_reducible]
 noncomputable def sheafifyBraided : (sheafifyFunctor O hO).Braided :=
   show (Localization.Monoidal.toMonoidalCategory (sheafifyFunctor O hO)
     (localIso (J := J) O) (sheafifyUnitIso O hO)).Braided from inferInstance
-
-attribute [local instance] sheafifyBraided
 
 /-- The unit of sheafification is natural. -/
 theorem toSheafifyVal_naturality

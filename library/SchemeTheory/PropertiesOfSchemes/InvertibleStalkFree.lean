@@ -55,7 +55,7 @@ def IsStalkBasis.linearEquiv (hm : IsStalkBasis L x m) :
     (r : X.presheaf.stalk x) : hm.linearEquiv r = r • m := rfl
 
 /-- The isomorphism `IsStalkBasis.linearEquiv` sends `1` to `m`. -/
-@[simp] theorem IsStalkBasis.linearEquiv_one (hm : IsStalkBasis L x m) :
+theorem IsStalkBasis.linearEquiv_one (hm : IsStalkBasis L x m) :
     hm.linearEquiv 1 = m := (hm.linearEquiv_apply 1).trans (one_smul _ m)
 
 /-- The coordinate `L_x ≃ₗ 𝒪_{X, x}` with respect to a basis of the stalk. -/
@@ -64,7 +64,7 @@ def IsStalkBasis.coord (hm : IsStalkBasis L x m) :
   hm.linearEquiv.symm
 
 /-- The coordinate of `r • m` is `r`. -/
-@[simp] theorem IsStalkBasis.coord_smul (hm : IsStalkBasis L x m) (r : X.presheaf.stalk x) :
+theorem IsStalkBasis.coord_smul (hm : IsStalkBasis L x m) (r : X.presheaf.stalk x) :
     hm.coord (r • m) = r :=
   hm.linearEquiv.symm_apply_apply r
 

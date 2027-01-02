@@ -17,10 +17,6 @@ public import Preliminaries.CommutativeAlgebra.HenselizationUniverse.TensorProdu
 * `DCAG.strictHenselization_tensorProduct_at_induced_prime`: let `q ⊆ S` lie over `p ⊆ R`. Then
   `S^sh` is the strict henselization of `R^sh ⊗_R S` at the prime induced by `R^sh → S^sh`.
 
-## Tags
-
-strict henselization, tensor product, separable algebraic closure, ind-étale, universe
-
 ## References
 
 * [StacksProject 08HV](https://stacks.math.columbia.edu/tag/08HV)
@@ -40,26 +36,25 @@ universe uR uRp uRsh uS uSq uSsh
 
 namespace DCAG
 
-/-- Let `q ⊆ S` lie over `p ⊆ R`, and let a map of the separable closures of the residue fields be
-given. The induced map `R^sh → S^sh` identifies `S^sh` with the strict henselization of
-`R^sh ⊗[R] S` at the induced prime. The six rings lie in independent universes. -/
+/-- Let `q ⊆ S` lie over `p ⊆ R`. Let `S^sh` be the strict henselization of `S_q`, let `R^sh` be a
+henselization of `R_p` with any residue field, for instance the strict one, and let a map of these
+residue fields be given. The induced map `R^sh → S^sh` identifies `S^sh` with the strict
+henselization of `R^sh ⊗[R] S` at the induced prime. The six rings lie in independent universes. -/
 @[stacks 08HV]
 theorem strictHenselization_tensorProduct_at_induced_prime
     {R : Type uR} {Rp : Type uRp} {Rsh : Type uRsh}
     {S : Type uS} {Sq : Type uSq} {Ssh : Type uSsh}
     [CommRing R] [CommRing S] [Algebra R S]
-    (p : Ideal R) (q : Ideal S) [p.IsPrime] [q.IsPrime] [q.LiesOver p]
+    (p : Ideal R) (q : Ideal S) [p.IsPrime] [q.IsPrime]
     [CommRing Rp] [IsLocalRing Rp] [Algebra R Rp] [IsLocalization.AtPrime Rp p]
     [CommRing Sq] [IsLocalRing Sq] [Algebra S Sq] [IsLocalization.AtPrime Sq q]
-    [Algebra R Sq] [Algebra Rp Sq] [IsScalarTower R S Sq] [IsScalarTower R Rp Sq]
     [CommRing Rsh] [IsLocalRing Rsh] [Algebra R Rsh] [Algebra Rp Rsh]
     [IsScalarTower R Rp Rsh]
     [Algebra (ResidueField Rp) (ResidueField Rsh)]
-    [IsSepClosure (ResidueField Rp) (ResidueField Rsh)]
     [IsHenselization Rp (ResidueField Rsh) Rsh]
     [CommRing Ssh] [IsLocalRing Ssh] [Algebra R Ssh] [Algebra S Ssh] [Algebra Rp Ssh]
     [Algebra Sq Ssh] [IsScalarTower R S Ssh] [IsScalarTower S Sq Ssh]
-    [IsScalarTower R Rp Ssh] [IsScalarTower Rp Sq Ssh]
+    [IsScalarTower R Rp Ssh]
     [Algebra (ResidueField Sq) (ResidueField Ssh)]
     [IsSepClosure (ResidueField Sq) (ResidueField Ssh)]
     [IsHenselization Sq (ResidueField Ssh) Ssh]

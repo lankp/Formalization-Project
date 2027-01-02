@@ -41,8 +41,6 @@ namespace DCAG.Examples
 
 universe u
 
-attribute [local instance] MvPolynomial.gradedAlgebra
-
 section OverField
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}

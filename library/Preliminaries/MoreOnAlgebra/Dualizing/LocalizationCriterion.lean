@@ -432,7 +432,6 @@ theorem isZero_homology_homComplexR_of_quasiIso_homothety {R : Type u} [CommRing
     intro x y
     have h0 := hV.eq_of_src (𝟙 _) 0
     have hxy := congrArg (fun φ ↦ φ.hom (x - y)) h0
-    change x - y = 0 at hxy
     exact sub_eq_zero.mp hxy
   exact Equiv.subsingleton eV.toEquiv
 

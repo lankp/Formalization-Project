@@ -48,7 +48,6 @@ universe u
 
 attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local instance] ProjectiveSpectrum.isPrime
 attribute [local instance] DCAG.RelativeProj.Situation.sectionModuleDecomposition
 
 namespace DCAG.ProjModuleComparison
@@ -87,9 +86,9 @@ variable {s : Situation.{u}}
 private theorem associatedModuleSheafMap_eq_of_eq {S M N : Type u} {σ τ υ : Type u}
     [CommRing S] [AddCommGroup M] [Module S M] [AddCommGroup N] [Module S N]
     [SetLike σ S] [AddSubgroupClass σ S] (𝒮 : ℕ → σ) [GradedRing 𝒮]
-    [SetLike τ M] [AddSubgroupClass τ M] (𝒨 : ℤ → τ) [DirectSum.Decomposition 𝒨]
+    [SetLike τ M] [AddSubgroupClass τ M] (𝒨 : ℤ → τ)
     [SetLike.GradedSMul 𝒮 𝒨]
-    [SetLike υ N] [AddSubgroupClass υ N] (𝒩' : ℤ → υ) [DirectSum.Decomposition 𝒩']
+    [SetLike υ N] [AddSubgroupClass υ N] (𝒩' : ℤ → υ)
     [SetLike.GradedSMul 𝒮 𝒩']
     {φ ψ : M →ₗ[S] N} (hφ : ∀ i (m : M), m ∈ 𝒨 i → φ m ∈ 𝒩' i)
     (hψ : ∀ i (m : M), m ∈ 𝒨 i → ψ m ∈ 𝒩' i) (e : φ = ψ) :

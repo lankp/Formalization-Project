@@ -31,12 +31,11 @@ open CategoryTheory CategoryTheory.Limits
 
 universe v₁ v₂ u₁ u₂
 
-variable {A : Type u₁} [Category.{v₁} A] [Abelian A]
-variable {B : Type u₂} [Category.{v₂} B] [Abelian B]
+variable {A : Type u₁} [Category.{v₁} A]
+variable {B : Type u₂} [Category.{v₂} B]
 
 /-- An exact functor `v` preserves monomorphisms. -/
-theorem preservesMonomorphisms_of_isExact
-    (u : A ⥤ B) (v : B ⥤ A) [u.Additive] [v.Additive]
+theorem preservesMonomorphisms_of_isExact (v : B ⥤ A)
     (hv : (PreservesFiniteLimits v ∧ PreservesFiniteColimits v)) :
     v.PreservesMonomorphisms :=
   have : PreservesFiniteLimits v := hv.1
@@ -45,10 +44,10 @@ theorem preservesMonomorphisms_of_isExact
 /-- A functor `u` with an exact left adjoint `v` preserves injective objects. -/
 @[sga "4 V 0.2", sga "4½ Arcata 2.3.3" "more general"]
 theorem preservesInjectiveObjects_of_isExact
-    (u : A ⥤ B) (v : B ⥤ A) [u.Additive] [v.Additive]
+    (u : A ⥤ B) (v : B ⥤ A)
     (adj : v ⊣ u) (hv : (PreservesFiniteLimits v ∧ PreservesFiniteColimits v)) :
     u.PreservesInjectiveObjects :=
-  have := preservesMonomorphisms_of_isExact u v hv
+  have := preservesMonomorphisms_of_isExact v hv
   Functor.preservesInjectiveObjects_of_adjunction_of_preservesMonomorphisms adj
 
 add_to_stacks 0160 "for a left adjoint that reflects monomorphisms"

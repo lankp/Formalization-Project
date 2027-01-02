@@ -59,8 +59,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] modulesMonoidalCategory
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The comparison `(f ≫ g)^*M ⟶ f^*g^*M` of inverse images at a module. -/

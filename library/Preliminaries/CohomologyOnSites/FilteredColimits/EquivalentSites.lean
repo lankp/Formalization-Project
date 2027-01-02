@@ -69,7 +69,7 @@ end Small
 /-- The canonical morphism of a colimit for a composition `H ⋙ G` is an isomorphism if those for `H`
 and `G` are. -/
 lemma isIso_colimit_post_of_equivalence_comp {I A B D : Type*} [Category* I] [Category* A]
-    [Category* B] [Category* D] (F : I ⥤ A) (e : A ≌ B) (G : B ⥤ D) [HasColimitsOfShape I B]
+    [Category* B] [Category* D] (F : I ⥤ A) (e : A ≌ B) (G : B ⥤ D)
     [HasColimitsOfShape I D] [HasColimit F] [HasColimit (F ⋙ e.functor)]
     [HasColimit ((F ⋙ e.functor) ⋙ G)] [IsIso (colimit.post F e.functor)]
     [IsIso (colimit.post (F ⋙ e.functor) G)] :

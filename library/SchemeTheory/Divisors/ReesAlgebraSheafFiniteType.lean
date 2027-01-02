@@ -70,15 +70,9 @@ def sectionRingToTotal :
     s.sectionRing U →+* s.algebra.toPresheafGradedAlgebra.Total (op U) :=
   DirectSum.toSemiring (inclTotal s U)
     (by
-      change s.algebra.toPresheafGradedAlgebra.incl 0
-        (GradedMonoid.GOne.one : s.sectionPieces U 0) = 1
       rw [gradedOne_eq_algebraOne s U]
       exact (s.algebra.toPresheafGradedAlgebra.one_eq_incl (op U)).symm)
     (fun {n p} a b ↦ by
-      change s.algebra.toPresheafGradedAlgebra.incl ((n + p : ℕ) : ℤ)
-          (GradedMonoid.GMul.mul a b) =
-        s.algebra.toPresheafGradedAlgebra.incl (n : ℤ) a *
-          s.algebra.toPresheafGradedAlgebra.incl (p : ℤ) b
       rw [gradedMul_eq_algebraMul s U n p a b]
       exact (s.algebra.toPresheafGradedAlgebra.incl_mul_incl (n : ℤ) (p : ℤ) a b).symm)
 

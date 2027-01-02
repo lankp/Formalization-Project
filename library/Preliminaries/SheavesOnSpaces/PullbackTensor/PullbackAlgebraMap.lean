@@ -13,7 +13,7 @@ public import SchemeTheory.Descent.FlatBaseChange
 public import SchemeTheory.MorphismsOfSchemes.QuasiProjectiveCompactification.AmpleRoute
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.Twist.Comparison
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTwistTensorPow
-public import Preliminaries.CommutativeAlgebra.GradedAlgebra.VeroneseGrading
+public import Preliminaries.CommutativeAlgebra.GradedAlgebra.DegreeAction
 public import SchemeTheory.Divisors.RelativeProjFlat.Basic
 public import SchemeTheory.MorphismsOfSchemes.Flat.QuasicoherentCriteria
 public import Preliminaries.SheavesOnSpaces.SymmetricPullback.Transpose

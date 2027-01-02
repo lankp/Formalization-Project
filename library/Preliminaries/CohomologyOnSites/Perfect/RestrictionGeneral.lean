@@ -54,7 +54,7 @@ variable [∀ U : X.C, HasSheafify (X.J.over U) AddCommGrpCat.{w}]
 variable [∀ U : X.C, (X.J.over U).WEqualsLocallyBijective AddCommGrpCat.{w}]
 
 attribute [local instance] iterHasSheafify iterWEq iterHasSheafifyAll iterWEqAll
-attribute [local instance] overMapLimits overMapColimits ovFunctorLimits ovFunctorColimits
+attribute [local instance] ovFunctorLimits ovFunctorColimits
 
 omit [HasSheafify X.J AddCommGrpCat] [X.J.WEqualsLocallyBijective AddCommGrpCat] in
 /-- **The restriction of a perfect complex to a slice is perfect**, at independent universes. -/
@@ -98,7 +98,7 @@ variable [hRestrDer : ∀ U : X.C,
   HasDerivedCategory.{d'}
     (SheafOfModules.{w} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over U))]
 
-attribute [local instance] locallyOverRingSheafHasDerivedCategory ovHasDerived
+attribute [local instance] ovHasDerived
 
 /-- **The restriction of a perfect object of `D(O)` to a slice is perfect**, at independent
 universes. -/

@@ -21,12 +21,11 @@ public import SchemeTheory.Varieties.GeometricIrreducibleComponents.OrbitDecompo
 public import SchemeTheory.Varieties.Geometrically.IrreducibleSeparablyClosed
 public import SchemeTheory.Varieties.InvertibleFunctions.FiniteType
 
-/-!
-# Invertible functions on a connected reduced scheme over a field
+/-! # Invertible functions on a reduced scheme over a field
 
-Let `X` be a connected reduced scheme, locally of finite type over a field `k`, with finitely many
-irreducible components.  If `k` is integrally closed in the ring of global functions, then the group
-of invertible global functions on `X` modulo `k^*` is finitely generated.
+Let `X` be a reduced scheme, locally of finite type over a field `k`, with finitely many irreducible
+components. If `k` is integrally closed in the ring of global functions, then the group of
+invertible global functions on `X` modulo `k^*` is finitely generated.
 
 ## Main results
 
@@ -159,13 +158,13 @@ private theorem appTop_comp_eq_of_comp_eq {k K : CommRingCat.{u}} {X Y : Scheme.
   rw [← CommRingCat.hom_comp, ← CommRingCat.hom_comp, Category.assoc, ← Scheme.Hom.comp_appTop, h,
     Scheme.Hom.comp_appTop, Scheme.ΓSpecIso_inv_naturality_assoc]
 
-/-- **Stacks Project, Tag 04L7 (1).** Let `X` be a connected reduced scheme, locally of finite type
-over a field `k`, with finitely many irreducible components.  If every global function on `X` that
-is integral over `k` is a constant from `k`, then the group of invertible global functions on `X`
+/-- **Stacks Project, Tag 04L7 (1).** Let `X` be a reduced scheme, locally of finite type over a
+field `k`, with finitely many irreducible components. If every global function on `X` that is
+integral over `k` is a constant from `k`, then the group of invertible global functions on `X`
 modulo `k^*` is finitely generated. -/
 @[stacks 04L7 "integral_closure_of_ground_field_is_ground_field"]
 theorem fg_units_quotient_of_integrallyClosed (k : Type u) [Field k] (X : Scheme.{u})
-    (f : X ⟶ Spec (.of k)) [ConnectedSpace X] [IsReduced X] [LocallyOfFiniteType f]
+    (f : X ⟶ Spec (.of k)) [IsReduced X] [LocallyOfFiniteType f]
     (hX : (irreducibleComponents (X : Type u)).Finite)
     (h1 : ∀ a : Γ(X, ⊤), (((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop).hom).IsIntegralElem a →
       a ∈ Set.range ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop).hom) :

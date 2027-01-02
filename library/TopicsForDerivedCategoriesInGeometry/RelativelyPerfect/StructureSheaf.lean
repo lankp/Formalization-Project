@@ -33,8 +33,6 @@ open DCAG.AlgebraicSpace
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **`𝒪_Y` is `f`-perfect for `f` flat**: `𝒪_Y ⊗^L Lf^*A ≅ Lf^*A`, and flat pullback preserves

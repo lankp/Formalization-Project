@@ -433,8 +433,6 @@ private theorem exists_map_reducedPointClosure {X S : Scheme.{u}} (f : X ⟶ S) 
     exact ⟨z, rfl⟩
   have hclosure := image_closure_subset_closure_image f.continuous
     (Set.mem_image_of_mem f hz)
-  change f ((reducedPointClosure X η).subschemeι z) ∈
-    ((reducedPointClosure S (f η)).support : Set S)
   rw [reducedPointClosure_support]
   simpa using hclosure
 

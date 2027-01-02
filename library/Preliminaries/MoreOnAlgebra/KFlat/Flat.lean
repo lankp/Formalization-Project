@@ -101,14 +101,12 @@ private lemma tensorBicomplex_above_isZero {R : Type u} [CommRing R]
   apply HomologicalComplex.hom_ext
   intro i
   have hz : IsZero (((tensorBicomplex P L).X q).X i) := by
-    change IsZero (L.X i ⊗ P.X q)
     exact (tensorLeft (L.X i)).map_isZero (P.isZero_of_isStrictlyLE d q hq)
   exact hz.eq_of_src _ _
 
 private lemma tensorBicomplex_second_above_isZero {R : Type u} [CommRing R]
     (P L : CochainComplex (ModuleCat.{max u v} R) ℤ) (m p q : ℤ)
     [L.IsStrictlyLE m] (hq : m < q) : IsZero (((tensorBicomplex P L).X p).X q) := by
-  change IsZero (L.X q ⊗ P.X p)
   exact (tensorRight (P.X p)).map_isZero (L.isZero_of_isStrictlyLE m q hq)
 
 private lemma finite_tensorBicomplex_support {R : Type u} [CommRing R]
@@ -390,7 +388,6 @@ noncomputable def isColimitOfEventuallyIsoComponents
     have h₁ : IsIso ((c.ι.app n₀).f i) := hn₀ n₀ le_rfl
     have h₂ : IsIso ((c.ι.app n).f i) := hn₀ n (leOfHom φ)
     have heq : (D ⋙ E).map φ ≫ (c.ι.app n).f i = (c.ι.app n₀).f i := by
-      change (D.map φ).f i ≫ (c.ι.app n).f i = (c.ι.app n₀).f i
       exact congrArg (fun f : D.obj n₀ ⟶ c.pt ↦ f.f i) (c.w φ)
     exact IsIso.of_isIso_fac_right heq
   haveI : IsIso ((E.mapCocone c).ι.app n₀) := hn₀ n₀ le_rfl

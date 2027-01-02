@@ -214,8 +214,6 @@ theorem toQuotientSheaf_comp_quotientSheafMap
     (ht : r ≫ j'.target = j.target ≫ f) :
     toQuotientSheaf J F j ≫ (quotientSheafMap J F j j' r f hs ht).hom =
       (F.op.whiskerLeft (yoneda.map f)) ≫ toQuotientSheaf J F j' := by
-  change (toQuotientPresheaf F j ≫ toSheafify J _) ≫ sheafifyMap J _ =
-    _ ≫ toQuotientPresheaf F j' ≫ toSheafify J _
   rw [Category.assoc, ← toSheafify_naturality, toQuotientPresheaf_comp_quotientPresheafMap_assoc]
 
 /-- Two maps out of a quotient sheaf agree as soon as they agree on the functor of points of

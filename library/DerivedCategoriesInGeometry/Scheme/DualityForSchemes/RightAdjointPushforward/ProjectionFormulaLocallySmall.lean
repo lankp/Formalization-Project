@@ -207,8 +207,6 @@ theorem isIso_standard_pullback_tensor_pullback_map {U V X₀ Y₀ : RingedSpace
     exact @Functor.map_isIso _ _ _ _ _ _ _ _ this
   have h₃ := (NatIso.isIso_map_iff
     (DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackTensorIso j') m).2 h₂
-  change IsIso (Lj'.map ((Functor.uncurry.obj
-    (DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor X₀.sheaf)).map m)) at h₃
   exact DCAG.Cohomology.DerivedProjectionFormula.uncurry_map_id_left
     (DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor X₀.sheaf) c (Lf.map v) ▸ h₃
 

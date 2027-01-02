@@ -23,15 +23,11 @@ public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequ
 public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.DerivedPushforwardBoundedBelow
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.DerivedPushforwardHigherDirectImages
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedDirectImage
 
 /-!
 # The derived direct image preserves lower bounds
-
-## Main definitions
-
-* `AlgebraicGeometry.Space.derivedModulePushforwardIsoTotalRightDerived`: the derived direct image
-  is the total right derived functor of the direct image of modules.
 
 ## Main results
 
@@ -47,23 +43,11 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
-
 attribute [local instance] HasDerivedCategory.standard
 
 attribute [local instance] isGrothendieckAbelian_modules
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {X Y : AlgebraicSpaces B S hS}
-
-/-- The derived direct image is isomorphic to the total right derived functor of the direct image of
-modules. -/
-def derivedModulePushforwardIsoTotalRightDerived (f : X ⟶ Y) :
-    derivedModulePushforward B S hS f ≅
-      DCAG.DerivedFunctor.totalRightDerived (modulePushforward B S hS f) :=
-  Functor.rightDerivedUnique _ _ (derivedModulePushforwardUnit B S hS f)
-    ((DCAG.DerivedFunctor.homotopyMap (modulePushforward B S hS f)).totalRightDerivedUnit
-      DerivedCategory.Qh (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ)))
-    (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ))
 
 /-- Let `f : X ⟶ Y` be a morphism of algebraic spaces. If `K` is in degrees `≥ n`, then so is `Rf_*
 K`. -/

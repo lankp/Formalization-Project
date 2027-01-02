@@ -38,8 +38,6 @@ public import SchemeTheory.Varieties.Geometrically.IrreducibleGaloisAction
 open CategoryTheory Opposite
 open scoped TensorProduct
 
-attribute [local instance] Algebra.TensorProduct.rightAlgebra
-
 universe w v u
 
 namespace CategoryTheory.OverShriek

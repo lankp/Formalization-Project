@@ -86,8 +86,6 @@ theorem coevaluation_comp_tensorDualToEndomorphism
     (hF : IsLocallyFiniteFreeSummand X F) :
     coevaluation X F hF ≫ tensorDualToEndomorphism X F = identityEndomorphism X F := by
   have hI := tensorDualToEndomorphism_isIso X F hF
-  change (identityEndomorphism X F ≫ @inv _ _ _ _ (tensorDualToEndomorphism X F) hI) ≫
-    tensorDualToEndomorphism X F = _
   exact (Category.assoc _ _ _).trans ((congrArg (identityEndomorphism X F ≫ ·)
     (@IsIso.inv_hom_id _ _ _ _ _ hI)).trans (Category.comp_id _))
 

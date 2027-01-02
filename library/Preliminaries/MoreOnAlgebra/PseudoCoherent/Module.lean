@@ -74,10 +74,8 @@ private theorem modulePseudoCoherentFrom_of_finiteFree
   refine ⟨(CochainComplex.singleFunctor _ 0).obj N, isBoundedFiniteFree_single N 0,
     𝟙 _, ?_, ?_⟩
   · intro i hi
-    change IsIso ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map (𝟙 _))
     infer_instance
-  · change Epi ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) m).map (𝟙 _))
-    infer_instance
+  · infer_instance
 
 /-- The kernel inclusion of an epimorphism is the first map of a short exact sequence. -/
 private theorem shortExact_kernel_ι {C : Type*} [Category* C] [Abelian C] {P N : C}

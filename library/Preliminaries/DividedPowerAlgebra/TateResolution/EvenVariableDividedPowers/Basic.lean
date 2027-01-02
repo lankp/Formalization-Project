@@ -96,7 +96,6 @@ private def evenSubalgebra
   add_mem' := (evenPart 𝒜).add_mem
   mul_mem' := evenPart_mul_mem 𝒜
   algebraMap_mem' r := by
-    change algebraMap R A r ∈ evenPart 𝒜
     rw [Algebra.algebraMap_eq_smul_one]
     exact (evenPart 𝒜).smul_mem r (one_mem_evenPart 𝒜)
 
@@ -112,7 +111,7 @@ private instance evenSubalgebraCommRing
 
 private def positiveEvenIdeal
     {R : Type u} {A : Type v} [CommRing R] [Ring A] [Algebra R A]
-    (𝒜 : ℕ → Submodule R A) [GradedAlgebra 𝒜] [IsStrictlyGradedComm 𝒜] :
+    (𝒜 : ℕ → Submodule R A) [GradedAlgebra 𝒜] :
     Ideal (evenSubalgebra 𝒜) where
   carrier := {x | (x : A) ∈ positiveEvenPart 𝒜}
   zero_mem' := (positiveEvenPart 𝒜).zero_mem

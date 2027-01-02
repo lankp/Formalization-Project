@@ -116,7 +116,6 @@ theorem eq_top_of_range_arrow_val_app_eq_top
     refine DCAG.SheafOfModules.EpiMono.epi_of_isLocallySurjective _
       ⟨fun {Z : SmallEtale B S hS X} x ↦ ?_⟩
     let K : Sieve Z := Presheaf.imageSieve ((PresheafOfModules.toPresheaf _).map T.arrow.val) x
-    change K ∈ SmallEtale.topology B S hS X Z
     obtain ⟨Sv, hSv, hfacS⟩ := exists_covering_through_noetherianAffine B S hS X hX hXn.2.2 Z
     refine (SmallEtale.topology B S hS X).transitive hSv K fun Y g hg ↦ ?_
     obtain ⟨A, l, m, ⟨hA, -⟩, rfl⟩ := hfacS g hg

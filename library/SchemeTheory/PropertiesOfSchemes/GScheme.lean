@@ -108,9 +108,9 @@ private lemma isGRing_localization_of_le {R : Type u} [CommRing R] {p q : Ideal 
   exact isGRing_of_ringEquiv' (IsLocalization.algEquiv p.primeCompl T _).toRingEquiv
     (isGRing_of_essFiniteType hq)
 
-/-- On a locally Noetherian scheme, if the local ring at `y` is a G-ring, then so is that at every
-generalization of `y`. -/
-private lemma isGRing_stalk_of_specializes (X : Scheme.{u}) [IsLocallyNoetherian X] {x y : X}
+/-- If the local ring of a scheme at `y` is a G-ring, then so is that at every generalization of
+`y`. -/
+private lemma isGRing_stalk_of_specializes (X : Scheme.{u}) {x y : X}
     (hxy : x ⤳ y) (hy : IsGRing (X.presheaf.stalk y)) : IsGRing (X.presheaf.stalk x) := by
   obtain ⟨V, hyV⟩ : ∃ V : X.affineOpens, y ∈ V.val := by
     rw [← Opens.mem_iSup, iSup_affineOpens_eq_top]; trivial
@@ -120,7 +120,6 @@ private lemma isGRing_stalk_of_specializes (X : Scheme.{u}) [IsLocallyNoetherian
   have hpxy : px ≤ py := by
     change V.2.primeIdealOf ⟨x, hxV⟩ ≤ V.2.primeIdealOf ⟨y, hyV⟩
     rw [PrimeSpectrum.le_iff_specializes]
-    change V.2.isoSpec.hom ⟨x, hxV⟩ ⤳ V.2.isoSpec.hom ⟨y, hyV⟩
     exact V.2.isoSpec.hom.base.hom.map_specializes
       (Topology.IsInducing.subtypeVal.specializes_iff.mp hxy)
   let := X.presheaf.algebra_section_stalk ⟨y, hyV⟩

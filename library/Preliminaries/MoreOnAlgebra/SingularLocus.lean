@@ -201,7 +201,6 @@ theorem isJ1_iff_zeroLocus_inter_regularLocus_contains_nonempty_open (R : Type u
         PrimeSpectrum.isIrreducible_iff_vanishingIdeal_isPrime.mp hYirr⟩
       let : p.asIdeal.IsPrime := p.2
       have hY : Y = PrimeSpectrum.zeroLocus p.asIdeal := by
-        change Y = PrimeSpectrum.zeroLocus (PrimeSpectrum.vanishingIdeal Y)
         rw [PrimeSpectrum.zeroLocus_vanishingIdeal_eq_closure, hYclosed.closure_eq]
       obtain ⟨q, hqE, hqY⟩ := hEY
       have hpq : p.asIdeal ≤ q.asIdeal := (PrimeSpectrum.mem_zeroLocus _ _).1 (hY ▸ hqY)
@@ -467,7 +466,7 @@ private theorem isRegularRing_localizationAway_of_smooth (R A : Type*) [CommRing
 /-- Let `S` be a domain of finite type over a Noetherian domain `R` which contains `R`, such that
 the extension `L / K` of the fraction fields is separable.  If `R` is J-0, then so is `S`. -/
 private theorem isJ0_of_isSeparableExtension (R S K L : Type*) [CommRing R] [IsNoetherianRing R]
-    [IsDomain R] [CommRing S] [IsDomain S] [Field K] [Field L] [Algebra R S]
+    [CommRing S] [IsDomain S] [Field K] [Field L] [Algebra R S]
     [Algebra.FiniteType R S] [Algebra R K] [IsFractionRing R K] [Algebra S L] [IsFractionRing S L]
     [Algebra R L] [Algebra K L] [IsScalarTower R S L] [IsScalarTower R K L]
     [Algebra.IsSeparableExtension K L] (hR : IsJ0 R) (hRS : Function.Injective (algebraMap R S)) :

@@ -196,7 +196,7 @@ private theorem GoodDiagram.isClosedImmersion_lift_toImage {D : LimitNoetherianS
 /-- The good diagram obtained from `G` by taking its scheme-theoretic image at the stage `j` as the
 new model. Its image system is that of `G` above `j`. -/
 noncomputable def GoodDiagram.ofStage {D : LimitNoetherianSituation.{v, u} I}
-    [FinallySmall.{u} I] {X : Scheme.{u}} {p : X ⟶ D.limitScheme} [QuasiCompact p]
+    {X : Scheme.{u}} {p : X ⟶ D.limitScheme}
     (G : GoodDiagram D p) (j : Over (op G.index)) : GoodDiagram D p where
   index := unop j.left
   W := (G.stageMap j).image

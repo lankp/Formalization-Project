@@ -42,7 +42,6 @@ namespace Dualizing
 
 universe uR uA uRp v
 
-attribute [local instance] Algebra.TensorProduct.rightAlgebra
 attribute [local instance] extendScalarsAdditiveOfRingHom
 attribute [local instance_reducible] CochainComplex.extendScalarsLarge
 

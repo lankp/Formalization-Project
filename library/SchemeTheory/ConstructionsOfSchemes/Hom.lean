@@ -52,8 +52,6 @@ namespace DCAG.SheafOfModules
 
 variable {X : TopCat.{u}} {O : TopCat.Sheaf RingCat.{u} X} {ι : Type u} {U : ι → Opens X}
 
-attribute [local instance] OModuleGlueData.sectionsProductModule
-
 namespace OModuleGlueData
 
 /-- A morphism of glueing data of sheaves of `O`-modules: a morphism of the sheaves on each chart,

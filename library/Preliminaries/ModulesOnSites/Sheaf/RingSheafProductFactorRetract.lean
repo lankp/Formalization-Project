@@ -33,8 +33,6 @@ theorem leftUnitor_whiskerRight_apply_of_unit {A : Type w} [CommRing A]
     ModuleCat.MonoidalCategory.whiskerRight_apply,
     ModuleCat.MonoidalCategory.leftUnitor_hom_apply]
 
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {ι : Type t}
   {factor : ι → Sheaf J CommRingCat.{max u v}} {R : Sheaf J CommRingCat.{max u v}}
   (hp : ProductPresentation R factor)

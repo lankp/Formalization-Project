@@ -41,11 +41,6 @@ quasi-coherent cohomology ([Stacks, Tag 08I8]).
 * [Stacks, Tag 01XC](https://stacks.math.columbia.edu/tag/01XC)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for sheaves of modules on a small site.
-attribute [local instance] SheafOfModules.hasDerivedCategory
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated

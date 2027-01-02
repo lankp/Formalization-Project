@@ -227,8 +227,8 @@ theorem isQuasiCompact_comp_isIso_iff (q : X ⟶ Y) (ι : Y ⟶ Y') [IsIso ι] :
 
 variable (f : X ⟶ Y) (f' : X' ⟶ Y')
 
-/-- If `e₁ ≫ f' = f ≫ e₂` with isomorphisms `e₁` and `e₂`, then `f' = e₁⁻¹ ≫ f ≫ e₂`. -/
-private theorem eq_inv_comp_comp_of_arrowIso (e₁ : X ⟶ X') (e₂ : Y ⟶ Y') [IsIso e₁] [IsIso e₂]
+/-- If `e₁ ≫ f' = f ≫ e₂` with an isomorphism `e₁`, then `f' = e₁⁻¹ ≫ f ≫ e₂`. -/
+private theorem eq_inv_comp_comp_of_arrowIso (e₁ : X ⟶ X') (e₂ : Y ⟶ Y') [IsIso e₁]
     (w : e₁ ≫ f' = f ≫ e₂) : f' = inv e₁ ≫ f ≫ e₂ := by
   rw [← w, ← Category.assoc, IsIso.inv_hom_id, Category.id_comp]
 

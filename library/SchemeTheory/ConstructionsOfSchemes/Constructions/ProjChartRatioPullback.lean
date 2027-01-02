@@ -56,13 +56,7 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.ProjChartRatioPullback
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-  DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
-  DCAG.SheafInternalHom.isMonoidal_localIso
-  DCAG.SheafInternalHom.isLocalization_sheafify DCAG.SheafInternalHom.monoidalCategory
-  DCAG.SheafInternalHom.sheafifyMonoidal DCAG.SheafInternalHom.braidedCategory
-  DCAG.SheafInternalHom.schemeMonoidalCategory
-  DCAG.SectionRingGeometric.schemeBraidedCategory
+attribute [local instance] DCAG.SheafInternalHom.schemeMonoidalCategory
 
 /-- The pullback of an invertible module along a morphism of schemes is invertible ([Stacks, Tag
 0B8L]). -/
@@ -83,7 +77,6 @@ adjunction. -/
 theorem pullbackSectionHom_top (M : Y.Modules) (t : Γ(M, ⊤)) :
     pullbackSectionHom j M ⊤ ⊤ (top_le_preimage_top j) t
       = DCAG.NonvanishingPullback.pullbackGlobalSection j M t := by
-  change ((Scheme.Modules.pullback j).obj M).presheaf.map _ _ = _
   exact (congrArg (fun i ↦ ((Scheme.Modules.pullback j).obj M).presheaf.map i _)
     (Subsingleton.elim (homOfLE (top_le_preimage_top j)).op (𝟙 _))).trans
       (ConcreteCategory.congr_hom (((Scheme.Modules.pullback j).obj M).presheaf.map_id _) _)

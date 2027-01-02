@@ -58,7 +58,6 @@ theorem eq_id_comp_comp_id {C : Type*} [Category C] {A B : C} (a : A ⟶ B) :
     a = 𝟙 A ≫ a ≫ 𝟙 B := by
   simp
 
-attribute [local instance] kFlatQPair_isLocalization in
 /-- At a pair of K-flat complexes the comparison `Lf^*(K ⊗^L L) ≅ Lf^* K ⊗^L Lf^* L` is
 `modelsComparison`. -/
 theorem derivedPullbackTensorIso_hom_app_kFlatQY (M₁ M₂ :
@@ -129,7 +128,7 @@ private theorem commShift_comp_congr {C D E : Type*} [Category C] [Category D] [
 theorem curriedModelsPullbackOfTensor_commShiftFlipObj
     (M₂ : (CochainComplex.KFlatBifunctor.kFlatObjects
       (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf)).FullSubcategory) :
-    letI := DCAG.Cohomology.KFlatDerivedPullback.derivedPullback_commShift f
+    letI := DCAG.Cohomology.KFlatDerivedPullback.instCommShiftDerivedPullback f
     letI := derivedTensorCommShift₂Int Y
     letI : ∀ L, ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor Y.sheaf).flip.obj
         L).CommShift ℤ := fun L ↦ (derivedTensorCommShift₂Int Y).commShiftFlipObj L
@@ -139,7 +138,7 @@ theorem curriedModelsPullbackOfTensor_commShiftFlipObj
           DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f)).CommShift ℤ from
         (curriedModelsPullbackOfTensorCommShift₂Int f).commShiftFlipObj M₂) =
       Functor.CommShift.comp _ _ := by
-  let := DCAG.Cohomology.KFlatDerivedPullback.derivedPullback_commShift f
+  let := DCAG.Cohomology.KFlatDerivedPullback.instCommShiftDerivedPullback f
   let := derivedTensorCommShift₂Int Y
   let : ∀ L, ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor Y.sheaf).flip.obj
       L).CommShift ℤ := fun L ↦ (derivedTensorCommShift₂Int Y).commShiftFlipObj L
@@ -156,7 +155,7 @@ theorem curriedModelsPullbackOfTensor_commShiftFlipObj
 theorem curriedModelsTensorOfPullbacks_commShiftFlipObj
     (M₂ : (CochainComplex.KFlatBifunctor.kFlatObjects
       (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf)).FullSubcategory) :
-    letI := DCAG.Cohomology.KFlatDerivedPullback.derivedPullback_commShift f
+    letI := DCAG.Cohomology.KFlatDerivedPullback.instCommShiftDerivedPullback f
     letI := derivedTensorCommShift₂Int X
     letI : ∀ L, ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor X.sheaf).flip.obj
         L).CommShift ℤ := fun L ↦ (derivedTensorCommShift₂Int X).commShiftFlipObj L
@@ -167,7 +166,7 @@ theorem curriedModelsTensorOfPullbacks_commShiftFlipObj
               ((kFlatQY (Y := Y)).obj M₂)))).CommShift ℤ from
         (curriedModelsTensorOfPullbacksCommShift₂Int f).commShiftFlipObj M₂) =
       Functor.CommShift.comp _ _ := by
-  let := DCAG.Cohomology.KFlatDerivedPullback.derivedPullback_commShift f
+  let := DCAG.Cohomology.KFlatDerivedPullback.instCommShiftDerivedPullback f
   let := derivedTensorCommShift₂Int X
   let : ∀ L, ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor X.sheaf).flip.obj
       L).CommShift ℤ := fun L ↦ (derivedTensorCommShift₂Int X).commShiftFlipObj L
@@ -183,7 +182,7 @@ natural in `K`, commutes with the shift. -/
 theorem whiskerLeft_bifunctorComparisonFlip_kFlatQY_commShift
     (M₂ : (CochainComplex.KFlatBifunctor.kFlatObjects
       (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf)).FullSubcategory) :
-    letI := DCAG.Cohomology.KFlatDerivedPullback.derivedPullback_commShift f
+    letI := DCAG.Cohomology.KFlatDerivedPullback.instCommShiftDerivedPullback f
     letI := derivedTensorCommShift₂Int Y
     letI := derivedTensorCommShift₂Int X
     letI : ∀ L, ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor Y.sheaf).flip.obj
@@ -202,7 +201,7 @@ first variable. -/
 theorem bifunctorComparisonFlip_kFlatQY_commShift
     (M₂ : (CochainComplex.KFlatBifunctor.kFlatObjects
       (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf)).FullSubcategory) :
-    letI := DCAG.Cohomology.KFlatDerivedPullback.derivedPullback_commShift f
+    letI := DCAG.Cohomology.KFlatDerivedPullback.instCommShiftDerivedPullback f
     letI := derivedTensorCommShift₂Int Y
     letI := derivedTensorCommShift₂Int X
     letI : ∀ L, ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor Y.sheaf).flip.obj
@@ -211,7 +210,7 @@ theorem bifunctorComparisonFlip_kFlatQY_commShift
         L).CommShift ℤ := fun L ↦ (derivedTensorCommShift₂Int X).commShiftFlipObj L
     NatTrans.CommShift (Functor.bifunctorComparisonFlip (derivedPullbackTensorIso f).hom
       ((kFlatQY (Y := Y)).obj M₂)) ℤ := by
-  let := DCAG.Cohomology.KFlatDerivedPullback.derivedPullback_commShift f
+  let := DCAG.Cohomology.KFlatDerivedPullback.instCommShiftDerivedPullback f
   let := derivedTensorCommShift₂Int Y
   let := derivedTensorCommShift₂Int X
   let : ∀ L, ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor Y.sheaf).flip.obj
@@ -225,7 +224,7 @@ theorem bifunctorComparisonFlip_kFlatQY_commShift
 commutes with the shift. -/
 theorem derivedPullbackTensorIso_bifunctorComparisonFlip_commShift
     (L : DerivedCategory (Modules Y)) :
-    letI := DCAG.Cohomology.KFlatDerivedPullback.derivedPullback_commShift f
+    letI := DCAG.Cohomology.KFlatDerivedPullback.instCommShiftDerivedPullback f
     letI := derivedTensorCommShift₂Int Y
     letI := derivedTensorCommShift₂Int X
     letI : ∀ L, ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor Y.sheaf).flip.obj
@@ -233,7 +232,7 @@ theorem derivedPullbackTensorIso_bifunctorComparisonFlip_commShift
     letI : ∀ L, ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor X.sheaf).flip.obj
         L).CommShift ℤ := fun L ↦ (derivedTensorCommShift₂Int X).commShiftFlipObj L
     NatTrans.CommShift (Functor.bifunctorComparisonFlip (derivedPullbackTensorIso f).hom L) ℤ := by
-  let := DCAG.Cohomology.KFlatDerivedPullback.derivedPullback_commShift f
+  let := DCAG.Cohomology.KFlatDerivedPullback.instCommShiftDerivedPullback f
   let := derivedTensorCommShift₂Int Y
   let := derivedTensorCommShift₂Int X
   let : ∀ L, ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor Y.sheaf).flip.obj

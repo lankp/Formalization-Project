@@ -90,7 +90,6 @@ theorem ker_stalkMap_eq_maximalIdeal [AlgebraicGeometry.IsIntegral Z] (i : Z ⟶
     rw [← maximalIdeal_stalk_eq_bot_of_isGenericPoint ξ hξ]
     exact IsLocalRing.maximalIdeal.isMaximal _
   have hkerMax : (RingHom.ker (i.stalkMap ξ).hom).IsMaximal := by
-    change (Ideal.comap (i.stalkMap ξ).hom (⊥ : Ideal (Z.presheaf.stalk ξ))).IsMaximal
     exact Ideal.comap_isMaximal_of_surjective _ (i.stalkMap_surjective ξ) (K := ⊥) (H := hbot)
   exact IsLocalRing.eq_maximalIdeal hkerMax
 
@@ -252,10 +251,9 @@ private theorem isCoherent_kerAnnihilator_of_isLocallyNoetherian (i : Z ⟶ X)
     (kerAnnihilator i F) (isQuasicoherent_kerAnnihilator_of_isLocallyNoetherian i F)
 
 /-- The ideal of `Z` annihilates the submodule `kerAnnihilator`. -/
-private theorem annihilatedByKer_kerAnnihilator_of_isLocallyNoetherian (i : Z ⟶ X)
-    [AlgebraicGeometry.IsClosedImmersion i] [AlgebraicGeometry.IsLocallyNoetherian X]
-    (F : X.Modules)
-    [F.IsCoherent] : AnnihilatedByKer i (kerAnnihilator i F).toSheafOfModules := by
+private theorem annihilatedByKer_kerAnnihilator (i : Z ⟶ X)
+    [AlgebraicGeometry.IsClosedImmersion i] (F : X.Modules) :
+    AnnihilatedByKer i (kerAnnihilator i F).toSheafOfModules := by
   rw [annihilatedByKer_iff_ker_ideal]
   intro U a ha m
   have ha' : (i.app U.1).hom a = 0 := RingHom.mem_ker.mp (i.ideal_ker_le U ha)
@@ -267,7 +265,6 @@ private theorem annihilatedByKer_kerAnnihilator_of_isLocallyNoetherian (i : Z �
     (kernel (unitComorphism i)) F (kernel.ι (unitComorphism i)) (mono_kernel_ι _)
     (isQuasicoherent_kernel_unitComorphism i) U mF).mp m.property b
   refine Subtype.ext ?_
-  change (show Γ(X, U.1) from a) • mF = 0
   rwa [← hb]
 
 /-- If the maximal ideal of `𝒪_{X, i ξ}` annihilates the stalk of `F` at `i ξ`, then the inclusion
@@ -314,7 +311,7 @@ theorem exists_coherent_annihilator_submodule_isIso_near_of_isLocallyNoetherian
       (kerAnnihilator i F).toSheafOfModules inferInstance
       (@_root_.SheafOfModules.IsCoherent.isFiniteType _ _ _ _ hAcoh)
       (kerAnnihilator i F).ι (i ξ) hstalk
-  exact ⟨kerAnnihilator i F, hAcoh, annihilatedByKer_kerAnnihilator_of_isLocallyNoetherian i F,
+  exact ⟨kerAnnihilator i F, hAcoh, annihilatedByKer_kerAnnihilator i F,
     U, hU, isIso_restrictFunctor_map_of_isIso_over U (kerAnnihilator i F).ι hiso⟩
 
 end DCAG.ClosedImmersion

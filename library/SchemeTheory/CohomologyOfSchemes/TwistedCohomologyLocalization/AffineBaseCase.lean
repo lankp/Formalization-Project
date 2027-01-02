@@ -43,23 +43,12 @@ universe u v w
 
 namespace DCAG.Cohomology.TwistedLocalization
 
-/-! ### Twists -/
-
-section Algebra
-
-/-- The action of the natural numbers on the integers by addition. -/
-local instance degreeVAdd : VAdd ℕ ℤ where vadd n z := (n : ℤ) + z
-
-end Algebra
-
 /-! ### Vanishing over an affine open -/
 
 variable (X : Scheme.{u})
   (L : SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
   [IsInvertible X.presheaf
     (structureSheafRing X.toRingedSpace).property L]
-
-attribute [local instance] DCAG.SheafOfModules.tensorRightEquiv
 
 /-- The module `F ⊗ Lⁿ`. -/
 abbrev twistedModule (F : X.Modules) (n : ℤ) : X.Modules :=

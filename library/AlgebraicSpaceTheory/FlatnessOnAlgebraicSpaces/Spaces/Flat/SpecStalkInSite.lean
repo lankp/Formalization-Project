@@ -40,8 +40,6 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 namespace BigFppfOver
 
-attribute [local instance] Space.pointTopology
-
 /-- The spectrum of a local ring of a scheme of the site lies in the site. -/
 theorem contains_spec_stalk (V : BigFppfOver B S hS)
     (v : (BigFppfOver.toScheme B S hS).obj V) :

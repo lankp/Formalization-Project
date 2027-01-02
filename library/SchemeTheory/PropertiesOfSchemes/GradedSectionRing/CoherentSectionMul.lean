@@ -50,8 +50,6 @@ namespace DCAG.SheafOfModules
 
 open DCAG.SheafOfModules.TensorSheafification (structureSheaf)
 
-attribute [local instance] monoidalCategoryPresheafOfModules symmetricCategoryPresheafOfModules
-
 attribute [local instance_reducible] TensorSheafification.structureSheaf
   CategoryTheory.LocalizedMonoidal CategoryTheory.Localization.Monoidal.toMonoidalCategory
 
@@ -63,7 +61,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify J AddCommGrpCat.{w}]
 
-attribute [local instance] monoidalCategory braidedCategory symmetricCategory
+attribute [local instance] monoidalCategory
 
 /-- The inverse of the left unitor of the unit, followed by `tensorObjIso`, is the inverse of
 `tensorProductLeftUnitor`. -/

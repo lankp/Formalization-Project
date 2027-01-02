@@ -196,15 +196,12 @@ noncomputable def sectionsOfTop (M : X.Modules) (t : Γ(M, ⊤)) : M.sections :=
   M.val.sectionsMk (fun V ↦ M.val.map (homOfLE (show V.unop ≤ ⊤ from le_top)).op t)
     (by
       intro V W g
-      change M.val.presheaf.map g
-          (M.val.presheaf.map (homOfLE (show V.unop ≤ ⊤ from le_top)).op t) = _
       exact (M.val.presheaf.map_comp_apply _ g t).symm.trans
         (congrArg (fun j ↦ M.val.presheaf.map j t) (Subsingleton.elim _ _)))
 
 /-- The member over `X` of the family of a global section `t` is `t`. -/
 theorem sectionsOfTop_val_top (M : X.Modules) (t : Γ(M, ⊤)) :
     (sectionsOfTop M t).val (op ⊤) = t := by
-  change M.val.presheaf.map (homOfLE (show (⊤ : X.Opens) ≤ ⊤ from le_top)).op t = t
   exact ConcreteCategory.congr_hom (M.val.presheaf.map_id (op ⊤)) t
 
 /-- Every global section of a quasi-coherent module lies in a quasi-coherent submodule of finite
@@ -243,7 +240,6 @@ theorem exists_isCoherent_app_eq [AlgebraicGeometry.IsNoetherian X]
     have h1 := congrArg
       (fun q : (G' : X.Modules).restrict U.ι ⟶ Fw ↦ q.app ⊤ w) he
     refine h1.trans ?_
-    change K.arrow.app ⊤ (e.hom.app ⊤ (e.inv.app ⊤ k)) = sTop
     exact (congrArg (fun q : (K : U.toScheme.Modules) ⟶ (K : U.toScheme.Modules) ↦
       K.arrow.app ⊤ (q.app ⊤ k)) (Iso.inv_hom_id e)).trans hk
   refine ⟨(G' : X.Modules), G'.arrow,
@@ -254,8 +250,6 @@ theorem exists_isCoherent_app_eq [AlgebraicGeometry.IsNoetherian X]
       (AlgebraicGeometry.restrictTopIso_naturality G'.arrow U) w
     rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, hw] at h2
     rw [← h2]
-    change (AlgebraicGeometry.restrictTopIso F U).hom
-      ((AlgebraicGeometry.restrictTopIso F U).inv s) = s
     exact Iso.inv_hom_id_apply _ _
 
 /-- Every section over the complement of the support of `I` of a coherent module `F` on a Noetherian

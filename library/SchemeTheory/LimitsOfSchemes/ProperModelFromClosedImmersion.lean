@@ -46,12 +46,12 @@ variable {I : Type v} [Preorder I] [Nonempty I] [IsDirected I (· ≤ ·)]
 
 /-- A morphism of image systems attached to `f : X ⟶ Y` is proper at all late stages if `f` is
 induced by a proper morphism between the models of two good diagrams. -/
-theorem eventually_isProper_morphismAt_of_isProper_model [FinallySmall.{u} I]
+theorem eventually_isProper_morphismAt_of_isProper_model
     (D : LimitNoetherianSituation.{v, u} I)
     {X Y : Scheme.{u}} {pX : X ⟶ D.limitScheme} {pY : Y ⟶ D.limitScheme}
     (f : X ⟶ Y) (hf : f ≫ pY = pX)
-    [QuasiSeparated pX] [LocallyOfFiniteType pX] [QuasiCompact pX]
-    [QuasiSeparated pY] [LocallyOfFiniteType pY] [QuasiCompact pY]
+    [QuasiCompact pX]
+    [QuasiCompact pY]
     (GX : GoodDiagram D pX) (GY : GoodDiagram D pY)
     (i₀ : I) (hX : GX.index ≤ i₀) (hY : GY.index ≤ i₀)
     (F : MorphismAt D f GX GY i₀ hX hY)
@@ -92,12 +92,12 @@ theorem eventually_isProper_morphismAt_of_isProper_model [FinallySmall.{u} I]
 /-- A morphism of image systems attached to `f : X ⟶ Y` is proper at all late stages if there are
 good diagrams over a common stage whose models are related by a proper morphism compatible with
 `f`. -/
-theorem eventually_isProper_morphismAt_of_exists_model [FinallySmall.{u} I]
+theorem eventually_isProper_morphismAt_of_exists_model
     (D : LimitNoetherianSituation.{v, u} I)
     {X Y : Scheme.{u}} {pX : X ⟶ D.limitScheme} {pY : Y ⟶ D.limitScheme}
     (f : X ⟶ Y) (hf : f ≫ pY = pX)
-    [QuasiSeparated pX] [LocallyOfFiniteType pX] [QuasiCompact pX]
-    [QuasiSeparated pY] [LocallyOfFiniteType pY] [QuasiCompact pY]
+    [QuasiCompact pX]
+    [QuasiCompact pY]
     (GX : GoodDiagram D pX) (GY : GoodDiagram D pY)
     (i₀ : I) (hX : GX.index ≤ i₀) (hY : GY.index ≤ i₀)
     (F : MorphismAt D f GX GY i₀ hX hY)
@@ -215,12 +215,12 @@ theorem exists_properModel_of_isClosedImmersion
 /-- A morphism of image systems attached to `f` is proper at all late stages if `f` factors as a
 closed immersion followed by the base change, along the map to the model of a good diagram for `Y`,
 of a proper morphism of finite presentation. -/
-theorem eventually_isProper_morphismAt_of_exists_properModel [FinallySmall.{u} I]
+theorem eventually_isProper_morphismAt_of_exists_properModel
     (D : LimitNoetherianSituation.{v, u} I)
     {X Y : Scheme.{u}} {pX : X ⟶ D.limitScheme} {pY : Y ⟶ D.limitScheme}
     (f : X ⟶ Y) (hf : f ≫ pY = pX)
-    [QuasiSeparated pX] [LocallyOfFiniteType pX] [QuasiCompact pX]
-    [QuasiSeparated pY] [LocallyOfFiniteType pY] [QuasiCompact pY]
+    [QuasiCompact pX]
+    [QuasiCompact pY]
     (GX : GoodDiagram D pX) (GY : GoodDiagram D pY)
     (i₀ : I) (hX : GX.index ≤ i₀) (hY : GY.index ≤ i₀)
     (F : MorphismAt D f GX GY i₀ hX hY)

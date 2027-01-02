@@ -57,7 +57,6 @@ noncomputable def sectionsOverEquivFreeUniverse (M : _root_.SheafOfModules.{m} R
       rw [← PresheafOfModules.map_comp_apply, ← op_comp, Over.w]
   left_inv s := by
     ext Z
-    change M.val.map (Z.unop.hom.op) (s.val (op (Over.mk (𝟙 V)))) = _
     exact s.property ((Over.homMk Z.unop.hom (by simp) : Z.unop ⟶ Over.mk (𝟙 V))).op
   right_inv x := congr($(M.val.map_id (op V)) x)
 

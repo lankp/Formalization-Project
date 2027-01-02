@@ -116,7 +116,6 @@ private theorem jacobson_induction_step {R : Type*} [CommRing R] [IsJacobsonRing
       span_range_comp_eq_map (Polynomial.C : R →+* Polynomial R) g, hg, sup_comm, ← hQ]
   · have hrel : (c.map primeMapC primeMapC_strictMono).last <
         (⟨M, hM.isPrime⟩ : PrimeSpectrum (Polynomial R)) := by
-      change (c.map primeMapC primeMapC_strictMono).last.asIdeal < M
       rw [LTSeries.last_map, hclast]
       exact mapC_lt _ M hM hle
     refine ⟨(c.map primeMapC primeMapC_strictMono).snoc ⟨M, hM.isPrime⟩ hrel, ?_,

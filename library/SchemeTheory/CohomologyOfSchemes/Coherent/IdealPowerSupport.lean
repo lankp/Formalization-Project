@@ -30,8 +30,6 @@ open DCAG.Algebraization DCAG.AlgebraicGeometry
 
 universe u
 
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.submoduleCompleteLattice
-
 namespace DCAG.IdealPowerSupport
 
 variable {X : Scheme.{u}}

@@ -190,7 +190,6 @@ private theorem idealAnnihilator_le_succ {X : RingedSpace.{u, u}}
   intro U s hs
   change (idealAction J (iteratedIdealHom J F n)).val.app U
     ((iteratedIdealAction J F n).val.app U s) = 0
-  change (iteratedIdealAction J F n).val.app U s = 0 at hs
   rw [hs, map_zero]
 
 /-- If `idealActionSection` of `s` is zero, then `J` annihilates `s`. -/

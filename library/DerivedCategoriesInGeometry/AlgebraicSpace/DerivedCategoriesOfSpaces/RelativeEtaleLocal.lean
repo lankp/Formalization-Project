@@ -75,7 +75,6 @@ of `La^* E` over `Y'` and those of `E` over `Y` have the same Tor amplitude.
 
 attribute [local instance] AlgebraicGeometry.Space.sheafTensor_additive_inverseImageRingedSite_over
   AlgebraicGeometry.Space.sheafTensor_obj_additive_inverseImageRingedSite_over
-  AlgebraicGeometry.Space.hasMapBifunctor_sheafTensor_inverseImageRingedSite_over
 
 open CategoryTheory CategoryTheory.Limits Opposite
 open DCAG.TorAmplitude
@@ -264,8 +263,6 @@ theorem hasTorAmplitudeCanonical_relativeStalk_smallEtaleDerivedModulePullback_i
 end Stalk
 
 /-! ### Relative perfectness along étale squares -/
-
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
 
 section EtaleLocal
 

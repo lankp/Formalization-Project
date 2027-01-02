@@ -18,7 +18,7 @@ public import Preliminaries.CohomologyOfSheaves.DerivedPullback.DerivedPullbackM
 For morphisms of schemes `f₁ : X ⟶ Y` and `f₂ : Y ⟶ Z`, the isomorphism
 `Lf₂^* ⋙ Lf₁^* ≅ L(f₁ ≫ f₂)^*` ([Stacks, Tag 0D5S]) on the quasi-coherent derived categories is a
 monoidal natural isomorphism for the monoidal structures
-`DCAG.Duality.monoidal_quasiCoherentDerivedPullback`, that is `Lf^*(K ⊗ᴸ L) ≅ Lf^*K ⊗ᴸ Lf^*L`
+`DCAG.Duality.instMonoidalQuasiCoherentDerivedPullback`, that is `Lf^*(K ⊗ᴸ L) ≅ Lf^*K ⊗ᴸ Lf^*L`
 ([Stacks, Tag 079U]); so is the isomorphism `Lh₁^* ≅ Lh₂^*` attached to an equality `h₁ = h₂`.
 
 ## Main results
@@ -68,7 +68,7 @@ theorem derivedPullbackCompIso_isMonoidal :
     f₁.toLRSHom.toShHom f₂.toLRSHom.toShHom
 
 /-- The composition isomorphism `Lf₂^* ⋙ Lf₁^* ≅ L(f₁ ≫ f₂)^*` on `D_QCoh` is monoidal, for the
-monoidal structures `DCAG.Duality.monoidal_quasiCoherentDerivedPullback`. -/
+monoidal structures `DCAG.Duality.instMonoidalQuasiCoherentDerivedPullback`. -/
 instance quasiCoherentDerivedPullbackCompIso_isMonoidal :
     NatTrans.IsMonoidal (quasiCoherentDerivedPullbackCompIso f₁ f₂).hom :=
   letI := Scheme.Modules.canonicalDerivedMonoidal X
@@ -93,7 +93,7 @@ theorem quasiCoherentDerivedPullbackCongr_refl (h : X ⟶ Y) :
   rfl
 
 /-- The isomorphism `Lh₁^* ≅ Lh₂^*` on `D_QCoh` attached to an equality `h₁ = h₂` is monoidal, for
-the monoidal structures `DCAG.Duality.monoidal_quasiCoherentDerivedPullback`. -/
+the monoidal structures `DCAG.Duality.instMonoidalQuasiCoherentDerivedPullback`. -/
 instance quasiCoherentDerivedPullbackCongr_isMonoidal {h₁ h₂ : X ⟶ Y} (e : h₁ = h₂) :
     NatTrans.IsMonoidal (quasiCoherentDerivedPullbackCongr e).hom := by
   subst e

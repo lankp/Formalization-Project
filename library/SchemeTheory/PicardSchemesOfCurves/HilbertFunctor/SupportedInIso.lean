@@ -67,7 +67,7 @@ abbrev restrictOverι (X : Over S) (U : X.left.Opens) : Groupoids.openOver X U �
   Over.homMk U.ι
 
 /-- The map `X ×_S T ⟶ Y ×_S T` induced by `X ⟶ Y` lies over `T`. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 theorem familyAmbientMap_hom {X Y : Over S} (i : X ⟶ Y) (T : Over S) :
     familyAmbientMap i T ≫ ((Over.pullback T.hom).obj Y).hom =
       ((Over.pullback T.hom).obj X).hom :=

@@ -48,8 +48,6 @@ variable {R : Type uR} {A : Type uA} {R' : Type uRp} {A' : Type uAp}
   [HasDerivedCategory (ModuleCat.{max v uR uA uRp uAp} R')]
   [HasDerivedCategory (ModuleCat.{max v uR uA uRp uAp} A')]
   (f : R →+* A) (g : R →+* R') (h : A →+* A') (i : R' →+* A')
-  [(ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp uAp} g).IsLeftAdjoint]
-  [(ModuleCat.extendScalars.{uA, uAp, max v uR uA uRp uAp} h).IsLeftAdjoint]
   (sq : h.comp f = i.comp g)
   (L_g : DerivedCategory (ModuleCat.{max v uR uA uRp uAp} R) ⥤
     DerivedCategory (ModuleCat.{max v uR uA uRp uAp} R'))
@@ -160,8 +158,6 @@ theorem derivedBaseChangeComparison_fst_app_eq_unit_comp_counit_extendScalarsCom
     [HasDerivedCategory (ModuleCat.{u} R)] [HasDerivedCategory (ModuleCat.{u} A)]
     [HasDerivedCategory (ModuleCat.{u} R')] [HasDerivedCategory (ModuleCat.{u} A')]
     (f : R →+* A) (g : R →+* R') (h : A →+* A') (i : R' →+* A')
-    [(ModuleCat.extendScalars.{u, u, u} g).IsLeftAdjoint]
-    [(ModuleCat.extendScalars.{u, u, u} h).IsLeftAdjoint]
     (sq : h.comp f = i.comp g)
     (L_g : DerivedCategory (ModuleCat.{u} R) ⥤ DerivedCategory (ModuleCat.{u} R'))
     (L_h : DerivedCategory (ModuleCat.{u} A) ⥤ DerivedCategory (ModuleCat.{u} A'))

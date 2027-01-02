@@ -91,15 +91,12 @@ universe u d
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] RingedSite.iterHasSheafifyAll RingedSite.iterWEqAll
+attribute [local instance] RingedSite.iterHasSheafifyAll
   RingedSite.sliceRestrictionPreservesFiniteLimits
   RingedSite.sliceRestrictionPreservesFiniteColimits
 
 attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
   preservesFiniteColimits_etaleModulePullback
-
-attribute [local instance] CategoryTheory.Limits.comp_preservesFiniteLimits
-  CategoryTheory.Limits.comp_preservesFiniteColimits
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
 

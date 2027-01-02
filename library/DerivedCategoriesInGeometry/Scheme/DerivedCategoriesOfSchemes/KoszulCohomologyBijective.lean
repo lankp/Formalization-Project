@@ -110,7 +110,6 @@ theorem bijective_of_restrictionEquiv
     let : PreservesFilteredColimitsOfSize.{0, 0} (forget AddCommGrpCat.{v}) :=
       preservesFilteredColimitsOfSize_shrink (forget AddCommGrpCat.{v})
     obtain ⟨n, g, rfl⟩ := Concrete.colimit_exists_rep _ x
-    change I.obj (op n) ⟶ Y at g
     rw [sn Y hY n g, cn Y n g]
     have hn := (sn O hO n (a.app (op n))).symm.trans (common n)
     rw [← he n] at hn

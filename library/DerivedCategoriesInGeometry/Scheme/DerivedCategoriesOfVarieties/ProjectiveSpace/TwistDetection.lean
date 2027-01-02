@@ -31,6 +31,7 @@ Let `k` be a field and `N` in `D^b_coh(ℙⁿ_k)`. For all large `l` and all `i`
 
 public section
 
+open AlgebraicGeometry.Scheme.Modules (derivedPushforward)
 open CategoryTheory CategoryTheory.Limits
 open DCAG.AlgebraicGeometry.BeilinsonCoherentCharacterization
 open DCAG.AlgebraicGeometry.ProjTwistTensorPow
@@ -66,9 +67,9 @@ theorem exists_isZero_homology_of_subsingleton_hom_twist
   · exact ha i hi
   refine (hl₀ l hl i hi).1 ?_
   let K := (tensorTwist k n l).obj N
-  let e : (dpush p).obj K ≅
+  let e : (derivedPushforward p).obj K ≅
       twistedPushforward p (projectiveSpaceTwistingSheaf n (Spec (.of k))) l N :=
-    (dpush p).mapIso (((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor
+    (derivedPushforward p).mapIso (((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor
       P.toRingedSpace.sheaf).obj N).mapIso ((DerivedCategory.singleFunctor P.Modules 0).mapIso
         (tensorPowModuleProjectiveTwistIso n (Spec (.of k)) l).symm)) ≪≫
       (twistedPushforwardIso p _ l N).symm

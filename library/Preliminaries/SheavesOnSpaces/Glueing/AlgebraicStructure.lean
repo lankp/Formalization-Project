@@ -117,7 +117,7 @@ def toGlueData : GlueData X U where
 @[simp] theorem toGlueData_sheaf (i : ι) : D.toGlueData.sheaf i = (D.sheaf i).toLocalPresheaf := rfl
 
 /-- The isomorphisms of the datum of sheaves of sets are those of `D`. -/
-@[simp] theorem toGlueData_trans (i j : ι) {V : Opens X} (hi : V ≤ U i) (hj : V ≤ U j)
+theorem toGlueData_trans (i j : ι) {V : Opens X} (hi : V ≤ U i) (hj : V ≤ U j)
     (s : ToType ((D.sheaf i).obj V hi)) :
     D.toGlueData.trans i j hi hj s = (D.trans i j hi hj).hom s := rfl
 

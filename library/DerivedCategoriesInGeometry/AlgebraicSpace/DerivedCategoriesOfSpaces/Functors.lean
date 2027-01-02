@@ -21,15 +21,13 @@ product `⊗^L` on `D(X)` ([GL26, §2.2]).  All four are AxiomMath's, renamed in
 | here | AxiomMath | Stacks |
 |---|---|---|
 | `pull f` (`Lf^*`) | `smallEtaleDerivedModulePullback B S hS f` | 06YY, 03G8 |
-| `push f` (`Rf_*`) | `smallEtaleDerivedModulePushforward B S hS f` | 07A5 |
+| `push f` (`Rf_*`) | `derivedModulePushforward B S hS f` | 07A5 |
 | `pullPushAdj f` (`Lf^* ⊣ Rf_*`) | `smallEtaleDerivedAdjunction B S hS f` | 07A6 |
 | `tensor X` (`⊗^L`) | `smallEtaleDerivedTensor B S hS X` | 06YU |
 
-`push f` is, by definition, AxiomMath's `derivedModulePushforward B S hS f` (the derived
-pushforward of the morphism of small étale ringed topoi; the latter is defined in a module
-outside the import list with the same body), and AxiomMath identifies it with the total
-right derived functor of the direct image of modules
-(`smallEtaleDerivedModulePushforwardIso`).
+`push f` is the derived direct image of the morphism of small étale ringed topoi, and is isomorphic
+to the right derived functor of the direct image of modules
+(`derivedModulePushforwardIsoTotalRightDerived`).
 
 All four functors are defined on the whole of `D(𝒪)`.  That `Rf_*` preserves `D_qc` (for `f`
 quasi-compact and quasi-separated, Stacks 08FA), that `Lf^*` does (Stacks 08F4) and that `⊗^L` does

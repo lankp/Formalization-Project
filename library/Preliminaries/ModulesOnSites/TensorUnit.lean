@@ -104,8 +104,6 @@ section FreeSections
 variable (S : Sheaf J CommRingCat.{w}) [HasWeakSheafify J AddCommGrpCat.{w}]
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
 
-attribute [local instance] DCAG.SheafOfModules.Tensor.ringSheafPresheafMonoidalCategory
-
 /-- The isomorphism `F ⊗ O ≅ F`, for sections in an arbitrary universe. -/
 def sheafTensorUnitIsoFreeSections
     (F : _root_.SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf S)) :

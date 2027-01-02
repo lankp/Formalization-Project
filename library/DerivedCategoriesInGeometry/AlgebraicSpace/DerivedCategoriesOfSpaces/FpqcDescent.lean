@@ -80,9 +80,6 @@ universe d u v
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] etaleModulePullback_additive
-  preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### Representatives -/

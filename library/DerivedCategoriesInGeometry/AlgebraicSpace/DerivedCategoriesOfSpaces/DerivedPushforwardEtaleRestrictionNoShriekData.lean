@@ -37,7 +37,6 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 attribute [local instance] etaleModulePullback_additive
-  preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
 
 /-- Let `f : X ⟶ Y` be an étale morphism of algebraic spaces.  The restriction to `X` of a
 K-injective complex of `𝒪_Y`-modules is K-injective. -/

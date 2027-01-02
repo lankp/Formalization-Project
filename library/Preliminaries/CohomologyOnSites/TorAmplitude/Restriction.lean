@@ -41,22 +41,17 @@ universe u d
 
 namespace DCAG.SheafOfModules.DerivedTensorProduct
 
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-
 variable {X : RingedSite.{u, u, u}}
   [HasSheafify X.J AddCommGrpCat.{u}]
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   [∀ U : X.C, HasSheafify (X.J.over U) AddCommGrpCat.{u}]
   [∀ U : X.C, (X.J.over U).WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-attribute [local instance] RingedSite.sliceRestrictionPreservesFiniteLimits
-  RingedSite.sliceRestrictionPreservesFiniteColimits
-
 variable [HasDerivedCategory.{d} (RingedSite.Modules.{u, u, u} X)]
   [hSliceDerived : ∀ U : X.C,
     HasDerivedCategory.{d} (RingedSite.Modules.{u, u, u} (X.over U))]
 
-attribute [local instance] RingedSite.sliceHasDerivedCategory sliceDerived
+attribute [local instance] RingedSite.sliceHasDerivedCategory
 
 variable [(sheafTensor.{u, u, u, u, u} X.O).Additive]
   [∀ M, ((sheafTensor.{u, u, u, u, u} X.O).obj M).Additive]
@@ -69,8 +64,6 @@ variable [(sheafTensor.{u, u, u, u, u} X.O).Additive]
   [∀ (U : X.C) (K L : CochainComplex (RingedSite.Modules.{u, u, u} (X.over U)) ℤ),
     HomologicalComplex.HasMapBifunctor K L
       (sheafTensor (X.over U).O) (ComplexShape.up ℤ)]
-
-attribute [local instance] sliceTensorAdditive sliceTensorObjAdditive sliceHasMapBifunctor
 
 /-- If `E` has tor-amplitude in `[a, b]`, then so has `E|_U`. -/
 theorem hasTorAmplitude_derivedRestriction (T : DerivedTensorProduct.{u, u, u, d} X) (U : X.C)

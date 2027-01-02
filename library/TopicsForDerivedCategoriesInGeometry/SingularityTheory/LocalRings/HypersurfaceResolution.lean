@@ -402,13 +402,11 @@ theorem barGrading_le_of_dividedMk {n : ℤ}
     have hq' : barMk (augmentationModule (hypersurfaceAugmentation f)) W p
         (r ⊗ₜ stagesEquiv W p w) = dividedMk W p 1 (q • w) := by
       rw [hr1, map_smul, dividedMk_apply, ← TensorProduct.smul_tmul', map_smul]
-    change barMk _ W p (r ⊗ₜ stagesEquiv W p w) ∈ S
     rw [hq']
     refine h p _ (Submodule.smul_mem _ q ?_)
     rwa [show n + 2 * (p : ℤ) = j + 2 * p by lia]
   · have hr0 : r = 0 := (Submodule.mem_bot Q).1
       ((degreeZeroGrading_eq_bot Q (Q ⧸ Ideal.span {f}) hi).le hr)
-    change barMk _ W p (r ⊗ₜ stagesEquiv W p w) ∈ S
     rw [hr0, TensorProduct.zero_tmul, map_zero]
     exact zero_mem _
 

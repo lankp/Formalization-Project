@@ -217,10 +217,6 @@ theorem isRelativeDifferentialsMap_comp {X' X S' S : Scheme.{u}} (f : X' ⟶ X) 
       ((universalRelativeDerivation q).d ((f.app U).hom s)) =
       (((Scheme.Modules.pullbackPushforwardAdjunction (𝟙 X')).homEquiv Ωq Ωp' b).val.app
         (.op (f ⁻¹ᵁ U))).hom ((universalRelativeDerivation q).d ((f.app U).hom s)) := by
-    change ((i ≫ b).app (f ⁻¹ᵁ U)).hom
-        ((universalRelativeDerivation q).d ((f.app U).hom s)) = _
-    change (b.app (f ⁻¹ᵁ U)).hom ((i.app (f ⁻¹ᵁ U)).hom
-        ((universalRelativeDerivation q).d ((f.app U).hom s))) = _
     exact (pullbackId_adjoint_apply Ωq Ωp' b (f ⁻¹ᵁ U) _).symm
   rw [hmap]
   exact hb (f ⁻¹ᵁ U) ((f.app U).hom s)

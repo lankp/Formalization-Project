@@ -65,7 +65,6 @@ the category that indexes inverse sequences.
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-attribute [local instance] CategoryTheory.uliftCategory
 attribute [local instance] HasDerivedCategory.standard
 
 universe v u

@@ -28,7 +28,7 @@ universe v u w
 namespace DCAG.SheafOfModules
 
 attribute [local instance] monoidalCategoryPresheafOfModules symmetricCategoryPresheafOfModules
-  monoidalCategory braidedCategory symmetricCategory sheafifyMonoidal sheafifyBraided
+  monoidalCategory symmetricCategory sheafifyBraided
 
 attribute [local implicit_reducible] TensorSheafification.structureSheaf
   Tensor.sheafTensor PresheafOfModules.tensorObj

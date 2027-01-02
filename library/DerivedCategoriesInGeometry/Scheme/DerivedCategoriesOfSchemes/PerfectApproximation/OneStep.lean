@@ -287,9 +287,6 @@ theorem cohomologySupportedOn_Q_obj_tildeComplex_extend_seqComplex (f : Fin r �
     ((Koszul.seqComplex f).extend ComplexShape.embeddingDownNat) n
   set S := Scheme.Modules.toPresheaf (Spec R) ⋙
     TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x
-  change IsZero (S.obj ((DerivedCategory.homologyFunctor (Spec R).Modules n).obj
-    (DerivedCategory.Q.obj
-      (tildeComplex ((Koszul.seqComplex f).extend ComplexShape.embeddingDownNat)))))
   refine IsZero.of_iso ?_ (S.mapIso e)
   by_cases hn : n ≤ 0
   · refine IsZero.of_iso ?_ (S.mapIso ((tilde.functor R).mapIso

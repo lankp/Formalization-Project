@@ -156,8 +156,6 @@ private theorem exists_list_globalRing_mem_range_iff {F : (BigFppfOver B S hS)�
   rw [hI, ← hgens, Scheme.zeroLocus_span, Scheme.mem_zeroLocus_iff]
   push Not
   refine exists_congr fun f ↦ and_congr Finset.mem_toList.symm ?_
-  change _ ↔ x ∈ (chartScheme U).basicOpen (((BigFppfOver.toScheme B S hS).map
-    ((SmallEtale.toOver B S hS F).map (hW₀.from U))).appTop f)
   exact SetLike.ext_iff.1 (Scheme.preimage_basicOpen _ f) x
 
 /-- An étale chart of `V` whose points lie over `U` is an étale chart of `U ×_W V`. -/

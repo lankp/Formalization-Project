@@ -223,10 +223,8 @@ theorem exteriorPower_map_ne_zero_iff_exists_minor (A : Matrix (Fin n) (Fin m) R
       LinearEquiv.map_zero, Finsupp.zero_apply]
 
 open Classical in
-/-- For nontrivial `R`, the exterior-power rank equals the largest `r` admitting a
-nonzero `r × r` minor. -/
-theorem exteriorRank_eq_findGreatest_minor (A : Matrix (Fin n) (Fin m) R)
-    [Nontrivial R] :
+/-- The exterior-power rank equals the largest `r` admitting a nonzero `r × r` minor. -/
+theorem exteriorRank_eq_findGreatest_minor (A : Matrix (Fin n) (Fin m) R) :
     exteriorRank A =
       Nat.findGreatest (fun r ↦ ∃ x ∈ minorSet A r, x ≠ 0) (min m n) := by
   unfold exteriorRank

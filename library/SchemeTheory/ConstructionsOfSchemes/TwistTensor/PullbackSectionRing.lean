@@ -59,7 +59,6 @@ variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClas
 attribute [local instance_reducible] ProjectiveSpectrum.top
 
 attribute [local instance] DCAG.PullbackGradedAlgebra.monoidalCategory
-  DCAG.PullbackTensorCoherence.braidedCategory
 
 variable {X : RingedSpace.{u, u}} (f : X ⟶ (AlgebraicGeometry.Proj 𝒮).toRingedSpace) (d : ℕ)
 

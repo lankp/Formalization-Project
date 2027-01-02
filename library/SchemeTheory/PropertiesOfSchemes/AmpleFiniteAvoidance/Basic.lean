@@ -53,14 +53,8 @@ universe u
 
 namespace DCAG.AmpleFiniteAvoidance
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-  DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
-  DCAG.SheafInternalHom.isMonoidal_localIso
-  DCAG.SheafInternalHom.isLocalization_sheafify DCAG.SheafInternalHom.monoidalCategory
-  DCAG.SheafInternalHom.sheafifyMonoidal DCAG.SheafInternalHom.braidedCategory
-  DCAG.SheafInternalHom.schemeMonoidalCategory
-  DCAG.SectionRingGeometric.schemeBraidedCategory
-  DCAG.SectionRingGeometric.schemePreadditive
+attribute [local instance] DCAG.SheafInternalHom.schemeMonoidalCategory
+  DCAG.SectionRingGeometric.schemeBraidedCategory DCAG.SectionRingGeometric.schemePreadditive
   DCAG.SectionRingGeometric.schemeTensorRightAdditive
 
 variable {X : Scheme.{u}} (L : X.Modules)
@@ -176,9 +170,10 @@ theorem sectionsIdeal_isHomogeneous (T : Set X) :
 /-! ### The prime of sections vanishing at a point -/
 
 /-- The ideal of the elements of `Γ_*(X, L)` that vanish at `x`. -/
-abbrev vanishIdeal (L : X.Modules) [IsInvertibleModule X L] (x : X) : Ideal (sectionRing L) :=
+abbrev vanishIdeal (L : X.Modules) (x : X) : Ideal (sectionRing L) :=
   sectionsIdeal L {x}ᶜ
 
+omit [IsInvertibleModule X L] in
 /-- A homogeneous element `s` is in `vanishIdeal L x` if and only if `x ∉ X_s`. -/
 theorem of_mem_vanishIdeal_iff {x : X} {n : ℕ} {s : powSections L n} :
     DirectSum.of (powSections L) n s ∈ vanishIdeal L x ↔ x ∉ nvLocus L s := by

@@ -169,7 +169,8 @@ theorem notation_3_18_dualizing_sheaf_on_curve {k : Type u} [Field k]
     [QuasiCompact f] [IsLocallyNoetherian Z] [IsIntegral Z] (i : C ⟶ Z)
     (hC : ∀ c, Dualizing.IsGorensteinLocalRing (Z.presheaf.stalk (i c))) :
     ∃ N : C.Modules, DCAG.SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2 N ∧
-      Nonempty ((dpull i).obj ((DerivedCategory.singleFunctor Z.Modules 0).obj (dualizingSheaf f)) ≅
+      Nonempty ((Scheme.Modules.derivedPullback i).obj
+        ((DerivedCategory.singleFunctor Z.Modules 0).obj (dualizingSheaf f)) ≅
         (DerivedCategory.singleFunctor C.Modules 0).obj N) :=
   DCAG.FieldKernels.exists_isInvertible_dualizingSheaf_iso_of_isGorenstein f i hC
 
@@ -220,7 +221,8 @@ theorem lem_degree_last_claim [IsIntegral Y₁] [IsClosedImmersion i]
     [IsCurve k (i ≫ f₁)] (hC : ∀ c, fibreInclusionSnd f₁ f₂ hy' (i c) ∈ derivedSupp E)
     (N : C.Modules)
     [DCAG.SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2 N]
-    (e : (dpull i).obj ((DerivedCategory.singleFunctor Y₁.Modules 0).obj (dualizingSheaf f₁)) ≅
+    (e : (Scheme.Modules.derivedPullback i).obj
+      ((DerivedCategory.singleFunctor Y₁.Modules 0).obj (dualizingSheaf f₁)) ≅
       (DerivedCategory.singleFunctor C.Modules 0).obj N) :
     invertibleCurveDegree k (i ≫ f₁)
       (IsCurve.topologicalKrullDim_eq_one (k := k) (f := i ≫ f₁)).le N = 0 :=
@@ -255,7 +257,7 @@ theorem prop_curves [IsIntegral Y₁] {y : Y₁}
       y ∈ Set.range i → (∀ c, Dualizing.IsGorensteinLocalRing (Y₁.presheaf.stalk (i c))) →
       ∀ (N : C.Modules)
         [DCAG.SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2 N],
-      Nonempty ((dpull i).obj
+      Nonempty ((Scheme.Modules.derivedPullback i).obj
           ((DerivedCategory.singleFunctor Y₁.Modules 0).obj (dualizingSheaf f₁)) ≅
         (DerivedCategory.singleFunctor C.Modules 0).obj N) →
       invertibleCurveDegree k (i ≫ f₁)

@@ -54,7 +54,6 @@ def IsGeometricallyNormal (f : X ⟶ Spec (.of k)) : Prop :=
 
 /-- A scheme `X` over `k` is geometrically normal at `x` if and only if, for every field extension
 `K / k`, the local rings of `X ×ₖ Spec K` at the points above `x` are normal. -/
-@[simp]
 theorem isGeometricallyNormalAt_iff (f : X ⟶ Spec (.of k)) (x : X) :
     IsGeometricallyNormalAt f x ↔
       ∀ (K : Type u) [Field K] [Algebra k K]
@@ -65,7 +64,6 @@ theorem isGeometricallyNormalAt_iff (f : X ⟶ Spec (.of k)) (x : X) :
   Iff.rfl
 
 /-- A scheme over a field is geometrically normal if and only if it is so at every point. -/
-@[simp]
 theorem isGeometricallyNormal_iff (f : X ⟶ Spec (.of k)) :
     IsGeometricallyNormal f ↔ ∀ x : X, IsGeometricallyNormalAt f x :=
   Iff.rfl

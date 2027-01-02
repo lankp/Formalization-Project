@@ -124,7 +124,6 @@ theorem nat_sq (θ : O₁ ⟶ O₂) {X Y : Cᵒᵖ} (f : X ⟶ Y) :
     letI := (θ.app Y).hom.toAlgebra
     ((O₂.map f).hom).comp (algebraMap (O₁.obj X) (O₂.obj X)) =
       (algebraMap (O₁.obj Y) (O₂.obj Y)).comp ((O₁.map f).hom) := by
-  change ((O₂.map f).hom).comp ((θ.app X).hom) = ((θ.app Y).hom).comp ((O₁.map f).hom)
   have := θ.naturality f
   ext z
   have h2 := congrArg (fun (m : O₁.obj X ⟶ O₂.obj Y) => m.hom z) this
@@ -211,8 +210,6 @@ theorem cof_map_comp (θ : O₁ ⟶ O₂) (G : PMod O₁) {X Y Z : Cᵒᵖ} (f :
   let := (θ.app Y).hom.toAlgebra
   let := (θ.app Z).hom.toAlgebra
   refine cofObj_hom_ext θ _ _ _ _ fun a x => ?_
-  change (cofMap θ G (f ≫ g)).hom (a ⊗ₜ[O₁.obj X] x) =
-    (cofMap θ G g).hom ((cofMap θ G f).hom (a ⊗ₜ[O₁.obj X] x))
   refine (cofMap_tmul θ G (f ≫ g) a x).trans (Eq.trans ?_ ((congrArg (cofMap θ G g).hom
     (cofMap_tmul θ G f a x)).trans (cofMap_tmul θ G g _ _)).symm)
   exact congrArg₂ (fun (b : O₂.obj Z) (y : G.obj Z) ↦ b ⊗ₜ[O₁.obj Z] y)
@@ -250,8 +247,6 @@ noncomputable def cofHom (θ : O₁ ⟶ O₂) {G H : PMod O₁} (φ : G ⟶ H) :
     let := (θ.app X).hom.toAlgebra
     let := (θ.app Y).hom.toAlgebra
     refine cofObj_hom_ext θ _ _ _ _ fun a x => ?_
-    change (cofHomApp θ φ Y).hom ((cofMap θ G f).hom (a ⊗ₜ[O₁.obj X] x)) =
-      (cofMap θ H f).hom ((cofHomApp θ φ X).hom (a ⊗ₜ[O₁.obj X] x))
     refine ((congrArg (cofHomApp θ φ Y).hom (cofMap_tmul θ G f a x)).trans
       (cofHomApp_tmul θ φ Y _ _)).trans (Eq.symm ((congrArg (cofMap θ H f).hom
         (cofHomApp_tmul θ φ X a x)).trans ((cofMap_tmul θ H f _ _).trans ?_)))
@@ -336,8 +331,6 @@ noncomputable def counitHom (θ : O₁ ⟶ O₂) {G : PMod O₁} {F : PMod O₂}
     let := (θ.app X).hom.toAlgebra
     let := (θ.app Y).hom.toAlgebra
     refine cofObj_hom_ext θ _ _ _ _ fun a x => ?_
-    change (counitApp θ φ Y).hom ((cofMap θ G f).hom (a ⊗ₜ[O₁.obj X] x)) =
-      (F.map f).hom ((counitApp θ φ X).hom (a ⊗ₜ[O₁.obj X] x))
     refine ((congrArg (counitApp θ φ Y).hom (cofMap_tmul θ G f a x)).trans
       (counitApp_tmul θ φ Y _ _)).trans (Eq.symm ((congrArg (F.map f).hom
         (counitApp_tmul θ φ X a x)).trans (((F.map f).hom.map_smul a _).trans ?_)))
@@ -433,7 +426,6 @@ noncomputable def changeOfRingsAdjunction (θ : O₁ ⟶ O₂) :
       homEquiv_naturality_right := by exact fun f g ↦ unitHom_comp θ f g }
 
 /-- The unit of the adjunction sends `x` to `1 ⊗ x`. -/
-@[simp]
 theorem changeOfRingsAdjunction_unit_app_apply (θ : O₁ ⟶ O₂) (G : PMod O₁) (X : Cᵒᵖ)
     (x : G.obj X) :
     letI := (θ.app X).hom.toAlgebra

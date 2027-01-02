@@ -44,9 +44,6 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.DepthTwoReflexiveExtension
 
-attribute [local instance 2000]
-  PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
-
 attribute [local instance] RingHomInvPair.of_ringEquiv RingHomInvPair.of_ringEquiv_symm
 
 /-! ### The stalk of a restriction -/
@@ -67,8 +64,6 @@ theorem restrict_smul (U : X.Opens) (F : X.Modules) (V : U.toScheme.Opens)
     (r : Γ(U.toScheme, V)) (m : Γ(F.restrict U.ι, V)) :
     @SMul.smul _ _ ((F.restrict U.ι).val.obj (Opposite.op V)).isModule.toSMul r m =
       @SMul.smul _ _ (F.val.obj (Opposite.op (U.ι ''ᵁ V))).isModule.toSMul r m := by
-  change @SMul.smul _ _ (F.val.obj (Opposite.op (U.ι ''ᵁ V))).isModule.toSMul
-    ((U.ι.appIso V).inv r) m = _
   exact congrArg (fun φ : Γ(U.toScheme, V) ⟶ Γ(X, U.ι ''ᵁ V) ↦
     @SMul.smul _ _ (F.val.obj (Opposite.op (U.ι ''ᵁ V))).isModule.toSMul
       ((ConcreteCategory.hom φ) r) m) (congrArg Iso.inv (Scheme.Opens.ι_appIso U V))

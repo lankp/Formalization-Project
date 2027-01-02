@@ -123,7 +123,6 @@ private theorem exists_isDivisorEmbedding_of_generators {L : X.Modules}
     refine ⟨Units.mkOfMulEqOne a b hab, ?_⟩
     have h₄ : Units.map (toK (V x ⊓ V y)).toMonoidHom (Units.mkOfMulEqOne a b hab) * q⁻¹ = p⁻¹ :=
       Units.ext h₁
-    change p * _ = q
     rw [mul_inv_eq_iff_eq_mul.1 h₄, mul_inv_cancel_left]
   exact ⟨D, hinj, fun x ↦ ⟨V x, hx x, g x, v x, hD x, hgv x, fun W h m ↦
     let ⟨c, hc⟩ := (hbij x W h).2 m; ⟨c, hc.symm⟩⟩⟩

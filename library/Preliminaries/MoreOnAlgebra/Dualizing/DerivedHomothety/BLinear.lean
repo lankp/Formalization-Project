@@ -147,7 +147,7 @@ private theorem map_op_comp_mapIso_prod {C D E : Type*} [Category* C] [Category*
 
 /-- The multiplication by `b` on `RHom_A(B, ω)` is that on the source of the internal derived Hom
 from `B` to `ω`. -/
-theorem restrictScalarsDerivedHomIso_smul [IsNoetherianRing A] (f : A →+* B) (b : B)
+theorem restrictScalarsDerivedHomIso_smul (f : A →+* B) (b : B)
     {ω : DerivedCategory (ModuleCat.{max v u} A)}
     (I : CochainComplex (ModuleCat.{max v u} A) ℤ) (a : ℤ)
     (hGE : I.IsStrictlyGE a) (hinj : ∀ i, Injective (I.X i))

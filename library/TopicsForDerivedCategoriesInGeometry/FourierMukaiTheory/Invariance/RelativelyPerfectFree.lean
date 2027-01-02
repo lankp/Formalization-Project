@@ -64,8 +64,6 @@ open DCAG.AlgebraicSpace DCAG.BaseChange DCAG.CategoricalPreliminaries
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **Remark 10.10**: a transform that is an equivalence on one of the usual categories is one on

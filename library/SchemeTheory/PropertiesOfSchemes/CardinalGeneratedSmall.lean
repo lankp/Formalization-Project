@@ -77,10 +77,6 @@ private theorem hom_ext_of_over_cover
       ((SheafOfModules.toSheaf R).map b).hom.app (Opposite.op W) := by
     ext x
     exact congrArg (fun f ↦ f x) hi
-  change ((SheafOfModules.toSheaf R).map a).hom.app V ≫
-      ((SheafOfModules.toSheaf R).obj N).obj.map k.op =
-    ((SheafOfModules.toSheaf R).map b).hom.app V ≫
-      ((SheafOfModules.toSheaf R).obj N).obj.map k.op
   calc
     _ = ((SheafOfModules.toSheaf R).obj M).obj.map k.op ≫
         ((SheafOfModules.toSheaf R).map a).hom.app (Opposite.op W) :=
@@ -174,9 +170,6 @@ private noncomputable def opensYonedaEquiv {C : Type u} [Preorder C]
       apply congrArg ULift.up
       apply congrArg PLift.up
       apply Subsingleton.elim
-    change F.map (homOfLE a).op
-        (f.app (Opposite.op U) ⟨⟨le_rfl⟩⟩) =
-      f.app _ ⟨⟨a⟩⟩
     rw [← hp]
     exact hv.symm
   right_inv x := by
@@ -547,8 +540,6 @@ theorem essentiallySmall_isCardinalGenerated (X : RingedSpace.{v, u})
   let R : Sheaf (Opens.grothendieckTopology X) RingCat.{v} :=
     (sheafCompose (Opens.grothendieckTopology X)
       (forget₂ CommRingCat.{v} RingCat.{v})).obj X.sheaf
-  change ObjectProperty.EssentiallySmall.{max u v}
-    (fun M : SheafOfModules.{v} R ↦ SheafOfModules.IsCardinalGenerated M κ)
   by_cases h : Small.{v} (Opens X)
   · let := h
     let : HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{v} :=

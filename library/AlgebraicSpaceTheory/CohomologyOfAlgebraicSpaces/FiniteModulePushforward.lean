@@ -38,8 +38,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] isContinuous_smallBaseChange
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {X Y : AlgebraicSpaces B S hS}
 
 /-- The direct image of sheaves of sets along a finite morphism of algebraic spaces preserves

@@ -128,7 +128,6 @@ private theorem exists_freeMap_restrict {Z : Scheme.{u}} (M : Z.Modules) {A B : 
   have h : W.ι v = Z.homOfLE hAB w.1 := B.ι.isOpenEmbedding.injective (by
     rw [← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply, hj]
     exact hv)
-  change Z.homOfLE hAB w.1 ∈ W
   exact h ▸ v.2
 
 /-- Let `q : Z ⟶ T` be flat, affine and locally of finite presentation with irreducible fibres, and

@@ -54,21 +54,13 @@ universe u
 
 namespace DCAG.AmplePullbackDatum
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-  DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
-  DCAG.SheafInternalHom.isMonoidal_localIso DCAG.SheafInternalHom.isLocalization_sheafify
-  DCAG.SheafInternalHom.monoidalCategory
-  DCAG.SheafInternalHom.sheafifyMonoidal DCAG.SheafInternalHom.braidedCategory
-  DCAG.SheafInternalHom.schemeMonoidalCategory
-  DCAG.SectionRingGeometric.schemeBraidedCategory
-  DCAG.SectionRingGeometric.schemePreadditive
-  DCAG.SectionRingGeometric.schemeTensorRightAdditive
+attribute [local instance] DCAG.SheafInternalHom.schemeMonoidalCategory
   DCAG.TensorSectionNonvanishing.isInvertibleModule_tensorObj
 
 variable {X S : Scheme.{u}}
 
 /-- The isomorphism `(ℱ ⊗ 𝒩^p) ⊗ 𝒩^q ≅ ℱ ⊗ 𝒩^d` for `p + q = d`. -/
-def splitIso (N : X.Modules) [IsInvertibleModule X N] (F : X.Modules) [IsInvertibleModule X F]
+def splitIso (N : X.Modules) [IsInvertibleModule X N] (F : X.Modules)
     (p q : ℕ) (d : ℤ) (h : (p : ℤ) + (q : ℤ) = d) :
     (((F ⊗ tensorPowModule X N (p : ℤ)) ⊗ tensorPowModule X N (q : ℤ)) : X.Modules) ≅
       DCAG.RelativeVeryAmple.tensorModules X F (tensorPowModule X N d) :=

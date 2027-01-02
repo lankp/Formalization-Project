@@ -92,11 +92,7 @@ private lemma locallyInjective_tensorMap_of_locallyFlat
       (F.obj (Opposite.op (X i))).isModule
     let : Module.Flat ((O ⋙ forget₂ CommRingCat.{w} RingCat.{w}).obj
         (Opposite.op (X i))) (F.obj (Opposite.op (X i))) := by
-      change Module.Flat (O.obj (Opposite.op (X i))) (F.obj (Opposite.op (X i)))
       exact hflat i
-    change Function.Injective
-      (LinearMap.rTensor (F.obj (Opposite.op (X i)))
-        (φ.app (Opposite.op (X i))).hom)
     exact Module.Flat.rTensor_preserves_injective_linearMap
       (M := F.obj (Opposite.op (X i))) (φ.app (Opposite.op (X i))).hom hφi
   change (ψ.app U).hom x = (ψ.app U).hom y at hxy
@@ -324,7 +320,6 @@ private lemma isFlat_of_sheafTensor_flip_map_mono
       PreservesLimit (parallelPair f 0) T :=
     fun f => Functor.PreservesHomology.preservesKernels (F := T) f
   have hlim : PreservesFiniteLimits T := T.preservesFiniteLimits_of_preservesKernels
-  change exactFunctor _ _ T
   exact (exactFunctor_iff T).2 ⟨hlim, inferInstance⟩
 
 variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)

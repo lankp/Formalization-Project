@@ -40,13 +40,10 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [local instance] etaleModulePullback_additive
-  preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {X Y : AlgebraicSpaces B S hS}
 
 /-- The restriction along an étale morphism on `D_QCoh` commutes with the shift. -/
-instance commShift_quasicoherentDerivedEtalePullback (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
+instance instCommShiftQuasicoherentDerivedEtalePullback (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
     (quasicoherentDerivedEtalePullback B S hS f hf).CommShift ℤ :=
   inferInstanceAs ((ObjectProperty.lift _ _ _).CommShift ℤ)
 

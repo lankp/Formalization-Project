@@ -51,7 +51,7 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated ZeroObj
 
 universe u
 
-attribute [local instance] HasDerivedCategory.standard DerivedCategory.homologyFunctor_linear
+attribute [local instance] HasDerivedCategory.standard
 
 namespace DCAG.AlgebraicSpace.DerivedNakayama
 
@@ -320,8 +320,6 @@ private lemma isZero_tensorLeft_obj_residueField {M : DerivedCategory (ModuleCat
       (algebraMap R (ResidueField R))).functor.obj M)) :
     IsZero (((canonicalDerivedTensorProductFunctor R).obj M).obj
       ((DerivedCategory.singleFunctor _ 0).obj (ModuleCat.of R (R ⧸ maximalIdeal R)))) := by
-  change IsZero (((CochainComplex.DerivedTensor.canonicalDerivedTensorProduct R).tensor.obj M).obj
-    ((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R (ResidueField R))))
   rw [isZero_iff_forall_isZero_homology]
   intro i
   exact (isZero_homology_extendScalars_iff (ResidueField R) M i).1

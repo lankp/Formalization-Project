@@ -412,8 +412,6 @@ private theorem one_tmul_eq_zero_of_lift_eq_zero {S : Scheme.{u}} (G : GroupoidS
   have hz : x ⊗ₜ[invariantRing G] (1 : C') = 0 := by
     refine baseChange_tensorMap_injective H ?_
     rw [map_zero]
-    change Algebra.TensorProduct.map _ (AlgHom.id (invariantRing G) C')
-      (x ⊗ₜ[invariantRing G] 1) = 0
     rw [Algebra.TensorProduct.map_tmul, hx, AlgHom.id_apply, TensorProduct.zero_tmul]
   have hz' : (1 : C') ⊗ₜ[invariantRing G] x = 0 := by
     simpa using congrArg (TensorProduct.comm (invariantRing G) _ C') hz

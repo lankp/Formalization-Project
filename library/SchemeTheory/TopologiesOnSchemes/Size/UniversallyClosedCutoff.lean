@@ -53,7 +53,6 @@ private theorem exists_finset_forall_mem_basicOpen_X {K I : Type u} [Field K]
   have hφ : φ g = g := aeval_ite_mem_eq_self g subset_rfl
   refine ⟨g.vars, PrimeSpectrum.comap φ t, hle (show φ g ∉ t.asIdeal from hφ.symm ▸ htg),
     fun i hi ↦ by_contra fun h ↦ hi ?_⟩
-  change φ (MvPolynomial.X i) ∈ t.asIdeal
   simp [φ, h]
 
 /-- A scheme `X` over a field is quasi-compact if the base change of its structure morphism to the
@@ -138,7 +137,6 @@ theorem BigFppfSite.contains_affineSpace (B : BigFppfSite.{u})
     exact max_lt B.aleph0_lt_cutoff (Cardinal.mk_le_aleph0.trans_lt B.aleph0_lt_cutoff)
   have hA : (Spec (.of A)).size < B.cutoff :=
     Scheme.size_Spec_lt_of_finiteType B.aleph0_lt_cutoff B.cutoff_isStrongPrelimit R A hR
-  change (pullback (terminal.from X) (terminal.from (Spec (.of A)))).size < B.cutoff
   exact Scheme.size_pullback_lt _ _ hX hA
 
 /-- If one base change of `f` along `g` is a closed map, so is every base change of `f` along

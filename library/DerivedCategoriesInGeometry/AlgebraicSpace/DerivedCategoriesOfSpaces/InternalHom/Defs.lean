@@ -85,7 +85,6 @@ def tensorQc {X : AlgebraicSpaces B S hS} (E : (Dqc X).FullSubcategory) :
   (Dqc X).lift ((Dqc X).ι ⋙ (tensor X).obj E.obj) fun F ↦
     qcohDerived_smallEtaleDerivedTensor X E.obj F.obj E.property F.property
 
-attribute [local instance] hasMapBifunctor_sheafTensor_smallEtaleModel in
 /-- **The symmetry of `⊗^L`** on `D(X)`: `K ⊗^L - ≅ - ⊗^L K`, naturally in both variables.  The
 commutativity constraint of the symmetric monoidal derived category of Stacks 0FPT
 (`DerivedMonoidalGeneral.derivedSymmetric`), transported to `⊗^L` along AxiomMath's comparison

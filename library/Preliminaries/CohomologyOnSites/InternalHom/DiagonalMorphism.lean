@@ -45,7 +45,7 @@ namespace AlgebraicGeometry.RingedSite
 variable (X : RingedSite.{u, u, u})
 
 attribute [local instance] ringSheafSectionsCommRing presheafOfModulesMonoidalCategory
-  curriedTensorPreservesZeroMorphisms curriedTensorObjPreservesZeroMorphisms
+  curriedTensorPreservesZeroMorphisms
 
 /-! ### Restriction of sections -/
 
@@ -320,11 +320,6 @@ def diagonalSlicePresheafMap (U : X.C) (n p q : ℤ) (hnpq : n + p = q)
     have hk : restrictSection X Z.unop.hom k =
         restrictSection X g.unop.left (restrictSection X W.unop.hom k) := by
       rw [← restrictSection_comp, Over.w g.unop]
-    change tensorTotalSectionAt X K L Z.unop.left n p q hnpq
-        (restrictSection X Z.unop.hom k) ((L.X p).val.map g.unop.left.op l) =
-      ((tensorTotal X K L).X q).val.map g.unop.left.op
-        (tensorTotalSectionAt X K L W.unop.left n p q hnpq
-          (restrictSection X W.unop.hom k) l)
     exact (congrArg (fun z ↦ tensorTotalSectionAt X K L Z.unop.left n p q hnpq z
           ((L.X p).val.map g.unop.left.op l)) hk).trans
       (tensorTotalSectionAt_restrict X g.unop.left n p q hnpq

@@ -48,7 +48,6 @@ open DCAG.ProjectiveSpace.Cohomology (twistCohomology isZero_twistCohomology)
 universe u
 
 attribute [local instance] MvPolynomial.gradedAlgebra
-attribute [local instance] HasDerivedCategory.standard
 
 namespace DCAG.ProjectiveSpace.SerreVanishing
 

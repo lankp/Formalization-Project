@@ -51,8 +51,6 @@ attribute [local instance 20000] ModuleCat.hasDerivedCategory
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] isGrothendieckAbelian_modules
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (k : Type u) [CommRing k]
   {P : BigFppfOver B S hS} (p : (BigFppfOver.toScheme B S hS).obj P ⟶ Spec (.of k))
   {X : AlgebraicSpaces B S hS}

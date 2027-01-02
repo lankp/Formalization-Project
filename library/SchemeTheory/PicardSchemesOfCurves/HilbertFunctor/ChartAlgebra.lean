@@ -158,7 +158,6 @@ def lift {B : Type*} [CommRing B] [Algebra R B] (v : (n →₀ ℕ) → Fin d �
 @[simp]
 theorem lift_univVec {B : Type*} [CommRing B] [Algebra R B] (v : (n →₀ ℕ) → Fin d → B)
     (hv : IsDatum W v) (m : n →₀ ℕ) (l : Fin d) : lift W v hv (univVec W m l) = v m l := by
-  change aeval (fun i ↦ v i.1 i.2) (X (m, l)) = _
   exact aeval_X _ _
 
 /-- Two homomorphisms from the universal algebra are equal if they agree on the universal elements.

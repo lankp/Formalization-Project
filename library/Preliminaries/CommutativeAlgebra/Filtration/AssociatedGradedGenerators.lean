@@ -48,7 +48,6 @@ def classOfPow (I : Ideal A) (n : ℕ) : ↥(I ^ n) →+ gradedRing I where
   toFun a := DirectSum.of (fun j ↦ piece (M := A) I j) n
     (mk I n ⟨a.1, by simpa only [ring_power_eq] using a.2⟩)
   map_zero' := by
-    change DirectSum.of _ n (0 : piece (M := A) I n) = 0
     exact map_zero _
   map_add' a b := by
     exact map_add (DirectSum.of (fun j ↦ piece (M := A) I j) n) (mk I n ⟨a.1, _⟩) (mk I n ⟨b.1, _⟩)

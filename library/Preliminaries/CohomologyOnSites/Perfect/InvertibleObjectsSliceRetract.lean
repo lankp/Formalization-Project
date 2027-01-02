@@ -81,14 +81,9 @@ end CategoryTheory
 namespace AlgebraicGeometry.RingedSite.InvertibleDerived
 
 attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
-  SheafOfModules.symmetricCategorySheafTensor SheafOfModules.monoidalPreadditiveSheafTensor
-  SheafOfModules.monoidalClosedSheafTensor
-  SheafOfModules.preservesColimit_tensorRight_sheafTensor
-  CochainComplex.symmetricCategory
+  SheafOfModules.monoidalPreadditiveSheafTensor
 
 attribute [local instance 10000] HasDerivedCategory.standard
-
-attribute [local instance] ringSheafSectionsCommRing ringSheafOverSectionsCommRing
 
 attribute [local implicit_reducible]
   DCAG.SheafOfModules.Tensor.tensorComplex

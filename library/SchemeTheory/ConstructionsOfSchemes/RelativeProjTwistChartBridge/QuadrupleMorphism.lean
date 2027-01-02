@@ -9,7 +9,7 @@ module
 
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackFree
 public import Mathlib.CategoryTheory.Category.Basic
-public import Preliminaries.CommutativeAlgebra.GradedAlgebra.VeroneseGrading
+public import Preliminaries.CommutativeAlgebra.GradedAlgebra.DegreeAction
 public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedAlgebraBridge
 public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedAlgebraFunctoriality
 public import Preliminaries.ModulesOnSites.Sheaf.FlatCriterion

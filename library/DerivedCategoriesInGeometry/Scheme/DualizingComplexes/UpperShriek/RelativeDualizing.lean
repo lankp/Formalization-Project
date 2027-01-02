@@ -106,7 +106,7 @@ namespace PolynomialPresentation
 
 /-- **The relative dualizing complex `f^!(R)` is in `Dᵇ_Coh(A)`** if `A` is perfect over the
 polynomial algebra of the presentation.  See also [Stacks, Tag 0BZW]. -/
-theorem upperShriekFunctor_unit_derivedCategoryBBounded [IsNoetherianRing R] [IsNoetherianRing A]
+theorem upperShriekFunctor_unit_derivedCategoryBBounded [IsNoetherianRing R]
     (p : PolynomialPresentation f)
     (hperf : letI : Module p.Poly A := Module.compHom A p.toRingHom
       DCAG.Perfect.IsPerfectModule (R := p.Poly) A) :

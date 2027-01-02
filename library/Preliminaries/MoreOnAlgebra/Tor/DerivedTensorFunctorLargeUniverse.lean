@@ -90,10 +90,8 @@ instance kFlatQLeft_moduleTensor_isLocalization :
     have ⟨P, f, hP, hf⟩ := exists_kFlat_quasiIso R G
     ⟨P, f, KFlat.kFlatLeft_of_kFlat.{u, v} hP, hf⟩
 
-attribute [local instance] ModuleCat.liftedModuleMonoidalStruct ModuleCat.liftedModuleMonoidal
-  ModuleCat.liftedModuleMonoidalPreadditive
+attribute [local instance] ModuleCat.liftedModuleMonoidal
 
-attribute [local instance] ModuleCat.liftedModuleMonoidalClosed in
 /-- The comparison of the derived tensor product with the total tensor product is natural in both
 complexes. -/
 theorem comparisonRight_moduleTensor_naturality
@@ -136,7 +134,7 @@ def derivedTensorProduct (M : DerivedCategory (ModuleCat.{max u v} R)) :
 
 /-- The derived tensor product with a fixed object commutes with the shifts. -/
 @[stacks 064M]
-instance derivedTensorProduct_commShift (M : DerivedCategory (ModuleCat.{max u v} R)) :
+instance instCommShiftDerivedTensorProduct (M : DerivedCategory (ModuleCat.{max u v} R)) :
     (derivedTensorProduct M).CommShift ℤ :=
   inferInstanceAs
     (((KFlatBifunctor.derivedBifunctor (moduleTensorBifunctor.{u, v} R)).flip.obj M).CommShift ℤ)

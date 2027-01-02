@@ -26,8 +26,6 @@ universe u
 
 namespace AlgebraicGeometry.BaseChangeTorAmplitude
 
-attribute [local instance] HasDerivedCategory.standard
-
 /-- If morphisms of schemes `f : X ⟶ S` and `g : Y ⟶ S` are Tor independent, then for points
 `x ∈ X` and `y ∈ Y` with `f x = g y` the local rings `𝒪_{X,x}` and `𝒪_{Y,y}` are Tor independent
 over `𝒪_{S,f x}`. -/

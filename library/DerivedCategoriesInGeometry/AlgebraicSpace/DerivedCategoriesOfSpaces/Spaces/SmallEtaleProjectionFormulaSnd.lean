@@ -44,7 +44,6 @@ namespace AlgebraicGeometry.Space
 attribute [local instance 10000] HasDerivedCategory.standard
 
 attribute [local instance] isGrothendieckAbelian_modules_ringUniverse
-  DCAG.SmallDerivedCategory.hasColimitsOfShape_discrete_derivedCategory
 
 section Affine
 

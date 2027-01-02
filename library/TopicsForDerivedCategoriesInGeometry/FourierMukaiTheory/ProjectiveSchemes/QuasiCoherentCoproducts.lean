@@ -82,7 +82,7 @@ noncomputable abbrev fourierMukaiQCoh (K : DerivedCategory (pullback f g).Module
 noncomputable instance instCommShiftFourierMukaiQCoh (K : DerivedCategory (pullback f g).Modules)
     (hK : ∀ j : ℤ, ((DerivedCategory.homologyFunctor (pullback f g).Modules j).obj
       K).IsQuasicoherent) : (fourierMukaiQCoh f g K hK).CommShift ℤ :=
-  commShift_fourierMukaiOn f g K _ _ _
+  instCommShiftFourierMukaiOn f g K _ _ _
 
 /-- The functor `Φ_K : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)` is exact. -/
 instance instIsTriangulatedFourierMukaiQCoh (K : DerivedCategory (pullback f g).Modules)

@@ -61,7 +61,6 @@ theorem residueField_finite_of_closed_point (k : Type u) [Field k] {X : Scheme.{
   rw [← f.SpecMap_residueFieldMap_fromSpecResidueField x] at hcomp
   simp only [Scheme.fromSpecResidueField, Spec.fromSpecStalk_eq, Spec.map_comp] at hcomp
   simp only [← Spec.map_comp] at hcomp
-  change LocallyOfFiniteType (Spec.map _) at hcomp
   rw [HasRingHomProperty.Spec_iff (P := @LocallyOfFiniteType)] at hcomp
   have : Algebra.FiniteType k (X.residueField x) := by
     change RingHom.FiniteType (algebraMap k (X.residueField x))

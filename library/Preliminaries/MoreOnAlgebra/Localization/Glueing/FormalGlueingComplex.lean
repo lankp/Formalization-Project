@@ -141,7 +141,6 @@ theorem glueingDifferential_apply_pair (x : GlueingTerm f M 1) {i j : Fin r} (hi
     simp [cechSign, T, a, Finset.filter_insert, Finset.filter_singleton, hij.not_gt]
   have hsb : cechSign T.val b.val = -1 := by
     simp [cechSign, T, b, Finset.filter_insert, Finset.filter_singleton, hij]
-  change glueingDifferential f M 1 x T = _
   simp only [glueingDifferential, LinearMap.pi_apply, LinearMap.sum_apply]
   rw [hT, Finset.sum_pair (fun h ↦ hij.ne (congrArg Subtype.val h)), hsa, hsb]
   simp only [one_smul, neg_smul, LinearMap.neg_apply, ← sub_eq_add_neg]

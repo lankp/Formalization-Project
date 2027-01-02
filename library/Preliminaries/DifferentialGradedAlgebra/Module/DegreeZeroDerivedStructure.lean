@@ -25,8 +25,8 @@ category of `A`-modules is additive, `R`-linear and commutes with the shift.
 
 * `DifferentialGradedModule.degreeZeroDerivedComponentIso`: the equivalence sends a differential
   graded module to its complex of `A`-modules
-* `DifferentialGradedModule.degreeZeroDerivedEquivalence_functor_commShift`: the compatibility with
-  the shift
+* `DifferentialGradedModule.instCommShiftDegreeZeroDerivedEquivalenceFunctor`: the compatibility
+  with the shift
 
 ## Main results
 
@@ -45,7 +45,7 @@ namespace DifferentialGradedModule
 
 variable {R : Type u} [CommRing R] {A : Type u} [Ring A] [Algebra R A]
 
-attribute [local instance] degreeZeroOppositeModule degreeZeroComponentModule
+attribute [local instance] degreeZeroOppositeModule
 
 variable {S : Type u} [Ring S] [Algebra R S] [IsOppositeAlgebra R S A]
 
@@ -112,7 +112,7 @@ instance degreeZeroDerivedEquivalence_functor_linear :
   infer_instance
 
 /-- The equivalence `D(S, d) ≌ D(A)` commutes with the shift. -/
-instance degreeZeroDerivedEquivalence_functor_commShift :
+instance instCommShiftDegreeZeroDerivedEquivalenceFunctor :
     (degreeZeroDerivedEquivalence (R := R) (A := A)).functor.CommShift ℤ := by
   have := degreeZero_localization (R := R) (S := S) (A := A)
   exact Functor.commShiftOfLocalization

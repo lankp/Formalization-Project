@@ -236,10 +236,8 @@ end Preferred
 
 open _root_.AlgebraicGeometry AlgebraicGeometry.Space
 
--- overrides AxiomMath's global `ChaoticComparison.sheafOfModules_hasDerivedCategory`
+-- overrides AxiomMath's global `ChaoticComparison.instHasDerivedCategorySheafOfModules`
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 attribute [local instance] pointTopology
 
@@ -424,9 +422,6 @@ end Preferred
 
 section Corollary
 
-attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
-  preservesFiniteColimits_etaleModulePullback
-
 /-- **Corollary 1.2** (`cor:weak_approx_spaces`), last clause, over algebraic spaces: if `X` is a
 Noetherian algebraic space and `T ⊆ |X|` is closed with quasi-compact complement, then
 `D_{qc,T}(X)` is **coherent** (`IsCoherent.{u}`, LP26 §2 and CHNS, Definition 10.1.1).
@@ -457,9 +452,6 @@ end Corollary
 /-! ### Non-vacuity -/
 
 section NonVacuity
-
-attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
-  preservesFiniteColimits_etaleModulePullback
 
 /-- **Non-vacuity of `isCoherent_dqcZ_of_isNoetherianSpace`**: over an affine, locally Noetherian
 base scheme `S` (for instance `S = Spec ℤ`), the base `X = S` (`baseSpace`) is a Noetherian
@@ -504,13 +496,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance] HasDerivedCategory.standard
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
-attribute [local instance] pointTopology
-
-attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
-  preservesFiniteColimits_etaleModulePullback
 
 attribute [local instance] isTriangulated_qcohDerived
 

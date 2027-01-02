@@ -33,6 +33,7 @@ stalk, closed immersion, open immersion, derived pushforward
 
 public section
 
+open AlgebraicGeometry.Scheme.Modules (derivedPullback derivedPushforward)
 open CategoryTheory RingTheory.TorProducts CochainComplex.DerivedExtensionScalars
 open RingTheory.TorIndependence (totalDerivedExtensionScalarsAdjunction)
 open DCAG.Cohomology.PerfectComplexTriangles (mapDerivedCategoryCompIso
@@ -71,7 +72,7 @@ variable {U V P : Scheme.{u}} (c : U ⟶ V) [IsClosedImmersion c] (q : V ⟶ P) 
 $q(c(u))$ is the stalk of $N$ at $u$, with scalars restricted along the homomorphism of local
 rings. -/
 theorem nonempty_derivedStalk_iso_restrictScalars (u : U) {E : DerivedCategory P.Modules}
-    {N : DerivedCategory U.Modules} (e : (dpull q).obj E ≅ (dpush c).obj N) :
+    {N : DerivedCategory U.Modules} (e : (derivedPullback q).obj E ≅ (derivedPushforward c).obj N) :
     Nonempty ((derivedStalkFunctor ((c ≫ q) u)).obj E ≅
       (ModuleCat.restrictScalars.{u, u, u} ((c ≫ q).stalkMap u).hom).mapDerivedCategory.obj
         ((derivedStalkFunctor u).obj N)) := by
@@ -95,7 +96,8 @@ immersion $c$ and a module $\mathcal{L}$, then the stalk of $E$ at $q(c(u))$ is
 $\mathcal{L}_u[m]$, with scalars restricted along the homomorphism of local rings. -/
 theorem nonempty_derivedStalk_iso_single_shift (u : U) {E : DerivedCategory P.Modules}
     {L : U.Modules} {m : ℤ}
-    (e : (dpull q).obj E ≅ (dpush c).obj (((DerivedCategory.singleFunctor _ 0).obj L)⟦m⟧)) :
+    (e : (derivedPullback q).obj E ≅
+      (derivedPushforward c).obj (((DerivedCategory.singleFunctor _ 0).obj L)⟦m⟧)) :
     Nonempty ((derivedStalkFunctor ((c ≫ q) u)).obj E ≅
       ((DerivedCategory.singleFunctor _ 0).obj
         ((ModuleCat.restrictScalars.{u, u, u} ((c ≫ q).stalkMap u).hom).obj

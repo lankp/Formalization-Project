@@ -207,7 +207,6 @@ theorem hasSheafify_iteratedSlice [∀ X : C, HasSheafify (J.over X) AddCommGrpC
 /-- On a slice of a slice of a slice, the morphisms of abelian presheaves inverted by sheafification
 are the locally bijective ones. -/
 theorem wEqualsLocallyBijective_iteratedSlice
-    [∀ X : C, HasSheafify (J.over X) AddCommGrpCat.{u}]
     [∀ X : C, (J.over X).WEqualsLocallyBijective AddCommGrpCat.{u}] (U : C) (Z : Over U) :
     ((J.over U).over Z).WEqualsLocallyBijective AddCommGrpCat.{u} := by
   have hlim : ∀ X : (Over Z)ᵒᵖ,

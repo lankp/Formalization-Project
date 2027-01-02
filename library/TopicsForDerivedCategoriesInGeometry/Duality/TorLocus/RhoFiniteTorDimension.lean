@@ -42,9 +42,6 @@ namespace DCAG.Duality
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 variable {Z Y X : AlgebraicSpaces B S hS} {f : Z ⟶ Y} {g : Y ⟶ X}

@@ -135,6 +135,7 @@ section FiniteMap
 
 variable {A B : Type u} [CommRing A] [CommRing B] [IsNoetherianRing A] [IsNoetherianRing B]
 
+omit [IsNoetherianRing B] in
 /-- The cohomology of `RHom_A(B, ω)` is finite over `B`. -/
 theorem finiteCohomology_derivedHom_obj (f : A →+* B) (hf : f.Finite)
     {K : DerivedCategory (ModuleCat.{max v u} A)} (hK : IsDualizingComplex K) (i : ℤ) :

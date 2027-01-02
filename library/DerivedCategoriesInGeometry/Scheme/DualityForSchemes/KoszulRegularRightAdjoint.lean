@@ -44,8 +44,8 @@ Then `a(𝒪_Y) ≅ ⋀^r 𝒩 [-r]`.
 
 @[expose] public noncomputable section
 
--- The locally small models of the derived categories, which are not global instances.
-attribute [local instance] ModuleCat.hasDerivedCategory
+-- The locally small models of `D(R)` for sheaves of modules on a small site and of `D(𝒪_X)`, which
+-- are not global instances.
 attribute [local instance] SheafOfModules.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
@@ -135,7 +135,7 @@ the open and closed locus where `r = n`, extended by zero (`normalExteriorComple
 it is `⋀ⁿ𝒩[-n]`. -/
 @[stacks 0BR0]
 theorem nonempty_normalExteriorComplex_iso_rightAdjoint_structureSheaf
-    [CompactSpace Y] [QuasiSeparatedSpace Y] (hi : IsKoszulRegularImmersion i)
+    [CompactSpace Y] (hi : IsKoszulRegularImmersion i)
     (a : quasiCoherentDerivedCategory Y ⥤ quasiCoherentDerivedCategory X)
     (adj : DerivedPushforward.qcqsRestrictedDerivedPushforward i ⊣ a) :
     Nonempty ((DerivedCategory.Q (C := X.Modules)).obj (normalExteriorComplex i hi) ≅

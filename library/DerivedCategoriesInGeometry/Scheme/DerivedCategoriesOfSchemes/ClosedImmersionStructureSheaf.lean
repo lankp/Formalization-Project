@@ -21,9 +21,11 @@ Let $i \colon W \to Z$ be a closed immersion.
 
 ## Main results
 
-* `DCAG.Duality.derivedSupp_dpush_derivedUnitObject`: the support of $\mathbf{R}i_*\mathcal{O}_W$
+* `DCAG.Duality.derivedSupp_derivedPushforward_derivedUnitObject`: the support of
+$\mathbf{R}i_*\mathcal{O}_W$
   is the image of $i$.
-* `DCAG.Duality.boundedCoherentDerived_dpush_derivedUnitObject`: on a noetherian scheme it is
+* `DCAG.Duality.boundedCoherentDerived_derivedPushforward_derivedUnitObject`: on a noetherian scheme
+it is
   bounded with coherent cohomology.
 -/
 
@@ -40,8 +42,9 @@ namespace DCAG.Duality
 variable {W Z : Scheme.{u}} (i : W ⟶ Z) [IsClosedImmersion i]
 
 /-- The support of $\mathbf{R}i_*\mathcal{O}_W$ is the image of the closed immersion $i$. -/
-theorem derivedSupp_dpush_derivedUnitObject :
-    Scheme.Modules.derivedSupp ((dpush i).obj (derivedUnitObject W)) = Set.range i := by
+theorem derivedSupp_derivedPushforward_derivedUnitObject :
+    Scheme.Modules.derivedSupp ((Scheme.Modules.derivedPushforward i).obj (derivedUnitObject W)) =
+      Set.range i := by
   let e := DCAG.AlgebraicGeometry.AffinePushforwardTExactness.derivedPushforwardSingleIso i 0
     (SheafOfModules.unit W.ringCatSheaf)
     (DCAG.AlgebraicGeometry.AffineQcohPushforward.isQuasicoherent_unit W)
@@ -51,8 +54,8 @@ theorem derivedSupp_dpush_derivedUnitObject :
 
 /-- The complex $\mathbf{R}i_*\mathcal{O}_W$ on a noetherian scheme is bounded with coherent
 cohomology. -/
-theorem boundedCoherentDerived_dpush_derivedUnitObject [IsNoetherian Z] :
-    boundedCoherentDerived Z ((dpush i).obj (derivedUnitObject W)) := by
+theorem boundedCoherentDerived_derivedPushforward_derivedUnitObject [IsNoetherian Z] :
+    boundedCoherentDerived Z ((Scheme.Modules.derivedPushforward i).obj (derivedUnitObject W)) := by
   have := LocallyOfFiniteType.isLocallyNoetherian i
   have := QuasiCompact.compactSpace_of_compactSpace i
   have : IsNoetherian W := {}

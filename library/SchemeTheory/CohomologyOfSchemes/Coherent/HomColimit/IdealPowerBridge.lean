@@ -132,7 +132,6 @@ theorem mem_idealPowerAnnihilator_affineOpen (I : X.IdealSheafData) (F : X.Modul
     obtain ⟨W, rfl⟩ : ∃ W' : X.Opens, op W' = W := ⟨W.unop, rfl⟩
     obtain ⟨a, rfl⟩ : ∃ b : Γ(X, W), b = a := ⟨a, rfl⟩
     have hWV : W ≤ V.1 := f.unop.le
-    change a • F.presheaf.map (homOfLE hWV).op s = (0 : Γ(F, W))
     refine eq_zero_of_restrict_affineOpens_eq_zero (M := F)
       (a • F.presheaf.map (homOfLE hWV).op s) fun V' hV' ↦ ?_
     have hV'V : V'.1 ≤ V.1 := hV'.trans hWV

@@ -245,7 +245,6 @@ public lemma gradedSignTwist_apply_mem (R : Type u) [CommRing R] (M : Type w)
   change (DirectSum.toModule R ℤ M
       (fun n ↦ ((koszulQuadraticSign n : ℤ) : R) • (g n).subtype))
         ((DirectSum.decomposeLinearEquiv g) x) = _
-  change DirectSum.decomposeLinearEquiv g x = _ at h
   rw [h]
   exact DirectSum.toModule_lof ..
 
@@ -436,8 +435,6 @@ public lemma rightToLeft_base_smul
     apply (gradedOppositeModuleRingEquiv R A).injective
     simpa using (gradedOppositeModuleRingEquiv_algebraMap (R := R) (A := A) r).symm
   rw [hbase, algebraMap_smul]
-  change gradedSignTwist R M.M M.grading
-      (r • gradedSignTwist R M.M M.grading x) = r • x
   rw [map_smul]
   exact congrArg (fun y ↦ r • y) (gradedSignTwist_involutive R M.M M.grading x)
 

@@ -336,10 +336,6 @@ theorem exists_idealPowModule_hom_val_app_one
       (idealPowRestrictIso B S hS Y I n _).hom ≫ θ := (Iso.inv_comp_eq _).1 hΨ
   have h3 := congrArg (fun m ↦ m.val.app (op P) ⟨_, h1⟩) h2
   refine h3.trans ?_
-  change θ.val.app (op P)
-    (1 : ((DCAG.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS (idealComplement B S hS Y I).1
-        (idealComplement B S hS Y I).2).O)).obj.obj (op P)) = _
   refine (SheafOfModules.unitHomEquiv_apply_coe _ θ (op P)).symm.trans ?_
   exact (congrArg (fun z : ((restrictToIdealComplement B S hS Y I).obj G).sections ↦
     z.1 (op P)) (Equiv.apply_symm_apply _ σ)).trans (hσ P g)

@@ -226,7 +226,6 @@ private theorem assoc_conj_square {D : Type*} [Category D] [MonoidalCategory D]
 variable {C : Type u} [Category.{u} C] {J : GrothendieckTopology C}
   (𝒪 : Cᵒᵖ ⥤ CommRingCat.{u})
   (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
-  [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasWeakSheafify J AddCommGrpCat.{u}]
 
 /-- The strict monoidal structure on sheaves of `𝒪`-modules ([Stacks, Tag 01CA]), without its laws.
@@ -236,7 +235,6 @@ abbrev strStruct : MonoidalCategoryStruct (SheafOfModules.{u} (structureSheaf �
 
 attribute [local instance] DCAG.SheafOfModules.monoidalCategory
 
-omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- Right whiskering in the strict structure is that in the localized one, up to the comparison of
 the tensor products. -/
 theorem str_whiskerRight {A A' : SheafOfModules.{u} (structureSheaf 𝒪 h𝒪)} (f : A ⟶ A')
@@ -246,7 +244,6 @@ theorem str_whiskerRight {A A' : SheafOfModules.{u} (structureSheaf 𝒪 h𝒪)}
         (DCAG.SheafOfModules.tensorObjIso 𝒪 h𝒪 A' Z).hom :=
   rfl
 
-omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- Left whiskering in the strict structure is that in the localized one, up to the comparison of
 the tensor products. -/
 theorem str_whiskerLeft (A : SheafOfModules.{u} (structureSheaf 𝒪 h𝒪))
@@ -256,7 +253,6 @@ theorem str_whiskerLeft (A : SheafOfModules.{u} (structureSheaf 𝒪 h𝒪))
         (DCAG.SheafOfModules.tensorObjIso 𝒪 h𝒪 A B').hom :=
   rfl
 
-omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- The associator of the strict structure is that of the localized one, up to the comparison of the
 tensor products. -/
 theorem str_associator (A B E : SheafOfModules.{u} (structureSheaf 𝒪 h𝒪)) :
@@ -274,7 +270,6 @@ theorem str_associator (A B E : SheafOfModules.{u} (structureSheaf 𝒪 h𝒪)) 
                   (h𝒪)⟩).obj (B)).obj (E)))).hom)) :=
   rfl
 
-omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- The left unitor of the strict structure is that of the localized one, up to the comparison of
 the tensor products. -/
 theorem str_leftUnitor (A : SheafOfModules.{u} (structureSheaf 𝒪 h𝒪)) :
@@ -283,7 +278,6 @@ theorem str_leftUnitor (A : SheafOfModules.{u} (structureSheaf 𝒪 h𝒪)) :
           (_root_.SheafOfModules.unit (structureSheaf 𝒪 h𝒪)) A).inv ≫ (λ_ A).hom :=
   rfl
 
-omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- Right whiskering of a morphism to the unit followed by the left unitor, in the two structures.
 -/
 theorem str_whiskerRight_leftUnitor {A : SheafOfModules.{u} (structureSheaf 𝒪 h𝒪)}
@@ -294,7 +288,6 @@ theorem str_whiskerRight_leftUnitor {A : SheafOfModules.{u} (structureSheaf 𝒪
       (DCAG.SheafOfModules.tensorObjIso 𝒪 h𝒪 A Z).inv ≫ g ▷ Z ≫ (λ_ Z).hom := by
   rw [str_whiskerRight, str_leftUnitor, Category.assoc, Category.assoc, Iso.hom_inv_id_assoc]
 
-omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- The right unitor of the strict structure is that of the localized one, up to the comparison of
 the tensor products. -/
 theorem str_rightUnitor (A : SheafOfModules.{u} (structureSheaf 𝒪 h𝒪)) :
@@ -303,7 +296,6 @@ theorem str_rightUnitor (A : SheafOfModules.{u} (structureSheaf 𝒪 h𝒪)) :
           (_root_.SheafOfModules.unit (structureSheaf 𝒪 h𝒪))).inv ≫ (ρ_ A).hom :=
   rfl
 
-omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- Left whiskering of a morphism to the unit followed by the right unitor, in the two structures.
 -/
 theorem str_whiskerLeft_rightUnitor (Z : SheafOfModules.{u} (structureSheaf 𝒪 h𝒪))
@@ -334,7 +326,6 @@ theorem addIsoSheaf_hom (n m : ℤ) :
   congrArg (fun φ ↦ φ ≫ (addIsoLoc 𝒪 h𝒪 L n m).hom)
     (congrArg Iso.inv (tensorIso_eq 𝒪 h𝒪 (tensorPow 𝒪 h𝒪 L n) (tensorPow 𝒪 h𝒪 L m)))
 
-omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- The addition law is associative for the localized tensor product, in nonnegative degrees. -/
 private theorem loc_addIso_assoc (a b c : ℕ) :
     (addIsoLoc 𝒪 h𝒪 L (a : ℤ) (b : ℤ)).hom ▷ tensorPow 𝒪 h𝒪 L (c : ℤ) ≫
@@ -361,7 +352,6 @@ theorem addIsoSheaf_assoc (a b c : ℕ) :
   exact assoc_conj_square (str_whiskerRight 𝒪 h𝒪 _ _) (str_associator 𝒪 h𝒪 _ _ _)
     (str_whiskerLeft 𝒪 h𝒪 _ _) (loc_addIso_assoc 𝒪 h𝒪 L a b c)
 
-omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- The isomorphism `L^{⊗ 0} ≅ 𝒪` is that of the two unit objects. -/
 theorem tensorPowZeroIso_hom_comp_unitIso_inv :
     (tensorPowZeroIso 𝒪 h𝒪 L).hom ≫ (unitIso 𝒪 h𝒪).inv = 𝟙 (tensorPow 𝒪 h𝒪 L 0) :=
@@ -413,17 +403,7 @@ section Scheme
 def schemeMonoidal (X : Scheme.{u}) : MonoidalCategory X.Modules :=
   DCAG.PullbackGradedAlgebra.monoidalCategory X.toRingedSpace
 
-/-- The same monoidal category, over the form
-`DCAG.SheafOfModules.TensorSheafification.structureSheaf` of the structure sheaf. -/
-@[instance_reducible]
-def strictSchemeMonoidal (X : Scheme.{u}) :
-    MonoidalCategory (SheafOfModules.{u}
-      (DCAG.SheafOfModules.TensorSheafification.structureSheaf X.presheaf
-        (DCAG.SheafInternalHom.isSheaf_structureRingPresheaf X))) :=
-  DCAG.SheafOfModules.Strict.monoidalCategory X.presheaf
-    (DCAG.SheafInternalHom.isSheaf_structureRingPresheaf X)
-
-attribute [local instance] schemeMonoidal strictSchemeMonoidal
+attribute [local instance] schemeMonoidal
 
 attribute [local implicit_reducible] TopCat.Presheaf.IsSheaf
 
@@ -488,7 +468,7 @@ section DegreeOpen
 open DCAG.AlgebraicGeometry.CommonDegreeTwist
 open DCAG.AlgebraicGeometry.ProjTwistTensorPowDegreeOpen
 
-attribute [local instance] schemeMonoidal strictSchemeMonoidal
+attribute [local instance] schemeMonoidal
 
 variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮] (d : ℕ)

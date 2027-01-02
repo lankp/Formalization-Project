@@ -68,8 +68,6 @@ def extendScalarsLarge (f : R →+* A) :
     let _ := f.toAlgebra
     refine ⟨fun {_ _ a b} ↦ ?_⟩
     ext x
-    change (1 : A) ⊗ₜ[R,f] ((a + b) x) =
-      (1 : A) ⊗ₜ[R,f] a x + (1 : A) ⊗ₜ[R,f] b x
     exact TensorProduct.tmul_add _ _ _
   (ModuleCat.extendScalars.{uR, uA, max v uR uA} f).mapHomologicalComplex
     (ComplexShape.up ℤ)

@@ -48,9 +48,6 @@ the cohomology sheaf `H^i(K)` on `U`.
 
 @[expose] public noncomputable section
 
--- The locally small derived categories, which are not global instances.
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace
 open DCAG.AlgebraicGeometry.CoherentTFAE DCAG.AlgebraicGeometry.CoherentOfFiniteType
 

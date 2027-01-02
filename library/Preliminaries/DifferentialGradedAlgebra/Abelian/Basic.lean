@@ -74,6 +74,7 @@ theorem DifferentialGradedAlgebra.d_one (A : DifferentialGradedAlgebra.{u, v} R)
 `M` with an `R`-bilinear right `A`-action, a `ℤ`-grading `M = ⊕_n M^n` by `R`-submodules with
 `M^n A^m ⊆ M^{n+m}`, and an `R`-linear differential `d` of degree `+1` with `d ∘ d = 0` satisfying
 the Leibniz rule on homogeneous elements. -/
+@[stacks 09JI]
 structure DifferentialGradedModule (A : DifferentialGradedAlgebra.{u, v} R) where
   /-- The underlying type of the module, independent of the base ring and algebra. -/
   M : Type w

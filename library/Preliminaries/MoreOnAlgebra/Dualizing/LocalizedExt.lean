@@ -78,7 +78,6 @@ theorem isIso_derivedHomBaseChange_localization
   let X := (DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).obj
     (ModuleCat.of A M)
   have hXpc : DCAG.PseudoCoherence.IsPseudoCoherent X := by
-    change DCAG.PseudoCoherence.IsModulePseudoCoherent (R := A) M
     exact (DCAG.PseudoCoherence.pseudoCoherent_iff_boundedAbove_finite_homology
       X 0 M).2.2.mpr inferInstance
   exact DCAG.DerivedHom.BaseChangeIso.isIso_derivedHomBaseChange.{u, u, v}

@@ -90,7 +90,6 @@ noncomputable def ιCompₛₗ (φ : R →+* S) (u : M →ₛₗ[φ] N) :
   { toFun := fun m ↦ TensorAlgebra.ι S (u m)
     map_add' := fun m m' ↦ by rw [map_add, map_add]
     map_smul' := fun r m ↦ by
-      change TensorAlgebra.ι S (u (r • m)) = r • TensorAlgebra.ι S (u m)
       rw [map_smulₛₗ, map_smul, Algebra.smul_def, Algebra.smul_def]
       rfl }
 
@@ -221,7 +220,6 @@ noncomputable def ιCompₛₗ (φ : R →+* S) (u : M →ₛₗ[φ] N) :
   { toFun := fun m ↦ ExteriorAlgebra.ι S (u m)
     map_add' := fun m m' ↦ by rw [map_add, map_add]
     map_smul' := fun r m ↦ by
-      change ExteriorAlgebra.ι S (u (r • m)) = r • ExteriorAlgebra.ι S (u m)
       rw [map_smulₛₗ, map_smul, Algebra.smul_def, Algebra.smul_def]
       rfl }
 

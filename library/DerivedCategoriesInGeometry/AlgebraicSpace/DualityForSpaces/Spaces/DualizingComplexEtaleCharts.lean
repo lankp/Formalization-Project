@@ -76,8 +76,6 @@ universe u
 attribute [local instance 10000] HasDerivedCategory.standard
 
 attribute [local instance] AlgebraicGeometry.preservesFiniteLimits_modulesPullback_of_flat
-  AlgebraicGeometry.preservesFiniteColimits_modulesPullback
-    AlgebraicGeometry.Scheme.Modules.instAdditivePullback
 
 namespace AlgebraicGeometry.Space
 

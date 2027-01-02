@@ -60,8 +60,6 @@ complex is therefore written over the first.
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite
 open RingedSpaceModuleAdjunction
 
-attribute [local instance] HasDerivedCategory.standard
-
 universe u
 
 namespace RingedSpaceModuleAdjunction.ClosedQuotientMorphismOfRingedSpaces

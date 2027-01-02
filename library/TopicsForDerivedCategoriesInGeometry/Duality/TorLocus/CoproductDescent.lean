@@ -34,8 +34,6 @@ open DCAG.AlgebraicSpace
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- `Lt^* : D_qc(V) ⥤ D_qc(V')` reflects isomorphisms for `t` flat and surjective (GL26
@@ -70,6 +68,3 @@ theorem preservesCoproducts_of_comp_pullQc {𝒯 : Type*} [Category 𝒯]
   exact preservesColimitsOfShape_of_reflects_of_preserves F (pullQc t)
 
 end DCAG.Duality
-
-#print axioms DCAG.Duality.reflectsIsomorphisms_pullQc
-#print axioms DCAG.Duality.preservesCoproducts_of_comp_pullQc

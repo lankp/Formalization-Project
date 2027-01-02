@@ -200,8 +200,7 @@ lemma exists_isEssentiallyConstantWith_of_hom_factorization [IsFiltered I] (M : 
         IsFiltered.coeq_condition (τ j ≫ m) (φ ≫ τ j' ≫ m')
     refine hinj (M.obj j) _ _ _ (σ j' ≫ m' ≫ n) (σ j ≫ m ≫ n) ?_
     rw [Category.assoc, key j' (m' ≫ n), key j (m ≫ n), ← Functor.map_comp, ← hcoeq]
-  · change ρ ≫ c i₀ = 𝟙 X
-    refine hinj X _ _ (K i₀) (σ i₀) (τ i₀) ?_
+  · refine hinj X _ _ (K i₀) (σ i₀) (τ i₀) ?_
     rw [Category.assoc, ← hc i₀, Category.id_comp]
 
 /-- Let `M` be essentially constant with cocone `t` and retraction `r` at `i₀`, and let

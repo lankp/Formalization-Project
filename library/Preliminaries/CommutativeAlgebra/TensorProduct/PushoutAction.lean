@@ -54,9 +54,6 @@ def rightEnd : B →+* Module.End R (M ⊗[R] N) where
     change LinearMap.lTensor M (Algebra.lsmul R R N 1 : N →ₗ[R] N) = LinearMap.id
     rw [map_one, Module.End.one_eq_id, LinearMap.lTensor_id]
   map_mul' b b' := by
-    change LinearMap.lTensor M (Algebra.lsmul R R N (b * b') : N →ₗ[R] N) =
-      (LinearMap.lTensor M (Algebra.lsmul R R N b : N →ₗ[R] N)).comp
-        (LinearMap.lTensor M (Algebra.lsmul R R N b' : N →ₗ[R] N))
     rw [map_mul]
     exact LinearMap.lTensor_comp _ _ _
   map_zero' := by simp
@@ -108,7 +105,6 @@ theorem pushoutModule_smul_apply (a : A) (b : B) (x : M ⊗[R] N) :
 
 /-- For the action of `DCAG.TensorProductPushout.pushoutModule`, a pure tensor of `A ⊗[R] B`
 acts on a pure tensor of `M ⊗[R] N` factor by factor: `(a ⊗ b) • (m ⊗ n) = (a • m) ⊗ (b • n)`. -/
-@[simp]
 theorem pushoutModule_smul_tmul_tmul (a : A) (b : B) (m : M) (n : N) :
     ((a ⊗ₜ[R] b : A ⊗[R] B) • (m ⊗ₜ[R] n) : M ⊗[R] N) = (a • m) ⊗ₜ[R] (b • n) := rfl
 
@@ -118,14 +114,6 @@ attribute [local instance] Algebra.TensorProduct.rightAlgebra
 theorem pushoutModule_algebraMap_apply (b : B) :
     algebraMap B (A ⊗[R] B) b = 1 ⊗ₜ[R] b :=
   Algebra.TensorProduct.right_algebraMap_apply b
-
-/-- The `B`-action on `M ⊗[R] N` is the restriction of the `A ⊗[R] B`-action along
-`b ↦ 1 ⊗ b`. -/
-theorem pushoutModule_isScalarTower : IsScalarTower B (A ⊗[R] B) (M ⊗[R] N) :=
-  IsScalarTower.of_algebraMap_smul fun b x ↦ by
-    rw [pushoutModule_algebraMap_apply (A := A), pushoutModule_smul_apply, one_smul]
-
-attribute [local instance] pushoutModule_isScalarTower
 
 /-! ### The cancellation, `A ⊗_R B`-linearly -/
 

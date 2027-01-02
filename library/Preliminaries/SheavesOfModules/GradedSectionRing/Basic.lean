@@ -228,7 +228,6 @@ end DCAG.Monoidal
 namespace DCAG.SheafOfModules.Invertible
 
 attribute [local instance] DCAG.SheafOfModules.monoidalCategory
-  DCAG.SheafOfModules.braidedCategory DCAG.SheafOfModules.symmetricCategory
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (O : Cᵒᵖ ⥤ CommRingCat.{w})

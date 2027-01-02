@@ -349,8 +349,6 @@ private theorem isIso_app_colimitDesc_of_isPullback {A A' B B' : CommRingCat.{u}
     rw [← Category.assoc, ι_preservesColimitIso_inv, ← Functor.map_comp, hf]
   have hc := isIso_app_basicOpen_of_isPullback p q p' q' h _
     (hk .left _ (colimit.ι_desc _ _)) (hk .right _ (colimit.ι_desc _ _)) r
-  change IsIso (k.hom.c.app (op (PrimeSpectrum.basicOpen r)) ≫
-    e.inv.c.app (op ((Opens.map k.hom.base).obj (PrimeSpectrum.basicOpen r)))) at hc
   have : IsIso e.inv.c := PresheafedSpace.c_isIso_of_iso e.inv
   have he : IsIso (e.inv.c.app (op ((Opens.map k.hom.base).obj (PrimeSpectrum.basicOpen r)))) :=
     NatIso.isIso_app_of_isIso (α := e.inv.c) _

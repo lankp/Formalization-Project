@@ -66,10 +66,9 @@ variable [∀ U : (smallEtaleRingedSite B S hS F hF).C, HasDerivedCategory.{d}
   (SheafOfModules.{u}
     ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O).over U))]
 
-attribute [local instance] RingedSite.iterHasSheafifyAll RingedSite.iterWEqAll
+attribute [local instance] RingedSite.iterHasSheafifyAll
   RingedSite.sliceRestrictionPreservesFiniteLimits
-  RingedSite.sliceRestrictionPreservesFiniteColimits
-  RingedSite.locallyOverRingSheafHasDerivedCategory RingedSite.ovHasDerived
+  RingedSite.sliceRestrictionPreservesFiniteColimits RingedSite.ovHasDerived
 
 /-- An object `E` of `D(𝒪_F)` is perfect if every object `U` of the small étale site of `F` has a
 covering `{V ⟶ U}` such that the restriction of `E` to each `V` is perfect. -/

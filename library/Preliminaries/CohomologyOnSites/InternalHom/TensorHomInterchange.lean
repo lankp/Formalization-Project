@@ -42,9 +42,6 @@ namespace AlgebraicGeometry.RingedSite
 
 variable (X : RingedSite.{u, u, u})
 
-attribute [local instance] ringSheafSectionsCommRing presheafOfModulesMonoidalCategory
-  curriedTensorPreservesZeroMorphisms curriedTensorObjPreservesZeroMorphisms
-
 /-- A morphism `Tot(A ⊗ B) ⟶ SheafHom(Z, W)` is determined by the values of the images of the
 sections `x ⊗ y`. -/
 lemma tensorTotalHomSection_ext

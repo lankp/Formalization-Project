@@ -131,7 +131,6 @@ def zeroSection (X : RingedSite.{u, v, w}) :
      naturality := by
        intro U V f
        ext x
-       change 0 = (X.O.obj.map f).hom 0
        exact (map_zero (X.O.obj.map f).hom).symm }⟩
 
 /-- The section `1`. -/
@@ -141,7 +140,6 @@ def oneSection (X : RingedSite.{u, v, w}) :
      naturality := by
        intro U V f
        ext x
-       change 1 = (X.O.obj.map f).hom 1
        exact (map_one (X.O.obj.map f).hom).symm }⟩
 
 /-- The morphism from the empty sheaf to the equalizer of `0` and `1`. -/
@@ -155,8 +153,6 @@ end AlgebraicGeometry.RingedSite
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
-attribute [local instance] CategoryTheory.hasInitialSheafOfTypes
 
 namespace AlgebraicGeometry.RingedSite
 
@@ -281,7 +277,6 @@ private noncomputable def unitOrOneSubSubfunctor (X : RingedSite.{v, u, u}) :
   map := by
     intro U V f a ha
     change X.O.obj.obj U at a
-    change IsUnit a ∨ IsUnit (1 - a) at ha
     rcases ha with ha | ha
     · exact Or.inl (ha.map (X.O.obj.map f).hom)
     · right
@@ -310,15 +305,12 @@ private theorem isIso_sheafify_unitOrOneSubSubfunctor_ι (X : RingedSite.{v, u, 
     refine (isIso_iff_bijective _).2 ⟨(mono_iff_injective _).1 inferInstance, fun a ↦ ?_⟩
     obtain ⟨U, x, b, rfl⟩ := p.toPresheafFiber_jointly_surjective
       (P := (underlyingStructureSheaf X).obj) a
-    change X.O.obj.obj (op U) at b
     obtain ⟨V, f, y, hy, hu⟩ := point_exists_unit_or_one_sub_unit_restriction X p U x b
       (IsLocalRing.isUnit_or_isUnit_one_sub_self _)
     let b' : H.obj.obj (op V) := ⟨X.O.obj.map f.op b, G.le_sheafify X.J _ hu⟩
     refine ⟨p.toPresheafFiber V y H.obj b', ?_⟩
     change p.presheafFiber.map i.hom (p.toPresheafFiber V y H.obj b') = _
     rw [p.toPresheafFiber_naturality_apply]
-    change p.toPresheafFiber V y (underlyingStructureSheaf X).obj
-      ((underlyingStructureSheaf X).obj.map f.op b) = _
     rw [← hy]
     exact p.toPresheafFiber_w_apply f y (underlyingStructureSheaf X).obj b
   exact (sheafToPresheaf X.J (Type u)).map_isIso i

@@ -66,7 +66,6 @@ theorem isFlat_to_field (hX : IsAlgebraicSpace B S hS X)
     (@Flat : MorphismProperty Scheme.{u}) Flat.isEtaleLocalOnSourceAndTarget
     hX (isAlgebraicSpace_yoneda B S hS K) p).2
   refine ⟨U, K, a, q, α, ha_etale, hq_etale, ha_surj, hcomm.symm, ?_⟩
-  change Flat (T.map α)
   have h : Flat ((T.map α ≫ e.hom) ≫ e.inv) := inferInstance
   rwa [Category.assoc, Iso.hom_inv_id, Category.comp_id] at h
 

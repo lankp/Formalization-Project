@@ -147,7 +147,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : Algeb
 
 section
 
-attribute [-instance] modules_abelian
+attribute [-instance] instAbelianModules
 
 section Pointwise
 

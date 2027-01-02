@@ -113,9 +113,7 @@ private lemma hom_ext_of_isIso_stalkMap {X Y P : Scheme.{u}} (f : X ⟶ Y) {x : 
 the target is an isomorphism ([Stacks, Tag 0BAB]). -/
 @[stacks 0BAB]
 lemma isIso_pullback_snd_fromSpecStalk_of_isBirational
-    {X Y : Scheme.{u}} (f : X ⟶ Y)
-    [Finite (irreducibleComponents X)] [Finite (irreducibleComponents Y)]
-    (hf : IsBirational f) (y : Y) (hy : y ∈ genericPoints Y) :
+    {X Y : Scheme.{u}} (f : X ⟶ Y) (hf : IsBirational f) (y : Y) (hy : y ∈ genericPoints Y) :
     IsIso (pullback.snd f (Y.fromSpecStalk y)) := by
   let g := Y.fromSpecStalk y
   let : Subsingleton (Spec (Y.presheaf.stalk y)) :=

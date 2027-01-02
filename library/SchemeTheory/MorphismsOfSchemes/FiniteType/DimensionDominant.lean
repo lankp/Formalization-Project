@@ -52,8 +52,6 @@ open CategoryTheory TopologicalSpace
 
 universe u
 
-attribute [local instance] specializationOrder
-
 namespace AlgebraicGeometry
 
 variable {X Y : Scheme.{u}}

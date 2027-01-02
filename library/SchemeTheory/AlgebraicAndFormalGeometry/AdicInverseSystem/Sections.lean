@@ -41,9 +41,6 @@ attribute [local instance] AlgebraicGeometry.Scheme.Modules.submoduleCompleteLat
 
 namespace DCAG.Algebraization
 
-attribute [local instance] sectionsModuleΓ sectionsModuleΓSheaf
-  sectionsModuleRingCatSheaf
-
 /-- The isomorphism `Γ(X, U) ≅ Γ(X, U')` of the pullback along `Spec Γ(X, U) ⟶ X` with image `U' =
 U` is the identity. -/
 theorem fromSpec_appIso_inv_apply {X : Scheme.{u}} (U : X.Opens) (hU : IsAffineOpen U)
@@ -182,7 +179,6 @@ private lemma smul_eq_zero_of_forall_top {R : CommRingCat.{u}}
         (tildeEquiv (R := R)).inverse.map (ObjectProperty.homMk 0 : T' ⟶ T') := by
       apply ModuleCat.hom_ext
       ext y
-      change (a.app ⊤).hom y = ((0 : T ⟶ T).app ⊤).hom y
       have h0 : ((0 : T ⟶ T).app ⊤) y = 0 := rfl
       exact ((haapp ⊤ y).trans (h y)).trans h0.symm
     exact congrArg (fun k ↦ k.hom) ((tildeEquiv (R := R)).inverse.map_injective he)
@@ -216,7 +212,6 @@ private lemma pushforward_annihilated_of_le {X : Scheme.{u}} (I : X.IdealSheafDa
     | mem s hs =>
       obtain ⟨a, ha, rfl⟩ := hs
       change Γ(T, f ⁻¹ᵁ W.1) at y
-      change (f.app W.1) (X.presheaf.map (homOfLE hWU).op a) • y = 0
       dsimp only [f] at y ⊢
       exact (congrArg (fun b : Γ(Spec Γ(X, U), f ⁻¹ᵁ W.1) ↦ b • y)
         (fromSpec_map_app U hWU a)).trans
@@ -238,8 +233,6 @@ private lemma pushforward_annihilated {X : Scheme.{u}} (I : X.IdealSheafData)
   let H := (Scheme.Modules.pushforward f).obj T
   have key (W : X.affineOpens) (hWU : W ≤ U) (s : Γ(X, W)) (hs : s ∈ I.ideal W) (y : Γ(H, W)) :
       s • y = 0 := pushforward_annihilated_of_le I U T hT W hWU s hs y
-  change @SMul.smul Γ(Spec Γ(X, U), f ⁻¹ᵁ V.1) Γ(T, f ⁻¹ᵁ V.1) inferInstance
-    (f.app V.1 r) x = 0
   refine TopCat.Presheaf.IsSheaf.section_ext T.isSheaf fun z hz ↦ ?_
   have hzU : f z ∈ U.1 := by
     have : f z ∈ f.opensRange := ⟨z, rfl⟩
@@ -265,7 +258,6 @@ lemma affineSectionsEquiv_naturality {X : Scheme.{u}} {M N : X.Modules} (g : M �
   let i : op (hU.fromSpec ''ᵁ ⊤) ⟶ op U :=
     (eqToHom (show U = hU.fromSpec ''ᵁ ⊤ by
       rw [Scheme.Hom.image_top_eq_opensRange, hU.opensRange_fromSpec])).op
-  change N.presheaf.map i (g.app _ x) = g.app _ (M.presheaf.map i x)
   exact (congrArg (fun k ↦ k x) (g.mapPresheaf.naturality i)).symm
 
 /-- Let `F` be a quasi-coherent module on `Spec R` and `K` a submodule of its global sections. Then

@@ -70,8 +70,6 @@ open DCAG.AlgebraicSpace DCAG.IntegralTransform DCAG.RelativelyPerfect
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **`Lp₁^*A ⊗^L E ∈ D^b_coh(Y₁ ×_S Y₂)`** for `A ∈ D^b_coh(Y₁)` and a pseudo-coherent,

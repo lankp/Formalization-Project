@@ -177,9 +177,7 @@ the germ comparison into the composite germ map
 Both sides are the same transport, spelled as `eqToHom` on the left and geometrically on the
 right. -/
 abbrev TransportCoherenceAt (sq : IsPullback i' g f i)
-    [AlgebraicGeometry.IsClosedImmersion i] (w : Z')
-    (P : CochainComplex Z.Modules ℤ) : Prop :=
-  letI := isClosedImmersion_of_isPullback sq
+    (w : Z') (P : CochainComplex Z.Modules ℤ) : Prop :=
   (derivedStalkExtensionCompIso i' f w).hom.app ((derivedStalkFunctor (f (i' w))).obj (RiQ i P)) ≫
   squareTransport sq w P ≫
   eqToHom

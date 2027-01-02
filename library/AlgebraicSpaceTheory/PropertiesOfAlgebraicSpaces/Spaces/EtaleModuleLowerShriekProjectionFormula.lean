@@ -54,8 +54,6 @@ namespace DCAG.Cohomology.DerivedPullbackOfToposHom
 
 universe c u
 
-attribute [local instance] DCAG.SheafOfModules.Strict.monoidalUnderlyingRingSheaf
-
 variable {X Y : RingedTopos.{u, c, u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -149,9 +147,6 @@ universe u
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X X' : AlgebraicSpaces B S hS}
-
-attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
-attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
 
 /-- `AlgebraicGeometry.Space.modulePullbackIsoEtaleModulePullback_unit_app` on sections. -/
 private theorem modulePullbackIsoEtaleModulePullback_unit_app_val_app (a : X' ⟶ X)

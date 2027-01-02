@@ -26,8 +26,6 @@ open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace
 
 universe u
 
-attribute [local instance] HasDerivedCategory.standard
-
 namespace DCAG.AlgebraicGeometry.DerivedStalk
 
 /-- The stalk at `x` of a coherent `𝒪_X`-module is finite over the stalk at `x` of `𝒪_X` as a sheaf

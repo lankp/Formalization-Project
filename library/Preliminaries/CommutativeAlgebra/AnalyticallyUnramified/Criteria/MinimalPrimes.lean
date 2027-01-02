@@ -286,7 +286,6 @@ private theorem isN1_of_forall_isN1_quotient_minimalPrimes {A : Type*} [CommRing
     ∀ z : FractionRing A, (∀ q : minimalPrimes A, liftResidueField q.2 z = 0) → z = 0 := by
     intro z hz
     obtain ⟨⟨a, s⟩, rfl⟩ := IsLocalization.mk'_surjective (nonZeroDivisors A) z
-    change IsLocalization.mk' (FractionRing A) a s = 0
     have ha : ∀ q ∈ minimalPrimes A, a ∈ q := by
       intro q hq
       have : q.IsPrime := hq.1.1

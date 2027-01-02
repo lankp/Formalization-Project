@@ -36,8 +36,6 @@ universe u
 
 namespace DCAG.Duality.ProjectiveSpace
 
-attribute [local instance] MvPolynomial.gradedAlgebra
-
 /-- On the chart, `𝔸ⁿ_R ⟶ D₊(T₀) ⟶ Pⁿ_R ⟶ Spec R` is the projection `𝔸ⁿ_R ⟶ Spec R`. -/
 theorem chartIsoAffineSpace_inv_comp (R : CommRingCat.{u}) (n : ℕ) :
     (chartIsoAffineSpace R n).inv ≫ chartι R n ≫ projToSpecCoeff R n =

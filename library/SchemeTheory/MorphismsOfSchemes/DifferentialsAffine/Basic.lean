@@ -313,7 +313,6 @@ theorem exists_restrictions {U : X.Opens} (hU : IsAffineOpen U)
   refine ⟨fun W hW => AddMonoidHom.mk' (T W hW) (hadd W hW), hleib, hrc, ?_⟩
   ext s
   refine eq_of_eq_on_basicOpens hU le_rfl _ _ (fun f hf => ?_)
-  change M.presheaf.map (homOfLE hf).op (T U le_rfl s) = _
   exact (hT U le_rfl s f hf).trans (hE2 f s)
 
 end Correspondence

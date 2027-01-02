@@ -135,7 +135,6 @@ private lemma tilde_map_toOpen_top (R : CommRingCat.{u}) {M M' : ModuleCat.{u} R
     (m : M) :
     ((tilde.map f).val.app (op ⊤)).hom ((tilde.toOpen M ⊤).hom m) =
       (tilde.toOpen M' ⊤).hom (f.hom m) := by
-  change ((modulesSpecToSheaf.map (tilde.map f)).hom.app (op ⊤)).hom _ = _
   exact congrArg (fun k ↦ k.hom m) (tilde.toOpen_map_app f ⊤)
 
 /-- Over an open, the base change of `M ⊗_R N` is the tensor product of the base changes. -/

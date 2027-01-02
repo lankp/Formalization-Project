@@ -271,9 +271,6 @@ theorem infinitesimalRestrict_res (f : X ⟶ Y) (y : Y) (n : ℕ) {U V : Y.Opens
     infinitesimalRestrict f y n V hyV
         ((X.presheaf.map ((Opens.map f.base).map (homOfLE hVU)).op).hom s) =
       infinitesimalRestrict f y n U (hVU hyV) s := by
-  change ((infinitesimalι f y n).appLE (f ⁻¹ᵁ V) ⊤
-      (top_le_preimage_infinitesimalι f y n V hyV)).hom
-    ((X.presheaf.map ((Opens.map f.base).map (homOfLE hVU)).op).hom s) = _
   exact congr($(Scheme.Hom.map_appLE ..).hom s)
 
 /-- The restrictions to `X_n` of the functions on the `f ⁻¹ U`, for `U` an open neighbourhood of

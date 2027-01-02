@@ -112,8 +112,6 @@ theorem isQuasiCompact_of_comp_of_isQuasiSeparated {F G H : (BigFppfOver B S hS)
 
 section Surjective
 
-attribute [local instance] pointTopology
-
 /-- **Stacks 040W, (1).** The target of a surjective morphism with quasi-compact source is
 quasi-compact. -/
 @[stacks 040W "part (1)"]

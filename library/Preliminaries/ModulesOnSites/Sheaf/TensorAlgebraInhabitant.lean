@@ -1204,8 +1204,8 @@ noncomputable def tensorExteriorSymmetricAlgebras :
   exterior := sectionwiseExteriorAlgebra J a F
   exteriorGenerator := sectionwiseExteriorAlgebraGen J a F
   exterior_isExteriorAlgebra := isExteriorAlgebra_sectionwiseExteriorAlgebra J a F
-  exteriorPieceIso_zero := sectionwiseExteriorPieceZeroIso J a F
-  exteriorPieceIso_zero_one := sectionwiseExteriorPieceZeroIso_one J a F
+  exteriorPieceZeroIso := sectionwiseExteriorPieceZeroIso J a F
+  exteriorPieceZeroIso_one := sectionwiseExteriorPieceZeroIso_one J a F
   exteriorPiece_eq_zero_of_neg _ hn U x :=
     sectionwiseExteriorAlgebra_piece_eq_zero_of_neg J a F hn U x
   symmetric := sectionwiseSymmetricAlgebra J a F

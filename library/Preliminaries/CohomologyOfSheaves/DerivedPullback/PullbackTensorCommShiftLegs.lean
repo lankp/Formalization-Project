@@ -36,7 +36,7 @@ attribute [local instance] HasDerivedCategory.standard
 open AlgebraicGeometry.RingedSpace.KFlatDerivedPullback (Modules)
 open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces (derivedPullback
   derivedPullbackComparison pullbackOnHomotopy)
-open DCAG.Cohomology.KFlatDerivedPullback (derivedPullback_commShift
+open DCAG.Cohomology.KFlatDerivedPullback (instCommShiftDerivedPullback
   derivedPullbackComparison_commShift)
 
 attribute [local implicit_reducible] structureSheafRing
@@ -79,9 +79,9 @@ theorem derivedPullbackNatTransAssoc_eq :
 /-- The comparison `Lf^*(Q M) ⟶ Q(f^* M)`, for complexes `M` of `O_Y`-modules, commutes with the
 shift. -/
 theorem derivedPullbackNatTrans_commShift :
-    letI := derivedPullback_commShift f
+    letI := instCommShiftDerivedPullback f
     NatTrans.CommShift (derivedPullbackNatTrans f) ℤ := by
-  let := derivedPullback_commShift f
+  let := instCommShiftDerivedPullback f
   let : (HomotopyCategory.quotient (Modules Y) (ComplexShape.up ℤ)).CommShift ℤ := inferInstance
   let : (DerivedCategory.Qh ⋙ derivedPullback f).CommShift ℤ := inferInstance
   let : (pullbackOnHomotopy f).CommShift ℤ := inferInstance

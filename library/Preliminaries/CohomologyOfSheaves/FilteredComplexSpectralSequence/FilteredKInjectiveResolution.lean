@@ -381,10 +381,6 @@ lemma nonempty_firstPageIso (p q : ℤ) :
   have hq : IsIso (DerivedCategory.Q.map ((FilteredObject.gr p).map R.map)) := inferInstance
   let egr : (FilteredObject.gr p).obj (globalSectionsFilteredComplex X R.obj) ≅
       (globalSectionsComplexFunctor X).obj ((FilteredObject.gr p).obj R.obj) := by
-    change cokernel ((globalSectionsComplexFunctor X).map
-        (R.obj.filtration.step (FilteredObject.succHom p))) ≅
-      (globalSectionsComplexFunctor X).obj
-        (cokernel (R.obj.filtration.step (FilteredObject.succHom p)))
     exact CochainComplex.cokernelMapIsoOfInjective
       (SheafOfModules.evaluation (structureSheafRing X) (op ⊤))
       (R.obj.filtration.step (FilteredObject.succHom p))

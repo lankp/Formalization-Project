@@ -289,8 +289,7 @@ noncomputable def sheafModuleDownToLocalizedMonoidal :
 
 end Localized
 
-attribute [local instance] sheafModuleDown_faithful sheafModuleLiftedMonoidal
-  sheafModuleDownToLocalizedMonoidal
+attribute [local instance] sheafModuleLiftedMonoidal sheafModuleDownToLocalizedMonoidal
 
 /-- The monoidal structure on sheaves of `O_X`-modules: the tensor product and the unit `O_X`. -/
 @[instance_reducible]

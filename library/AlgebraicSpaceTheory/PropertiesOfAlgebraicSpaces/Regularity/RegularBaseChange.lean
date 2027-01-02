@@ -119,8 +119,6 @@ end AlgebraicGeometry
 
 namespace DCAG.AlgebraicSpace
 
-attribute [local instance] pointTopology
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- For a proper morphism `f'` to a scheme `T' ≅ Spec R'` and a chart `b : W ⟶ Y'`, a point of `W`

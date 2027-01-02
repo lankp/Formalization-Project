@@ -51,7 +51,7 @@ variable (R : Sheaf J RingCat.{r})
 /-- The lift of sheaves of modules to a larger universe preserves colimits. -/
 public theorem preservesColimitsOfShape_uliftForPresentationFunctor (K : Type w)
     [Category.{w'} K] [HasColimitsOfShape K (Cᵒᵖ ⥤ AddCommGrpCat.{m})]
-    [HasColimitsOfShape K AddCommGrpCat.{m}] [HasColimitsOfShape K AddCommGrpCat.{max t m}]
+    [HasColimitsOfShape K AddCommGrpCat.{m}]
     [HasColimitsOfShape K (SheafOfModules.{max t m} R)]
     [PreservesColimitsOfShape K (toSheaf.{m} R)]
     [PreservesColimitsOfShape K (toSheaf.{max t m} R)] :

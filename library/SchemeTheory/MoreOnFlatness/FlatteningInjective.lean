@@ -40,11 +40,10 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- Let `f : X ⟶ S` be locally of finite type and let `F` be a quasi-coherent module of finite type
-that is flat over `S`. Every weakly associated point of `F` is in the relative assassin of `F` over
-`S`. -/
+/-- Let `f : X ⟶ S` be locally of finite type and let `F` be a module of finite type that is flat
+over `S`. Every weakly associated point of `F` is in the relative assassin of `F` over `S`. -/
 theorem weaklyAssociatedPoints_subset_relativeAssassin {X S : Scheme.{u}} (f : X ⟶ S)
-    [LocallyOfFiniteType f] (F : X.Modules) [F.IsQuasicoherent] [F.IsFiniteType]
+    [LocallyOfFiniteType f] (F : X.Modules) [F.IsFiniteType]
     (hF : IsFlatOver f.toLRSHom.toShHom F) :
     DCAG.Divisors.weaklyAssociatedPoints F ⊆ DCAG.Divisors.relativeAssassin f F := fun x hx =>
   DCAG.Divisors.mem_relativeAssassin_of_isWeaklyAssociatedPoint_tensorPullback_of_finiteType

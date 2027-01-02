@@ -247,7 +247,7 @@ private theorem preimage_finitePartWithSection
 
 private theorem presheaf_ι_of_preimage
     {C : Type (u + 1)} [Category.{u} C] {F : Cᵒᵖ ⥤ Type u}
-    (Q : MorphismProperty C) [Q.RespectsIso] [Q.presheaf.IsStableUnderBaseChange]
+    (Q : MorphismProperty C) [Q.RespectsIso]
     (H : Subfunctor F)
     (h : ∀ (U : C) (g : yoneda.obj U ⟶ F), Q.presheaf ((H.preimage g).ι)) :
     Q.presheaf H.ι := by

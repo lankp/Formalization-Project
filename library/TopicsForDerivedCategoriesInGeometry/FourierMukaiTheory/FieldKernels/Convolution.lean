@@ -46,8 +46,6 @@ open DCAG.KunnethLowDegree (flat_of_spec_field)
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 namespace DCAG.FieldKernels
 
 variable {k : Type u} [Field k] {Z₁ Z₂ Z₃ Z₄ : Scheme.{u}} (f₁ : Z₁ ⟶ Spec (.of k))

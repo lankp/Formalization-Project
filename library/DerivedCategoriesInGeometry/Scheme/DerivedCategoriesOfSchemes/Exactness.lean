@@ -53,7 +53,7 @@ variable {X Y : Scheme.{u}} (f : X ⟶ Y)
 
 /-- The derived direct image `Rf_*` commutes with the shift, by the structure of a right derived
 functor. -/
-instance commShift_derivedPushforward : (DCAG.Duality.derivedPushforward f).CommShift ℤ :=
+instance instCommShiftDerivedPushforward : (DCAG.Duality.derivedPushforward f).CommShift ℤ :=
   Functor.IsRightDerivedFunctor.commShift _
     ((DCAG.Duality.homotopyPushforward f).totalRightDerivedUnit DerivedCategory.Qh
       (HomotopyCategory.quasiIso X.Modules (ComplexShape.up ℤ)))
@@ -97,7 +97,7 @@ abbrev quasiCoherentDerivedPushforwardCompιIso :
     (SheafOfModules.isQuasicoherent Y.ringCatSheaf)).liftCompιIso _ hpush
 
 /-- The restriction of `Rf_*` to `D_QCoh` commutes with the shift. -/
-instance commShift_quasiCoherentDerivedPushforward :
+instance instCommShiftQuasiCoherentDerivedPushforward :
     (DCAG.Duality.quasiCoherentDerivedPushforward f hpush).CommShift ℤ :=
   Functor.CommShift.ofComp (quasiCoherentDerivedPushforwardCompιIso f hpush) ℤ
 

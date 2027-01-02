@@ -45,15 +45,12 @@ theorem isQuasiCompactObject_of_isCompact (U : Opens X) (hU : IsCompact (U : Set
   obtain ⟨F, hF⟩ := hU.elim_finite_subcover (fun i ↦ (𝒰.X i : Set X))
     (fun i ↦ (𝒰.X i).isOpen) (by
       intro x hx
-      change ∀ y ∈ U, ∃ (V : Opens X) (f : V ⟶ U), 𝒰.sieve₀ f ∧ y ∈ V at h𝒰
       obtain ⟨V, f, hf, hxV⟩ := h𝒰 x hx
       obtain ⟨i, g, hi⟩ := (Sieve.mem_ofArrows_iff _ _ _).mp hf
       exact Set.mem_iUnion.mpr ⟨i, g.le hxV⟩)
   refine ⟨𝒰.restrictIndex (fun i : F ↦ i.1),
     ⟨fun i ↦ i.1, fun _ ↦ 𝟙 _, fun _ ↦ Category.id_comp _⟩, ?_, ?_⟩
-  · change ∀ x ∈ U, ∃ (V : Opens X) (f : V ⟶ U),
-      (𝒰.restrictIndex (fun i : F ↦ i.1)).sieve₀ f ∧ x ∈ V
-    intro x hx
+  · intro x hx
     obtain ⟨i, hiF, hxi⟩ := Set.mem_iUnion₂.mp (hF hx)
     exact ⟨𝒰.X i, 𝒰.f i, (𝒰.restrictIndex (fun i : F ↦ i.1)).sieve₀_f ⟨i, hiF⟩, hxi⟩
   · exact (Set.toFinite F).subset (Set.range_subset_iff.2 fun j ↦ j.2)

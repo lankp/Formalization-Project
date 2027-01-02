@@ -168,8 +168,7 @@ public theorem Scheme.Hom.isPseudoCoherentFrom_iff_derivedPushforward
     refine ⟨ι, V, hVtop, fun i ↦ ?_⟩
     obtain ⟨κ, W, hWcover, hW⟩ := hV i
     refine ⟨κ, fun j ↦ ⟨π ⁻¹ᵁ (W j).1, (W j).2.preimage π⟩, ?_, fun j ↦ ?_⟩
-    · change (⨆ j, π ⁻¹ᵁ (W j).1) = f ⁻¹ᵁ (V i).1
-      rw [← π.preimage_iSup, hWcover, ← hπ, Scheme.Hom.comp_preimage]
+    · rw [← π.preimage_iSup, hWcover, ← hπ, Scheme.Hom.comp_preimage]
     · obtain ⟨hWV, hsec⟩ := hW j
       exact ⟨preimage_le_of_comp π f g hπ (W j).1 (V i).1 hWV,
         (derivedSectionsPseudoCoherentOn'_preimage_iff π f g hπ E m (W j).2 (V i).2 hWV).2 hsec⟩

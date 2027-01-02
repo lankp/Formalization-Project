@@ -26,8 +26,6 @@ open scoped TensorProduct ChangeOfRings
 
 universe u v
 
-attribute [local instance] HasDerivedCategory.standard
-
 namespace DCAG.Perfect
 
 /-- Extension of scalars carries the standard finite free module to the standard finite free

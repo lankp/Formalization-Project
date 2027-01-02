@@ -106,7 +106,6 @@ universe u
 namespace DCAG.AlgebraicSpace
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
   (P : ObjectProperty (D B S hS X)) [P.IsTriangulated] [P.IsClosedUnderIsomorphisms]

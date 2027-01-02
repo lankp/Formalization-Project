@@ -142,7 +142,6 @@ noncomputable def truncationTransition (G : CochainComplex A ℤ) (n : ℕ) :
     CochainComplex.truncLEMap (G.ιTruncLE ((n + 1 : ℕ) : ℤ)) ((n + 1 + 1 : ℕ) : ℤ)
 
 /-- The transition `τ_{≤ n+1} G ⟶ τ_{≤ n+2} G` commutes with the inclusions into `G`. -/
-@[simp]
 lemma truncationTransition_ιTruncLE (G : CochainComplex A ℤ) (n : ℕ) :
     truncationTransition G n ≫ G.ιTruncLE ((n + 1 + 1 : ℕ) : ℤ)
       = G.ιTruncLE ((n + 1 : ℕ) : ℤ) := by

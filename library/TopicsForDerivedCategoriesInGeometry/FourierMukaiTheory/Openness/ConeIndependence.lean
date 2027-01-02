@@ -44,8 +44,6 @@ open DCAG.AlgebraicSpace
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {Y₁ Y₂ : AlgebraicSpaces B S hS}
   {L : (Dqc Y₁).FullSubcategory ⥤ (Dqc Y₂).FullSubcategory}

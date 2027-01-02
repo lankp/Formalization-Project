@@ -173,7 +173,6 @@ private theorem sum_smul_chartRestrictLinear_eq {M : Modules.{u, u} B S hS F hF}
 subobjects with `Q` quasi-coherent. If `P` contains every combination of the `sᵢ` over `V` that lies
 in `Q`, then every section of `Q` over a chart over `V` lies locally in `P`. -/
 private theorem exists_covering_mem_range_of_chartCoeffSubmodule_le
-    [Fact (HasEtaleLocalProperty B S hS F (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))]
     {M : Modules.{u, u} B S hS F hF} (hMcart : IsCartesianOnAffineCharts M)
     {V : SmallEtale B S hS F} (hV : IsNoetherianAffineChart B S hS F V)
     {n : ℕ} (s : Fin n → M.val.obj (op V))
@@ -292,7 +291,6 @@ locally surjective. -/
 private theorem isLocallySurjective_ofLE_of_chartCoeffSubmodule_eq {B : BigFppfSite}
     {S : Scheme} (hS : B.Contains S) {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F) {M : Modules.{u, u} B S hS F hF} {G : ℕ → Subobject M}
-    [Fact (HasEtaleLocalProperty B S hS F fun (V : Scheme) ↦ IsLocallyNoetherian V)]
     (hMcart : IsCartesianOnAffineCharts M)
     (hGcart : ∀ m, IsCartesianOnAffineCharts (G m : Modules.{u, u} B S hS F hF)) {r : ℕ}
     {V : Fin r → SmallEtale B S hS F} (hcov : (smallEtaleRingedSite B S hS F hF).J.CoversTop V)
@@ -334,7 +332,6 @@ are equal. -/
 private theorem eq_of_chartCoeffSubmodule_eq {B : BigFppfSite}
     {S : Scheme} (hS : B.Contains S) {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F) {M : Modules.{u, u} B S hS F hF} {G : ℕ → Subobject M}
-    [Fact (HasEtaleLocalProperty B S hS F fun (V : Scheme) ↦ IsLocallyNoetherian V)]
     (hMcart : IsCartesianOnAffineCharts M)
     (hGcart : ∀ m, IsCartesianOnAffineCharts (G m : Modules.{u, u} B S hS F hF)) {r : ℕ}
     {V : Fin r → SmallEtale B S hS F} (hcov : (smallEtaleRingedSite B S hS F hF).J.CoversTop V)

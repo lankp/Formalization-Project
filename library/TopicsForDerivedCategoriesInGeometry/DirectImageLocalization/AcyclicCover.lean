@@ -111,7 +111,7 @@ def singlePushHomologyZeroIso (f : Y ⟶ X) :
     have := (modulePullbackAdjunction B S hS f).rightAdjoint_preservesLimits.{0, 0}
     inferInstance
   Functor.isoWhiskerLeft (singleAt Y 0) (Functor.isoWhiskerRight
-      (smallEtaleDerivedModulePushforwardIso B S hS f)
+      (derivedModulePushforwardIsoTotalRightDerived B S hS f)
       (DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) 0)) ≪≫
     DCAG.DerivedFunctor.singleCompDerivedCompHomologyIsoRightDerived (modulePushforward B S hS f)
       (DCAG.DerivedFunctor.totalRightDerived (modulePushforward B S hS f))

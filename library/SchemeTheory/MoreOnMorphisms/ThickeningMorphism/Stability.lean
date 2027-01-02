@@ -232,7 +232,6 @@ instance isThickening_isStableUnderBaseChange :
 instance isFirstOrderThickening_isStableUnderBaseChange :
     MorphismProperty.IsStableUnderBaseChange
       (@IsFirstOrderThickening : MorphismProperty Scheme.{u}) := by
-  change MorphismProperty.IsStableUnderBaseChange (ThickeningPowProperty 2)
   exact thickeningPowProperty_stable 2
 
 /-- Thickenings of finite order are stable under base change. -/

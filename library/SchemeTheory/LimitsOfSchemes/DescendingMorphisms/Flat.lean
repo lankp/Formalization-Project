@@ -96,7 +96,6 @@ private lemma eventually_flat_ring_of_directed {R S : Type u} [CommRing R] [Comm
       IsBaseChange (B j) (Module.Flat.DirectedModel.transLinear b n h) := by
     intro i j h
     let : Algebra (B i) (B j) := (b i j h).toAlgebra
-    change IsBaseChange (B j) (Algebra.linearMap (B i) (B j))
     exact IsBaseChange.linearMap (B i) (B j)
   obtain ⟨i, hi⟩ := Module.Flat.eventually_flat_of_directed (R := R) (S := S) S
     a b n hab ρ σ (fun i ↦ (σ i).toSemilinearMap)
@@ -193,11 +192,7 @@ lemma exists_flat_baseChange_of_limitBaseChange
     (X₀ Y₀ : Over (D.obj i₀)) (f₀ : X₀ ⟶ Y₀)
     [IsCofiltered I]
     [∀ {i j : I} (g : i ⟶ j), IsAffineHom (D.map g)]
-    [CompactSpace (D.obj i₀)] [QuasiSeparatedSpace (D.obj i₀)]
-    [CompactSpace X₀.left] [QuasiSeparatedSpace X₀.left]
-    [CompactSpace Y₀.left] [QuasiSeparatedSpace Y₀.left]
-    [LocallyOfFinitePresentation f₀.left]
-    (hc : IsLimit c)
+    [CompactSpace X₀.left] [LocallyOfFinitePresentation f₀.left] (hc : IsLimit c)
     [Flat ((Over.pullback (c.π.app i₀)).map f₀).left] :
     ∃ (i : I) (g : i ⟶ i₀), Flat ((Over.pullback (D.map g)).map f₀).left := by
   have : MorphismProperty.RespectsIso (@Flat : MorphismProperty Scheme.{u}) :=

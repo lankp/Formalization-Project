@@ -52,7 +52,6 @@ theorem EssentiallyOfFinitePresentation.comp_ringEquiv_source {R R₂ S : Type u
   let := (f.comp (e : R₂ →+* R)).toAlgebra
   let : Algebra R₂ A := ((algebraMap R A).comp (e : R₂ →+* R)).toAlgebra
   have : IsScalarTower R₂ A S := IsScalarTower.of_algebraMap_eq' <| by
-    change f.comp (e : R₂ →+* R) = (algebraMap A S).comp ((algebraMap R A).comp (e : R₂ →+* R))
     exact congrArg (·.comp (e : R₂ →+* R)) (IsScalarTower.algebraMap_eq R A S)
   have : Algebra.FinitePresentation R₂ A :=
     RingHom.finitePresentation_algebraMap.mp

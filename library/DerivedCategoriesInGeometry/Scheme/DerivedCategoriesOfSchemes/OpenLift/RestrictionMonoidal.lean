@@ -67,13 +67,7 @@ universe u
 
 namespace DCAG.SheafOfModules
 
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
-  SheafOfModules.symmetricCategorySheafTensor SheafOfModules.monoidalPreadditiveSheafTensor
-  SheafOfModules.monoidalClosedSheafTensor
-  SheafOfModules.preservesColimit_tensorRight_sheafTensor
-  CochainComplex.symmetricCategory
 
 variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X) (U : Opens X)
 
@@ -161,16 +155,7 @@ namespace DCAG.DerivedQCoh.OpenLift
 
 open Koszul.DerivedSystem DCAG.SheafOfModules DCAG.Cohomology.OpenSubspace
 
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
-  SheafOfModules.symmetricCategorySheafTensor SheafOfModules.monoidalPreadditiveSheafTensor
-  SheafOfModules.monoidalClosedSheafTensor
-  SheafOfModules.preservesColimit_tensorRight_sheafTensor
-  CochainComplex.symmetricCategory
-attribute [local instance] DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorAdditive
-  DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorObjAdditive
-  DCAG.Topology.SheafTensorAdditiveOnOpens.hasMapBifunctorSheafTensor
 
 /-- The two constructions of the restriction of `D(𝒪_{Spec A})` to an open,
 `DCAG.Cohomology.OpenSubspace.derivedRestriction` and

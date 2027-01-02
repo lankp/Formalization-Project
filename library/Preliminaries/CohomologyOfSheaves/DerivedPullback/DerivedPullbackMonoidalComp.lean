@@ -40,9 +40,9 @@ universe w₁ w₂ w₃ u
 
 namespace DCAG.Cohomology.DerivedPullbackTensor
 
-attribute [local instance] abelianModulesSheafTensor monoidalModules symmetricModules
-  monoidalPreadditiveModules monoidalClosedModules hasTensorModules monoidalComplexes
-  modulePullback_preservesAntidiagonalCoproducts liftMonoidal CochainComplex.symmetricCategory
+attribute [local instance] monoidalModules symmetricModules monoidalPreadditiveModules
+  monoidalClosedModules hasTensorModules modulePullback_preservesAntidiagonalCoproducts liftMonoidal
+  CochainComplex.symmetricCategory
 
 variable {X Y Z : RingedSpace.{u, u}} (f : X ⟶ Y) (g : Y ⟶ Z)
 

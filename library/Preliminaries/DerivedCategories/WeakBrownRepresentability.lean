@@ -15,12 +15,12 @@ import Mathlib.CategoryTheory.Limits.Shapes.Opposites.Products
 import Mathlib.CategoryTheory.Triangulated.Yoneda
 
 /-!
-# Brown representability for a triangulated category with a set of generators
+# Brown representability for a pretriangulated category with a set of generators
 
 ## Main results
 
 * `exists_iso_preadditiveYoneda_of_generating_of_factorsThroughSigma`, in the namespace
-  `CategoryTheory.Pretriangulated`: let `𝒟` be a triangulated category with direct sums and `E` a
+  `CategoryTheory.Pretriangulated`: let `𝒟` be a pretriangulated category with direct sums and `E` a
   family of objects such that every nonzero object receives a nonzero morphism from some `E i`, and
   such that a morphism from `E i` to a countable direct sum factors through a direct sum of
   morphisms from members of `E`. Then every contravariant cohomological functor to abelian groups
@@ -802,7 +802,7 @@ private lemma exists_iso_of_representing_element (Z : D) (a : H.obj (op Z))
 
 end YonedaElement
 
-/-- Brown representability, a weak version. Let `𝒟` be a triangulated category with direct sums
+/-- Brown representability, a weak version. Let `𝒟` be a pretriangulated category with direct sums
 and `E` a family of objects such that (1) every nonzero object receives a nonzero morphism from some
 `E i`, and (2) every morphism from some `E i` to a countable direct sum `∐ X` factors through a
 direct sum of morphisms `E (j n) ⟶ X n`. Let `H : 𝒟ᵒᵖ ⥤ AddCommGrpCat` be a cohomological functor
@@ -810,7 +810,7 @@ that transforms direct sums into products. Then `H` is representable. -/
 @[stacks 0GYG]
 theorem exists_iso_preadditiveYoneda_of_generating_of_factorsThroughSigma
     {D : Type u} [Category.{v} D] [Preadditive D] [HasZeroObject D] [HasShift D ℤ]
-    [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D] [IsTriangulated D]
+    [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
     [HasCoproducts.{max w v} D] {ι : Type w} (E : ι → D)
     (hE : ∀ X : D, ¬ IsZero X → ∃ (i : ι) (f : E i ⟶ X), f ≠ 0)
     (hE' : ∀ (X : ℕ → D) (i : ι) (α : E i ⟶ ∐ X), ∃ (j : ℕ → ι) (β : ∀ n, E (j n) ⟶ X n)

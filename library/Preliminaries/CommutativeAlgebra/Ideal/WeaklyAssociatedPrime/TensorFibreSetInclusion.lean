@@ -381,7 +381,6 @@ theorem isWeaklyAssociatedPrime_tensorResidueField_of_essentiallyOfFiniteType
   let : Module R N₀ := Module.compHom N₀ (algebraMap R A)
   let : IsScalarTower R A N₀ := IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
   let : IsScalarTower R S N₀ := IsScalarTower.of_algebraMap_smul fun r m ↦ by
-    change algebraMap R S r • m = algebraMap A S (algebraMap R A r) • m
     simp [← hcomp]
   let : IsLocalizedModule U φ := hφ
   have hV : V ≤ q.primeCompl := fun s hs ↦ Set.disjoint_left.mp hdisj hs

@@ -131,9 +131,6 @@ end DCAG.SemilinearFunctor
 
 namespace AlgebraicGeometry.RingedSite
 
-attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
-
 variable {X Y : RingedSite.{u, u, u}} (f : RingedSite.Hom X Y) (V : Y.C)
 
 /-- The structure sheaf on a slice of a ringed site is commutative. -/
@@ -147,7 +144,6 @@ local instance isMulComm (Z : RingedSite.{u, u, u}) (U : Z.C) :
 local instance isMulCommLocalized (Z : RingedSite.{u, u, u}) (U : Z.C) :
     ∀ W, IsMulCommutative
       ((DCAG.SheafOfModules.Tensor.ringSheaf (Z.over U).ringedTopos.O).obj.obj W) := fun W ↦ by
-  change IsMulCommutative (Z.O.obj.obj (op W.unop.left))
   infer_instance
 
 /-- The functor of a localized morphism of ringed sites is continuous. -/

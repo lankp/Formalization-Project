@@ -113,7 +113,6 @@ theorem isIso_restrictFunctor_map_of_range_le {Z : Scheme.{u}} {M N : X.Modules}
     IsIso ((Scheme.Modules.restrictFunctor f).map g) := by
   apply isIso_of_isIso_app
   intro W
-  change IsIso (g.app (f ''ᵁ W))
   refine h _ fun x hx ↦ ?_
   obtain ⟨y, -, rfl⟩ := hx
   exact hf ⟨y, rfl⟩

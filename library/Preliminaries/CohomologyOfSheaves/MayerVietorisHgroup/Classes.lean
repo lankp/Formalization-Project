@@ -45,10 +45,6 @@ universe u
 
 namespace DCAG.Cohomology.AmbientMayerVietoris
 
-attribute [local instance 2000] CategoryTheory.Abelian.hasBinaryBiproducts
-attribute [local instance]
-  CategoryTheory.Limits.preservesBinaryBiproducts_of_preservesBinaryProducts
-
 variable {X : TopCat.{u}} (O : Sheaf (Opens.grothendieckTopology X) RingCat.{u})
   [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u}]
   [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{u}]

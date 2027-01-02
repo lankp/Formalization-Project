@@ -64,7 +64,7 @@ theorem derivedCategoryBMinus_isCoherent_tensor {X : Scheme.{u}} [AlgebraicGeome
     {E F : DerivedCategory X.Modules} (hE : minusCoh X E) (hF : minusCoh X F) :
     minusCoh X (((derivedTensorProductFunctor X.toRingedSpace.sheaf).obj E).obj F) :=
   (isPseudoCoherent_iff_boundedAbove_coherent_homology X
-    ⟨_, isQCohAll_dtenR
+    ⟨_, isQCohAll_derivedTensor
       ((TwistedInverseImageDuality.qcoh_iff_isDQCoh E).1
         (TwistedInverseImageDuality.qcoh_of_isCoherent E hE.2))
       ((TwistedInverseImageDuality.qcoh_iff_isDQCoh F).1

@@ -37,6 +37,7 @@ modules on `X` and `Y`, with `𝒢` finite locally free. Then `L pr_1^*(ℰ[0]) 
 
 @[expose] public noncomputable section
 
+open AlgebraicGeometry.Scheme.Modules (derivedPullback)
 open CategoryTheory CategoryTheory.Limits
 open DCAG.DerivedTensor.RingedSite RingedSpaceModuleAdjunction
 
@@ -45,11 +46,6 @@ universe u
 namespace AlgebraicGeometry
 
 attribute [local instance 100000] HasDerivedCategory.standard
-
-attribute [local instance] CategoryTheory.Functor.flip_obj_additive
-attribute [local instance] DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorAdditive
-  DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorObjAdditive
-  DCAG.Topology.SheafTensorAdditiveOnOpens.hasMapBifunctorSheafTensor
 
 /-! ### The derived tensor product with a flat module in degree zero -/
 
@@ -226,10 +222,10 @@ def boxSingleHom (E : X.Modules) (G : Y.Modules) :
         ((DerivedCategory.singleFunctor Y.Modules 0).obj G) ⟶
       (DerivedCategory.singleFunctor _ 0).obj (externalTensorProduct f g E G) :=
   ((derivedTensorProductFunctor (pullback f g).toRingedSpace.sheaf).map
-      ((dpullSingleIsoOfIsFlat (pullback.fst f g)
+      ((derivedPullbackSingleIsoOfIsFlat (pullback.fst f g)
         (DCAG.Cohomology.PseudoCoherence.FlatDescent.isFlat_toShHom _)).hom.app E)).app _ ≫
     ((derivedTensorProductFunctor (pullback f g).toRingedSpace.sheaf).obj _).map
-      ((dpullSingleIsoOfIsFlat (pullback.snd f g)
+      ((derivedPullbackSingleIsoOfIsFlat (pullback.snd f g)
         (DCAG.Cohomology.PseudoCoherence.FlatDescent.isFlat_toShHom _)).hom.app G) ≫
     tensorSingleHom (pullback f g).toRingedSpace.sheaf
       ((Scheme.Modules.pullback (pullback.fst f g)).obj E)
@@ -243,10 +239,10 @@ def boxSingleIso (E : X.Modules) (G : Y.Modules)
         ((DerivedCategory.singleFunctor Y.Modules 0).obj G) ≅
       (DerivedCategory.singleFunctor _ 0).obj (externalTensorProduct f g E G) :=
   ((derivedTensorProductFunctor (pullback f g).toRingedSpace.sheaf).mapIso
-      ((dpullSingleIsoOfIsFlat (pullback.fst f g)
+      ((derivedPullbackSingleIsoOfIsFlat (pullback.fst f g)
         (DCAG.Cohomology.PseudoCoherence.FlatDescent.isFlat_toShHom _)).app E)).app _ ≪≫
     ((derivedTensorProductFunctor (pullback f g).toRingedSpace.sheaf).obj _).mapIso
-      ((dpullSingleIsoOfIsFlat (pullback.snd f g)
+      ((derivedPullbackSingleIsoOfIsFlat (pullback.snd f g)
         (DCAG.Cohomology.PseudoCoherence.FlatDescent.isFlat_toShHom _)).app G) ≪≫
     @asIso _ _ _ _ (tensorSingleHom (pullback f g).toRingedSpace.sheaf
       ((Scheme.Modules.pullback (pullback.fst f g)).obj E)
@@ -279,14 +275,14 @@ theorem boxSingleHom_naturality_left {E E' : X.Modules} (a : E ⟶ E') (G : Y.Mo
         ((Scheme.Modules.pullback (pullback.snd f g)).obj G)) :=
   DCAG.DegreeZeroTensor.three_sq _ _ _ _ _ _ _ _ _ _
     (DCAG.DegreeZeroTensor.map_sq (derivedTensorProductFunctor _ ⋙
-      (evaluation _ _).obj ((dpull (pullback.snd f g)).obj
+      (evaluation _ _).obj ((derivedPullback (pullback.snd f g)).obj
         ((DerivedCategory.singleFunctor Y.Modules 0).obj G))) _ _ _ _
-      ((dpullSingleIsoOfIsFlat (pullback.fst f g)
+      ((derivedPullbackSingleIsoOfIsFlat (pullback.fst f g)
         (DCAG.Cohomology.PseudoCoherence.FlatDescent.isFlat_toShHom _)).hom.naturality a))
     ((((derivedTensorProductFunctor (pullback f g).toRingedSpace.sheaf).map
       ((DerivedCategory.singleFunctor _ 0).map
         ((Scheme.Modules.pullback (pullback.fst f g)).map a))).naturality
-      ((dpullSingleIsoOfIsFlat (pullback.snd f g)
+      ((derivedPullbackSingleIsoOfIsFlat (pullback.snd f g)
         (DCAG.Cohomology.PseudoCoherence.FlatDescent.isFlat_toShHom _)).hom.app G)).symm)
     (tensorSingleHom_naturality_left (pullback f g).toRingedSpace.sheaf
       ((Scheme.Modules.pullback (pullback.fst f g)).map a)
@@ -303,11 +299,12 @@ theorem boxSingleHom_naturality_right (E : X.Modules) {G G' : Y.Modules} (b : G 
         ((Scheme.Modules.pullback (pullback.snd f g)).map b)) :=
   DCAG.DegreeZeroTensor.three_sq _ _ _ _ _ _ _ _ _ _
     (((derivedTensorProductFunctor (pullback f g).toRingedSpace.sheaf).map
-      ((dpullSingleIsoOfIsFlat (pullback.fst f g)
+      ((derivedPullbackSingleIsoOfIsFlat (pullback.fst f g)
         (DCAG.Cohomology.PseudoCoherence.FlatDescent.isFlat_toShHom _)).hom.app E)).naturality
-      ((dpull (pullback.snd f g)).map ((DerivedCategory.singleFunctor Y.Modules 0).map b)))
+      ((derivedPullback (pullback.snd f g)).map
+        ((DerivedCategory.singleFunctor Y.Modules 0).map b)))
     (DCAG.DegreeZeroTensor.map_sq ((derivedTensorProductFunctor _).obj _) _ _ _ _
-      ((dpullSingleIsoOfIsFlat (pullback.snd f g)
+      ((derivedPullbackSingleIsoOfIsFlat (pullback.snd f g)
         (DCAG.Cohomology.PseudoCoherence.FlatDescent.isFlat_toShHom _)).hom.naturality b))
     (tensorSingleHom_naturality_right (pullback f g).toRingedSpace.sheaf
       ((Scheme.Modules.pullback (pullback.fst f g)).obj E)

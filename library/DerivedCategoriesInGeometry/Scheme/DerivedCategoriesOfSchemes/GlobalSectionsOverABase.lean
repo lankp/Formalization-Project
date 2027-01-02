@@ -30,8 +30,6 @@ universe u
 
 namespace AlgebraicGeometry
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {A : Type u} [CommRing A] {X : Scheme.{u}} (f : X ⟶ Spec (CommRingCat.of A))
 
 /-- Restriction of scalars along `A ≅ Γ(Spec A, 𝒪) ⟶ Γ(X, 𝒪_X)`. -/

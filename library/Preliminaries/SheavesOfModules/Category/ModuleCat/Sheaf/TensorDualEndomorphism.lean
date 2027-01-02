@@ -305,7 +305,6 @@ noncomputable def endPresheaf (F : SheafOfModules.{max u v}
       rankOneSection_naturality 𝒪 h𝒪 i f lam
 
 /-- The rank-one map sends the pure tensor `f ⊗ lam` to the rank-one operator `g ↦ lam(g) • f`. -/
-@[simp]
 lemma endPresheaf_tmul (F : SheafOfModules.{max u v}
   (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪))
     (U : Cᵒᵖ) (f : F.val.obj U) (lam : (dualSheaf 𝒪 h𝒪 F).val.obj U) :
@@ -652,9 +651,6 @@ theorem coevaluation_comp_tensorDualToEndomorphism
     (b : ∀ k, FiniteDualBasis 𝒪 h𝒪 F (X k) (I k)) :
     coevaluation 𝒪 h𝒪 F hX b ≫ tensorDualToEndomorphism 𝒪 h𝒪 F =
       identityEndomorphism 𝒪 h𝒪 F := by
-  change (identityEndomorphism 𝒪 h𝒪 F ≫ inv (tensorDualToEndomorphism 𝒪 h𝒪 F)
-    (I := isIso_tensorDualToEndomorphism 𝒪 h𝒪 (F := F) hX b)) ≫
-      tensorDualToEndomorphism 𝒪 h𝒪 F = _
   exact (Category.assoc _ _ _).trans
     ((congrArg (fun morphism ↦ identityEndomorphism 𝒪 h𝒪 F ≫ morphism)
       (IsIso.inv_hom_id (tensorDualToEndomorphism 𝒪 h𝒪 F)

@@ -181,7 +181,6 @@ theorem eq_of_isChart_of_coords [IsAffine S] {T : Over S} [IsAffine T.left]
   ext s
   obtain ⟨c, hc, hc'⟩ := key s
   rw [RingHom.mem_ker, RingHom.mem_ker]
-  change Z.ideal.subschemeι.appTop s = 0 ↔ Z'.ideal.subschemeι.appTop s = 0
   rw [hc, hc', ← chartMap_zero Z W, ← chartMap_zero Z' W, hZ.injective.eq_iff,
     hZ'.injective.eq_iff]
 
@@ -523,8 +522,6 @@ def ofClassify {T : Over S} (φ : UnivRing S n d W →+* Γ(T.left, ⊤))
   Over.homMk (T.left.toSpecΓ ≫ Spec.map (CommRingCat.ofHom φ)) (by
     refine ext_of_isAffine ?_
     ext r
-    change (T.left.toSpecΓ ≫ Spec.map (CommRingCat.ofHom φ) ≫
-      (chartScheme S n d W).hom).appTop r = T.hom.appTop r
     rw [Scheme.Hom.comp_appTop, Scheme.Hom.comp_appTop, CommRingCat.comp_apply,
       CommRingCat.comp_apply, chartScheme_hom_appTop]
     have := congrArg (fun ψ ↦ ψ.hom (algebraMap Γ(S, ⊤) (UnivRing S n d W) r))

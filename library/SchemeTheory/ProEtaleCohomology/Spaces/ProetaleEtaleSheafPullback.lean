@@ -52,8 +52,6 @@ lemma Scheme.Etale.forget_isContinuous (S : Scheme.{u}) :
   rw [Functor.isContinuous_iff_coverPreserving]
   exact (Scheme.Etale.forget S).coverPreserving_restrictedTopology _
 
-attribute [local instance] Scheme.Etale.forget_isContinuous
-
 /-- The functor from the small étale site of `S` to all `S`-schemes with the étale topology is
 cocontinuous. -/
 lemma Scheme.Etale.forget_isCocontinuous (S : Scheme.{u}) :
@@ -65,8 +63,6 @@ lemma Scheme.Etale.forget_isCocontinuous (S : Scheme.{u}) :
   change (Scheme.Etale.forget S).IsCocontinuous
     ((Scheme.Etale.forget S).restrictedTopology (Scheme.etaleTopology.over S)) _
   infer_instance
-
-attribute [local instance] Scheme.Etale.forget_isCocontinuous
 
 /-- The functor from the small pro-étale site of `S` to all `S`-schemes with the étale topology is
 cocontinuous. -/

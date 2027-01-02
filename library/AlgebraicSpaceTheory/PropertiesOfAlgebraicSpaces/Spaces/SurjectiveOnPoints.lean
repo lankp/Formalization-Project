@@ -51,8 +51,6 @@ universe u v
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] preservesLimitsOfShape_walkingCospan_toScheme
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### Points of a represented presheaf -/

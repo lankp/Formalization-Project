@@ -58,7 +58,6 @@ def liftDiagram {J : Type*} [Category J] (F : J ⥤ Scheme.{u}) (hF : ∀ j, B.C
     (Over.equivalenceOfIsTerminal (isTerminalObjTerminal)).inverse
 
 /-- The underlying morphism of schemes of `(liftDiagram F hF).map g` is `F.map g`. -/
-@[simp]
 theorem toScheme_map_liftDiagram {J : Type*} [Category J] (F : J ⥤ Scheme.{u})
     (hF : ∀ j, B.Contains (F.obj j)) {a b : J} (g : a ⟶ b) :
     (BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map ((liftDiagram F hF).map g) =

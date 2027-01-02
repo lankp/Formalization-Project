@@ -33,6 +33,7 @@ Fourier–Mukai transform, faithfully flat descent
 
 public section
 
+open AlgebraicGeometry.Scheme.Modules (derivedPullback derivedPushforward)
 open AlgebraicGeometry CategoryTheory Limits
 open DCAG.CategoricalPreliminaries DCAG.CompleteIntersection
 open DCAG.IntegralTransform DCAG.Toric
@@ -50,15 +51,18 @@ variable {A B C D : Scheme.{u}} {v : A ⟶ B} {c : C ⟶ D} [IsIso v] [IsIso c] 
 /-- Base change of a derived direct image along an isomorphism. -/
 theorem nonempty_derivedPullback_derivedPushforward_iso (w : γ' ≫ c = v ≫ γ)
     (M : DerivedCategory B.Modules) :
-    Nonempty ((dpull c).obj ((dpush γ).obj M) ≅ (dpush γ').obj ((dpull v).obj M)) :=
-  ⟨(dpull c).mapIso ((dpush γ).mapIso ((Scheme.Modules.derivedUnitIso v).app M) ≪≫
+    Nonempty ((derivedPullback c).obj ((derivedPushforward γ).obj M) ≅
+      (derivedPushforward γ').obj ((derivedPullback v).obj M)) :=
+  ⟨(derivedPullback c).mapIso
+    ((derivedPushforward γ).mapIso ((Scheme.Modules.derivedUnitIso v).app M) ≪≫
       (Scheme.Modules.derivedPushforwardFactorIso v γ _ rfl).app _ ≪≫
-      ((Scheme.Modules.derivedPushforwardFactorIso γ' c _ w).app ((dpull v).obj M)).symm) ≪≫
+      ((Scheme.Modules.derivedPushforwardFactorIso γ' c _ w).app ((derivedPullback v).obj M)).symm)
+        ≪≫
     (Scheme.Modules.derivedCounitIso c).app _⟩
 
 /-- The derived pullback of a shifted module along an isomorphism. -/
 theorem nonempty_derivedPullback_inDegreeZero_shift_iso (v : A ⟶ B) [IsIso v] (L : B.Modules)
-    (m : ℤ) : Nonempty ((dpull v).obj ((inDegreeZero L)⟦m⟧) ≅
+    (m : ℤ) : Nonempty ((derivedPullback v).obj ((inDegreeZero L)⟦m⟧) ≅
       (inDegreeZero ((Scheme.Modules.pullback v).obj L))⟦m⟧) :=
   ⟨(Scheme.Modules.derivedPullbackIsoMapDerivedCategoryRestrict v).app _ ≪≫
     ((Scheme.Modules.restrictFunctor v).mapDerivedCategory.commShiftIso m).app _ ≪≫
@@ -82,8 +86,8 @@ theorem exists_iso_of_pointLocus_eq {K : Type u} [Field K] [IsAlgClosed K] {Y₁
       (w : (φ.hom.left ≫ V₂.ι) ≫ f₂ = V₁.ι ≫ f₁) (L : V₁.toScheme.Modules) (m : ℤ),
       DCAG.SheafOfModules.IsInvertible V₁.toScheme.presheaf V₁.toScheme.ringCatSheaf.2
         L ∧
-      Nonempty ((dpull (baseChangeInclusion f₁ f₂ V₁.ι)).obj E ≅
-        (dpush (pullback.lift (f := V₁.ι ≫ f₁) (g := f₂) (𝟙 _) (φ.hom.left ≫ V₂.ι)
+      Nonempty ((derivedPullback (baseChangeInclusion f₁ f₂ V₁.ι)).obj E ≅
+        (derivedPushforward (pullback.lift (f := V₁.ι ≫ f₁) (g := f₂) (𝟙 _) (φ.hom.left ≫ V₂.ι)
           (by simp [w]))).obj ((inDegreeZero L)⟦m⟧)) ∧
       ∀ y : V₁.toScheme, IsClosed ({y} : Set V₁.toScheme) →
         Nonempty ((fourierMukai f₁ f₂ E).obj (skyscraperObj Y₁ (V₁.ι y)) ≅
@@ -97,7 +101,7 @@ theorem exists_iso_of_pointLocus_eq {K : Type u} [Field K] [IsAlgClosed K] {Y₁
   have hm (y) : s y = m := s.isLocallyConstant.apply_eq_of_preconnectedSpace _ _
   obtain ⟨e'⟩ := Scheme.Modules.nonempty_locallyConstantShift_iso_of_forall_eq L s hm
   exact ⟨Over.isoMk φ ((Category.assoc _ _ _).symm.trans w), w, L, m, hL,
-    ⟨e ≪≫ (dpush _).mapIso e'⟩, fun y hy ↦ hm y ▸ hs y hy⟩
+    ⟨e ≪≫ (derivedPushforward _).mapIso e'⟩, fun y hy ↦ hm y ▸ hs y hy⟩
 
 variable {k : Type u} [Field k] (K : Type u) [Field K] [Algebra k K] {Y₁ Y₂ : Scheme.{u}}
   {f₁ : Y₁ ⟶ Spec (.of k)} {f₂ : Y₂ ⟶ Spec (.of k)} [IsProper f₁] [IsProper f₂]
@@ -113,17 +117,17 @@ theorem nonempty_derivedPullback_restrict_iso (U : Y₁.Opens)
     (w : h ≫ pullback.snd f₂ (fieldExtensionMap k K) =
       (fieldExtensionProj K (Over.mk f₁) ⁻¹ᵁ U).ι ≫ pullback.snd f₁ (fieldExtensionMap k K))
     {M : DerivedCategory (fieldExtensionProj K (Over.mk f₁) ⁻¹ᵁ U).toScheme.Modules}
-    (e : (dpull (baseChangeInclusion (pullback.snd f₁ (fieldExtensionMap k K))
+    (e : (derivedPullback (baseChangeInclusion (pullback.snd f₁ (fieldExtensionMap k K))
         (pullback.snd f₂ (fieldExtensionMap k K)) (fieldExtensionProj K (Over.mk f₁) ⁻¹ᵁ U).ι)).obj
-          ((dpull (productBaseChangeProj K f₁ f₂)).obj E) ≅
-      (dpush (pullback.lift (𝟙 _) h (by simp [w]))).obj M) :
-    Nonempty ((dpull (productBaseChangeProj K (U.ι ≫ f₁) f₂)).obj
-        ((dpull (baseChangeInclusion f₁ f₂ U.ι)).obj E) ≅
-      (dpush (pullback.lift (𝟙 _)
+          ((derivedPullback (productBaseChangeProj K f₁ f₂)).obj E) ≅
+      (derivedPushforward (pullback.lift (𝟙 _) h (by simp [w]))).obj M) :
+    Nonempty ((derivedPullback (productBaseChangeProj K (U.ι ≫ f₁) f₂)).obj
+        ((derivedPullback (baseChangeInclusion f₁ f₂ U.ι)).obj E) ≅
+      (derivedPushforward (pullback.lift (𝟙 _)
         ((fieldExtensionOverOpenIso K (Z := Over.mk f₁) U).hom.left ≫ h) (by
           simpa using ((fieldExtensionOverOpenIso K (Z := Over.mk f₁) U).hom.left ≫= w).trans
             (Over.w (fieldExtensionOverOpenIso K (Z := Over.mk f₁) U).hom) |>.symm))).obj
-        ((dpull (fieldExtensionOverOpenIso K (Z := Over.mk f₁) U).hom.left).obj M)) := by
+        ((derivedPullback (fieldExtensionOverOpenIso K (Z := Over.mk f₁) U).hom.left).obj M)) := by
   let u := fieldExtensionOverOpenIso K (Z := Over.mk f₁) U
   have : IsIso u.hom.left := inferInstanceAs (IsIso ((Over.forget _).map u.hom))
   have hu : u.hom.left ≫ Scheme.Opens.ι _ ≫ pullback.snd f₁ _ = pullback.snd (U.ι ≫ f₁) _ :=
@@ -147,13 +151,14 @@ theorem nonempty_derivedPullback_restrict_iso (U : Y₁.Opens)
   obtain ⟨e₁⟩ := nonempty_derivedPullback_derivedPushforward_iso hγ M
   exact ⟨(Scheme.Modules.derivedPullbackFactorIso _ _ _ hc).app E ≪≫
     ((Scheme.Modules.derivedPullbackFactorIso c _ _ rfl).app E).symm ≪≫
-    (dpull c).mapIso (((Scheme.Modules.derivedPullbackFactorIso _ _ _ rfl).app E).symm ≪≫ e) ≪≫ e₁⟩
+    (derivedPullback c).mapIso (((Scheme.Modules.derivedPullbackFactorIso _ _ _ rfl).app E).symm ≪≫
+      e) ≪≫ e₁⟩
 
 include hE in
 /-- The restriction of a partner kernel to $U \times_k Y_2$, for $U$ open in $Y_1$, is bounded with
 coherent cohomology. -/
 theorem boundedCoherentDerived_restrict {U : Y₁.Opens} :
-    boundedCoherentDerived _ ((dpull (baseChangeInclusion f₁ f₂ U.ι)).obj E) := by
+    boundedCoherentDerived _ ((derivedPullback (baseChangeInclusion f₁ f₂ U.ι)).obj E) := by
   have : Flat (baseChangeInclusion f₁ f₂ U.ι) :=
     MorphismProperty.of_isPullback (isPullback_baseChangeInclusion f₁ f₂ U.ι).flip inferInstance
   have := Scheme.isNoetherian_of_locallyOfFiniteType_of_quasiCompact k f₁
@@ -177,13 +182,13 @@ theorem exists_graph_of_baseChange [IsAlgClosed K]
           overOpen (Z := Over.mk f₁) hE.pointLocusFst ⟶ Over.mk f₂) ∧
       DCAG.SheafOfModules.IsInvertible hE.pointLocusFst.toScheme.presheaf
         hE.pointLocusFst.toScheme.ringCatSheaf.2 L ∧
-      Nonempty ((dpull (baseChangeInclusion f₁ f₂ hE.pointLocusFst.ι)).obj E ≅
-        (dpush (pullback.lift (f := hE.pointLocusFst.ι ≫ f₁) (g := f₂) (𝟙 _) g
+      Nonempty ((derivedPullback (baseChangeInclusion f₁ f₂ hE.pointLocusFst.ι)).obj E ≅
+        (derivedPushforward (pullback.lift (f := hE.pointLocusFst.ι ≫ f₁) (g := f₂) (𝟙 _) g
           (by simp [w]))).obj ((inDegreeZero L)⟦m⟧)) ∧
       ∀ y : (fieldExtensionProj K (Over.mk f₁) ⁻¹ᵁ hE.pointLocusFst).toScheme,
         IsClosed ({y} : Set _) → Nonempty ((fourierMukai (pullback.snd f₁ (fieldExtensionMap k K))
           (pullback.snd f₂ (fieldExtensionMap k K))
-            ((dpull (productBaseChangeProj K f₁ f₂)).obj E)).obj
+            ((derivedPullback (productBaseChangeProj K f₁ f₂)).obj E)).obj
               (skyscraperObj _ (Scheme.Opens.ι _ y)) ≅
           (skyscraperObj _ (Scheme.Opens.ι _ (φ'.hom.left y)))⟦m⟧) := by
   let U₁ := hE.pointLocusFst
@@ -200,7 +205,7 @@ theorem exists_graph_of_baseChange [IsAlgClosed K]
     (U₁.ι ≫ f₁) f₂ _ hE.boundedCoherentDerived_restrict
     (u.hom.left ≫ φ'.hom.left ≫ Scheme.Opens.ι _) (by simpa [hu] using u.hom.left ≫= w') _
     (DCAG.RingedSpace.algebraicGeometryIsInvertible_modulePullback u.hom.left.toLRSHom.toShHom L')
-    m ⟨e₁ ≪≫ (dpush _).mapIso e₂⟩
+    m ⟨e₁ ≪≫ (derivedPushforward _).mapIso e₂⟩
   refine ⟨φ', g, w, L, m, ?_, hL, ⟨e₄⟩, hs⟩
   rw [fieldExtension_hom_ext_iff, fieldExtension_map_left_comp_proj]
   exact (congrArg (· ≫ pullback.fst f₂ _) hg.symm).trans (pullback.lift_fst _ _ _)
@@ -236,8 +241,8 @@ theorem exists_iso_pointLocus_of_baseChange [IsAlgClosed K]
       IsBaseChangeOf K φ.hom φ'.hom ∧
       DCAG.SheafOfModules.IsInvertible hE.pointLocusFst.toScheme.presheaf
         hE.pointLocusFst.toScheme.ringCatSheaf.2 L ∧
-      Nonempty ((dpull (baseChangeInclusion f₁ f₂ hE.pointLocusFst.ι)).obj E ≅
-        (dpush (pullback.lift (f := hE.pointLocusFst.ι ≫ f₁) (g := f₂) (𝟙 _)
+      Nonempty ((derivedPullback (baseChangeInclusion f₁ f₂ hE.pointLocusFst.ι)).obj E ≅
+        (derivedPushforward (pullback.lift (f := hE.pointLocusFst.ι ≫ f₁) (g := f₂) (𝟙 _)
           (φ.hom ≫ overOpenι (Z := Over.mk f₂) hE.pointLocusSnd).left
             ((Category.id_comp _).trans
               (Over.w (φ.hom ≫ overOpenι (Z := Over.mk f₂) hE.pointLocusSnd)).symm))).obj
@@ -245,7 +250,7 @@ theorem exists_iso_pointLocus_of_baseChange [IsAlgClosed K]
       ∀ y : (fieldExtensionProj K (Over.mk f₁) ⁻¹ᵁ hE.pointLocusFst).toScheme,
         IsClosed ({y} : Set _) → Nonempty ((fourierMukai (pullback.snd f₁ (fieldExtensionMap k K))
           (pullback.snd f₂ (fieldExtensionMap k K))
-            ((dpull (productBaseChangeProj K f₁ f₂)).obj E)).obj
+            ((derivedPullback (productBaseChangeProj K f₁ f₂)).obj E)).obj
               (skyscraperObj _ (Scheme.Opens.ι _ y)) ≅
           (skyscraperObj _ (Scheme.Opens.ι _ (φ'.hom.left y)))⟦m⟧) := by
   obtain ⟨φ', g, w, L, m, hg, hL, he, hs⟩ := hE.exists_graph_of_baseChange K

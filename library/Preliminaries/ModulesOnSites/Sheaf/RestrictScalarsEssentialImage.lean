@@ -48,7 +48,6 @@ noncomputable def sectionRestrict {X : Cᵒᵖ} (m : G.val.obj X) {Y : C} (g : Y
 
 /-- The restriction map of the underlying presheaf of abelian groups of `G` applied to a section
 is `sectionRestrict`. -/
-@[simp]
 lemma coe_map_sectionRestrict {X : Cᵒᵖ} (m : G.val.obj X) {Y : C} (g : Y ⟶ X.unop) :
     (G.val.presheaf ⋙ forget AddCommGrpCat.{v}).map g.op m = sectionRestrict G m g :=
   rfl

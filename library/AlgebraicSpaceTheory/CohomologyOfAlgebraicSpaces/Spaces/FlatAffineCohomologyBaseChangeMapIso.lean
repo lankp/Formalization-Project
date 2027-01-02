@@ -26,8 +26,6 @@ open DCAG.SheafOfModules.Tensor (ringSheaf)
 open DCAG.TensorByBaseModule hiding ringSheaf
 open scoped ChangeOfRings
 
-attribute [local instance] AlgebraicGeometry.RingedSite.globalSectionsCommRing
-
 universe u
 
 namespace AlgebraicGeometry.Space

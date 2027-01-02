@@ -88,7 +88,6 @@ theorem globalSectionsPushforwardIsoSite_squareComparison_hom
 section Resolutions
 
 attribute [local instance 10000] modulesAbelianSmallEtale
-attribute [local instance] hasInjectiveResolutions_modules enoughInjectives_modules
 
 variable (hg : IsFlat B S hS D.g.hom)
 
@@ -162,9 +161,6 @@ theorem unitLift_f_zero :
   have hn :=
     (modulePullbackAdjunction B S hS D.g').unit.naturality ((injectiveResolution D.F).ι.f 0)
   simp only [Functor.id_map, Functor.comp_map] at hn
-  change (injectiveResolution D.F).ι.f 0 ≫
-      (modulePullbackAdjunction B S hS D.g').unit.app ((injectiveResolution D.F).cocomplex.X 0) ≫
-        (modulePushforward B S hS D.g').map ((D.resolutionComparison hg).f 0) = _
   refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) hn).trans
     ((Category.assoc _ _ _).trans (congrArg (_ ≫ ·) ?_)))
   exact ((modulePushforward B S hS D.g').map_comp _ _).symm.trans
@@ -175,7 +171,7 @@ end Resolutions
 section PullbackChain
 
 attribute [local instance 10000] modulesAbelianSmallEtale
-attribute [local instance] hasInjectiveResolutions_modules enoughInjectives_modules
+attribute [local instance] hasInjectiveResolutions_modules
 
 variable (hg : IsFlat B S hS D.g.hom)
 
@@ -215,7 +211,7 @@ end PullbackChain
 section Affine
 
 attribute [local instance 10000] modulesAbelianSmallEtale
-attribute [local instance] hasInjectiveResolutions_modules enoughInjectives_modules
+attribute [local instance] hasInjectiveResolutions_modules
 
 /-- The higher direct images of a quasi-coherent module along a quasi-compact and quasi-separated
 morphism to an affine base are acyclic for global sections. -/

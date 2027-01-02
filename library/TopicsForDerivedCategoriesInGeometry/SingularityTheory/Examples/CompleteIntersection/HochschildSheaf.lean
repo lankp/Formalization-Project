@@ -289,7 +289,6 @@ theorem not_subsingleton_ext_two [Nontrivial R] :
 
 end Ext
 
-attribute [local instance 10000] HasDerivedCategory.standard in
 /-- Let $X = \operatorname{Spec}(R)$ be of finite type over a field $k$.  If the module
 $\mathcal{V}$ of [Lan26l, Lemma 5.2] (`lem:global_hoch`) is zero, then so is
 $\operatorname{Ext}^2_{R \otimes_k R}(R, R)$. -/

@@ -137,7 +137,6 @@ private theorem forall_seq_germFamily_iff
     refine (funext fun i ↦ ?_ : (fun k ↦ algebraMap (X.presheaf.stalk z.1)
       (Localization.AtPrime P) (germFamily X.toLocallyRingedSpace.toRingedSpace U f z.1 z.2 k))
         = fun k ↦ algebraMap Γ(X, U) (Localization.AtPrime P) (f k)) ▸ hmap
-    change e (X.presheaf.germ U z.1 z.2 (f i)) = _
     exact e.commutes (f i)
   · intro hf y hy
     let _ := X.presheaf.algebra_section_stalk (⟨y, hy⟩ : ↥U)

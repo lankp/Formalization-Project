@@ -416,7 +416,7 @@ private theorem Space.AffineChartSystem.pullbackDiagramAlong_map_comp_eq
 `Z' = Z ×_{D i} V i`. The base changes to `Z'` of the charts `D k ×_{D i} Z` are the base changes
 `V k ×_{V i} Z'`, compatibly with the transition morphisms. -/
 theorem Space.AffineChartSystem.exists_isPullback_pullbackDiagramAlong
-    {J : Type u} [Category.{u} J] [IsCofiltered J]
+    {J : Type u} [Category.{u} J]
     {D : J ⥤ (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {i : J} {Z : BigAffineFppf B S hS}
     {g : yoneda.obj ((BigAffineFppf.inclusion B S hS).obj Z) ⟶ D.obj i}
     (C : Space.AffineChartSystem B S hS i D Z g)

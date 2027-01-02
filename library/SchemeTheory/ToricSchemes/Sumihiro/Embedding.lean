@@ -293,9 +293,6 @@ theorem IsChartForm.homOfLE_toProj {W W' : X.Opens} (le : W' ≤ W) {F G x : MvP
     refine ratOfSection_injective W' hW' ?_
     obtain ⟨d, a, ha, rfl⟩ := Away.mk_surjective (homogeneousSubmodule N k) hF.mem z
     rw [RingHom.comp_apply, RingHom.comp_apply]
-    change ratOfSection W' hW' (ψ (awayMap (homogeneousSubmodule N k) hG (x := x) hx
-      (Away.mk _ hF.mem d a ha))) = ratOfSection W' hW'
-        (X.presheaf.map (homOfLE le).op (hF.chartHom (Away.mk _ hF.mem d a ha)))
     rw [ratOfSection_res hF.genericPoint_mem hW' le, awayMap_mk]
     have hux : evalRat f h x = evalRat f h F * evalRat f h G := by rw [hx, map_mul]
     refine ((hux ▸ hF.isUnit.mul hu : IsUnit (evalRat f h x)).pow d).mul_right_cancel ?_

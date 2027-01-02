@@ -341,9 +341,9 @@ noncomputable def reducedClosedSubspaceOfChart (φ : yoneda.obj U ⟶ X)
   invariantSubspace B S hS φ (atlasReducedSubscheme B S hS φ T hT)
 
 /-- The property of morphisms of presheaves given by a property of morphisms of schemes is stable
-under base change if the latter is. -/
+under base change. -/
 private theorem presheaf_inverseImage_of_isPullback (P : MorphismProperty Scheme.{u})
-    [P.IsStableUnderBaseChange] {F₁ F₂ F₃ F₄ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    {F₁ F₂ F₃ F₄ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {f : F₁ ⟶ F₃} {g : F₂ ⟶ F₃} {f' : F₄ ⟶ F₂} {g' : F₄ ⟶ F₁} (h : IsPullback f' g' g f)
     (hg : (MorphismProperty.presheaf (MorphismProperty.inverseImage P
       (BigFppfOver.toScheme B S hS))) g) :
@@ -416,8 +416,6 @@ theorem range_pointsMap_ι_reducedClosedSubspaceOfChart (T : Set (points B S hS 
     rw [pointsMap_comp]
     exact ((isSurjective_of_presheafSurjective B S hS k hks).range_comp _).symm
   rw [hcomp, hw, pointsMap_comp, Set.range_comp, range_pointsMap_yoneda_map, hi]
-  change pointsMap B S hS (yoneda.obj U) φ ''
-    ((pointsEquivScheme B S hS U).symm '' atlasPointSet B S hS φ T) = T
   rw [show atlasPointSet B S hS φ T =
       (pointsEquivScheme B S hS U).symm ⁻¹' (pointsMap B S hS (yoneda.obj U) φ ⁻¹' T) from rfl,
     Set.image_preimage_eq _ (pointsEquivScheme B S hS U).symm.surjective,

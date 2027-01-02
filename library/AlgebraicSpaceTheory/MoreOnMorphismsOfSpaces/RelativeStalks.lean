@@ -78,8 +78,6 @@ theorem pointStalkRingEquiv_relativeStalkMap (r : relativeStalkRing f x) :
       etaleLocalRingMap X.2 f.hom x (relativeStalkRingEquiv f x r) := by
   rw [← stalkStructureMapAsEtaleLocalRingMap_eq]
   let e := (smallEtaleInverseImageFiberRingIso B S hS f x).app (smallEtaleRingedTopos B S hS Y).O
-  change _ = pointStalkRingEquiv B S hS X x ((stalkStructureMap B S hS f x).hom
-    ((pointStalkRingEquiv B S hS Y _).symm (pointStalkRingEquiv B S hS Y _ (e.inv.hom r))))
   have h1 : (pointStalkRingEquiv B S hS Y _).symm
       (pointStalkRingEquiv B S hS Y _ (e.inv.hom r)) = e.inv.hom r :=
     RingEquiv.symm_apply_apply _ _

@@ -223,7 +223,7 @@ noncomputable def fibreIdeal (p : Ideal R) [p.IsPrime] :
     (maximalIdeal (Localization p.primeCompl))
 
 /-- If `q` lies over `p`, then `p S_p ≤ q S_p`. -/
-theorem fibreIdeal_le_map (q : Ideal S) [q.IsPrime] [q.LiesOver p] :
+theorem fibreIdeal_le_map (q : Ideal S) [q.LiesOver p] :
     fibreIdeal S p ≤ q.map (algebraMap S (Localization (primeComplImage S p))) := by
   rw [fibreIdeal, ← IsLocalization.AtPrime.map_eq_maximalIdeal p (Localization p.primeCompl),
     Ideal.map_map, ← IsScalarTower.algebraMap_eq, IsScalarTower.algebraMap_eq R S

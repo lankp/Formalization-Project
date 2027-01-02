@@ -138,11 +138,6 @@ private theorem tensorHomComplex_apply
       (ρ_ L).hom.f b ((ιTensorObj L (unitComplex (R := R))
         p (b - p) b (by lia)).hom
           (x ⊗ₜ[ULift.{v} R] (φ.v a (b-p) (by lia)).hom m)) := by
-  change ((TensorHomMap.mapDeg P P (L ⊗ unitComplex (R := R)) L
-    (𝟙 P) (ρ_ L).hom n
-      (((TensorHomComparison.theta L (unitComplex (R := R)) P).f n).hom
-        ((ιTensorObj L (HomComplexR (ULift.{v} R) P (unitComplex (R := R)))
-          p q n hpq).hom (x ⊗ₜ[ULift.{v} R] φ)))).v a b hab).hom m = _
   exact (congrArg (fun k ↦ (ModuleCat.Hom.hom k) m) (TensorHomMap.mapDeg_v ..)).trans
     (congrArg ((ρ_ L).hom.f b)
       (TensorHomComparison.theta_apply L (unitComplex (R := R)) P n p q hpq x φ a b hab m))
@@ -170,9 +165,6 @@ private theorem uncurry_tensorHomComplex_aux {R : Type u} [CommRing R]
   induction z using TensorProduct.inductionOn with
   | add z z' hz hz' => simpa only [TensorProduct.add_tmul, map_add] using congrArg₂ (· + ·) hz hz'
   | tmul x φ =>
-    change (uncurryComplex (tensorHomComplex P L)).f n ((ιTensorObj (L ⊗ E) P (p+q) r n h).hom
-        ((ιTensorObj L E p q (p+q) rfl).hom (x ⊗ₜ[ULift.{v} R] φ)
-          ⊗ₜ[ULift.{v} R] m)) = _
     refine (uncurryComplex_apply ..).trans
       ((tensorHomComplex_apply P L _ p q _ x φ _ _ _ m).trans ?_)
     have hw := ConcreteCategory.congr_hom
@@ -181,11 +173,6 @@ private theorem uncurry_tensorHomComplex_aux {R : Type u} [CommRing R]
       (x ⊗ₜ[ULift.{v} R]
         (ιTensorObj E P q r (q+r) rfl).hom (φ ⊗ₜ[ULift.{v} R] m))
     simp only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.whiskerLeft_apply] at hw
-    change _ = (ρ_ L).hom.f n
-      ((L ◁ uncurryComplex (𝟙 E)).f n
-        ((ιTensorObj L (E ⊗ P) p (q+r) n (by lia)).hom
-          (x ⊗ₜ[ULift.{v} R]
-            (ιTensorObj E P q r (q+r) rfl).hom (φ ⊗ₜ[ULift.{v} R] m))))
     refine Eq.trans ?_ (congrArg (fun z ↦ (ρ_ L).hom.f n z) hw).symm
     rw [uncurryComplex_apply]
     have hv (s : ℤ) (hs : p + s = n) (hrs : r + q = s) :
@@ -210,11 +197,6 @@ private theorem uncurry_tensorHomComplex
   intro p q r h
   have ha := GradedObject.Monoidal.ιTensorObj₃'_associator_hom
     L.X E.X P.X p q r n h
-  change GradedObject.Monoidal.ιTensorObj₃' L.X E.X P.X p q r n h ≫
-    (α_ L E P).hom.f n = (α_ (L.X p) (E.X q) (P.X r)).hom ≫
-      GradedObject.Monoidal.ιTensorObj₃ L.X E.X P.X p q r n h at ha
-  change _ = GradedObject.Monoidal.ιTensorObj₃' L.X E.X P.X p q r n h ≫
-    (α_ L E P).hom.f n ≫ (L ◁ uncurryComplex (𝟙 E)).f n ≫ (ρ_ L).hom.f n
   refine Eq.trans ?_ ((Category.assoc _ _ _).symm.trans
     ((ha =≫ _).trans (Category.assoc _ _ _))).symm
   rw [GradedObject.Monoidal.ιTensorObj₃_eq L.X E.X P.X p q r n h (q+r) rfl,

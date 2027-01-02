@@ -250,7 +250,6 @@ noncomputable def evalPresheaf
     exact evalSection_naturality 𝒪 F.val G.val i α x
 
 /-- The evaluation pairing takes `α ⊗ x` to the value of `α` at `x`. -/
-@[simp]
 lemma evalPresheaf_tmul
     (F G : SheafOfModules.{max u v} (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪
       h𝒪)) (U : Cᵒᵖ)
@@ -270,7 +269,6 @@ noncomputable def evaluationPresheaf
     (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪))
 
 /-- The evaluation of the dual takes `α ⊗ x` to the value of `α` at `x`. -/
-@[simp]
 lemma evaluationPresheaf_tmul
     (F : SheafOfModules.{max u v} (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪))
       (U : Cᵒᵖ)
@@ -457,7 +455,6 @@ noncomputable def restrict {U : C} (b : DualBasisOne 𝒪 h𝒪 L U) {W : C} (k 
         (SheafOfModules.unit (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪)).val
           k.op b.lam b.e
     rw [h, b.eval_self]
-    change (𝒪.map k.op).hom 1 = 1
     exact (𝒪.map k.op).hom.map_one
 
 end DualBasisOne

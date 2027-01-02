@@ -72,8 +72,6 @@ open DCAG.Mates
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **The composition isomorphism of derived pullback is monoidal** (GL26 Lemma 2.13,

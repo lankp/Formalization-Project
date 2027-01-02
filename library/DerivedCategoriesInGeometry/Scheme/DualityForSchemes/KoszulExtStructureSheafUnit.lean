@@ -138,8 +138,6 @@ theorem applyHomSectionOver_units_smul_left
     refine eq_neg_of_add_eq_zero_left ?_
     rw [← applyHomSectionOver_add_left, neg_add_cancel, applyHomSectionOver_zero_left]
 
-variable [HasSheafify Y.J AddCommGrpCat.{u}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-
 /-- The differential of the internal Hom complex into a complex concentrated in degree zero,
 read on the terms `SheafHom(E^{-n}, N)`. Up to the sign `(-1)^m`, carried by the Hom section,
 the differential from degree `n` to degree `m = n + 1` is precomposition with the differential
@@ -184,7 +182,6 @@ theorem homDegreeIsoSingle_d_app_apply
   exact eqToHom_applyHomSectionOver_congr Y N _ U V i (by lia) _ _
     (by rw [sub_self]; rfl) (by rw [sub_self]; rfl) s _
 
-omit [HasSheafify Y.J AddCommGrpCat.{u}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- A morphism of sheaves of modules framed by two transports acts on sections as the morphism
 itself, the transports becoming transports of the section types. -/
 theorem eqToHom_comp_comp_eqToHom_app
@@ -201,7 +198,6 @@ theorem eqToHom_comp_comp_eqToHom_app
   subst e₁ e₂
   rfl
 
-omit [HasSheafify Y.J AddCommGrpCat.{u}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- The component in degree `q = 0` of the map of complexes concentrated in degree zero induced
 by `g : N ⟶ N'` acts on sections as `g`, up to the identification of the degree-`q` terms with
 `N` and `N'`. -/
@@ -640,14 +636,6 @@ theorem exactAt_sheafHomComplex_unit (K : KoszulChainData.{u, u, u} A φ)
     (by simp), AlgebraicGeometry.SheafOfModules.exact_iff_stalkShortComplex_exact]
   intro x
   rw [ShortComplex.ab_exact_iff]
-  change ∀ y : modStalk ((RingedSite.sheafHomComplex (ringedSite Rc) (cochain Rc K)
-      (unitSingleComplex Rc)).obj.X (k : ℤ)) x,
-    stalkLin ((RingedSite.sheafHomComplex (ringedSite Rc) (cochain Rc K)
-      (unitSingleComplex Rc)).obj.d (k : ℤ) ((k + 1 : ℕ) : ℤ)).val x y = 0 →
-    ∃ z : modStalk ((RingedSite.sheafHomComplex (ringedSite Rc) (cochain Rc K)
-      (unitSingleComplex Rc)).obj.X ((k : ℤ) - 1)) x,
-      stalkLin ((RingedSite.sheafHomComplex (ringedSite Rc) (cochain Rc K)
-        (unitSingleComplex Rc)).obj.d ((k : ℤ) - 1) (k : ℤ)).val x z = y
   intro y hy
   have h₂ := unitEquiv_comp_homTermStalkEquiv_comp_d_eq_zero Rc f hφ K x y hy
   rcases k with _ | k
@@ -728,9 +716,6 @@ theorem epi_homMap_koszulQuotientπ_f (K : KoszulChainData.{u, u, u} A φ) {n : 
       ((single (StructureSheafModules Rc) (ComplexShape.up ℤ) 0).map
         (koszulQuotientπ φ))).f n) := by
   refine (AlgebraicGeometry.SheafOfModules.epi_iff_surjective_stalkMap _).2 fun x ↦ ?_
-  change Function.Surjective (stalkLin ((RingedSite.homMap (ringedSite Rc) (𝟙 (cochain Rc K))
-      ((single (StructureSheafModules Rc) (ComplexShape.up ℤ) 0).map
-        (koszulQuotientπ φ))).f n).val x)
   intro t
   have hπ : Function.Surjective (stalkLin (koszulQuotientπ φ).val x) :=
     (AlgebraicGeometry.SheafOfModules.epi_iff_surjective_stalkMap (koszulQuotientπ φ)).1
@@ -792,21 +777,6 @@ theorem exact_homMap_koszulQuotientπ_of_pos (K : KoszulChainData.{u, u, u} A φ
   rw [AlgebraicGeometry.SheafOfModules.exact_iff_stalkShortComplex_exact]
   intro x
   rw [ShortComplex.ab_exact_iff]
-  change ∀ y : modStalk ((RingedSite.sheafHomComplex (ringedSite Rc) (cochain Rc K)
-        ((single (StructureSheafModules Rc) (ComplexShape.up ℤ) 0).obj
-          (SheafOfModules.unit (toRingCat (Opens.grothendieckTopology ↥X) Rc)))).obj.X
-            ((m + 1 : ℕ) : ℤ)) x,
-    stalkLin ((RingedSite.homMap (ringedSite Rc) (𝟙 (cochain Rc K))
-        ((single (StructureSheafModules Rc) (ComplexShape.up ℤ) 0).map
-          (koszulQuotientπ φ))).f ((m + 1 : ℕ) : ℤ)).val x y = 0 →
-    ∃ z : modStalk ((RingedSite.sheafHomComplex (ringedSite Rc) (cochain Rc K)
-        ((single (StructureSheafModules Rc) (ComplexShape.up ℤ) 0).obj
-          (SheafOfModules.unit (toRingCat (Opens.grothendieckTopology ↥X) Rc)))).obj.X
-            ((ComplexShape.up ℤ).prev ((m + 1 : ℕ) : ℤ))) x,
-      stalkLin ((RingedSite.sheafHomComplex (ringedSite Rc) (cochain Rc K)
-        ((single (StructureSheafModules Rc) (ComplexShape.up ℤ) 0).obj
-          (SheafOfModules.unit (toRingCat (Opens.grothendieckTopology ↥X) Rc)))).obj.d
-            ((ComplexShape.up ℤ).prev ((m + 1 : ℕ) : ℤ)) ((m + 1 : ℕ) : ℤ)).val x z = y
   intro y hy
   have hprev : (ComplexShape.up ℤ).prev ((m + 1 : ℕ) : ℤ) = ((m : ℕ) : ℤ) := by simp
   have hprev : (ComplexShape.up ℤ).prev ((m + 1 : ℕ) : ℤ) = ((m : ℕ) : ℤ) := by simp
@@ -831,21 +801,6 @@ theorem exact_homMap_koszulQuotientπ_of_eq_zero (K : KoszulChainData.{u, u, u} 
   rw [AlgebraicGeometry.SheafOfModules.exact_iff_stalkShortComplex_exact]
   intro x
   rw [ShortComplex.ab_exact_iff]
-  change ∀ y : modStalk ((RingedSite.sheafHomComplex (ringedSite Rc) (cochain Rc K)
-        ((single (StructureSheafModules Rc) (ComplexShape.up ℤ) 0).obj
-          (SheafOfModules.unit (toRingCat (Opens.grothendieckTopology ↥X) Rc)))).obj.X
-            (r : ℤ)) x,
-    stalkLin ((RingedSite.homMap (ringedSite Rc) (𝟙 (cochain Rc K))
-        ((single (StructureSheafModules Rc) (ComplexShape.up ℤ) 0).map
-          (koszulQuotientπ φ))).f (r : ℤ)).val x y = 0 →
-    ∃ z : modStalk ((RingedSite.sheafHomComplex (ringedSite Rc) (cochain Rc K)
-        ((single (StructureSheafModules Rc) (ComplexShape.up ℤ) 0).obj
-          (SheafOfModules.unit (toRingCat (Opens.grothendieckTopology ↥X) Rc)))).obj.X
-            ((ComplexShape.up ℤ).prev (r : ℤ))) x,
-      stalkLin ((RingedSite.sheafHomComplex (ringedSite Rc) (cochain Rc K)
-        ((single (StructureSheafModules Rc) (ComplexShape.up ℤ) 0).obj
-          (SheafOfModules.unit (toRingCat (Opens.grothendieckTopology ↥X) Rc)))).obj.d
-            ((ComplexShape.up ℤ).prev (r : ℤ)) (r : ℤ)).val x z = y
   intro y hy
   have : IsEmpty (Fin r) := by rw [hr]; infer_instance
   have h₀ : homTermStalkEquiv Rc K

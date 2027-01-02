@@ -124,8 +124,6 @@ lemma isFlat_of_pullback_fpqc {S : Scheme.{u}} {I : Type v}
     (Scheme.ofArrows_mem_precoverage_iff (P := (@Flat : MorphismProperty Scheme.{u}))).mp
       (show Presieve.ofArrows X f ∈
           Scheme.precoverage (@Flat : MorphismProperty Scheme.{u}) S from by
-        change Presieve.ofArrows X f ∈
-          Scheme.propQCPrecoverage (@Flat : MorphismProperty Scheme.{u}) S at hfpqc
         exact hfpqc.2)
   obtain ⟨i, y, hy⟩ := hflatcov'.1 x
   have hy' : (f i) y = x := by simpa only [Scheme.forget_map'] using hy

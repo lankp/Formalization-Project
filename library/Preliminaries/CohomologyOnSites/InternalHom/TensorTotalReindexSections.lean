@@ -43,10 +43,6 @@ universe u
 
 namespace AlgebraicGeometry.RingedSite
 
-attribute [local instance] ringSheafSectionsCommRing presheafOfModulesMonoidalCategory
-  curriedTensorPreservesZeroMorphisms curriedTensorObjPreservesZeroMorphisms
-  curriedTensorAdditive curriedTensorObjAdditive
-
 variable (X : RingedSite.{u, u, u})
 
 /-- The isomorphism `Tot(A ⊗ B) ≅ Tot(A ⊗ B')` for `B ≅ B'`. -/

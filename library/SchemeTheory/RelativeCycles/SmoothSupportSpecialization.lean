@@ -56,7 +56,6 @@ theorem topologicalKrullDimAt_eq_of_smoothOfRelativeDimension_over_field
   have hfiber := fiberDimensionAt_eq_of_smoothOfRelativeDimension p n y
   have hpre : p ⁻¹' {p y} = Set.univ := by
     ext z
-    change p z = p y ↔ True
     exact ⟨fun _ ↦ trivial, fun _ ↦ Subsingleton.elim _ _⟩
   let e : p.fiber (p y) ≃ₜ Y :=
     (p.fiberHomeo (p y)).trans ((Homeomorph.setCongr hpre).trans (Homeomorph.Set.univ Y))

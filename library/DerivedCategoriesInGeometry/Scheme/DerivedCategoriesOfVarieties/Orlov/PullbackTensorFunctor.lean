@@ -45,8 +45,6 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.DerivedVarieties.Orlov
 
-attribute [local instance 100000] HasDerivedCategory.standard
-
 variable {X Y : Scheme.{u}}
 
 /-! ### Exactness -/

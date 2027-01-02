@@ -483,13 +483,6 @@ lemma tensorSpecialFibreQuotientEquiv_comp_includeLeft
         (A := IsLocalRing.ResidueField R) (B := K)).comp
           (IsLocalRing.residue R) := by
   ext r
-  change (tensorSpecialFibreQuotientEquiv k R K)
-    ((Ideal.Quotient.mk _) (r ⊗ₜ[k] 1)) =
-      (IsLocalRing.residue R r) ⊗ₜ[k] 1
-  change (Algebra.TensorProduct.quotientTensorEquiv (R := k) k K R
-    (IsLocalRing.maximalIdeal R)).symm
-      ((Ideal.Quotient.mk _) (r ⊗ₜ[k] 1)) =
-        (Ideal.Quotient.mk (IsLocalRing.maximalIdeal R)) r ⊗ₜ[k] 1
   exact Algebra.TensorProduct.quotientTensorEquiv_symm_apply_tmul
     (R := k) k K R (IsLocalRing.maximalIdeal R) r 1
 
@@ -505,13 +498,6 @@ lemma tensorSpecialFibreQuotientEquiv_comp_includeRight
       (Algebra.TensorProduct.includeRight.toRingHom :
         K →+* IsLocalRing.ResidueField R ⊗[k] K) := by
   ext r
-  change (tensorSpecialFibreQuotientEquiv k R K)
-    ((Ideal.Quotient.mk _) (1 ⊗ₜ[k] r)) =
-      1 ⊗ₜ[k] r
-  change (Algebra.TensorProduct.quotientTensorEquiv (R := k) k K R
-    (IsLocalRing.maximalIdeal R)).symm
-      ((Ideal.Quotient.mk _) (1 ⊗ₜ[k] r)) =
-        (Ideal.Quotient.mk (IsLocalRing.maximalIdeal R)) 1 ⊗ₜ[k] r
   exact Algebra.TensorProduct.quotientTensorEquiv_symm_apply_tmul
     (R := k) k K R (IsLocalRing.maximalIdeal R) 1 r
 

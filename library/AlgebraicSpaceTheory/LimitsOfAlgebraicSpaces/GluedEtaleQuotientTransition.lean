@@ -193,13 +193,6 @@ theorem qmap_app {T' : BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal} (f :
         (Over.post B.inclusion)
           (relation B (⊤_ Scheme.{u}) B.contains_terminal (src w hw ι) (tgt w hw ι))).app
         (op T') ((Over.post B.inclusion).map f) := by
-  change (DCAG.Groupoids.quotientSheaf (BigFppfOver.topology B (⊤_ Scheme.{u}) B.contains_terminal)
-      (Over.post B.inclusion)
-        (relation B (⊤_ Scheme.{u}) B.contains_terminal (src w hw ι) (tgt w hw ι))).obj.map
-        f.op ((DCAG.Groupoids.toQuotientSheaf
-          (BigFppfOver.topology B (⊤_ Scheme.{u}) B.contains_terminal)
-          (Over.post B.inclusion) (relation B (⊤_ Scheme.{u}) B.contains_terminal (src w hw ι)
-            (tgt w hw ι))).app (op V) (𝟙 ((Over.post B.inclusion).obj V))) = _
   exact (NatTrans.naturality_apply (DCAG.Groupoids.toQuotientSheaf
     (BigFppfOver.topology B (⊤_ Scheme.{u}) B.contains_terminal) (Over.post B.inclusion)
     (relation B (⊤_ Scheme.{u}) B.contains_terminal (src w hw ι) (tgt w hw ι))) (op f)

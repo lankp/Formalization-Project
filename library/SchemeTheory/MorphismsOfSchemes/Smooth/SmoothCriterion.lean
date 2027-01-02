@@ -135,7 +135,6 @@ theorem finitePresentation_pullbackCotangentSheaf_isAffineOpen {U : T.Opens} (hU
     have hUa : IsAffine (U : Scheme.{u}) := hU
     have hUW' : (⊤ : U.toScheme.Opens) ≤ (U.ι ≫ a) ⁻¹ᵁ W := by
       intro x _
-      change a.base (U.ι.base x) ∈ W
       exact hUW x.2
     refine Module.FinitePresentation.of_ringEquiv
       Γ(U.toScheme, (⊤ : U.toScheme.Opens))

@@ -50,7 +50,6 @@ open DCAG.AlgebraicGeometry.ProjPolyChart (polyGrading)
 universe u
 
 attribute [local instance] MvPolynomial.gradedAlgebra
-attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] DCAG.ProjectiveSpace.Cohomology.hypersurfaceModulesMonoidal
 
 namespace DCAG.Models.GenusZero

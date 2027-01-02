@@ -127,7 +127,6 @@ theorem irrelevant_le_map_sectionHom (hψ : SurjectiveOnAffineSections ψ) {U : 
   refine (irrelevant_le (B.grading U)).2 fun i hi x hx ↦ ?_
   obtain ⟨a, ha⟩ := surjective_gradedAddHom hψ hU i ⟨x, hx⟩
   have hae : ψ.sectionHom U (a : A.sectionRing U) = x := congrArg Subtype.val ha
-  change x ∈ ((irrelevant (A.grading U)).map (ψ.sectionHom U)).toAddSubmonoid
   rw [← hae]
   exact Ideal.mem_map_of_mem _ (mem_irrelevant_of_mem _ hi a.2)
 

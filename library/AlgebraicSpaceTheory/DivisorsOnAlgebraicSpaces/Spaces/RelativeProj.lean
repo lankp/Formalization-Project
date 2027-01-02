@@ -429,7 +429,6 @@ theorem pointEquivProjOver_natural (T : BigFppfOver B S hS) (f : yoneda.obj T �
       = (BigFppfOver.toScheme B S hS).map r' ≫ (d.pointEquivProjOver T f r u).1 := by
   rw [pointEquivProjOver_apply, pointEquivProjOver_apply,
     congrArg Subtype.val (pointEquivOver_natural d T f r r' u)]
-  change (BigFppfOver.toScheme B S hS).map (r' ≫ _) ≫ _ = _
   rw [CategoryTheory.Functor.map_comp, Category.assoc]
 
 end RelativeProjPoints

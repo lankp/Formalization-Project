@@ -84,9 +84,6 @@ theorem pullbackSectionHom_map {X Y : Scheme.{u}} (f : Y ⟶ X) (M : X.Modules)
     Scheme.Modules.pullbackSection f M U V h' a
   unfold Scheme.Modules.pullbackSection
   rw [hnat]
-  change ConcreteCategory.hom (((Scheme.Modules.pullback f).obj M).val.map (homOfLE h).op)
-      (ConcreteCategory.hom (((Scheme.Modules.pullback f).obj M).val.map
-        ((Opens.map f.base).map (homOfLE hUU')).op) _) = _
   exact (PresheafOfModules.map_comp_apply (((Scheme.Modules.pullback f).obj M).val)
     ((Opens.map f.base).map (homOfLE hUU')).op (homOfLE h).op _).symm.trans
     (PresheafOfModules.congr_map_apply _ (Subsingleton.elim _ _) _)

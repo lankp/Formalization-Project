@@ -28,9 +28,7 @@ namespace DCAG.Blowup
 
 universe u
 
-attribute [local instance] DCAG.Algebraization.sectionsModuleΓSheaf
-  DCAG.Algebraization.sectionsModuleΓ
-  AlgebraicGeometry.Scheme.Modules.submoduleCompleteLattice
+attribute [local instance] DCAG.Algebraization.sectionsModuleΓ
 
 /-- The part of degree `n` of the module over the Rees algebra of `I` that `F` defines is `I ^ n F`.
 -/

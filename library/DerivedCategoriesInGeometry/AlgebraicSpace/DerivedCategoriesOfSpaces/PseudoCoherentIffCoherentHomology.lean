@@ -49,9 +49,6 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [local instance] hasProductsOfShape_nat_modules_ringUniverse
-  enoughInjectives_modules_ringUniverse isGrothendieckAbelian_modules_ringUniverse
-
 /-- **An exact functor preserves approximations**: if `α` is an isomorphism on cohomology above `m`
 and an epimorphism on `Hᵐ`, then so is its image under the derived functor of an exact functor. -/
 theorem _root_.DerivedCategory.ApproximatesFrom.mapDerivedCategory {C D : Type*} [Category* C]

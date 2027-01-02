@@ -104,7 +104,6 @@ private lemma finite_primesOver_of_finite_fiber {X Y : Scheme.{u}} (f : X ⟶ Y)
   apply Set.Finite.of_finite_image (f := fun q : PrimeSpectrum Γ(X, U.1) => hU.fromSpec q)
   · apply hfin.subset
     rintro x ⟨q, hq, rfl⟩
-    change f (hU.fromSpec q) = η
     have hmap := congrArg (fun k : Spec (CommRingCat.of Γ(X, U.1)) ⟶ Y => k q)
       (hV.SpecMap_appLE_fromSpec f hU hUV)
     simp only at hmap
@@ -125,7 +124,6 @@ private lemma finite_primesOver_of_finite_fiber' {X Y : Scheme.{u}} (f : X ⟶ Y
   apply ((finite_primesOver_of_finite_fiber f U V hUV η hηV hfin).image
     PrimeSpectrum.asIdeal).subset
   intro q hq
-  change q.IsPrime ∧ q.LiesOver p at hq
   obtain ⟨hqprime,hqlies⟩ := hq
   refine ⟨⟨q,hqprime⟩, ?_, rfl⟩
   exact PrimeSpectrum.ext ((Ideal.liesOver_iff q p).mp hqlies).symm
@@ -176,8 +174,6 @@ private lemma exists_finite_basicOpen {X Y : Scheme.{u}} (f : X ⟶ Y)
   · have : IsLocalization.Away g Γ(Y,Y.basicOpen g) := V.2.isLocalization_basicOpen g
     have : IsLocalization.Away t Γ(X,X.basicOpen t) := U.2.isLocalization_basicOpen t
     exact isFinite_resLE_of_finite_appLE f T W (basicOpen_appLE_le_preimage f hUV g) (by
-      change (f.appLE (Y.basicOpen g)
-        (X.basicOpen (f.appLE V.1 U.1 hUV g)) _).hom.Finite
       rw [V.2.appLE_eq_away_map f U.2 hUV g]
       exact hgf _ _)
 

@@ -84,8 +84,6 @@ universe u
 
 namespace DCAG.Chow.FreeTower
 
-attribute [local instance] MvPolynomial.gradedAlgebra
-
 attribute [local implicit_reducible] AlgebraicGeometry.projectiveSpaceAtUniverse
 
 variable (n : ℕ)

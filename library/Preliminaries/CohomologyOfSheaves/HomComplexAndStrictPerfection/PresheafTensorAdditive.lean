@@ -35,12 +35,12 @@ namespace DCAG.SheafOfModules
 variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
 
 /-- The sections of the structure sheaf over an open set form a commutative ring. -/
-noncomputable instance commRing_structureSheaf_obj (U : (Opens X)ᵒᵖ) :
+noncomputable instance instCommRingStructureSheafObj (U : (Opens X)ᵒᵖ) :
     CommRing ((structureSheaf Rc).obj.obj U) :=
   inferInstanceAs (CommRing (Rc.obj.obj U))
 
 /-- Presheaves of modules over the structure sheaf form a monoidal category. -/
-noncomputable instance monoidalCategory_presheafOfModules :
+noncomputable instance instMonoidalCategoryPresheafOfModules :
     MonoidalCategory (PresheafOfModules.{u} (structureSheaf Rc).obj) :=
   PresheafOfModulesOfCommRing.monoidalCategory (R := Rc.obj)
 

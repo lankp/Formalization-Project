@@ -71,7 +71,6 @@ open DCAG.IntegralTransform DCAG.IntegralTransform.Elliptic
   DCAG.Examples.Elliptic
 
 attribute [local instance] pointTopology
-attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {K : Type v} [Field K] [LinearOrder K] [IsStrictOrderedRing K]

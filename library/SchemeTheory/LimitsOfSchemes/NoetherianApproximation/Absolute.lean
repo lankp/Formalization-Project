@@ -52,7 +52,7 @@ theorem exists_isLimit_finiteType (S : Scheme.{u}) [CompactSpace S]
   ⟨A.indexType, A.indexPreorder, A.indexNonempty, A.indexDirected,
     e.functor ⋙ A.ambient, (Cone.mk S A.ambientCone).whisker e.functor,
     fun _ ↦ A.transition_affine _, fun _ ↦ A.locallyOfFiniteType _,
-    fun _ ↦ A.quasiCompact _, ⟨A.ambientCone_isLimit.whiskerEquivalence e⟩, rfl⟩
+    fun _ ↦ A.quasiCompact _, ⟨A.isLimitAmbientCone.whiskerEquivalence e⟩, rfl⟩
 
 /-- A quasi-compact quasi-separated scheme is the limit of a directed inverse system of Noetherian
 schemes of finite type over the integers with affine transition morphisms. -/

@@ -53,8 +53,6 @@ universe u v y
 attribute [local instance] GradedDPAlgebra.ring GradedDPAlgebra.algebra
   GradedDPAlgebra.graded GradedDPAlgebra.strict
 
-attribute [local instance] gradedLimitGradedAlgebra gradedLimitStrictlyGradedComm
-
 /-- A graded algebra with divided powers and a differential that is compatible with them. -/
 structure TateDatum (R : Type u) [CommRing R] where
   /-- The graded algebra with divided powers. -/

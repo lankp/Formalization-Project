@@ -75,8 +75,6 @@ open DCAG.BaseChange DCAG.IntegralTransform
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-! ### The unit `𝒪_Y ⟶ Rg_*𝒪_X` and its cone -/

@@ -59,13 +59,8 @@ namespace DCAG.Cohomology.LerayCard
 
 attribute [local instance] HasDerivedCategory.standard
 
--- Otherwise instance search tries to prove that the terms of an unknown complex are injective.
-attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
-
-attribute [local instance] DCAG.Cohomology.PushforwardAcyclic.sheafOfModules_abelian
-  LerayModules.evaluationAdditive
-  RingedSpaceModuleAdjunction.modulePushforward_additive
-  LerayTruncation.commShiftRightDerivedFunctorPlus
+attribute [local instance] DCAG.Cohomology.PushforwardAcyclic.instAbelianSheafOfModules
+  LerayModules.evaluationAdditive LerayTruncation.commShiftRightDerivedFunctorPlus
   LerayTruncation.isTriangulatedRightDerivedFunctorPlus
 
 section Generic

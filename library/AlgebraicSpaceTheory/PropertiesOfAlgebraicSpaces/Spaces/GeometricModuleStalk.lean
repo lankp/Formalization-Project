@@ -106,8 +106,6 @@ theorem stalkRingColimitIso_inv_toPresheafFiber (p : J.Point.{w}) (O : Sheaf J C
   apply (ConcreteCategory.bijective_of_isIso (stalkRingColimitIso p O).hom).1
   simp only [← ConcreteCategory.comp_apply, Iso.inv_hom_id, ConcreteCategory.id_apply]
   symm
-  change _ = ((forget₂ CommRingCat RingCat).map
-    (colimit.ι ((Functor.Elements.π p.fiber).op ⋙ O.obj) ((stalkIndexFunctor p).obj j))) a
   exact ConcreteCategory.congr_hom
     ((Functor.Final.ι_colimitIso_hom_assoc (stalkIndexFunctor p) _ j _).trans
       (ι_preservesColimitIso_inv (forget₂ CommRingCat RingCat)

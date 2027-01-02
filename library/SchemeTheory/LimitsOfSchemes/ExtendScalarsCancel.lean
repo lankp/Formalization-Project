@@ -72,7 +72,6 @@ lemma cancelIsoApp_hom_one_tmul (P : ModuleCat.{u} A)
   have hfeq : f.toLinearMap = (IsScalarTower.toAlgHom A B R).toLinearMap :=
     LinearMap.ext fun β ↦ hf β
   rw [hfeq]
-  change AlgebraTensorModule.cancelBaseChange A B R R (↑P) ((1 : R) ⊗ₜ[B] y) = _
   exact cancelBaseChange_one_tmul (A := A) (B := B) (R := R) (↑P) y
 
 /-- A map between the base changes to `R` that is the base change along `b` of a map between the

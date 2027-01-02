@@ -72,8 +72,6 @@ theorem affineToricMap_mem_basicOpen_iff (h : τ ≤ σ) {u : M} (hu : u ∈ dua
     affineToricMap R h x ∈ PrimeSpectrum.basicOpen (.single (⟨u, hu⟩ : dualMonoid σ) r) ↔
       x ∈ PrimeSpectrum.basicOpen
         (.single (⟨u, dualMonoid_anti h hu⟩ : dualMonoid τ) r) := by
-  change AddMonoidAlgebra.mapDomainRingHom R (AddSubmonoid.inclusion (dualMonoid_anti h))
-    (.single (⟨u, hu⟩ : dualMonoid σ) r) ∉ x.asIdeal ↔ _
   exact iff_of_eq (congrArg (· ∉ x.asIdeal)
     ((AddMonoidAlgebra.mapDomainRingHom_apply ..).trans (AddMonoidAlgebra.mapDomain_single ..)))
 

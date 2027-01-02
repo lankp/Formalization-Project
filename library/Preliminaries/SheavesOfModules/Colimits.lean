@@ -149,17 +149,11 @@ lemma stalkFunctor_preservesColimits : PreservesColimits (stalkFunctor O x) := b
   let G := forget₂ (ModuleCat.{u} (TopCat.Presheaf.stalk
     (C := RingCat.{u}) (X := X) O.obj x)) AddCommGrpCat.{u}
   have h : PreservesColimits (stalkFunctor O x ⋙ G) := by
-    change PreservesColimits ((_root_.SheafOfModules.toSheaf O ⋙
-      TopCat.Sheaf.forget AddCommGrpCat.{u} X) ⋙
-      TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x)
     have hM : PreservesColimits (_root_.SheafOfModules.toSheaf.{u, u, u, u} O) :=
       toSheaf_preservesColimits O
     have hs' : PreservesColimitsOfSize.{u, u, u, u, u + 1, u + 1}
         (TopCat.Sheaf.forget AddCommGrpCat.{u} X ⋙
           TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x) := by infer_instance
-    change PreservesColimits (_root_.SheafOfModules.toSheaf O ⋙
-      (TopCat.Sheaf.forget AddCommGrpCat.{u} X ⋙
-        TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x))
     exact @comp_preservesColimits.{u, u, u, u, u, u + 1, u + 1, u + 1}
       _ _ _ _ _ _ (_root_.SheafOfModules.toSheaf O)
       (TopCat.Sheaf.forget AddCommGrpCat.{u} X ⋙

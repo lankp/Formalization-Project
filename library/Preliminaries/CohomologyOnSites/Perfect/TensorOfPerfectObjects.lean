@@ -70,8 +70,6 @@ namespace AlgebraicGeometry.RingedSite
 
 universe u d
 
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-
 variable (X : RingedSite.{u, u, u})
 variable [HasSheafify X.J AddCommGrpCat.{u}]
 variable [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -81,8 +79,6 @@ variable [∀ U : X.C, (X.J.over U).WEqualsLocallyBijective AddCommGrpCat.{u}]
 
 attribute [local instance] DCAG.SheafOfModules.LocalCokernel.overMap_preservesFiniteLimits
   DCAG.SheafOfModules.LocalCokernel.overMap_preservesFiniteColimits
-  DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteLimits
-  DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits
 
 /-! ### A representative which is K-flat on the site and on every slice -/
 

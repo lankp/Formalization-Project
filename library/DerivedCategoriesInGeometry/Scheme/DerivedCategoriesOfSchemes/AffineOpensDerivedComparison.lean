@@ -134,7 +134,7 @@ theorem Scheme.affineOpensDerivedRestrictionEquivalence_functor :
   rfl
 
 /-- Derived restriction to the affine opens commutes with the shift. -/
-instance Scheme.commShift_affineOpensDerivedRestrictionEquivalence_functor :
+instance Scheme.instCommShiftAffineOpensDerivedRestrictionEquivalenceFunctor :
     X.affineOpensDerivedRestrictionEquivalence.functor.CommShift ℤ :=
   inferInstanceAs (X.affineOpensModuleRestriction.mapDerivedCategory.CommShift ℤ)
 

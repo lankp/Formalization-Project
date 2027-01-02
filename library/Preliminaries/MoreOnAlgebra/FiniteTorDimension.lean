@@ -37,15 +37,9 @@ open CategoryTheory CategoryTheory.Functor CategoryTheory.Limits
 open DCAG.PseudoCoherence DCAG.TorAmplitude DCAG.DerivedHom.BaseChangeIso
 open scoped ChangeOfRings
 
-attribute [local instance] HasDerivedCategory.standard
-
 universe uR uA uRp v
 
 namespace Dualizing
-
-attribute [local instance] Algebra.TensorProduct.rightAlgebra
-
-attribute [local instance] extendScalarsAdditiveOfRingHom
 
 /-- The universe lift of an algebra `A`, viewed as a module over the base ring `R`, is the
 restriction of scalars along `R → A` of the universe lift of `A` as a module over itself. Both

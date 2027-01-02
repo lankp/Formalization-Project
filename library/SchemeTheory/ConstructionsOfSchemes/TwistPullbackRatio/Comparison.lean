@@ -262,9 +262,6 @@ theorem appLE_top_coordFrac (t : Fin (n + 1) → Γ(V, ⊤)) (ht : Ideal.span (S
   rw [← hz]
   rw [CategoryTheory.ConcreteCategory.comp_apply, appLE_awayToSection' t ht i,
     projAwayHom_coordFrac t i j hti]
-  change V.presheaf.map (homOfLE hb.ge).op
-      (V.presheaf.map (homOfLE (le_top (a := V.basicOpen (sectionsHom t (MvPolynomial.X i))))).op
-        (t j)) = t j
   rw [← CategoryTheory.Functor.map_comp_apply]
   exact Functor.map_id_apply _ _ _
 

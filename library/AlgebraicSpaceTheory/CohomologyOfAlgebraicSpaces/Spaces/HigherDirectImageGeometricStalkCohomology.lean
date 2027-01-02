@@ -36,8 +36,6 @@ universe u v
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] hasInjectiveResolutions_modules
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
   (f : X ⟶ Y) (y : GeometricPoint B S hS Y.1)
   (hY : HasEtaleLocalProperty B S hS Y.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))

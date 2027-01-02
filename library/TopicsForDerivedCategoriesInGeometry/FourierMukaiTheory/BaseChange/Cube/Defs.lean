@@ -45,8 +45,6 @@ open DCAG.AlgebraicSpace DCAG.IntegralTransform
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {W W' Y₁ Y₁' Y₂ Y₂' : AlgebraicSpaces B S hS} {p₁ : W ⟶ Y₁} {p₂ : W ⟶ Y₂} {q₁ : W' ⟶ Y₁'}
   {q₂ : W' ⟶ Y₂'} {t' : W' ⟶ W} {t₁ : Y₁' ⟶ Y₁} {t₂ : Y₂' ⟶ Y₂}

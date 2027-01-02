@@ -41,7 +41,6 @@ namespace DCAG.Duality
 open DCAG.WeakApproximability
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -77,5 +76,3 @@ theorem isIso_of_isIso_app_of_isCompactObject {Z W : AlgebraicSpaces B S hS}
   exact NatIso.isIso_of_isIso_app _
 
 end DCAG.Duality
-
-#print axioms DCAG.Duality.isIso_of_isIso_app_of_isCompactObject

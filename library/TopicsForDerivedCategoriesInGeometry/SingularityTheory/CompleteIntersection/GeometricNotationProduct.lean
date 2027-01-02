@@ -147,7 +147,7 @@ lemma diagonal_productIsoSpec_hom :
 
 /-- The derived pullback along the isomorphism `X ×_k X ≅ Spec (R ⊗[k] R)`. -/
 def productPullback : DerivedCategory (SpecModules (CommRingCat.of (R ⊗[k] R))) ⥤
-    DerivedCategory (Sheaves (pullback (specMap k R) (specMap k R))) :=
+    DerivedCategory (pullback (specMap k R) (specMap k R)).Modules :=
   derivedPullback (productIsoSpec k R).hom
 
 instance : (productPullback k R).CommShift ℤ :=
@@ -156,7 +156,7 @@ instance : (productPullback k R).CommShift ℤ :=
 /-- The functor $\Gamma$ from `D(R ⊗[k] R)` to the derived category of modules on `X ×_k X`: the
 pullback of $\widetilde P$ along the isomorphism `X ×_k X ≅ Spec (R ⊗[k] R)`. -/
 def productSheaf : DerivedCategory (ModuleCat.{u} (R ⊗[k] R)) ⥤
-    DerivedCategory (Sheaves (pullback (specMap k R) (specMap k R))) :=
+    DerivedCategory (pullback (specMap k R) (specMap k R)).Modules :=
   bimoduleSheaf k R ⋙ productPullback k R
 
 instance : (productSheaf k R).CommShift ℤ :=
@@ -166,14 +166,15 @@ instance : (productSheaf k R).CommShift ℤ :=
 \mathbf L(\pi_2)^* N)$ for the projections of the fibre product `X ×_k X`, `X = Spec R`. -/
 def productIntegralTransform :
     DerivedCategory (SpecModules (CommRingCat.of R)) ⥤
-      DerivedCategory (Sheaves (pullback (specMap k R) (specMap k R))) ⥤
+      DerivedCategory (pullback (specMap k R) (specMap k R)).Modules ⥤
         DerivedCategory (SpecModules (CommRingCat.of R)) :=
   derivedIntegralTransform (pullback.fst (specMap k R) (specMap k R))
     (pullback.snd (specMap k R) (specMap k R))
 
 instance (N : DerivedCategory (SpecModules (CommRingCat.of R))) :
     ((productIntegralTransform k R).obj N).CommShift ℤ :=
-  instCommShiftDerivedIntegralTransformObj _ _ N
+  instCommShiftDerivedIntegralTransformObj (pullback.fst (specMap k R) (specMap k R))
+    (pullback.snd (specMap k R) (specMap k R)) N
 
 /-- The transform on `Spec (R ⊗[k] R)` with kernel `K` is the transform on `X ×_k X` with the
 pullback of `K` as its kernel. -/
@@ -269,7 +270,7 @@ lemma tildeBimoduleTensorProductIso_naturality {M M' : DerivedCategory (ModuleCa
 /-- The object $\mathbf R\Delta_*\mathcal O_X$ of the derived category of modules on `X ×_k X`, for
 the diagonal $\Delta$ of `X = Spec R` over `k`. -/
 def diagonalStructureSheaf :
-    DerivedCategory (Sheaves (pullback (specMap k R) (specMap k R))) :=
+    DerivedCategory (pullback (specMap k R) (specMap k R)).Modules :=
   (derivedPushforward (pullback.diagonal (specMap k R))).obj (structureSheafComplex R)
 
 /-- The pullback of the direct image along `Spec R ⟶ Spec (R ⊗[k] R)` is the direct image along the

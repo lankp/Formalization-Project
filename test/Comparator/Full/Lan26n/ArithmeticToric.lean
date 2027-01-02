@@ -140,7 +140,7 @@ theorem lem_closure {Y₁ Y₂ : Scheme.{u}} (f₁ : Y₁ ⟶ Spec (.of k))
       IsProper (pullback.snd f₂ (fieldExtensionMap k k')) ∧
       IsPartnerKernel (pullback.snd f₁ (fieldExtensionMap k k'))
         (pullback.snd f₂ (fieldExtensionMap k k'))
-        ((dpull (productBaseChangeProj k' f₁ f₂)).obj E) :=
+        ((Scheme.Modules.derivedPullback (productBaseChangeProj k' f₁ f₂)).obj E) :=
   DCAG.FieldKernels.isPartnerKernel_baseChange k' f₁ f₂ E hE
 
 end
@@ -167,7 +167,7 @@ theorem lem_descent_graph (a : Z ⟶ Spec (.of k)) (b : Y ⟶ Spec (.of k))
     (hL' : DCAG.SheafOfModules.IsInvertible
       (pullback a (fieldExtensionMap k k')).presheaf
       (pullback a (fieldExtensionMap k k')).ringCatSheaf.property L') (m : ℤ)
-    (e : Nonempty ((dpull (productBaseChangeProj k' a b)).obj E ≅
+    (e : Nonempty ((Scheme.Modules.derivedPullback (productBaseChangeProj k' a b)).obj E ≅
       (derivedPushforwardModules (pullback.lift (𝟙 _) g' (by rw [Category.id_comp, w']))).obj
         ((inDegreeZero L')⟦m⟧))) :
     ∃ (g : Z ⟶ Y) (w : g ≫ b = a) (L : Z.Modules),
@@ -218,8 +218,10 @@ theorem thm_arithmetic_toric_precise_two_and_three (hE : IsPartnerKernel f₁ f�
       (L : hE.pointLocusFst.toScheme.Modules)
       (_ : DCAG.SheafOfModules.IsInvertible hE.pointLocusFst.toScheme.presheaf
         hE.pointLocusFst.toScheme.ringCatSheaf.2 L) (m : ℤ),
-      Nonempty ((dpull (baseChangeInclusion f₁ f₂ hE.pointLocusFst.ι)).obj E ≅
-        (dpush (pullback.lift (f := hE.pointLocusFst.ι ≫ f₁) (g := f₂) (𝟙 _)
+      Nonempty ((Scheme.Modules.derivedPullback (baseChangeInclusion f₁ f₂ hE.pointLocusFst.ι)).obj
+        E ≅
+        (Scheme.Modules.derivedPushforward
+          (pullback.lift (f := hE.pointLocusFst.ι ≫ f₁) (g := f₂) (𝟙 _)
           (φ.hom ≫ overOpenι (Z := Over.mk f₂) hE.pointLocusSnd).left
             ((Category.id_comp _).trans
               (Over.w (φ.hom ≫ overOpenι (Z := Over.mk f₂) hE.pointLocusSnd)).symm))).obj

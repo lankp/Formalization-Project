@@ -217,8 +217,6 @@ theorem tright_mapTriangle_triangleh_iso (G : CochainComplex C ℤ)
   refine ⟨?_⟩
   refine ?_ ≪≫ (HomotopyCategory.quotient C (ComplexShape.up ℤ)).mapTriangle.mapIso Φ
   refine (Functor.mapTriangleCompIso _ _).symm.app _ ≪≫ ?_ ≪≫ (Functor.mapTriangleCompIso _ _).app _
-  change ((HomotopyCategory.quotient C (ComplexShape.up ℤ)) ⋙ tright G).mapTriangle.obj _ ≅
-       ((trightCochain G) ⋙ (HomotopyCategory.quotient C (ComplexShape.up ℤ))).mapTriangle.obj _
   let : (trightCochain G ⋙ HomotopyCategory.quotient C (ComplexShape.up ℤ)).CommShift ℤ :=
     inferInstance
   let hlift : (HomotopyCategory.quotient C (ComplexShape.up ℤ)) ⋙ tright G ≅

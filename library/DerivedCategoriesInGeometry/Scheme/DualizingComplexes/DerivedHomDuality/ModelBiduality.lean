@@ -77,8 +77,6 @@ theorem bijective_derivedHom_map_of_finiteCohomology [IsNoetherianRing A]
     (Functor.curry.obj d.tensor)
     d.tensorSwap
     (fun {Y Y'} f B ↦ by
-      change d.tensor.map (show (Y, B) ⟶ (Y', B) from (f, 𝟙 B)) ≫ _ =
-        _ ≫ d.tensor.map (show (B, Y) ⟶ (B, Y') from (𝟙 B, f))
       exact d.tensorSwap_naturality f (𝟙 B))
     (d.evaluation K ω) (d.evaluation X ω) (bijective_map_comp_evaluation d X ω)
     (d.evaluation (d.hom.obj (Opposite.op K, ω)) ω)

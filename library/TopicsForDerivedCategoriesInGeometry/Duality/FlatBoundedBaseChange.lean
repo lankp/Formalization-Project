@@ -67,7 +67,6 @@ namespace DCAG.Duality
 open DCAG.AlgebraicSpace
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -344,8 +343,3 @@ theorem isIso_shriekBaseChange_app_of_isFlat (E : (AlgebraicSpace.Dqc X).FullSub
 end Shriek
 
 end DCAG.Duality
-
-#print axioms DCAG.Duality.isIso_upperTimesBaseChange_app_comp
-#print axioms DCAG.Duality.isIso_upperTimesBaseChange_app_of_comp
-#print axioms DCAG.Duality.isIso_upperTimesBaseChange_app_of_isFlat
-#print axioms DCAG.Duality.isIso_shriekBaseChange_app_of_isFlat

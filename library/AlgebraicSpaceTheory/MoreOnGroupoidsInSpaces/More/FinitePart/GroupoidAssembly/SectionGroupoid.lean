@@ -355,7 +355,6 @@ public theorem inverseMap_comp_target (F : FinitePartUniversalOpen G) :
     F.inverseMap ≫ F.target = F.source := by
   apply ObjectProperty.hom_ext
   ext T a
-  change F.target.hom.app T (F.inverseMap.hom.app T a) = F.source.hom.app T a
   calc F.target.hom.app T (F.inverseMap.hom.app T a)
       = F.target.hom.app T
           (F.compAt T (F.inverseMap.hom.app T a) a (F.inverseMap_source_app T a)) :=

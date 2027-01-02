@@ -52,7 +52,7 @@ abbrev ImpurityDiagram.alongBaseChange {P Q : PrePureSituation.{u}} (g : Q.S ⟶
   mapsToChosenPoint := by
     rw [← E.mapsToChosenPoint] at hg
     simpa using hg
-  X_T := E.X_T
+  XT := E.XT
   toX := E.toX ≫ toX
   toT := E.toT
   isPullback := E.isPullback.paste_horiz hpb
@@ -82,7 +82,7 @@ abbrev ImpurityDiagram.map {P : PrePureSituation.{u}} (D : ImpurityDiagram P) {U
   mapsToChosenPoint := by
     rw [← Scheme.Hom.comp_apply, h]
     exact D.mapsToChosenPoint
-  X_T := pullback P.f j
+  XT := pullback P.f j
   toX := pullback.fst P.f j
   toT := pullback.snd P.f j
   isPullback := IsPullback.of_hasPullback P.f j
@@ -96,7 +96,7 @@ Then the image of an impurity over `T` is an impurity over `U`. -/
 theorem isImpurity_map {P : PrePureSituation.{u}} {D : ImpurityDiagram P} (hD : IsImpurity P D)
     {U : Scheme.{u}} (p : D.T ⟶ U) [IsFinite p] (j : U ⟶ P.S) (h : p ≫ j = D.g)
     (hp : ∀ y, p y = p D.t → y = D.t) : IsImpurity P (D.map p j h) := by
-  let x : D.X_T ⟶ pullback P.f j :=
+  let x : D.XT ⟶ pullback P.f j :=
     pullback.lift D.toX (D.toT ≫ p) (by rw [D.isPullback.w, Category.assoc, h])
   have hfst : x ≫ pullback.fst P.f j = D.toX := pullback.lift_fst _ _ _
   have hsnd : x ≫ pullback.snd P.f j = D.toT ≫ p := pullback.lift_snd _ _ _

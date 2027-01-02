@@ -35,8 +35,6 @@ open DCAG.FlatDevissage
 open DCAG.SheafOfModules.Tensor (ringSheaf)
 open DCAG.TensorByBaseModule hiding ringSheaf
 
-attribute [local instance] AlgebraicGeometry.RingedSite.globalSectionsCommRing
-
 universe v u
 
 namespace CategoryTheory.Functor
@@ -243,16 +241,11 @@ def cohomologyTensorFunctorUnitIso (f : X ⟶ Y) {V₀ : SmallEtale B S hS Y.1}
 /-- The morphism `H^i(X, 𝓕) ⊗_A M ⟶ H^i(X, 𝓕 ⊗_A M)`, natural in `M`. -/
 def cohomologyTensorComparison (f : X ⟶ Y)
     {V₀ : SmallEtale B S hS Y.1} (hV₀ : IsTerminal V₀)
-    (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS X.1)
     (𝓕 : Modules.{u, u} B S hS X.1 X.2) (i : ℕ) :
     have := hasInjectiveResolutions_modules B S hS X.1 X.2
     haveI : Functor.Linear (baseChartRing B S hS Y V₀)
         (cohomologyTensorFunctor B S hS f hV₀ 𝓕 i) :=
       linear_cohomologyTensorFunctor B S hS f hV₀ 𝓕 i
-    haveI : PreservesFilteredColimitsOfSize.{u, u}
-        (cohomologyTensorFunctor B S hS f hV₀ 𝓕 i) :=
-      preservesFilteredColimitsOfSize_cohomologyTensorFunctor B S hS f hV₀ hqc hqs 𝓕 i
     tensorLeftFunctor ((cohomologyTensorFunctor B S hS f hV₀ 𝓕 i).obj
         (unitModule (baseChartRing B S hS Y V₀))) ⟶
       cohomologyTensorFunctor B S hS f hV₀ 𝓕 i :=
@@ -260,9 +253,6 @@ def cohomologyTensorComparison (f : X ⟶ Y)
   haveI : Functor.Linear (baseChartRing B S hS Y V₀)
       (cohomologyTensorFunctor B S hS f hV₀ 𝓕 i) :=
     linear_cohomologyTensorFunctor B S hS f hV₀ 𝓕 i
-  haveI : PreservesFilteredColimitsOfSize.{u, u}
-      (cohomologyTensorFunctor B S hS f hV₀ 𝓕 i) :=
-    preservesFilteredColimitsOfSize_cohomologyTensorFunctor B S hS f hV₀ hqc hqs 𝓕 i
   tensorComparisonUniv.{u, u + 1} (cohomologyTensorFunctor B S hS f hV₀ 𝓕 i)
 
 /-- If `X` is quasi-compact and quasi-separated and `M` flat, then
@@ -275,7 +265,7 @@ theorem isIso_cohomologyTensorComparison_app_of_flat
     (M : ModuleCat.{u} (baseChartRing B S hS Y V₀))
     [Module.Flat (baseChartRing B S hS Y V₀) M] :
     have := hasInjectiveResolutions_modules B S hS X.1 X.2
-    IsIso ((cohomologyTensorComparison B S hS f hV₀ hqc hqs 𝓕 i).app M) :=
+    IsIso ((cohomologyTensorComparison B S hS f hV₀ 𝓕 i).app M) :=
   have := hasInjectiveResolutions_modules B S hS X.1 X.2
   have : Functor.Linear (baseChartRing B S hS Y V₀)
       (cohomologyTensorFunctor B S hS f hV₀ 𝓕 i) :=

@@ -149,7 +149,7 @@ variable {k : Type u} [Field k] [IsAlgClosed k] {X Y : Scheme.{u}} (a : X ⟶ Sp
 /-- **Lemma 3.14 (1, first claim)**, by `FieldKernels.integralTransformSkyscraperIsoFibre`. -/
 theorem lem_fibers1_first_claim (E : DerivedCategory (pullback a b).Modules) :
     Nonempty ((fourierMukai a b E).obj (CompleteIntersection.skyscraperObj X z) ≅
-      (dpull (fibreInclusion a b hz)).obj E) :=
+      (Scheme.Modules.derivedPullback (fibreInclusion a b hz)).obj E) :=
   ⟨DCAG.FieldKernels.integralTransformSkyscraperIsoFibre a b hz E⟩
 
 end
@@ -197,7 +197,7 @@ variable [LocallyOfFiniteType f₂] {y : Y₂} (hy : IsClosed ({y} : Set Y₂))
 /-- **Lemma 3.14 (2, first claim)**, by `FieldKernels.swapKernelTransformSkyscraperIso`. -/
 theorem lem_fibers2_first_claim (A : DerivedCategory (pullback f₁ f₂).Modules) :
     Nonempty ((fourierMukai f₂ f₁ (swapKernel f₁ f₂ A)).obj (skyscraperObj Y₂ y) ≅
-      (dpull (fibreInclusionSnd f₁ f₂ hy)).obj A) :=
+      (Scheme.Modules.derivedPullback (fibreInclusionSnd f₁ f₂ hy)).obj A) :=
   ⟨DCAG.FieldKernels.swapKernelTransformSkyscraperIso f₁ f₂ hy A⟩
 
 end
@@ -378,8 +378,10 @@ theorem prop_locus_two_and_three :
       (s : LocallyConstant hE.pointLocusFst.toScheme ℤ),
       DCAG.SheafOfModules.IsInvertible hE.pointLocusFst.toScheme.presheaf
         hE.pointLocusFst.toScheme.ringCatSheaf.2 L ∧
-      Nonempty ((dpull (baseChangeInclusion f₁ f₂ hE.pointLocusFst.ι)).obj E ≅
-        (dpush (pullback.lift (f := hE.pointLocusFst.ι ≫ f₁) (g := f₂) (𝟙 _)
+      Nonempty ((Scheme.Modules.derivedPullback (baseChangeInclusion f₁ f₂ hE.pointLocusFst.ι)).obj
+        E ≅
+        (Scheme.Modules.derivedPushforward
+          (pullback.lift (f := hE.pointLocusFst.ι ≫ f₁) (g := f₂) (𝟙 _)
           (φ.hom ≫ hE.pointLocusSnd.ι) (by simp [w]))).obj
             (Scheme.Modules.locallyConstantShift L s)) ∧
       (∀ y, IsClosed ({y} : Set hE.pointLocusFst.toScheme) →

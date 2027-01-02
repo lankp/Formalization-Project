@@ -62,7 +62,6 @@ public lemma map_maximalIdeal_quotient_map_eq
   have hcomp : (algebraMap (B ⧸ I) (C ⧸ I.map (algebraMap B C))).comp (Ideal.Quotient.mk I) =
       (Ideal.Quotient.mk (I.map (algebraMap B C))).comp (algebraMap B C) := by
     ext b
-    change Ideal.quotientMap _ (algebraMap B C) Ideal.le_comap_map (Ideal.Quotient.mk I b) = _
     simp
   rw [← IsLocalRing.map_maximalIdeal_of_surjective (Ideal.Quotient.mk I)
     Ideal.Quotient.mk_surjective, Ideal.map_map, hcomp, ← Ideal.map_map]

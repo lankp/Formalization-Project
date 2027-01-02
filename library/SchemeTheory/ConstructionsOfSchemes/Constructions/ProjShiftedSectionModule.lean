@@ -53,13 +53,11 @@ open DCAG.AlgebraicGeometry.ProjStalkGlobalSections
   (associatedModuleSheafStalkEquiv_germ degreeZeroToGlobalSections
     degreeZeroToGlobalSections_stalk)
 open DCAG.GradedModule (shiftedGrading)
-open scoped DCAG.GradedLocalization
 
 namespace DCAG.AlgebraicGeometry.ProjShiftedSections
 
 universe u v w t
 
-attribute [local instance] ProjectiveSpectrum.isPrime
 attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
@@ -107,9 +105,6 @@ noncomputable def homogeneousScalarGlobalSections (i : ℕ) (n : ℤ)
     change (e₁.toFun s).1 (iU y) = _ at hy
     rw [hy]
     have hypt : (iU y).1 = y.1 := rfl
-    change (a : S) • LocalizedModule.mk m
-        (⟨d, by simpa [hypt] using hden y⟩ :
-          (iU y).1.asHomogeneousIdeal.toIdeal.primeCompl) = _
     rw [← algebraMap_smul (Localization (iU y).1.asHomogeneousIdeal.toIdeal.primeCompl)]
     rw [← Localization.mk_algebraMap (A := S) (a : S)]
     rw [LocalizedModule.mk_smul_mk]
@@ -151,7 +146,6 @@ noncomputable def degreeNToGlobalSections (n : ℤ) :
   toFun m := degreeZeroToGlobalSections 𝒮 (shiftedGrading ℳ n)
     ⟨m.1, by simpa only [shiftedGrading, zero_add] using m.2⟩
   map_zero' := by
-    change degreeZeroToGlobalSections 𝒮 (shiftedGrading ℳ n) 0 = 0
     exact map_zero _
   map_add' m m' := by
     let f := degreeZeroToGlobalSections 𝒮 (shiftedGrading ℳ n)
@@ -163,7 +157,6 @@ noncomputable def degreeNToGlobalSections (n : ℤ) :
         (m + m').2⟩ : ↥(shiftedGrading ℳ n 0)) = m₀ + m'₀ := by
       apply Subtype.ext
       rfl
-    change f (⟨(m + m').1, _⟩ : ↥(shiftedGrading ℳ n 0)) = _
     rw [hm]
     exact map_add f m₀ m'₀
 

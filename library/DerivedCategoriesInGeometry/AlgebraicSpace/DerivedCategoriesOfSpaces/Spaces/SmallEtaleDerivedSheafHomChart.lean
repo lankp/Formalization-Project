@@ -467,9 +467,6 @@ instance chartModelTransport_preservesFiniteColimits :
     ((smallEtaleModelEquivalence B S hS X.1).inverse.obj A)
     (chartModelSliceEquivalence B S hS X A) (chartModelSliceRingMap B S hS X A)
 
-attribute [local instance] CategoryTheory.Limits.comp_preservesFiniteLimits
-  CategoryTheory.Limits.comp_preservesFiniteColimits
-
 /-- The module equivalence of the model of `X` followed by `chartModelTransport` is additive. -/
 instance chartModelTransport_comp_additive :
     ((smallEtaleModelModulesEquivalence B S hS X).functor ⋙

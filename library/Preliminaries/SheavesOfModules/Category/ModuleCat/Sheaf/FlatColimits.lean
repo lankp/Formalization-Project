@@ -84,14 +84,6 @@ section TensorColimitHelpers
 
 variable (O : Sheaf J CommRingCat.{w})
 
-omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)]
-  [J.WEqualsLocallyBijective AddCommGrpCat.{z}] [HasWeakSheafify J AddCommGrpCat.{z}] in
-/-- The category of presheaves of modules has colimits. -/
-theorem hasColimitsOfShape_presheafOfModules (K : Type z) [Category.{z} K] :
-    HasColimitsOfShape K
-      (_root_.PresheafOfModules.{z} (DCAG.SheafOfModules.Tensor.ringSheaf O).obj) :=
-  _root_.PresheafOfModules.hasColimitsOfShape _ _
-
 omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
 /-- The category of sheaves of modules has colimits. -/
 theorem hasColimitsOfShape_sheafOfModules (K : Type z) [Category.{z} K] :
@@ -102,8 +94,7 @@ theorem hasColimitsOfShape_sheafOfModules (K : Type z) [Category.{z} K] :
     _root_.PresheafOfModules.hasColimitsOfShape _ _
   inferInstance
 
-attribute [local instance 2000] hasColimitsOfShape_presheafOfModules
-  hasColimitsOfShape_sheafOfModules
+attribute [local instance 2000] hasColimitsOfShape_sheafOfModules
 
 omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
 /-- A finite direct sum of flat modules is flat. -/
@@ -180,8 +171,7 @@ private theorem exact_tensorColimitDiagram_colimit
 
 end TensorColimitHelpers
 
-attribute [local instance 2000] hasColimitsOfShape_presheafOfModules
-  hasColimitsOfShape_sheafOfModules
+attribute [local instance 2000] hasColimitsOfShape_sheafOfModules
 
 omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)]
 

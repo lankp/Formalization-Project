@@ -29,7 +29,7 @@ $\mathcal{L}[i]$.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces
+open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces hiding derivedPullback
 
 universe u
 
@@ -79,7 +79,7 @@ restriction of $\mathcal{L}$.  The equality of derived pullbacks is an isomorphi
 $D(\varsigma^{-1}(i))$; for $\mathcal{L}[i]$ it is `derivedPullbackSingleShiftIso`. -/
 @[paper Lan26n "3.5" "(restriction to a level set)"]
 theorem nonempty_derivedPullback_locallyConstantShift_iso (i : ℤ) :
-    Nonempty ((dpull (levelSet s i).ι).obj (locallyConstantShift L s) ≅
+    Nonempty ((derivedPullback (levelSet s i).ι).obj (locallyConstantShift L s) ≅
       ((DerivedCategory.singleFunctor _ 0).obj ((restrictFunctor (levelSet s i).ι).obj L))⟦i⟧) := by
   obtain ⟨n, rfl⟩ : ∃ n, i = -n := ⟨-i, by simp⟩
   let r := restrictFunctor (levelSet s (-n)).ι
@@ -89,7 +89,7 @@ theorem nonempty_derivedPullback_locallyConstantShift_iso (i : ℤ) :
       (by simpa using disjoint_levelSet s (by simpa using hj.symm)) _) (by simp)
   have : IsIso (restrictAdjunction (levelSet s (-n)).ι).counit := inferInstance
   let e₁ : K.X n ≅ r.obj L := (asIso (restrictAdjunction (levelSet s (-n)).ι).counit).app (r.obj L)
-  let e₂ : (dpull (levelSet s (-n)).ι).obj (locallyConstantShift L s) ≅
+  let e₂ : (derivedPullback (levelSet s (-n)).ι).obj (locallyConstantShift L s) ≅
       r.mapDerivedCategory.obj (locallyConstantShift L s) :=
     (derivedPullbackIsoMapDerivedCategoryRestrict (levelSet s (-n)).ι).app _
   let e₃ : r.mapDerivedCategory.obj (locallyConstantShift L s) ≅ DerivedCategory.Q.obj K :=
@@ -101,7 +101,7 @@ theorem nonempty_derivedPullback_locallyConstantShift_iso (i : ℤ) :
 
 /-- The restriction of $\mathcal{L}[i]$ to an open subscheme. -/
 def derivedPullbackSingleShiftIso (U : Z.Opens) (i : ℤ) :
-    (dpull U.ι).obj (((DerivedCategory.singleFunctor _ 0).obj L)⟦i⟧) ≅
+    (derivedPullback U.ι).obj (((DerivedCategory.singleFunctor _ 0).obj L)⟦i⟧) ≅
       ((DerivedCategory.singleFunctor _ 0).obj ((restrictFunctor U.ι).obj L))⟦i⟧ :=
   (derivedPullbackIsoMapDerivedCategoryRestrict U.ι).app _ ≪≫
     ((restrictFunctor U.ι).mapDerivedCategory.commShiftIso i).app _ ≪≫

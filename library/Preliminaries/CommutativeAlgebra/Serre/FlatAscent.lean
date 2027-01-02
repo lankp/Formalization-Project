@@ -111,8 +111,6 @@ private theorem map_maximalIdeal_atPrime_eq_map
 
 section Fibre
 
-attribute [local instance] Localization.AtPrime.algebraOfLiesOver
-
 variable {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
 
 /-- The closed fibre of `R_p → S_q`, for a prime `q` of `S` over `p`, is a localization of the
@@ -166,8 +164,6 @@ end Fibre
 namespace DCAG.Serre.DepthConditionAscent
 
 open IsLocalRing RingTheory.Sequence
-
-attribute [local instance] Localization.AtPrime.algebraOfLiesOver
 
 /-- `min k (x + y) ≤ min k x + min k y` in `ℕ∞`. -/
 lemma min_add_le_add_min (k x y : ℕ∞) : min k (x + y) ≤ min k x + min k y := by

@@ -52,9 +52,8 @@ theorem exists_etale_pullback_of_isLimit
     (D : I ⥤ Scheme.{u}) (c : Cone D) (hc : IsLimit c) (i₀ : I)
     [∀ {i j : I} (g : i ⟶ j), IsAffineHom (D.map g)]
     (X₀ Y₀ : Over (D.obj i₀)) (f₀ : X₀ ⟶ Y₀)
-    [CompactSpace (D.obj i₀)] [QuasiSeparatedSpace (D.obj i₀)]
     [CompactSpace X₀.left] [QuasiSeparatedSpace X₀.left]
-    [CompactSpace Y₀.left] [QuasiSeparatedSpace Y₀.left]
+    [QuasiSeparatedSpace Y₀.left]
     [LocallyOfFinitePresentation f₀.left]
     [Etale ((Over.pullback (c.π.app i₀)).map f₀).left] :
     ∃ i : Over i₀, Etale ((Over.pullback (D.map i.hom)).map f₀).left := by

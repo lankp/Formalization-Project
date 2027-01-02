@@ -51,8 +51,6 @@ variable (X : Scheme.{u})
   [IsInvertible X.presheaf
     (structureSheafRing X.toRingedSpace).property L]
 
-attribute [local instance] DCAG.SheafOfModules.tensorRightEquiv
-
 /-- The open set `X`, as an object of the opposite category. -/
 abbrev terminalOpen := op (⊤_ (TopologicalSpace.Opens X.toRingedSpace.toPresheafedSpace))
 

@@ -46,8 +46,6 @@ open DCAG.SheafOfModules.Tensor
 namespace AlgebraicGeometry.RingedSite
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] ringSheafSectionsCommRing presheafOfModulesMonoidalCategory
-  curriedTensorPreservesZeroMorphisms curriedTensorObjPreservesZeroMorphisms
 
 variable (X : RingedSite.{u, u, u})
   [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]

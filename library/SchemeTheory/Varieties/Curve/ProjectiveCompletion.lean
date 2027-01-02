@@ -48,10 +48,10 @@ namespace DCAG.CurveProjectiveCompletion
 
 /-! ### Generic points and dense opens -/
 
-/-- Let `U` be a subset of a sober space that contains the generic points of all irreducible
+/-- Let `U` be a subset of a quasi-sober space that contains the generic points of all irreducible
 components. Then every point is a specialization of some point of `U`. -/
 theorem exists_specializes_mem_of_genericPoints_subset {Z : Type*} [TopologicalSpace Z]
-    [T0Space Z] [QuasiSober Z] {U : Set Z} (hgeneric : genericPoints Z ⊆ U) (z : Z) :
+    [QuasiSober Z] {U : Set Z} (hgeneric : genericPoints Z ⊆ U) (z : Z) :
     ∃ η : Z, η ⤳ z ∧ η ∈ U := by
   have hirr : IsIrreducible (irreducibleComponent z) := isIrreducible_irreducibleComponent
   refine ⟨hirr.genericPoint, ?_, hgeneric ?_⟩

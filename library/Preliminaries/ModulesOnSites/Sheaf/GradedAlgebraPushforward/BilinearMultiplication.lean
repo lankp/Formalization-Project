@@ -23,8 +23,6 @@ namespace DCAG.Sheaves.GradedAlgebraPushforward
 
 universe u u' v v' w w' x x'
 
-attribute [local instance] underlyingAdditiveSheafPreservesFiniteLimits
-
 /-- The value of a composition of morphisms of sheaves of sets on a section. -/
 lemma sheaf_comp_apply
     {C : Type u} [Category.{v, u} C] {J : GrothendieckTopology C}

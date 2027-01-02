@@ -232,7 +232,6 @@ public theorem exists_smul_koszulPowerUnit {r : ℕ} (f : Fin r → A) (n : ℕ)
   have h1 := hone _ (L w) x
   have h2 := hone _ (L U) c
   have h3 := hone _ (L U) x
-  change (ConcreteCategory.hom (L w)) x = (ConcreteCategory.hom (c • L U)) x
   rw [h1, ← hc, h2]
   change _ = c • (ConcreteCategory.hom (L U)) x
   rw [h3, smul_comm]

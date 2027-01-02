@@ -124,7 +124,6 @@ private lemma isIso_πTruncGE_f (K : CochainComplex C ℤ) (n i : ℤ) (hi : n <
   let e := ComplexShape.embeddingUpIntGE n
   have he : e.f (i - n).toNat = i := by change n + ((i - n).toNat : ℤ) = i; lia
   have hn : ¬ e.BoundaryGE (i - n).toNat := by
-    change ¬ (ComplexShape.embeddingUpIntGE n).BoundaryGE (i - n).toNat
     rw [ComplexShape.boundaryGE_embeddingUpIntGE_iff]
     lia
   exact K.isIso_πTruncGE_f e he hn

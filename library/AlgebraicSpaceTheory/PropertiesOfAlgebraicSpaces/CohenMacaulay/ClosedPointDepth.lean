@@ -33,8 +33,6 @@ universe u
 
 namespace DCAG.AlgebraicSpace
 
-attribute [local instance] pointTopology
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
   {k : Type u} [Field k] {hk : B.Contains (Spec (.of k))} {σ : Spec (.of k) ⟶ S}
   {f : X ⟶ fieldSpace hS hk σ}

@@ -141,8 +141,6 @@ theorem resolutionTensorToDerived_comp_ringHomSquareComparison
       (resolutionTensorComparison g F hF q).app Pf :=
     (congrArg (γ.app (DerivedCategory.Q.obj Pf) ≫ ·) (Category.id_comp _).symm).trans
       (resolutionTensorToDerived_fac g F hF q Pf)
-  change γ.app _ ≫ ρg.map ((derivedBaseChangeComparison.{u, u, u, u, u} f g h i sq _ _
-    (extensionComparison g) (extensionComparison h)).2.1.app (DerivedCategory.Q.obj P)) = _
   rw [hsnd]
   simp only [Functor.map_comp, Category.assoc]
   rw [reassoc_of% hnat, reassoc_of% hfac]

@@ -131,7 +131,7 @@ lemma isField_subring_of_contains_sections_and_stalk
 
 /-- A subfield of the fraction field of `B` that contains `B` is the whole fraction field. -/
 lemma subring_subtype_surjective_of_isField {B K : Type u} [CommRing B] [Field K]
-    [IsDomain B] [Algebra B K] [IsFractionRing B K]
+    [Algebra B K] [IsFractionRing B K]
     (T : Subring K) (β : B →+* T) (hβ : ∀ b, (β b : K) = algebraMap B K b)
     (hT : IsField T) : Function.Surjective T.subtype := by
   let := hT.toField
@@ -190,12 +190,11 @@ private lemma isFractionRing_range (R K : Type u) [CommRing R] [Field K] [Algebr
     obtain ⟨r, rfl⟩ := e.surjective a
     exact (congrArg (algebraMap R K) (e.symm_apply_apply r)).symm
 
-/-- Let `A` be a subring of a field `K` with fraction field `K`, and let `R i` be finitely many
-Noetherian local rings of dimension one with fraction field `K`. If `A` and `R i` generate `K` for
-each `i`, then the inverse of some nonzero element of `A` lies in the maximal ideal of each
-`R i`. -/
+/-- Let `A` be a subring of a field `K`, and let `R i` be finitely many Noetherian local rings of
+dimension one with fraction field `K`. If `A` and `R i` generate `K` for each `i`, then the inverse
+of some nonzero element of `A` lies in the maximal ideal of each `R i`. -/
 private lemma exists_ne_zero_inv_mem_maximalIdeal {K : Type u} [Field K] (A : Subring K)
-    [IsFractionRing A K] {ι : Type u} [Finite ι] (R : ι → Type u) [∀ i, CommRing (R i)]
+    {ι : Type u} [Finite ι] (R : ι → Type u) [∀ i, CommRing (R i)]
     [∀ i, IsLocalRing (R i)] [∀ i, IsNoetherianRing (R i)] [∀ i, Algebra (R i) K]
     [∀ i, IsFractionRing (R i) K] (hd : ∀ i, ringKrullDim (R i) = 1)
     (hsurj : ∀ i, Function.Surjective (Algebra.TensorProduct.lift (B := (algebraMap (R i) K).range)

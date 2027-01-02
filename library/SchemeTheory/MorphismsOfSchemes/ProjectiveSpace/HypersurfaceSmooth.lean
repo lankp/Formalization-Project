@@ -33,8 +33,6 @@ namespace DCAG.ProjectiveChart
 
 universe u
 
-attribute [local instance] MvPolynomial.gradedAlgebra
-
 section Dehomogenization
 
 variable (R : Type u) [CommRing R] {n : ℕ}

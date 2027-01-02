@@ -64,7 +64,7 @@ namespace AlgebraicGeometry
 attribute [instance] IsNormal.stalk_isDomain
 
 /-- A scheme is normal if and only if its local rings are normal domains. -/
-@[simp] theorem isNormal_iff_stalk_normal (X : Scheme.{u}) :
+theorem isNormal_iff_stalk_normal (X : Scheme.{u}) :
     IsNormal X ↔
       ∀ x : X, ∃ _h : IsDomain (X.presheaf.stalk x),
         IsIntegrallyClosed (X.presheaf.stalk x) :=

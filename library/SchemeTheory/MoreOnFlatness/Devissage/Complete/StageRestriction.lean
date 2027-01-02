@@ -135,7 +135,7 @@ private lemma exists_openImmersion_of_standardShrinking {X S : Scheme.{u}} {f : 
     letI := E.locally_finite_type
     letI := E.quasi_coherent
     letI := E.finite_type
-    let B := E.restricted_devissage
+    let B := E.restrictedDevissage
     ∃ (jZ : B.toOneStepDevissage.Z ⟶ A.toOneStepDevissage.Z)
       (jY : B.toOneStepDevissage.Y ⟶ A.toOneStepDevissage.Y) (_ : IsOpenImmersion jZ)
       (_ : IsOpenImmersion jY),
@@ -177,10 +177,10 @@ lemma exists_stageIsStandardRestriction_of_standardShrinking {X S : Scheme.{u}} 
     (E : OneStepDevissageAt.StandardShrinking f F x P.atPoint)
     (hπ : E.Z' = P.atPoint.toOneStepDevissage.π ⁻¹ᵁ E.Y') (M : E.X'.toScheme.Modules)
     [hqM : M.IsQuasicoherent] [htM : M.IsFiniteType] (eM : M ≅ F.restrict E.X'.ι)
-    {s' : E.S'.toScheme} (hs' : E.restricted_morphism ⟨x, E.mem_source⟩ = s') :
+    {s' : E.S'.toScheme} (hs' : E.restrictedMorphism ⟨x, E.mem_source⟩ = s') :
     letI := E.locally_finite_type
-    ∃ D' : DevissageStage E.restricted_morphism M s',
-      ∃ P' : PointedDevissageStage E.restricted_morphism M s' ⟨x, E.mem_source⟩ D',
+    ∃ D' : DevissageStage E.restrictedMorphism M s',
+      ∃ P' : PointedDevissageStage E.restrictedMorphism M s' ⟨x, E.mem_source⟩ D',
         ∃ R : StageIsStandardRestriction E.S'.ι E.X'.ι D D',
           ∃ _ : PointedStageIsStandardRestriction E.S'.ι E.X'.ι P P' R,
             IsPullback R.jZ D'.oneStep.π D.oneStep.π R.jY ∧ D'.oneStep.Y = E.Y'.toScheme ∧
@@ -202,17 +202,17 @@ lemma exists_stageIsStandardRestriction_of_standardShrinking {X S : Scheme.{u}} 
     DCAG.Modules.isQuasicoherent_pullback jZ _ inferInstance
   have hGft : ((Scheme.Modules.pullback jZ).obj A.toOneStepDevissage.G).IsFiniteType :=
     SheafOfModules.pullback_isFiniteType jZ.toLRSHom.toShHom A.toOneStepDevissage.G
-  let A' := (E.restricted_devissage.ofClosedModuleIso _ hGqc hGft eG.symm).ofModuleIso eM
+  let A' := (E.restrictedDevissage.ofClosedModuleIso _ hGqc hGft eG.symm).ofModuleIso eM
   let D₀ : DevissageStage f F (f x) := ⟨A.toOneStepDevissage, rank, alpha, η, hη, hα⟩
-  have hs : E.S'.ι (E.restricted_morphism ⟨x, E.mem_source⟩) = f x := by
-    rw [E.restricted_morphism_eq]; exact Scheme.Hom.coe_resLE_apply _ _ _
+  have hs : E.S'.ι (E.restrictedMorphism ⟨x, E.mem_source⟩) = f x := by
+    rw [E.restrictedMorphism_eq]; exact Scheme.Hom.coe_resLE_apply _ _ _
   have : IsOpenImmersion (X := A'.toOneStepDevissage.Y) (Y := A.toOneStepDevissage.Y) jY := hoY
   let D' := D₀.ofIsPullback A'.toOneStepDevissage (pY := jY) (pZ := jZ) hcart rfl
     (map_fiberι_genericPoint_of_isOpenImmersion A.toOneStepDevissage.g A'.toOneStepDevissage.g
       jY E.S'.ι hg hs hη A'.toOneStepDevissage.isGenericPoint_fiberGenericPoint)
   let R : StageIsStandardRestriction E.S'.ι E.X'.ι D₀ D' :=
     { jZ := jZ, jY := jY, openImmersion_jZ := hoZ, openImmersion_jY := hoY
-      closed_section := E.closed_section, smooth_section := E.smooth_section
+      closedSection := E.closedSection, smoothSection := E.smoothSection
       closed_standard := hZ.trans E.closed_standard, smooth_standard := hY.trans E.smooth_standard
       closed_comm := hi, finite_comm := hcart.w, smooth_comm := hg, G_eq := rfl, rank_eq := rfl
       alpha_restrict := baseChangedAlpha_comp D₀ A'.toOneStepDevissage hcart rfl }
@@ -230,17 +230,17 @@ structure OneStepDevissage.ShrinkingOpens {X S : Scheme.{u}} {f : X ⟶ S} {F : 
   /-- The principal open of the smooth scheme. -/
   Y' : D.Y.Opens
   /-- A global function cutting out `S'`. -/
-  base_section : Γ(S, ⊤)
+  baseSection : Γ(S, ⊤)
   /-- A global function cutting out `X'`. -/
-  source_section : Γ(X, ⊤)
+  sourceSection : Γ(X, ⊤)
   /-- A global function cutting out `Z'`. -/
-  closed_section : Γ(D.Z, ⊤)
+  closedSection : Γ(D.Z, ⊤)
   /-- A global function cutting out `Y'`. -/
-  smooth_section : Γ(D.Y, ⊤)
-  base_standard : S' = S.basicOpen base_section
-  source_standard : X' = X.basicOpen source_section
-  closed_standard : Z' = D.Z.basicOpen closed_section
-  smooth_standard : Y' = D.Y.basicOpen smooth_section
+  smoothSection : Γ(D.Y, ⊤)
+  base_standard : S' = S.basicOpen baseSection
+  source_standard : X' = X.basicOpen sourceSection
+  closed_standard : Z' = D.Z.basicOpen closedSection
+  smooth_standard : Y' = D.Y.basicOpen smoothSection
   mem_base : f x ∈ S'
   mem_source : x ∈ X'
   mem_smooth : y ∈ Y'
@@ -270,10 +270,10 @@ def restrict (A : D.ShrinkingOpens x y S' X') (S'' : S.Opens) (a : Γ(S, ⊤))
     D.ShrinkingOpens x y S'' (X' ⊓ f ⁻¹ᵁ S'') where
   Z' := A.Z' ⊓ (D.i ≫ f) ⁻¹ᵁ S''
   Y' := A.Y' ⊓ D.g ⁻¹ᵁ S''
-  base_section := a
-  source_section := A.source_section * f.appTop a
-  closed_section := A.closed_section * (D.i ≫ f).appTop a
-  smooth_section := A.smooth_section * D.g.appTop a
+  baseSection := a
+  sourceSection := A.sourceSection * f.appTop a
+  closedSection := A.closedSection * (D.i ≫ f).appTop a
+  smoothSection := A.smoothSection * D.g.appTop a
   base_standard := hS''
   source_standard := by
     rw [Scheme.basicOpen_mul, ← Scheme.preimage_basicOpen_top, ← A.source_standard, ← hS'']
@@ -343,10 +343,10 @@ lemma exists_shrinkingOpens_smooth_inside {X S : Scheme.{u}} (f : X ⟶ S) (F : 
   refine ⟨S.basicOpen c, X.basicOpen h ⊓ X.basicOpen b ⊓ f ⁻¹ᵁ S.basicOpen c,
     { Z' := A.π ⁻¹ᵁ (A.Y.basicOpen a ⊓ A.g ⁻¹ᵁ S.basicOpen c)
       Y' := A.Y.basicOpen a ⊓ A.g ⁻¹ᵁ S.basicOpen c
-      base_section := c
-      source_section := h * b * f.appTop c
-      closed_section := A.π.appTop (a * A.g.appTop c)
-      smooth_section := a * A.g.appTop c
+      baseSection := c
+      sourceSection := h * b * f.appTop c
+      closedSection := A.π.appTop (a * A.g.appTop c)
+      smoothSection := a * A.g.appTop c
       base_standard := rfl
       source_standard := by simp only [Scheme.basicOpen_mul, ← Scheme.preimage_basicOpen_top]
       closed_standard := by rw [hd, Scheme.preimage_basicOpen_top]
@@ -429,8 +429,8 @@ lemma exists_stageIsStandardRestriction_of_shrinkingOpens {X S : Scheme.{u}} {f 
     exact (congrArg (· ∈ X') B.i_z).mpr A.mem_source
   exact exists_stageIsStandardRestriction_of_standardShrinking
     ⟨B.toOneStepDevissage, rank, alpha, η, hη, hα⟩ ⟨B, .rfl, B.y, .rfl⟩
-    (standardShrinkingOfOpens f F x B S' X' A.Z' A.Y' A.base_section A.source_section
-      A.closed_section A.smooth_section A.base_standard A.source_standard A.closed_standard
+    (standardShrinkingOfOpens f F x B S' X' A.Z' A.Y' A.baseSection A.sourceSection
+      A.closedSection A.smoothSection A.base_standard A.source_standard A.closed_standard
       A.smooth_standard A.mem_base A.mem_source hz A.mem_smooth A.source_over_base
       A.closed_eq_source A.closed_eq_smooth A.smooth_over_base)
     A.closed_eq_smooth M (hqM := ‹_›) (htM := ‹_›) eM

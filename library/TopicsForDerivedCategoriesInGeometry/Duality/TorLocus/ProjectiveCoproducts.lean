@@ -48,9 +48,6 @@ namespace DCAG.Duality
 
 open DCAG.AlgebraicSpace
 
-attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- `Lf^* : D_qc(Y) ⥤ D_qc(X)` respects coproducts, being a left adjoint, for `f` quasi-compact
@@ -136,8 +133,3 @@ theorem preservesCoproducts_upperTimes_comp_pullQc_of_isPerfect (sq : IsPullback
   exact preservesColimitsOfShape_of_natIso e.symm
 
 end DCAG.Duality
-
-#print axioms
-  DCAG.Duality.preservesCoproducts_upperTimes_of_isProper_of_isPerfect
-#print axioms
-  DCAG.Duality.preservesCoproducts_upperTimes_comp_pullQc_of_isPerfect

@@ -55,8 +55,8 @@ variable {X : RingedSite.{u, u, u}}
 
 /-- Two sections of a sheaf of `O`-modules which agree on the members of a covering sieve
 agree. -/
-theorem mod_eq_of_locally_eq [HasSheafify X.J AddCommGrpCat.{u}]
-    [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] (F : Mod X.O) {U : X.C} {S : Sieve U}
+theorem mod_eq_of_locally_eq
+    (F : Mod X.O) {U : X.C} {S : Sieve U}
     (hS : S ∈ X.J U) (m m' : F.val.obj (op U))
     (h : ∀ ⦃V : X.C⦄ (f : V ⟶ U), S f → F.val.map f.op m = F.val.map f.op m') : m = m' := by
   refine sub_eq_zero.mp (DCAG.SheafOfModules.eq_zero_of_locally_eq_zero (J := X.J) _ hS

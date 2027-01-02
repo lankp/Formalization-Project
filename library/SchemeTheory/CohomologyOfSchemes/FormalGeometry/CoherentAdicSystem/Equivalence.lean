@@ -28,8 +28,6 @@ open scoped AlgebraicGeometry
 
 universe u
 
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.submoduleCompleteLattice
-
 namespace DCAG.Coherent
 
 /-- On an affine scheme the global sections of the sheaf of ideals given by an ideal `I` are `I`. -/

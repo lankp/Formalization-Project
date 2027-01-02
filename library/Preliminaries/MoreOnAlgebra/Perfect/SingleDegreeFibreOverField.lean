@@ -27,8 +27,6 @@ open CategoryTheory CategoryTheory.Limits CochainComplex.DerivedExtensionScalars
 
 universe u v
 
-attribute [local instance] HasDerivedCategory.standard
-
 namespace DCAG.Perfect
 
 variable {R : Type u} [CommRing R]

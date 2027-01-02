@@ -50,14 +50,6 @@ def commStalkRingMap :
   (stalkRingEquiv X x).symm.toRingHom.comp
     ((ringedSpaceStalkRingMap f x).hom.comp (stalkRingEquiv Y (f.hom.base x)).toRingHom)
 
-/-- The stalk `𝒪_{X, x}` as a module over `𝒪_{Y, f x}`. -/
-abbrev commStalkModule : Module (DCAG.SheafOfModules.TensorStalkRingedSpace.ringStalk Y
-  (f.hom.base x))
-    (DCAG.SheafOfModules.TensorStalkRingedSpace.ringStalk X x) :=
-  (commStalkRingMap f x).toModule
-
-attribute [local instance] commStalkModule
-
 /-- The homomorphism of stalks in rings is `commStalkRingMap` between the isomorphisms
 `stalkRingEquiv`. -/
 lemma ringedSpaceStalkRingMap_eq :

@@ -43,7 +43,6 @@ namespace DCAG.AssociatedSheaf
 universe w v₁ u₁ u
 
 attribute [local instance] hasModuleSheafify moduleSheafifyWEqualsLocallyBijective
-  isLeftAdjoint_associatedSheafFunctor
 
 variable (X : RingedSpace.{u, u})
 

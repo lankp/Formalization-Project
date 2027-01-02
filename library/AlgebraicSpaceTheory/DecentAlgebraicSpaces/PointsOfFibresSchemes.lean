@@ -200,8 +200,6 @@ noncomputable def pullbackFibreEquivSpecTensor {X Z Y : Scheme.{u}} (φ : X ⟶ 
     {t : ↑(pullback φ ψ) | pullback.fst φ ψ t = a ∧ pullback.snd φ ψ t = b} ≃
       Spec (Scheme.Pullback.Triplet.mk' a b hab).tensor :=
   (Scheme.Pullback.carrierEquiv.subtypeEquiv fun t ↦ by
-    change (pullback.fst φ ψ t = a ∧ pullback.snd φ ψ t = b) ↔
-      (Scheme.Pullback.carrierEquiv t).1 = Scheme.Pullback.Triplet.mk' a b hab
     refine ⟨fun ht ↦ Scheme.Pullback.Triplet.ext ht.1 ht.2, fun ht ↦ ⟨?_, ?_⟩⟩
     · simpa [Scheme.Pullback.carrierEquiv, Scheme.Pullback.Triplet.ofPoint] using
         congrArg Scheme.Pullback.Triplet.x ht

@@ -12,6 +12,7 @@ public import Mathlib.CategoryTheory.Monoidal.Cartesian.FunctorCategory
 public import Mathlib.CategoryTheory.Monoidal.Mod
 public import Mathlib.CategoryTheory.Monoidal.Ring
 public import Preliminaries.ModulesOnSites.Sheaf.ToposPullback.InverseImage
+public import Preliminaries.SitesAndSheaves.Topos.CartesianSheaves
 
 /-!
 # Direct images of sheaves of modules
@@ -70,7 +71,6 @@ noncomputable abbrev modObjObj (R M : C) [MonObj R] [ModObj R M] :
     ModObj (F.obj R) (F.obj M) where
   smul := LaxMonoidal.μ F R M ≫ F.map γ[R, M]
   one_smul := by
-    change (η : _ ⟶ F.obj R) ▷ F.obj M ≫ LaxMonoidal.μ F R M ≫ F.map γ[R, M] = (λ_ _).hom
     simp [← F.map_comp]
   mul_smul := by
     change μ ▷ F.obj M ≫ LaxMonoidal.μ F R M ≫ F.map γ[R, M] =
@@ -140,31 +140,6 @@ noncomputable abbrev underlyingRingSheaf (O : Sheaf J CommRingCat.{w}) : Sheaf J
 noncomputable abbrev underlyingModuleSheaf {O : Sheaf J RingCat.{w'}}
     (G : SheafOfModules.{w} O) : Sheaf J (Type w) :=
   (sheafCompose J (forget AddCommGrpCat.{w})).obj ((SheafOfModules.toSheaf O).obj G)
-
-/-! ### The cartesian structure on sheaves of sets -/
-
-/-- Finite products `⨯` make the category of sheaves of sets cartesian monoidal. -/
-@[instance_reducible]
-noncomputable def sheafCartesian : CartesianMonoidalCategory (Sheaf J (Type w)) :=
-  .ofHasFiniteProducts
-
-/-- The monoidal structure underlying `sheafCartesian`. -/
-@[instance_reducible]
-noncomputable def sheafMonoidal : MonoidalCategory (Sheaf J (Type w)) :=
-  (sheafCartesian J).toMonoidalCategory
-
-/-- The tensor data underlying `sheafCartesian`. -/
-@[instance_reducible]
-noncomputable def sheafMonoidalStruct : MonoidalCategoryStruct (Sheaf J (Type w)) :=
-  (sheafMonoidal J).toMonoidalCategoryStruct
-
-/-- Products of sheaves of sets for `sheafCartesian` are symmetric. -/
-@[instance_reducible]
-noncomputable def sheafBraided : @BraidedCategory (Sheaf J (Type w)) _ (sheafMonoidal J) :=
-  @BraidedCategory.ofCartesianMonoidalCategory _ _ (sheafCartesian J)
-
-scoped[DCAG.SheafLimitsProd] attribute [instance high] DCAG.sheafCartesian
-  DCAG.sheafMonoidal DCAG.sheafMonoidalStruct DCAG.sheafBraided
 
 open scoped DCAG.SheafLimitsProd
 

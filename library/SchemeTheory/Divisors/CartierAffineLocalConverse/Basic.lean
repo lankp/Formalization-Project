@@ -346,7 +346,6 @@ theorem exists_affineOpen_ideal_eq_top (I : X.IdealSheafData) {x : X}
   have _ : IsLocalization.Away g Γ(X, X.basicOpen g) :=
     U.2.isLocalization_of_eq_basicOpen g (homOfLE hWU) rfl
   have hunit : IsUnit ((X.presheaf.map (homOfLE hWU).op).hom g) := by
-    change IsUnit (algebraMap Γ(X, U.1) Γ(X, X.basicOpen g) g)
     exact IsLocalization.Away.algebraMap_isUnit g
   rw [← I.map_ideal hWU]
   exact Ideal.eq_top_of_isUnit_mem _ (Ideal.mem_map_of_mem _ hgI) hunit

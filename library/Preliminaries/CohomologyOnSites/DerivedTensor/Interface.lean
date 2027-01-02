@@ -239,7 +239,7 @@ hypothesis. -/
   toTensor_commShift₂ :
     letI := commShift₂
     letI : (DCAG.SheafOfModules.Tensor.tensorComplex X.O).CommShift₂Int :=
-      Functor.map₂HomologicalComplexReg_commShift₂Int _
+      Functor.instCommShift₂IntMap₂HomologicalComplexReg _
     NatTrans.CommShift₂Int (DCAG.DerivedTensor.curriedToTotal DerivedCategory.Q tensor
       (DCAG.SheafOfModules.Tensor.tensorComplex X.O) toTensor
       (fun f L ↦ by

@@ -140,8 +140,7 @@ private noncomputable abbrev sourceChangeSituation (D : ModuleMapBaseChangeSitua
 private theorem isFlatOver_baseChangeSituation (D : ModuleMapBaseChangeSituation.{u})
     (T : Over D.S) (hflat : IsFlatOver D.f.toLRSHom.toShHom D.F) :
     IsFlatOver (baseChangeSituation D T).f.toLRSHom.toShHom (baseChangeSituation D T).F :=
-  @AlgebraicGeometry.modulePullback_isFlatOver _ _ _ _ _ _ _ _
-    (IsPullback.of_hasPullback D.f T.hom) D.F D.isQuasicoherentF hflat
+  AlgebraicGeometry.modulePullback_isFlatOver (IsPullback.of_hasPullback D.f T.hom) D.F hflat
 
 /-- The base change of `u` to `T` is an isomorphism over `V ⟶ T` if and only if `u` is one over
 `V ⟶ T ⟶ S`. -/
@@ -275,8 +274,6 @@ private theorem localRepresentativeTransition_snd
       (D.isIsomorphismAfterBaseChange_of_hom prod.fst hW))
 
 attribute [local simp] localRepresentativeTransition_fst localRepresentativeTransition_snd
-
-attribute [local instance] mono_structureMap
 
 /-- The comparison isomorphism of the representatives over two schemes over `S`. -/
 private noncomputable def localRepresentativeTransitionIso [Mono W.hom] [Mono Z.hom]

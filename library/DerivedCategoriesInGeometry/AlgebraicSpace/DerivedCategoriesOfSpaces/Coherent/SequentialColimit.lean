@@ -62,8 +62,6 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-attribute [local instance] isGrothendieckAbelian_modules
-
 /-- Colimits of sequences of modules on an algebraic space are exact. -/
 theorem hasExactColimitsOfShape_nat_modules (X : AlgebraicSpaces B S hS) :
     HasExactColimitsOfShape ℕ (Space.Modules.{u, u} B S hS X.1 X.2) :=

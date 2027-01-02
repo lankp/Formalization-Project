@@ -56,15 +56,6 @@ universe u
 
 namespace DCAG.SectionPowerOpen
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-  DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
-  DCAG.SheafInternalHom.isMonoidal_localIso
-  DCAG.SheafInternalHom.isLocalization_sheafify DCAG.SheafInternalHom.monoidalCategory
-  DCAG.SheafInternalHom.sheafifyMonoidal DCAG.SheafInternalHom.braidedCategory
-  DCAG.SheafInternalHom.schemeMonoidalCategory
-  DCAG.SectionRingGeometric.schemeBraidedCategory
-  DCAG.TensorSectionNonvanishing.isInvertibleModule_tensorObj
-
 variable {X : Scheme.{u}}
 
 /-! ### The nonvanishing locus of a power of a section over an open -/

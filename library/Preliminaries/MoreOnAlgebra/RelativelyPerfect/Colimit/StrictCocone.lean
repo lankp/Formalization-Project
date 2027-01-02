@@ -369,7 +369,6 @@ lemma nerveLevel_two_eventually_equal
     ∃ (later : Index) (arrow : stage ⟶ later),
       (nerveLevel 2).map (diagram.map arrow) first =
         (nerveLevel 2).map (diagram.map arrow) second := by
-  change ComposableArrows (diagram.obj stage) 2 at first second
   have simplexEquality : ∀ (i j : ℕ) (ordered : i ≤ j) (bound : j ≤ 2),
       (nerveLevel 1).map (cone.ι.app stage) (ComposableArrows.mk₁ (first.map' i j ordered bound)) =
         (nerveLevel 1).map (cone.ι.app stage)
@@ -385,8 +384,6 @@ lemma nerveLevel_two_eventually_equal
       ((nerveLevel_leg_map diagram cone 1 firstArrow _).trans
         ((simplexEquality 1 2 (by decide) (by decide)).trans
           (nerveLevel_leg_map diagram cone 1 firstArrow _).symm))
-  change (nerveLevel 1).map (diagram.map firstArrow) _ =
-    (nerveLevel 1).map (diagram.map firstArrow) _ at firstEq
   have firstEq' := congrArg ((nerveLevel 1).map (diagram.map secondArrow)) firstEq
   refine ⟨later, firstArrow ≫ secondArrow, ?_⟩
   apply ComposableArrows.ext₂_of_arrow
@@ -619,8 +616,6 @@ lemma strictCocone_arrows_eventually_equal_of_objects_equal
     descent.eventually_injective stage source target firstMorphism secondMorphism homEquality
   refine ⟨later, arrow, ?_⟩
   rw [nerveLevel_map_mk₁, nerveLevel_map_mk₁]
-  change ComposableArrows.mk₁ ((push diagram arrow).map firstMorphism) =
-    ComposableArrows.mk₁ ((push diagram arrow).map secondMorphism)
   exact congrArg ComposableArrows.mk₁ equality
 
 /-- Under `MorphismDescent` over a filtered index category, two 1-simplices at a stage with equal

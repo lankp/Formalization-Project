@@ -119,10 +119,6 @@ noncomputable instance twistGradingDecomposition
   exact (show DirectSum.IsInternal
     (fun i ↦ integerGrading (S := S) 𝒜 (i + n)) from h).chooseDecomposition
 
-/-- The action of `ℕ` on `ℤ` by addition of the cast. -/
-local instance : VAdd ℕ ℤ where
-  vadd i j := (i : ℤ) + j
-
 /-- Multiplication by a homogeneous element of degree `i` sends the part of degree `j` of `S(n)` to
 that of degree `i + j`. -/
 instance twistGradingGradedSMul

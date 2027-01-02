@@ -66,7 +66,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 universe u
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
 
 namespace AlgebraicGeometry
 

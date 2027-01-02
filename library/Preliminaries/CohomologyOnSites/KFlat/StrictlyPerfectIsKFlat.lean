@@ -39,8 +39,6 @@ universe u
 
 namespace AlgebraicGeometry.RingedSite
 
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-
 variable (X : RingedSite.{u, u, u})
   [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 

@@ -75,13 +75,7 @@ universe u w
 
 namespace DCAG.AlgebraicGeometry.ProjTripleStructureMorphism
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-  DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
-  DCAG.SheafInternalHom.isMonoidal_localIso
-  DCAG.SheafInternalHom.isLocalization_sheafify DCAG.SheafInternalHom.monoidalCategory
-  DCAG.SheafInternalHom.sheafifyMonoidal DCAG.SheafInternalHom.braidedCategory
-  DCAG.SheafInternalHom.schemeMonoidalCategory
-  DCAG.SectionRingGeometric.schemeBraidedCategory
+attribute [local instance] DCAG.SheafInternalHom.schemeMonoidalCategory
 
 variable {σ : Type w} {A : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
   (𝒜 : ℕ → σ) [GradedRing 𝒜] {d : ℕ} {Y : Scheme.{u}} {L : Y.Modules}
@@ -168,7 +162,6 @@ def degreeZeroHom (ψ : VeroneseSections 𝒜 d L)
     (zeroVeronese 𝒜 d z'))).trans (map_add _ _ _)
   map_one' := (congrArg divUnit (hone _ rfl)).trans divUnit_unitGlobal
   map_mul' z z' := by
-    change divUnit (ψ.toFun 0 (zeroVeronese 𝒜 d (z * z'))) = _
     rw [ψ.map_mul 0 0 (zeroVeronese 𝒜 d z) (zeroVeronese 𝒜 d z') (zeroVeronese 𝒜 d (z * z')) rfl,
       divUnit_mulSections]
 

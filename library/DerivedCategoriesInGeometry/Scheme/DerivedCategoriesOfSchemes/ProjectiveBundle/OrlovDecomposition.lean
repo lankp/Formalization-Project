@@ -44,7 +44,6 @@ open DerivedPushforward DCAG.Divisors DCAG.CayleyTrick DCAG.CategoricalPrelimina
 open TwistedInverseImageDuality (Std IsDualizing)
 
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-attribute [local instance] schemeModulesMonoidal schemeModulesSymmetric
 
 local notation "Lp" => quasiCoherentDerivedPullback'
 local notation "Rp" => DerivedPushforward.qcqsRestrictedDerivedPushforward

@@ -49,8 +49,7 @@ in the away localization of the target at `c`. -/
 lemma unit_image_of_range_localization
     {A : Type u} {B : Type v} {Bg : Type w}
     [CommRing A] [CommRing B] [CommRing Bg]
-    [Algebra A B] [Algebra B Bg] [Algebra A Bg] [IsScalarTower A B Bg]
-    (g : B) [IsLocalization.Away g Bg]
+    [Algebra A B] [Algebra B Bg] (g : B) [IsLocalization.Away g Bg]
     (F : FiniteOpenFactorization.{u, v, x} A B)
     [Algebra F.middle Bg] [IsScalarTower F.middle B Bg]
     (c : F.middle)

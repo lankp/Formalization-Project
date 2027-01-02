@@ -79,21 +79,21 @@ of `S`, and a point of `X_T` over `t'`. -/
   /-- The point `t` maps to the distinguished point of the base. -/
   mapsToChosenPoint : g.base t = P.s
   /-- The base change of `P.X` along `g`. -/
-  X_T : Scheme.{u}
+  XT : Scheme.{u}
   /-- The projection of the base change to `P.X`. -/
-  toX : X_T ⟶ P.X
+  toX : XT ⟶ P.X
   /-- The projection of the base change to `T`. -/
-  toT : X_T ⟶ T
+  toT : XT ⟶ T
   /-- The displayed square is cartesian. -/
   isPullback : IsPullback toX toT P.f g
   /-- The chosen point of the base change. -/
-  xi : X_T
+  xi : XT
   /-- The chosen point lies above `t'`. -/
   xi_liesOver : toT.base xi = t'
 
 /-- The inverse image `ℱ_T` of the module `ℱ` on `X_T`. -/
 noncomputable abbrev ImpurityDiagram.pulledBack (P : PrePureSituation.{u})
-    (D : ImpurityDiagram P) : D.X_T.Modules := (Scheme.Modules.pullback D.toX).obj P.F
+    (D : ImpurityDiagram P) : D.XT.Modules := (Scheme.Modules.pullback D.toX).obj P.F
 
 /-- The chosen point of `X_T` belongs to the relative assassin of `ℱ_T`, and its closure does not
 meet the fibre over `t`. -/

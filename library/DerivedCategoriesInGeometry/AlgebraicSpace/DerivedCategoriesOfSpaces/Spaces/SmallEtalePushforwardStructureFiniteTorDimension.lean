@@ -78,13 +78,9 @@ route to the biproducts of sheaves of modules and leaves the module universe stu
 `max ?v ?w =?= u`. -/
 attribute [-instance] SheafOfModules.hasBinBiprod
 
-attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
-
 namespace AlgebraicGeometry.Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
-
-attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
@@ -96,8 +92,8 @@ theorem hasTorAmplitude_smallEtaleDerivedModulePullback {X Y : AlgebraicSpaces B
     (f : X ⟶ Y) (T : DerivedTensorProduct (smallEtaleRingedSite B S hS Y.1 Y.2))
     (T' : DerivedTensorProduct (smallEtaleRingedSite B S hS X.1 X.2))
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))) (a b : ℤ)
-    (h : HasTorAmplitude T E a b) :
-    HasTorAmplitude T' ((smallEtaleDerivedModulePullback B S hS f).obj E) a b :=
+    (h : HasTorAmplitude.{u + 1, u, u} T E a b) :
+    HasTorAmplitude.{u + 1, u, u} T' ((smallEtaleDerivedModulePullback B S hS f).obj E) a b :=
   hasTorAmplitude_derivedPullbackOfToposHom.{u, u + 1, u, u, u + 1, u}
     (X := smallEtaleRingedTopos B S hS X) (Y := smallEtaleRingedTopos B S hS Y)
     (smallEtaleRingedToposHom B S hS f) T T' E a b h
@@ -109,8 +105,8 @@ theorem hasTorAmplitude_smallEtaleModelDerivedEquivalence_functor_obj (X : Algeb
     (T : DerivedTensorProduct (smallEtaleRingedSite B S hS X.1 X.2))
     (T' : DerivedTensorProduct (smallEtaleModelRingedSite B S hS X.1 X.2))
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) (a b : ℤ)
-    (h : HasTorAmplitude T E a b) :
-    HasTorAmplitude T' ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj E) a b :=
+    (h : HasTorAmplitude.{u + 1, u, u} T E a b) :
+    HasTorAmplitude.{u, u, u} T' ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj E) a b :=
   (hasTorAmplitude_derivedPullbackOfToposHom (smallEtaleModelRingedToposHom B S hS X) T T' E a b
     h).of_iso ((smallEtaleModelDerivedPullbackIso B S hS X).app E)
 
@@ -120,8 +116,9 @@ theorem hasFiniteTorDimension_smallEtaleModelDerivedEquivalence_functor_obj
     (T : DerivedTensorProduct (smallEtaleRingedSite B S hS X.1 X.2))
     (T' : DerivedTensorProduct (smallEtaleModelRingedSite B S hS X.1 X.2))
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (h : HasFiniteTorDimension T E) :
-    HasFiniteTorDimension T' ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj E) := by
+    (h : HasFiniteTorDimension.{u + 1, u, u} T E) :
+    HasFiniteTorDimension.{u, u, u} T'
+      ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj E) := by
   obtain ⟨a, b, h⟩ := h
   exact ⟨a, b, hasTorAmplitude_smallEtaleModelDerivedEquivalence_functor_obj B S hS X T T' E a b h⟩
 
@@ -142,7 +139,7 @@ theorem isAffineHom_representedSpaceMap :
 `Rg_* 𝒪_{U'}` has finite Tor dimension. -/
 theorem hasFiniteTorDimension_derivedPushforward_structureDerived_representedSpaceMap
     (hR : HasFiniteTorDimensionRingHom (representedAffineCommRingCatHom B S hS g).hom) :
-    HasFiniteTorDimension
+    HasFiniteTorDimension.{u + 1, u, u}
       (smallEtaleDerivedTensorProduct B S hS ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩)
       ((derivedModulePushforward B S hS (representedSpaceMap B S hS g)).obj
         (structureDerived ⟨yoneda.obj U', isAlgebraicSpace_yoneda B S hS U'⟩)) := by
@@ -195,7 +192,7 @@ theorem hasFiniteTorDimension_derivedPushforward_structureDerived_of_torIndepend
       (isAlgebraicSpace_yoneda B S hS U) f.hom (representedSpaceMap B S hS g).hom)
     (hR : HasFiniteTorDimensionRingHom (representedAffineCommRingCatHom B S hS g).hom)
     (T : DerivedTensorProduct (smallEtaleRingedSite B S hS X.1 X.2)) :
-    HasFiniteTorDimension T
+    HasFiniteTorDimension.{u + 1, u, u} T
       ((derivedPushforward (X := smallEtaleRingedTopos B S hS X')
         (Y := smallEtaleRingedTopos B S hS X) (smallEtaleRingedToposHom B S hS g')).obj
           (structureDerived X')) := by
@@ -224,7 +221,7 @@ theorem hasFiniteTorDimension_smallEtaleModel_derivedPushforward_structureDerive
       (isAlgebraicSpace_yoneda B S hS U) f.hom (representedSpaceMap B S hS g).hom)
     (hR : HasFiniteTorDimensionRingHom (representedAffineCommRingCatHom B S hS g).hom)
     (T' : DerivedTensorProduct (smallEtaleModelRingedSite B S hS X.1 X.2)) :
-    HasFiniteTorDimension T'
+    HasFiniteTorDimension.{u, u, u} T'
       ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj
         ((derivedPushforward (X := smallEtaleRingedTopos B S hS X')
           (Y := smallEtaleRingedTopos B S hS X) (smallEtaleRingedToposHom B S hS g')).obj
@@ -241,7 +238,7 @@ theorem hasFiniteTorDimension_canonical_smallEtaleModel_derivedPushforward_struc
     (hTor : TorIndependent X.2 (isAlgebraicSpace_yoneda B S hS U')
       (isAlgebraicSpace_yoneda B S hS U) f.hom (representedSpaceMap B S hS g).hom)
     (hR : HasFiniteTorDimensionRingHom (representedAffineCommRingCatHom B S hS g).hom) :
-    HasFiniteTorDimension
+    HasFiniteTorDimension.{u, u, u}
       (DCAG.SheafOfModules.canonicalDerivedTensorProduct
         (smallEtaleModelRingedSite B S hS X.1 X.2))
       ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj

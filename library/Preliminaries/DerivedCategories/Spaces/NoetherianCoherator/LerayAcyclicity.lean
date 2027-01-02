@@ -106,10 +106,7 @@ end CategoryTheory.Functor
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] hasInjectiveResolutions_modules enoughInjectives_modules
-  isGrothendieckAbelian_modules
-
-attribute [local instance 5000] modulePushforward_additive
+attribute [local instance] hasInjectiveResolutions_modules isGrothendieckAbelian_modules
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 

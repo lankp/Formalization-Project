@@ -48,9 +48,6 @@ namespace DCAG.DirectImageLocalization
 open DCAG.AlgebraicSpace DCAG.IntegralTransform
   DCAG.IntegralTransform.Elliptic DCAG.Examples.Elliptic
 
-attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] pointTopology
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {R R' : Type u} [CommRing R] [CommRing R'] [Algebra R R'] [IsLocalRing R] [IsLocalRing R']
   [IsNoetherianRing R] [IsNoetherianRing R'] [Module.Flat R R'] [Module.Finite R R']

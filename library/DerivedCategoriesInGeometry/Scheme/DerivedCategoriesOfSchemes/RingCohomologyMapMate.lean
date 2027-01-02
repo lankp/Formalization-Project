@@ -127,7 +127,7 @@ private theorem compComparisonOfEq_app_eq (f : R →+* A) (g : R →+* R') (h : 
   intro Tf Tg Th Ti
   apply ((totalDerivedExtensionScalarsAdjunction i).homEquiv _ _).injective
   rw [Adjunction.homEquiv_unit, Adjunction.homEquiv_unit, Functor.map_comp,
-    @unit_comp_compComparisonOfEq.{u, u, u, u} R A R' A' _ _ _ _ _ _ _ _ f g h i _ _ c h1 h2
+    @unit_comp_compComparisonOfEq.{u, u, u, u} R A R' A' _ _ _ _ _ _ _ _ f g h i c h1 h2
       Tg.functor Th.functor Tg.comparison Th.comparison Tg.isLeftDerived Th.isLeftDerived
       Tf.functor Tf.comparison Ti.functor Ti.comparison Tf.isLeftDerived Ti.isLeftDerived P]
   exact (reassoc_of% map_unit_comp_ringHomSquareComparison f g h i (h1.trans h2.symm)

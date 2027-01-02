@@ -41,7 +41,6 @@ open scoped TensorProduct
 namespace DCAG.AlgebraicGeometry.ThetaMultiplicative
 
 attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
-attribute [local instance] ProjectiveSpectrum.isPrime
 attribute [local instance_reducible] ProjectiveSpectrum.top
 
 universe u w w'
@@ -67,7 +66,6 @@ omit [SetLike σ A] [AddSubgroupClass σ A] [GradedRing 𝒜] in
 @[ega "0 1.2.2" "i_A^S preserves 1"]
 theorem localizedModule_mk_one_one (P : Submonoid A) :
     (LocalizedModule.mk (1 : A) (1 : P) : LocalizedModule P A) = 1 := by
-  change Localization.mk (1 : A) (1 : P) = 1
   exact Localization.mk_one
 
 /-- The unit section of `𝒪(0)` has the value `1` at every point. -/

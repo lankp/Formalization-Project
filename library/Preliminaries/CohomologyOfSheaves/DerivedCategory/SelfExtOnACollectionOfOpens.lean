@@ -105,8 +105,6 @@ end Generic
 
 section Top
 
-attribute [local instance] HasDerivedCategory.standard
-
 variable {T : TopCat.{u}} (O : Sheaf (Opens.grothendieckTopology T) RingCat.{u})
 
 /-- Passing from the slice-site model of modules on an open to the open-subspace model, with

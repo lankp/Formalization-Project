@@ -155,7 +155,6 @@ theorem isGeneratedByOn_definingIdealOfHom_of_ker_app_eq_span (j : Z ⟶ U) [Qua
   obtain ⟨W, hW, hxW, hWV'⟩ := exists_isAffineOpen_mem_and_subset (X := U) hx
   have hWV' : W ≤ V' := hWV'
   refine ⟨W, homOfLE hWV', ?_, hxW⟩
-  change (U.presheaf.map (homOfLE hWV').op).hom t ∈ K.obj (op W)
   have htW : (U.presheaf.map (homOfLE hWV').op).hom t ∈ RingHom.ker (j.app W).hom :=
     (definingIdealOfHom j).toSubmodule.map_mem (homOfLE hWV').op ht
   have heq : RingHom.ker (j.app W).hom =

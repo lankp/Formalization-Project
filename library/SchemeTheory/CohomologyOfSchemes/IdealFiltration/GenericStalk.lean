@@ -100,7 +100,6 @@ private theorem ker_stalkMap_eq_maximalIdeal
     rw [← IsLocalRing.isField_iff_maximalIdeal_eq.mp hηfield]
     exact IsLocalRing.maximalIdeal.isMaximal _
   have hker : (RingHom.ker f).IsMaximal := by
-    change (Ideal.comap f (⊥ : Ideal (Z.presheaf.stalk η))).IsMaximal
     exact Ideal.comap_isMaximal_of_surjective f (i.stalkMap_surjective η) (K := ⊥) (H := hbot)
   exact IsLocalRing.eq_maximalIdeal hker
 

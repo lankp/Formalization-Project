@@ -153,7 +153,3 @@ theorem exists_compactification_dplusCoh_upperShriek
 end Site
 
 end DCAG.Duality
-
-#print axioms DCAG.Duality.exists_isOpenImmersion_isProper_of_isAffine
-#print axioms DCAG.Duality.exists_siteCompactification_of_isAffine
-#print axioms DCAG.Duality.exists_compactification_dplusCoh_upperShriek

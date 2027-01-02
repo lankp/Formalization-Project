@@ -97,7 +97,6 @@ public def siteGradedPieceMap (n : ℤ) : siteGradedPiece F n ⟶ siteGradedPiec
 
 /-- On sections over `X`, the degree-`n` map induced by `u` is `SymmetricAlgebra.mapₛₗ` of the
 map `u.app X` on sections, applied to the underlying element of the symmetric algebra. -/
-@[simp]
 public theorem siteGradedPieceMap_app_val (n : ℤ) (X : Cᵒᵖ)
     (x : (siteGradedPiece F n).obj X) :
     (PresheafOfModules.Hom.app (siteGradedPieceMap u n) X x).val =

@@ -87,7 +87,7 @@ noncomputable def chartGeometricPoint
     (V : SmallEtaleNeighborhood x) :
     _root_.AlgebraicGeometry.GeometricPoint (neighborhoodChartScheme V) where
   residueField := x.val.carrier
-  field_residueField := x.val.field
+  fieldResidueField := x.val.field
   isAlgClosed_residueField := x.property
   hom := (BigFppfOver.toScheme B S hS).map V.point
 

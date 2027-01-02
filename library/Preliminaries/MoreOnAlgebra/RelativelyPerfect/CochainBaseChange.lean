@@ -151,10 +151,6 @@ def homComplexBaseChange
   comm' i j _ := by
     let := f.toAlgebra
     refine ModuleCat.hom_ext (LinearMap.ext fun t ↦ ?_)
-    change B ⊗[A] CochainComplex.HomComplex.Cochain P F i at t
-    change (CochainComplex.HomComplex.δ_hom B _ _ i j) (homCochainBaseChange f P F i t) =
-      homCochainBaseChange f P F j
-        ((LinearMap.baseChange B (CochainComplex.HomComplex.δ_hom A P F i j)) t)
     exact LinearMap.congr_fun (δ_comp_liftBaseChange f P F i j) t
 
 /-- For a finite free module `M` the linear maps between the base changes of `M` and `N` are the

@@ -154,7 +154,6 @@ theorem Module.flat_localizedModule_coker_finsupp_of_flat_localizedModule
     [GeometricallyIntegral (Spec.map (ofHom (algebraMap R B)))]
     (q : Ideal B) [q.IsPrime]
     (M : Type u) [AddCommGroup M] [Module B M] [Module R M] [IsScalarTower R B M]
-    [Module.Finite B M]
     (p : Ideal B) [p.IsPrime] (hp : p = Ideal.map (algebraMap R B) (q.under R))
     (n : ℕ) (alpha : (Fin n →₀ B) →ₗ[B] M)
     (halpha : Function.Bijective (alpha.baseChange p.ResidueField))

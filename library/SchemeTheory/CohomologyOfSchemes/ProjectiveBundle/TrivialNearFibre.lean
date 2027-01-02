@@ -66,7 +66,6 @@ theorem mem_nonvanishingLocus_of_iso_unit {Y : Scheme.{u}} (M : Y.Modules)
     exact ⟨⟨c, d, hd, by rw [mul_comm]; exact hd⟩, rfl⟩
   let gO : GeneratorSections Y.toRingedSpace (SheafOfModules.unit Y.ringCatSheaf) ⊤ :=
     ⟨c, fun V h ↦ by
-      change Function.Bijective (fun r : Γ(Y, V) ↦ r * Y.presheaf.map (homOfLE h).op c)
       exact IsUnit.isUnit_iff_mulRight_bijective.mp
         (hcu.map (Y.presheaf.map (homOfLE h).op).hom)⟩
   let gM : GeneratorSections Y.toRingedSpace M ⊤ :=

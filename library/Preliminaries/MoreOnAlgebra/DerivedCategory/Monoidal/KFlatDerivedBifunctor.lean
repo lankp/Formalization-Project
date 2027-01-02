@@ -56,7 +56,7 @@ variable (A : Type u) [Category.{v} A] [Abelian A] [MonoidalCategory A]
   [∀ X₁ X₂ X₃ : GradedObject ℤ A, GradedObject.HasGoodTensor₁₂Tensor X₁ X₂ X₃]
   [∀ X₁ X₂ X₃ : GradedObject ℤ A, GradedObject.HasGoodTensorTensor₂₃ X₁ X₂ X₃]
 
-attribute [local instance] homotopyMonoidal homotopyBraided
+attribute [local instance] homotopyMonoidal
 
 section Inclusion
 

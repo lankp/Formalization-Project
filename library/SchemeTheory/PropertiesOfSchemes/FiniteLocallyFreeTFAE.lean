@@ -89,10 +89,8 @@ private theorem finitePresentation_of_finiteLocallyFreeData
   constructor
   intro i
   constructor
-  · change (q.generators i).IsFiniteType
-    exact ⟨(hfinite.isFiniteType i).finite⟩
-  · change (σ.presentation i).relations.IsFiniteType
-    have hrel : Finite (ULift.{u, 0} Empty) := by
+  · exact ⟨(hfinite.isFiniteType i).finite⟩
+  · have hrel : Finite (ULift.{u, 0} Empty) := by
       let : Finite Empty := inferInstance
       exact Finite.of_equiv Empty Equiv.ulift.symm
     exact ⟨hrel⟩
@@ -231,11 +229,6 @@ theorem localGeneratorsDataOfTrivializations_isLocallyFreeData
   refine { isIso := ?_ }
   intro i
   dsimp [localGeneratorsDataOfTrivializations]
-  change IsIso (((SheafOfModules.free.generatingSections (I i)).equivOfIso
-    (let G := (Scheme.Modules.overEquiv (U i)).functor
-     let eFree := DCAG.Modules.freeOverEquivIso (U i) (I i)
-     G.preimageIso (eFree.symm ≪≫ (e i).some.symm ≪≫
-       ((Scheme.Modules.overFunctorEquiv (U i)).app F).symm))).π)
   exact isIso_generatingSections_equivOfIso (I i) _
 
 private theorem isLocallyFree_iff_pointwiseLocallyFree
@@ -415,9 +408,6 @@ private theorem fiberRank_eq_card_of_basis {X : Scheme.{u}} (F : X.Modules) (x :
   let : Fintype ι := Fintype.ofFinite _
   let : Algebra (ToType (X.presheaf.stalk x)) (X.residueField x) :=
     (X.residue x).hom.toAlgebra
-  change Module.finrank (X.residueField x)
-    (X.residueField x ⊗[ToType (X.presheaf.stalk x)]
-      ToType (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x)) = Nat.card ι
   rw [Nat.card_eq_fintype_card]
   exact Module.finrank_eq_card_basis (b.baseChange (X.residueField x))
 

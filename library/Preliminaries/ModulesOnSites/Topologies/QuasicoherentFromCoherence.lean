@@ -90,7 +90,6 @@ theorem exists_kernel_val_app {M N : SheafOfModules.{max m w} R} (b : M ⟶ N) (
     (fun f : ModuleCat.of (R.obj.obj X) (ULift.{m} (R.obj.obj X)) ⟶ M.val.obj X =>
       f (ULift.up (1 : R.obj.obj X)))
     (hlim.fac (KernelFork.ofι φ hφ) WalkingParallelPair.zero)) ?_
-  change (1 : R.obj.obj X) • x = x
   exact one_smul _ x
 
 /-- A section of the structure sheaf read as a ring element. -/
@@ -365,8 +364,7 @@ theorem hasFiniteGlobalPresentation_over_of_generates (M : SheafOfModules.{w} R)
   refine hasFiniteGlobalPresentation_of_sections (M.over Z)
     (fun i => M.sectionOver (s i)) (fun k i => (unit R).sectionOver (unitOf (r k i)))
     (fun k X => ?_) (fun V x => ?_) (fun V τ hτ => ?_)
-  · change ∑ i, R.obj.map X.unop.hom.op (r k i) • M.val.restrictₛₗ X.unop.hom.op (s i) = 0
-    have h : M.val.restrictₛₗ X.unop.hom.op (∑ i, r k i • s i) = 0 := by
+  · have h : M.val.restrictₛₗ X.unop.hom.op (∑ i, r k i • s i) = 0 := by
       rw [hr k, map_zero]
     rw [map_sum] at h
     exact (Finset.sum_congr rfl fun i _ =>
@@ -448,4 +446,3 @@ instance isQuasicoherentOnSite_of_isCoherentOnSite (M : SheafOfModules.{w} R)
 end SheafOfModules
 
 end
-

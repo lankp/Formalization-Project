@@ -72,12 +72,9 @@ def internalHomSheafHom : SheafHom Rc F G where
           rfl }
   restrict_natural := by
     intro U V hVU s W hWV m
-    change ((homRestr Rc.obj F.val G.val (homOfLE hVU) s).app
-      (op (Over.mk (homOfLE hWV)))) m = _
     rfl
   smul_natural := by
     intro U c s W hWU m
-    change ((smulHom Rc.obj F.val G.val U c s).app (op (Over.mk (homOfLE hWU)))) m = _
     rfl
 
 variable [F.IsFinitePresentation]

@@ -48,8 +48,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {X Y : Algeb
 
 section RightDerived
 
-attribute [local instance] hasProductsOfShape_nat_modules_ringUniverse
-  enoughInjectives_modules_ringUniverse isGrothendieckAbelian_modules_ringUniverse
+attribute [local instance] isGrothendieckAbelian_modules_ringUniverse
 
 variable (f : X ⟶ Y)
   (RF : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤

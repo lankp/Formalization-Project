@@ -158,8 +158,6 @@ private theorem cohenMacaulayAt_resLE
     simpa [E] using (fiberCM_iff_arrowIso (p ≫ U.1.ι) g E x).mpr (fiberCM_ι_comp f hCM V.1 x)
   have htarget := isCohenMacaulayLocalRing_fiber_iff_of_comp_eq (p ≫ U.1.ι) p (𝟙 _) U.1.ι
     (Category.id_comp _) x
-  change IsFlatAt p.toLRSHom.toShHom x ∧
-      IsCohenMacaulayLocalRing ((p.fiber (p x)).presheaf.stalk (p.asFiber x))
   exact ⟨(Flat.iff_flat_stalkMap p).mp inferInstance x, htarget.mp hCMcomp⟩
 
 /-- Let `f` be flat and locally of finite presentation with Cohen–Macaulay fibres. On affine opens
@@ -339,8 +337,6 @@ public theorem relativeDimensionFunction_apply
     topologicalKrullDimAt (f.fiber (f x)) (f.asFiber x) =
       ((relativeDimensionFunction f hCM x : ℕ) : WithBot ℕ∞) := by
   unfold relativeDimensionFunction
-  change topologicalKrullDimAt (f.fiber (f x)) (f.asFiber x) =
-    ((fiberDimensionNat f x : ℕ) : WithBot ℕ∞)
   exact fiberDimensionNat_spec f x
 
 /-- The open subscheme of the source where the relative dimension is `d`. -/
@@ -393,12 +389,9 @@ public theorem pairwise_disjoint_relativeDimensionOpen
     (hCM : ∀ s : S, IsCohenMacaulay (f.fiber s)) :
     Pairwise (Disjoint on relativeDimensionOpen f hCM) := by
   intro d d' hne
-  change Disjoint (relativeDimensionOpen f hCM d) (relativeDimensionOpen f hCM d')
   apply TopologicalSpace.Opens.coe_disjoint.mp
   rw [Set.disjoint_left]
   intro x hx hx'
-  change relativeDimensionFunction f hCM x = d at hx
-  change relativeDimensionFunction f hCM x = d' at hx'
   exact hne (hx.symm.trans hx')
 
 /-- On the subscheme where the relative dimension is `d`, the fibres have dimension `d` at every

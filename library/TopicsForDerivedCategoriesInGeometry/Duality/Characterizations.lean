@@ -30,8 +30,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section Functors
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 /-- `f^!` is the composite of `p^×` and `Lj^*`. -/
 theorem upperShriek_eq {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (c : Compactification f)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
@@ -47,8 +45,6 @@ namespace DCAG.Duality
 open DCAG.AlgebraicSpace
 
 universe u
-
-attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

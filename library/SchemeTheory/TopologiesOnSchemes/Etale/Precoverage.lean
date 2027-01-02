@@ -234,12 +234,7 @@ theorem smallEtale_precoverage_eq_comap
   refine ⟨fun ⟨E, hR, hE⟩ ↦ ⟨E.map (SmallEtale.inclusion B T.obj T.property),
     hR ▸ (E.presieve₀_map (F := SmallEtale.inclusion B T.obj T.property)).symm, hE⟩,
     fun ⟨E, hR, hE⟩ ↦ ?_⟩
-  change B.IsCovering _ at hE
   have hcover := BigEtaleSite.IsCovering.etale hE
-  change (E.map (BigEtaleOver.toScheme B T.obj T.property)).presieve₀ ∈
-    Scheme.jointlySurjectivePrecoverage _ ∧
-      (E.map (BigEtaleOver.toScheme B T.obj T.property)).presieve₀ ∈
-        (MorphismProperty.precoverage @Etale) _ at hcover
   have hEtale (i : E.I₀) : Etale (B.inclusion.map (E.X i).hom) :=
     smallEtale_precoverage_eq_comap_aux hcover
   let E' : PreZeroHypercover.{u + 1} X :=

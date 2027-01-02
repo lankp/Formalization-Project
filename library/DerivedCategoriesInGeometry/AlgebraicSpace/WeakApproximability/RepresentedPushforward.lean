@@ -45,7 +45,6 @@ universe u
 
 attribute [local instance 20000] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 attribute [local instance 100] HasDerivedCategory.standard
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
 
 -- Not local: Stacks 08GH imports
 -- `Preliminaries.CommutativeAlgebra.SheavesOfRings.CotangentComplex`, whose

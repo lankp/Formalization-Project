@@ -28,9 +28,6 @@ universe v u w
 
 namespace DCAG.SheafOfModules.TwistAction
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-  DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
-
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [HasTerminal C]
   (O : Cᵒᵖ ⥤ CommRingCat.{w})

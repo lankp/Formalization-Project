@@ -46,10 +46,8 @@ This file, about `Dqc` and `DqcSupported`, uses the instance context of
 `AlgebraicSpace/DerivedCategoriesOfSpaces/DerivedCategory/Defs.lean` (`SheafOfModules.instAbelian`
 at priority
 5000).  The files about AxiomMath's `QuasicoherentDerivedCategory` (`CompactGeneration`,
-`PullbackPushforward`, …) use AxiomMath's context: the two `DCAG.Cohomology.SiteModules` abelian
-instances removed; `HasDerivedCategory.standard`, the sheafification instances of the small étale
-site and `pointTopology`, the topology of `|X|`, as local instances.  Only there does instance
-search find the triangulated structure of that category.
+`PullbackPushforward`, …) declare `HasDerivedCategory.standard` and, where they need it,
+`pointTopology`, the topology of `|X|`, as local instances.
 
 ## References
 
@@ -63,8 +61,6 @@ open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space
 namespace DCAG.AlgebraicSpace
 
 universe u
-
-attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

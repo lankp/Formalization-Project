@@ -47,8 +47,6 @@ universe u
 
 namespace DCAG.DirectImageLocalization
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {V T : BigFppfOver B S hS}
 
 /-- Let `h : V ⟶ T` be a quasi-compact and quasi-separated morphism of schemes with

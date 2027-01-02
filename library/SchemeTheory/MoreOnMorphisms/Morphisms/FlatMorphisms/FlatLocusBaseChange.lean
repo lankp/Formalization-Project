@@ -62,8 +62,6 @@ lemma isFlatAt_pullback_fst_of_isFlatAt
   let _ : Algebra R B :=
     ((eqToHom (congrArg S.presheaf.stalk hsq)) ≫ g.stalkMap (pY.base t)).hom.toAlgebra
   let _ : Module.Flat R B := by
-    change (((g.stalkMap (pY.base t)).hom).comp
-      (eqToHom (congrArg S.presheaf.stalk hsq)).hom).Flat
     exact RingHom.Flat.comp (.of_bijective (ConcreteCategory.bijective_of_isIso _)) hg
   obtain ⟨φ, hleft, -, M, hlocal⟩ := BaseChangeStalk.pullback_stalk_isLocalization f g t
   let T := TensorProduct R A B
@@ -75,7 +73,6 @@ lemma isFlatAt_pullback_fst_of_isFlatAt
   let _ : Module.Flat A T := inferInstance
   let _ : Module.Flat T C := IsLocalization.flat C M
   have hAC : Module.Flat A C := Module.Flat.trans A T C
-  change (φ.comp (algebraMap A T)).Flat at hAC
   change ((pX.stalkMap t).hom).Flat
   rw [← hleft]
   exact hAC

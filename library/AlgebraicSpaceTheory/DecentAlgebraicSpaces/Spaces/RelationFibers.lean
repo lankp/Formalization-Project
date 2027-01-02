@@ -347,7 +347,6 @@ private theorem etaleQuasiCompact_isStableUnderComposition :
     (Q := (@AlgebraicGeometry.QuasiCompact.{u} : MorphismProperty Scheme.{u}))
 
 attribute [local instance] etaleQuasiCompact_isStableUnderBaseChange
-  etaleQuasiCompact_isStableUnderComposition
 
 private instance etaleQuasiCompactPresheaf_isStableUnderBaseChange :
     (etaleQuasiCompactPresheaf B S hS).IsStableUnderBaseChange :=

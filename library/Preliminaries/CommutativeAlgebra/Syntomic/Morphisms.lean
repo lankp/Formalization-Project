@@ -569,7 +569,6 @@ private theorem Algebra.ringKrullDim_fiber_add_le_of_isPushout_quotient {R A S :
     have hdim := Algebra.IsPushout.relativeDimensionAt_comap_eq R A (R ⧸ I) S
       ⟨q.map (algebraMap A S), hq⟩
     rw [hcq] at hdim
-    change Algebra.relativeDimensionAt R q = _ at hdim
     have := nontrivial_fiber_under (R := R ⧸ I) (q.map (algebraMap A S))
     obtain ⟨hcn, hd⟩ := le_and_ringKrullDim_fiber_eq P ((q.map (algebraMap A S)).under (R ⧸ I))
     exact ⟨hcn, hdim ▸

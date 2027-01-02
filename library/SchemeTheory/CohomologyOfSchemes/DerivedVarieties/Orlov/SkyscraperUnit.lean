@@ -38,8 +38,6 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.DerivedVarieties.Orlov
 
-attribute [local instance 100000] HasDerivedCategory.standard
-
 variable (X : Scheme.{u}) (x : X)
 
 /-- The stalk of a skyscraper module at a closed point `x` is zero at every point `y ≠ x`. -/

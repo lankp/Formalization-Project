@@ -50,9 +50,6 @@ universe u
 
 namespace AlgebraicGeometry
 
-attribute [local instance] Algebra.TensorProduct.rightAlgebra
-attribute [local instance] Localization.AtPrime.algebraOfLiesOver
-
 /-- For a local ring `R` and an ideal `I` such that `R ⧸ I` is a Cohen-Macaulay local ring, the
 depth of `R ⧸ I` over `R` is the dimension of `R ⧸ I`. -/
 private theorem depth_quotient_eq_ringKrullDim {R : Type*} [CommRing R] [IsLocalRing R]

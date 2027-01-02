@@ -95,8 +95,6 @@ universe w u
 
 namespace DCAG.DerivedQCoh
 
-attribute [local instance] Scheme.Modules.restrictFunctor_preservesFiniteLimits
-
 /-! ### Restriction of modules to an open subscheme -/
 
 /-- Restriction of modules to an open subscheme, on the categories

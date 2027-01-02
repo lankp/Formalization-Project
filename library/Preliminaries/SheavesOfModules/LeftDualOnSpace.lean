@@ -50,15 +50,6 @@ attribute [local instance] monoidal
 
 variable (X : AlgebraicGeometry.RingedSpace.{u, u})
 
-/-- The tensor product of modules over `DCAG.SheafOfModules.Tensor.ringSheaf`. -/
-@[instance_reducible]
-noncomputable def monoidalRingSheaf :
-    MonoidalCategory
-      (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf ⟨X.presheaf, X.IsSheaf⟩)) :=
-  monoidal X
-
-attribute [local instance] monoidalRingSheaf
-
 /-- The evaluation `F^∨ ⊗ F ⟶ 𝒪`. -/
 @[sga "3 VIB 11.8.0" "more general"]
 noncomputable abbrev evaluationTensor (F : SheafOfModules.{u} (structureSheafRing X)) :
@@ -165,7 +156,6 @@ theorem dual_sum_identity
   apply PresheafOfModules.hom_ext
   intro V
   ext f
-  change dualValue X F (∑ j, dualEval X F s (e j) • l j) V f = dualValue X F s V f
   refine Eq.trans (sheafHom_sum_apply X F (SheafOfModules.unit (structureSheafRing X)) U
     Finset.univ (fun j ↦ dualEval X F s (e j) • l j) V f) ?_
   calc

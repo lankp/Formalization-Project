@@ -95,7 +95,7 @@ lemma isZero_homology_push_singleAt (f : Y ⟶ X) {G : Space.Modules.{u, u} B S 
     exact isZero_of_isGE ((push f).obj ((singleAt Y m).obj G)) m i hi
   · obtain ⟨j, hj⟩ := Int.eq_ofNat_of_zero_le (show 0 ≤ i - m by lia)
     exact (hG j (by lia)).of_iso ((homologyFunctor _ i).mapIso
-      ((smallEtaleDerivedModulePushforwardIso B S hS f).app _) ≪≫
+      ((derivedModulePushforwardIsoTotalRightDerived B S hS f).app _) ≪≫
         homologyDerivedModulePushforwardSingleIso B S hS f G m i j hj)
 
 open _root_.DerivedCategory in

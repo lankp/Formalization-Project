@@ -107,7 +107,6 @@ public def supportedSubmodule (M : SheafOfModules.{w} R) (U : Opens X) : M.Submo
         intro r s hs x hx hxU
         obtain ⟨W, hW, hxW, hsW⟩ := hs x hx hxU
         refine ⟨W, hW, hxW, ?_⟩
-        change M.val.restrictₛₗ (homOfLE hW).op (r • s) = 0
         rw [map_smulₛₗ, hsW, smul_zero] }
   map f _ hs := by exact locally_zero_restrict M.val f hs
   isSheaf {V} s hs := by
@@ -115,7 +114,6 @@ public def supportedSubmodule (M : SheafOfModules.{w} R) (U : Opens X) : M.Submo
     obtain ⟨W, f, hf, hxW⟩ := hs x hx
     obtain ⟨Z, hZ, hxZ, hsZ⟩ := hf x hxW hxU
     refine ⟨Z, hZ.trans (leOfHom f), hxZ, ?_⟩
-    change M.val.restrictₛₗ (homOfLE hZ).op (M.val.restrictₛₗ f.op s) = 0 at hsZ
     exact (restrictₛₗ_comp_eq M.val f.op (homOfLE hZ).op _ s).symm.trans hsZ
 
 /-- Membership in the subsheaf of sections locally zero outside an open subset. -/
@@ -182,7 +180,6 @@ public lemma supportedSubmodule_toDirectImageRestriction_mono
   · let f : U ⊓ V.unop ⟶ U ⨯ V.unop :=
       prod.lift (homOfLE inf_le_left) (homOfLE inf_le_right)
     refine ⟨U ⊓ V.unop, inf_le_right, ⟨hxU, hx⟩, ?_⟩
-    change M.val.restrictₛₗ (prod.snd : U ⨯ V.unop ⟶ V.unop).op s.val = 0 at hs
     exact restrictₛₗ_eq_zero_of_factors M.val
       (prod.snd : U ⨯ V.unop ⟶ V.unop).op f.op _ hs
   · exact (mem_supportedSubmodule_iff M U s.val).mp s.property x hx hxU
@@ -206,12 +203,8 @@ public theorem injective_restriction_surjective
     ⟨y, mem_supportedSubmodule_of_le I le_rfl y⟩
   have ht : (directImageRestriction I U').val.map (homOfLE h).op t =
       j.val.app (op U') y₀ := by
-    change I.val.restrictₛₗ (prod.map (𝟙 U') (homOfLE h)).op
-      (I.val.restrictₛₗ (prod.fst : U' ⨯ U ⟶ U').op y) =
-        I.val.restrictₛₗ (prod.snd : U' ⨯ U' ⟶ U').op y
     exact restrictₛₗ_comp_eq I.val (prod.fst : U' ⨯ U ⟶ U').op _ _ y
   have hy := congrArg (fun f ↦ f.val.app (op U') y₀) (Injective.comp_factorThru N.ι j)
-  change k.val.app (op U') (j.val.app (op U') y₀) = y at hy
   refine ⟨k.val.app (op U) t, ?_⟩
   change I.val.map (homOfLE h).op (k.val.app (op U) t) = y
   rw [← PresheafOfModules.naturality_apply k.val, ht]
@@ -303,7 +296,6 @@ public def supportedSheaf (M : TopCat.Sheaf AddCommGrpCat.{v} X) (U : Opens X) :
     obtain ⟨W, f, hf, hxW⟩ := hs x hx
     obtain ⟨Z, hZ, hxZ, hsZ⟩ := hf x hxW hxU
     refine ⟨Z, hZ.trans (leOfHom f), hxZ, ?_⟩
-    change M.obj.map (homOfLE hZ).op (M.obj.map f.op s) = 0 at hsZ
     exact (abMap_comp_eq M.obj f.op (homOfLE hZ).op _ s).symm.trans hsZ
 
 /-- The inclusion of the sheaf of sections locally zero outside `U` into `M`. -/
@@ -389,9 +381,7 @@ public theorem injective_abelian_restriction_surjective
     congr 2
   have hy := congrArg (fun f ↦ f.hom.app (op U') y₀)
     (Injective.comp_factorThru (Abelian.supportedSheafι I U') j)
-  change k.hom.app (op U') (j.hom.app (op U') y₀) = y at hy
   refine ⟨k.hom.app (op U) t, ?_⟩
-  change I.obj.map (homOfLE h).op (k.hom.app (op U) t) = y
   rw [← ConcreteCategory.comp_apply, ← k.hom.naturality, ConcreteCategory.comp_apply, ht]
   exact hy
 

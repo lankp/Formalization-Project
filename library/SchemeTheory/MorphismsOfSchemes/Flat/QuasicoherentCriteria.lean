@@ -192,9 +192,6 @@ private theorem isFlatOverAt_iff_flat_localizedSections
     AlgebraicGeometry.tilde.instModuleCarrierCarrierStalkAbPresheaf M q
   let : Module Γ(S, V) ((tilde M).presheaf.stalk q) :=
     Module.compHom _ φ.hom
-  change IsFlatOverAt
-      (Spec.map φ ≫ hV.fromSpec).toLRSHom.toShHom F q ↔
-    Module.Flat Γ(S, V) ((tilde M).presheaf.stalk q)
   have hx : (Spec.map φ ≫ hV.fromSpec) q ∈ V :=
     hV.fromSpec_preimage_self.ge (show Spec.map φ q ∈ (⊤ : (Spec _).Opens) from trivial)
   rw [isFlatOverAt_iff_of_moduleIso (Spec.map φ ≫ hV.fromSpec).toLRSHom.toShHom e q,
@@ -409,8 +406,6 @@ private theorem isFlatOver_iff_affineSections
         (Spec.map φ ≫ hV.fromSpec).toLRSHom.toShHom G := by
       intro q
       have hq := (AlgebraicGeometry.isFlatOverAt_restrict_iff j f F q).mpr (h (j q))
-      change IsFlatOverAt
-        (Spec.map φ ≫ hV.fromSpec).toLRSHom.toShHom G q
       simpa only [← hjf] using hq
     have hM := (isFlatOver_spec_iff_flat_sections hV φ G).mp hG
     let : Module Γ(S, V) Γ(F, U) := Module.compHom _ φ.hom
@@ -432,7 +427,6 @@ private lemma ι_comp_stalkMap_resLEStalkMap {X S : Scheme.{u}} (f : X ⟶ S) {U
       (f.resLE V U hUV).stalkMap w := by
   let q := Scheme.Hom.resLEStalkMap f hUV w
   have hr : q.hom.right ≫ U.ι.stalkMap w = 𝟙 _ := by
-    change (U.stalkIso w).hom ≫ U.ι.stalkMap w = 𝟙 _
     have h0 := (U.stalkIso w).hom_inv_id
     rwa [Scheme.Opens.stalkIso_inv U w] at h0
   have hsquare : q.hom.left ≫ f.stalkMap (U.ι w) = (f.resLE V U hUV).stalkMap w ≫ q.hom.right :=

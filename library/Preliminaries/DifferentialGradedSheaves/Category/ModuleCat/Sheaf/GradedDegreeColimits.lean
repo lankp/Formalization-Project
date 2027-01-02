@@ -194,7 +194,6 @@ instance homAdd (M N : GradedModule.{t, a, m} A) : Add (Hom M N) :=
         change ((f.app (n + i)).val.app U (M.smul n i U x y) +
           (g.app (n + i)).val.app U (M.smul n i U x y)) = _
         rw [f.map_smul, g.map_smul]
-        change _ = (N.smul n i U) ((f.app n).val.app U x + (g.app n).val.app U x) y
         exact (congrArg (fun q : _ →+ _ ↦ q y)
           ((N.smul n i U).map_add ((f.app n).val.app U x) ((g.app n).val.app U x))).symm }⟩
 
@@ -206,8 +205,6 @@ instance homNeg (M N : GradedModule.{t, a, m} A) : Neg (Hom M N) :=
         intro n i U x y
         change -((f.app (n + i)).val.app U (M.smul n i U x y)) = _
         rw [f.map_smul]
-        change -((N.smul n i U) ((f.app n).val.app U x) y) =
-          (N.smul n i U) (-((f.app n).val.app U x)) y
         exact (congrArg (fun q : _ →+ _ ↦ q y)
           ((N.smul n i U).map_neg ((f.app n).val.app U x))).symm }⟩
 
@@ -273,7 +270,7 @@ theorem hasBinaryCoproducts (A : GradedAlgebra.{t, a} R)
 /-- Taking a fixed homogeneous component preserves coequalizers as soon as it preserves
 cokernels. Graded modules are preadditive, so a coequalizer there is a cokernel. -/
 theorem pieceFunctor_preservesCoequalizers (A : GradedAlgebra.{t, a} R) (n : ℤ)
-    [HasCoproducts.{w} (GradedModule.{t, a, m} A)] [HasCokernels (GradedModule.{t, a, m} A)]
+    [HasCoproducts.{w} (GradedModule.{t, a, m} A)]
     [∀ {M N : GradedModule.{t, a, m} A} (f : M ⟶ N),
       PreservesColimit (parallelPair f 0) (pieceFunctor.{t, a, m} A n)] :
     PreservesColimitsOfShape WalkingParallelPair (pieceFunctor.{t, a, m} A n) := by

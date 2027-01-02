@@ -61,13 +61,13 @@ local instance tensorRightEquiv :
   TensorPower.isEquivalence_tensorRightFunctor (sectionSiteRing X) (sectionSiteSheaf X) L
 
 /-- The global sections of the tensor powers of `L` form a graded commutative ring. -/
-local instance : DirectSum.GCommRing
+local instance instGCommRingTensorPowerSections : DirectSum.GCommRing
     (fun n : ℕ ↦ (TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L
       (n : ℤ)).val.obj (op (⊤_ (Opens X.toRingedSpace.toPresheafedSpace)))) :=
   sectionRingGradedRing (sectionSiteRing X) (sectionSiteSheaf X) L
 
 /-- The section ring of `L` is graded by degree. -/
-local instance : GradedRing
+local instance instGradedRingSectionRingGrading : GradedRing
     (sectionRingGrading (sectionSiteRing X) (sectionSiteSheaf X) L) :=
   sectionRingGradingGradedRing (sectionSiteRing X) (sectionSiteSheaf X) L
 

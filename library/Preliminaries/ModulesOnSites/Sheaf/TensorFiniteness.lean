@@ -214,7 +214,6 @@ private noncomputable def tensorOverGeneratingSections (O : Sheaf J CommRingCat.
 /-- The tensor product of two sheaves of modules of finite type is of finite type. -/
 @[stacks 03L6 "finite_type", instance]
 theorem tensorSheaf_isFiniteType (X : AlgebraicGeometry.RingedSite.{u, v, w})
-    [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [HasWeakSheafify X.J AddCommGrpCat.{w}]
     [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
     [∀ U : X.C, HasWeakSheafify (X.J.over U) AddCommGrpCat.{w}]

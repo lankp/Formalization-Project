@@ -174,7 +174,6 @@ noncomputable def pullbackModuleMapOfNatTrans :
 
 /-- The underlying morphism of sheaves of sets of `pullbackModuleMapOfNatTrans` is the component
 of the natural transformation at the underlying sheaf of sets of the module. -/
-@[simp]
 lemma moduleSheafFunctor_map_pullbackModuleMapOfNatTrans :
     (Sheaf.moduleSheafFunctor (pullbackRingSheaf J Φ O)).map
         (pullbackModuleMapOfNatTrans J O e β hβ G) =

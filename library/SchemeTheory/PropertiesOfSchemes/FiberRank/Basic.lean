@@ -169,7 +169,6 @@ theorem fiberRank_eq_zero_of_subsingleton_stalk {X : Scheme.{u}} (F : X.Modules)
       (R := X.presheaf) F.val x
   let : Algebra A (X.residueField x) := (X.residue x).hom.toAlgebra
   let : Subsingleton M := h
-  change Module.finrank (X.residueField x) (X.residueField x ⊗[A] M) = 0
   exact Module.finrank_zero_of_subsingleton
 
 /-- A locally free module on a scheme is flat. -/
@@ -317,7 +316,6 @@ private theorem germ_mem_span_of_map_eq_sum {X : Scheme.{u}} (F : X.Modules) {I 
       (R := X.presheaf) F.val y
   have hsum := map_sum (ConcreteCategory.hom (TopCat.Presheaf.germ F.val.presheaf W y hy))
     (fun i ↦ c i • (F.val.presheaf.map (homOfLE hWU).op (s i) : F.val.obj (op W))) Finset.univ
-  change TopCat.Presheaf.germ F.val.presheaf V y (hWV hy) t ∈ _
   rw [← germ_map_section F (homOfLE hWV) y hy t, h, hsum]
   refine Submodule.sum_mem _ fun i _ ↦ ?_
   exact Eq.mpr (congrArg (· ∈ _) (germ_smul_map_section F hWU y hy (c i) (s i)))
@@ -381,9 +379,6 @@ theorem span_germs_of_local_generators {X : Scheme.{u}} (F : X.Modules)
       (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf y) :=
     PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
       (R := X.presheaf) F.val y
-  -- the statement's `letI` must be zeta-reduced away before `intro` can reach the `≤`
-  change ⊤ ≤ Submodule.span (X.presheaf.stalk y)
-    (Set.range fun j ↦ TopCat.Presheaf.germ F.val.presheaf V y hy (t j))
   intro m _
   obtain ⟨U, hUV, hyU, s, hs⟩ := TopCat.Presheaf.exists_le_germ_eq F.val.presheaf m hy
   obtain ⟨W, hWU, hyW, c, hc⟩ := ht U hUV s y hyU

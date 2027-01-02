@@ -122,7 +122,6 @@ private theorem completion_sub_coe_mem_adic_pow
   let : WithIdeal R := ⟨I⟩
   let e := AdicCompletionBridge.adicCompletionRingEquiv I (by rfl : IsAdic I)
   have her (r : R) : e (Completion.coeRingHom r) = AdicCompletion.of I R r := by
-    change e (↑r : Completion R) = AdicCompletion.of I R r
     exact AdicCompletionBridge.adicCompletionRingEquiv_coe I (by rfl : IsAdic I) r
   have he : e.toRingHom.comp Completion.coeRingHom =
       (algebraMap R (AdicCompletion I R)) :=
@@ -156,7 +155,6 @@ theorem UniformSpace.Completion.continuous_coeRingHom_adic
   let : WithIdeal R := ⟨I⟩
   refine (continuous_ringHom_adic_iff I (I.map Completion.coeRingHom)
     Completion.coeRingHom).mpr fun n ↦ ⟨n, fun r hr ↦ ?_⟩
-  change Completion.coeRingHom r ∈ (I.map Completion.coeRingHom) ^ n
   rw [← Ideal.map_pow]
   exact Ideal.mem_map_of_mem Completion.coeRingHom hr
 
@@ -381,10 +379,6 @@ theorem isFormallySmooth_iff_adicCompletion.{u, v, w}
       (formallySmoothTop_source_completion_iff m hm fhat hfhat :
         RingHom.FormallySmoothTop.{u} (fhat.comp Completion.coeRingHom) ↔
           RingHom.FormallySmoothTop.{u} fhat)
-  change (Continuous f ∧ RingHom.FormallySmoothTop.{u} f ↔
-      Continuous toShat ∧ RingHom.FormallySmoothTop.{u} toShat) ∧
-    (Continuous toShat ∧ RingHom.FormallySmoothTop.{u} toShat ↔
-      Continuous fhat ∧ RingHom.FormallySmoothTop.{u} fhat)
   exact ⟨⟨fun h ↦ ⟨hto, htarget.mp h.2⟩, fun h ↦ ⟨hf, htarget.mpr h.2⟩⟩,
     ⟨fun h ↦ ⟨hfhat, hsource.mp h.2⟩, fun h ↦ ⟨hto, hsource.mpr h.2⟩⟩⟩
 

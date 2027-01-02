@@ -86,7 +86,7 @@ theorem isIso_schemeAssociatedPushMap_app [QuasiCompact ((toScheme B S hS).map f
   isIso_mate_app_of_isEquivalenceOn _ _ (schemeAssociatedPullIso f).hom
     (isEquivalenceOn_dqc_and_isIso_unit_and_isIso_counit X).1
     (isEquivalenceOn_dqc_and_isIso_unit_and_isIso_counit Y).1
-    (fun _ hE ↦ isQCohAll_dpull _ hE)
+    (fun _ hE ↦ isQCohAll_derivedPullback _ hE)
     (fun E hE ↦ isQuasicoherent_derivedPushforward ((toScheme B S hS).map f) ⟨E, hE⟩)
     (BaseChange.dqc_pull (schemeSpaceMap f))
     (BaseChange.dqc_push (schemeSpaceMap f)
@@ -134,7 +134,7 @@ theorem isIso_unit_app_iff_isIso_unit_app_schemeAssociated
   isIso_unit_app_iff_of_isEquivalenceOn _ _ (schemeAssociatedPullIso f).hom
     (isEquivalenceOn_dqc_and_isIso_unit_and_isIso_counit X).1
     (isEquivalenceOn_dqc_and_isIso_unit_and_isIso_counit Y).1
-    (fun _ hE ↦ isQCohAll_dpull _ hE)
+    (fun _ hE ↦ isQCohAll_derivedPullback _ hE)
     (fun E hE ↦ isQuasicoherent_derivedPushforward ((toScheme B S hS).map f) ⟨E, hE⟩)
     (BaseChange.dqc_pull (schemeSpaceMap f))
     (BaseChange.dqc_push (schemeSpaceMap f)
@@ -200,6 +200,6 @@ theorem isZero_derivedPullback_iff_supp_subset (U : ((toScheme B S hS).obj X).Op
   refine Iff.trans ?_
     ((schemeAssociatedPullIso (openSiteObjectHom B S hS X U)).app E).isZero_iff.symm
   exact (isZero_schemeAssociated_obj_iff (openSiteObject B S hS X U) _
-    (isQCohAll_dpull U.ι hE)).symm
+    (isQCohAll_derivedPullback U.ι hE)).symm
 
 end DCAG.AlgebraicSpace

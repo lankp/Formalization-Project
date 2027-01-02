@@ -106,7 +106,7 @@ at `t`. -/
 private theorem pullback_module_flatOverAt
     {X S S' : Scheme.{u}} (f : X ⟶ S) (g : S' ⟶ S)
     (t : (Limits.pullback f g).carrier)
-    (F : SheafOfModules.{u} (structureSheafRing X.toRingedSpace)) [F.IsQuasicoherent]
+    (F : SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
     (hF : AlgebraicGeometry.IsFlatOverAt f.toLRSHom.toShHom F
       ((Limits.pullback.fst f g).base t)) :
     AlgebraicGeometry.IsFlatOverAt (Limits.pullback.snd f g).toLRSHom.toShHom
@@ -142,15 +142,15 @@ private theorem pullback_module_flatOverAt
   exact flat_isBaseChange_of_isLocalization (R := R) (A := A) (B := B) (C := C) φ hleft hright W
     hlocal h hh
 
-/-- **Stacks 01U8.** In a cartesian square `X' = X ×_S S'`, the pullback to `X'` of a quasi-coherent
-module on `X` that is flat over `S` at the image of `x'` is flat over `S'` at `x'`. -/
+/-- **Stacks 01U8.** In a cartesian square `X' = X ×_S S'`, the pullback to `X'` of a module on `X`
+that is flat over `S` at the image of `x'` is flat over `S'` at `x'`. -/
 @[stacks 01U8 "flatness at a point",
   ega "IV 2.1.4" "pointwise statement",
   sga "3 V 7.4" "(i) base change"]
 public lemma modulePullback_isFlatOverAt
     {X S S' X' : Scheme.{u}} {f : X ⟶ S} {g : S' ⟶ S}
     {g' : X' ⟶ X} {f' : X' ⟶ S'} (h : IsPullback g' f' f g)
-    (F : SheafOfModules.{u} (structureSheafRing X.toRingedSpace)) [F.IsQuasicoherent]
+    (F : SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
     (x' : X') (hF : AlgebraicGeometry.IsFlatOverAt f.toLRSHom.toShHom F (g' x')) :
     AlgebraicGeometry.IsFlatOverAt f'.toLRSHom.toShHom
       ((modulePullback g'.toLRSHom.toShHom).obj F) x' := by
@@ -185,13 +185,13 @@ public lemma modulePullback_isFlatOverAt
     simpa only [hfst, Functor.comp_obj] using ecomp
   exact isFlatOverAt_of_moduleIso f'.toLRSHom.toShHom ecomp' x' hflatAt
 
-/-- **Stacks 01U8.** In a cartesian square `X' = X ×_S S'`, the pullback to `X'` of a quasi-coherent
-module on `X` flat over `S` is flat over `S'`. -/
+/-- **Stacks 01U8.** In a cartesian square `X' = X ×_S S'`, the pullback to `X'` of a module on `X`
+flat over `S` is flat over `S'`. -/
 @[stacks 01U8 "global flatness", ega "IV 2.1.4" "global module case"]
 public lemma modulePullback_isFlatOver
     {X S S' X' : Scheme.{u}} {f : X ⟶ S} {g : S' ⟶ S}
     {g' : X' ⟶ X} {f' : X' ⟶ S'} (h : IsPullback g' f' f g)
-    (F : SheafOfModules.{u} (structureSheafRing X.toRingedSpace)) [F.IsQuasicoherent]
+    (F : SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
     (hF : AlgebraicGeometry.IsFlatOver f.toLRSHom.toShHom F) :
     AlgebraicGeometry.IsFlatOver f'.toLRSHom.toShHom
       ((modulePullback g'.toLRSHom.toShHom).obj F) := by

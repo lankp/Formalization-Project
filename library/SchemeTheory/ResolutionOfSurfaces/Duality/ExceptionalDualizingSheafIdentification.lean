@@ -162,10 +162,6 @@ choices are compared by the equivalence `DCAG.Perfect.derivedEquivalence`.
 * [Stacks Project, Tag 0B64](https://stacks.math.columbia.edu/tag/0B64)
 -/
 
-attribute [local instance] ModuleCat.hasDerivedCategory
-attribute [local instance] SheafOfModules.hasDerivedCategory
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits RingedSpaceModuleAdjunction

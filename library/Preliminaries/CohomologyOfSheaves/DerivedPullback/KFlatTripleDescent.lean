@@ -55,8 +55,6 @@ abbrev kFlatQuasiIsoTriple :=
       (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf)).prod
     (kFlatQuasiIsoPair (Y := Y))
 
-attribute [local instance] kFlatQPair_isLocalization
-
 /-- The category `D(O_Y)³` is the localization of the triples of K-flat objects at the
 quasi-isomorphisms. -/
 theorem kFlatQTriple_isLocalization :

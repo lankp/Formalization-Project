@@ -31,6 +31,7 @@ the integral transform $\Phi_E(A)$.
 
 @[expose] public noncomputable section
 
+open AlgebraicGeometry.Scheme.Modules (derivedPullback derivedPushforward derivedTensor)
 open AlgebraicGeometry CategoryTheory Limits
 
 universe u
@@ -95,14 +96,14 @@ section BaseProd
 $q \colon S \times_S X \to X$. -/
 def pullbackBaseProd : QuasicoherentDerivedCategory X ⥤
     QuasicoherentDerivedCategory (pullback (𝟙 S) f) :=
-  ObjectProperty.lift _ (ObjectProperty.ι _ ⋙ dpull (pullback.snd (𝟙 S) f))
-    fun A ↦ isQCohAll_dpull _ A.property
+  ObjectProperty.lift _ (ObjectProperty.ι _ ⋙ derivedPullback (pullback.snd (𝟙 S) f))
+    fun A ↦ isQCohAll_derivedPullback _ A.property
 
 /-- The functor $\mathbf Rq_*$ on the complexes with quasi-coherent cohomology, for the projection
 $q \colon S \times_S X \to X$. -/
 def pushforwardBaseProd : QuasicoherentDerivedCategory (pullback (𝟙 S) f) ⥤
     QuasicoherentDerivedCategory X :=
-  ObjectProperty.lift _ (ObjectProperty.ι _ ⋙ dpush (pullback.snd (𝟙 S) f))
+  ObjectProperty.lift _ (ObjectProperty.ι _ ⋙ derivedPushforward (pullback.snd (𝟙 S) f))
     fun A ↦ isQuasicoherent_derivedPushforward _ A
 
 /-- The functors $\mathbf Lq^*$ and $\mathbf Rq_*$ are inverse to each other on $X$, since $q$ is an
@@ -137,24 +138,30 @@ $A \mapsto \mathbf Rb_*\mathbf R(p_{13})_*(\mathbf Lp_{12}^*\mathbf La^*A \otime
 \mathbf Le^*E)$ and $A \mapsto \mathbf Rq_*(\mathbf Lp^*A \otimes^{\mathbf L} E)$ are isomorphic. -/
 def spanConvolutionIso (hp : e ≫ p = p₁₂ ≫ a) (hq : e ≫ q = p₁₃ ≫ b)
     (E : DerivedCategory W.Modules) :
-    (dpull a ⋙ dpull p₁₂ ⋙ dtenR T ((dpull e).obj E) ⋙ dpush p₁₃) ⋙ dpush b ≅
-      dpull p ⋙ dtenR W E ⋙ dpush q :=
-  Functor.isoWhiskerLeft (dpull a ⋙ dpull p₁₂ ⋙ dtenR T ((dpull e).obj E))
+    (derivedPullback a ⋙ derivedPullback p₁₂ ⋙
+      (derivedTensor T).flip.obj ((derivedPullback e).obj E) ⋙ derivedPushforward p₁₃) ⋙
+        derivedPushforward b ≅
+      derivedPullback p ⋙ (derivedTensor W).flip.obj E ⋙ derivedPushforward q :=
+  Functor.isoWhiskerLeft (derivedPullback a ⋙ derivedPullback p₁₂ ⋙
+    (derivedTensor T).flip.obj ((derivedPullback e).obj E))
       (Scheme.Modules.derivedPushforwardFactorIso p₁₃ b _ rfl) ≪≫
     Functor.isoWhiskerRight (Scheme.Modules.derivedPullbackFactorIso p₁₂ a _ rfl)
-      (dtenR T ((dpull e).obj E) ⋙ dpush (p₁₃ ≫ b)) ≪≫ spanPullbackIso e hp hq E
+      ((derivedTensor T).flip.obj ((derivedPullback e).obj E) ⋙ derivedPushforward (p₁₃ ≫ b)) ≪≫
+        spanPullbackIso e hp hq E
 
 /-- The isomorphism `spanConvolutionIso` is natural in the complex and in the kernel. -/
 theorem spanConvolutionIso_commSq (hp : e ≫ p = p₁₂ ≫ a) (hq : e ≫ q = p₁₃ ≫ b)
     {A B : DerivedCategory X.Modules} (m : A ⟶ B) {E F : DerivedCategory W.Modules} (u : E ⟶ F) :
-    CommSq ((dpush b).map ((dpush p₁₃).map (dtenMap ((dpull p₁₂).map ((dpull a).map m))
-      ((dpull e).map u)))) ((spanConvolutionIso e p₁₂ a p₁₃ b hp hq E).hom.app A)
+    CommSq ((derivedPushforward b).map
+      ((derivedPushforward p₁₃).map (dtenMap ((derivedPullback p₁₂).map ((derivedPullback a).map m))
+      ((derivedPullback e).map u)))) ((spanConvolutionIso e p₁₂ a p₁₃ b hp hq E).hom.app A)
       ((spanConvolutionIso e p₁₂ a p₁₃ b hp hq F).hom.app B)
-      ((dpush q).map (dtenMap ((dpull p).map m) u)) := by
+      ((derivedPushforward q).map (dtenMap ((derivedPullback p).map m) u)) := by
   have h₁ := (Scheme.Modules.derivedPushforwardFactorIso p₁₃ b _ rfl).hom.commSq
-    (dtenMap ((dpull p₁₂).map ((dpull a).map m)) ((dpull e).map u))
-  have h₂ := (dpush (p₁₃ ≫ b)).map_commSq (dtenMap_commSq_left
-    ((Scheme.Modules.derivedPullbackFactorIso p₁₂ a _ rfl).hom.commSq m) ((dpull e).map u))
+    (dtenMap ((derivedPullback p₁₂).map ((derivedPullback a).map m)) ((derivedPullback e).map u))
+  have h₂ := (derivedPushforward (p₁₃ ≫ b)).map_commSq (dtenMap_commSq_left
+    ((Scheme.Modules.derivedPullbackFactorIso p₁₂ a _ rfl).hom.commSq m)
+      ((derivedPullback e).map u))
   exact h₁.vert_comp (h₂.vert_comp (spanPullbackIso_commSq e hp hq m u))
 
 end Span
@@ -163,9 +170,10 @@ end Span
 and $q' \colon S \times_S Y \to Y$. -/
 abbrev baseProdConvolution (E : DerivedCategory (pullback f g).Modules) :
     DerivedCategory X.Modules ⥤ DerivedCategory Y.Modules :=
-  (dpull (pullback.snd (𝟙 S) f) ⋙ dpull (fourierMukaiPr12 (𝟙 S) f g) ⋙
-    dtenR _ ((dpull (fourierMukaiPr23 (𝟙 S) f g)).obj E) ⋙ dpush (fourierMukaiPr13 (𝟙 S) f g)) ⋙
-      dpush (pullback.snd (𝟙 S) g)
+  (derivedPullback (pullback.snd (𝟙 S) f) ⋙ derivedPullback (fourierMukaiPr12 (𝟙 S) f g) ⋙
+    (derivedTensor _).flip.obj ((derivedPullback (fourierMukaiPr23 (𝟙 S) f g)).obj E) ⋙
+      derivedPushforward (fourierMukaiPr13 (𝟙 S) f g)) ⋙
+      derivedPushforward (pullback.snd (𝟙 S) g)
 
 /-- There is an isomorphism $\mathbf Rq'_*(E \star \mathbf Lq^*A) \cong \Phi_E(A)$: the projections
 $p_{12}$ and $p_{13}$ from $S \times_S X \times_S Y$ are those from $X \times_S Y$, and $p_{23}$ is
@@ -196,8 +204,9 @@ theorem convolutionBaseProdIso_hom_app (E : DerivedCategory (pullback f g).Modul
 $E$. -/
 theorem convolutionBaseProdIso_commSq {A B : DerivedCategory X.Modules} (m : A ⟶ B)
     {E F : DerivedCategory (pullback f g).Modules} (u : E ⟶ F) :
-    CommSq ((dpush (pullback.snd (𝟙 S) g)).map (fourierMukaiConvolutionMap (𝟙 S) f g
-      ((dpull (pullback.snd (𝟙 S) f)).map m) u)) ((convolutionBaseProdIso f g E).hom.app A)
+    CommSq ((derivedPushforward (pullback.snd (𝟙 S) g)).map (fourierMukaiConvolutionMap (𝟙 S) f g
+      ((derivedPullback (pullback.snd (𝟙 S) f)).map m) u))
+        ((convolutionBaseProdIso f g E).hom.app A)
       ((convolutionBaseProdIso f g F).hom.app B) (fourierMukaiMap f g m u) :=
   have h := spanConvolutionIso_commSq (fourierMukaiPr23 (𝟙 S) f g) (fourierMukaiPr12 (𝟙 S) f g)
     (pullback.snd (𝟙 S) f) (fourierMukaiPr13 (𝟙 S) f g) (pullback.snd (𝟙 S) g)
@@ -224,8 +233,8 @@ def fourierMukaiConvolutionNatIso : fourierMukaiBifunctor f g ≅
       ((convolutionBaseProdIso_commSq f g (𝟙 A.obj) u.hom).vert_inv
         (g := (convolutionBaseProdIso f g _).app _)
         (h := (convolutionBaseProdIso f g _).app _)).w.trans
-          (congrArg (fun t ↦ _ ≫ (dpush (pullback.snd (𝟙 S) g)).map
+          (congrArg (fun t ↦ _ ≫ (derivedPushforward (pullback.snd (𝟙 S) g)).map
             (fourierMukaiConvolutionMap (𝟙 S) f g t u.hom))
-              ((dpull (pullback.snd (𝟙 S) f)).map_id A.obj)))
+              ((derivedPullback (pullback.snd (𝟙 S) f)).map_id A.obj)))
 
 end DCAG.FieldKernels

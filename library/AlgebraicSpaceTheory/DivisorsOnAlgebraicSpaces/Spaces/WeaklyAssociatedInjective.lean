@@ -31,8 +31,6 @@ import Mathlib.CategoryTheory.Comma.LocallySmall
   sheaves of modules, on the underlying additive groups.
 * `AlgebraicGeometry.Space.geometricModuleStalkMap` is the map `F_x̄ → G_x̄` of stalks at a
   geometric point of an algebraic space given by a morphism of `𝒪_X`-modules.
-* `AlgebraicGeometry.Space.smallEtaleModulesAbelian` is the abelian structure of the category of
-  `𝒪_X`-modules.
 
 ## Main results
 
@@ -49,8 +47,6 @@ import Mathlib.CategoryTheory.Comma.LocallySmall
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u m v w t
-
-attribute [local instance] FinallySmall.preservesColimitsOfShape_of_isFiltered
 
 namespace DCAG
 
@@ -118,17 +114,6 @@ theorem geometricModuleStalkMap_germ {F G : Modules.{u, m} B S hS X.1 X.2} (φ :
     ((congrArg _ ((geometricModuleStalkAddEquiv B S hS X x F).symm_apply_apply _)).trans
       (DCAG.moduleStalkLargeAddMap_germ (etaleSitePoint B S hS X.1 x X.2)
         (smallEtaleRingedTopos B S hS X).O φ N.chart ⟨N.point, N.point_comp⟩ s))
-
-/-! ### The abelian structure -/
-
-/-- The abelian structure of the category of `𝒪_X`-modules with sections in the universe of the
-schemes. It is the one instance search finds; beside some imports the search fails on a universe
-constraint. -/
-@[instance_reducible]
-noncomputable def smallEtaleModulesAbelian :
-    Abelian (Modules.{u, u} B S hS X.1 X.2) :=
-  @SheafOfModules.instAbelian _ _ _ _ (smallEtaleRingedSite_hasSheafify B S hS X.1 X.2)
-    (smallEtaleRingedSite_wEqualsLocallyBijective B S hS X.1 X.2)
 
 end AlgebraicGeometry.Space
 

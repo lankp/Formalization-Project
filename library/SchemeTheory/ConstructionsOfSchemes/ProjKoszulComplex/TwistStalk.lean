@@ -61,7 +61,6 @@ namespace AlgebraicGeometry.ProjectiveSpectrum.Proj
 
 universe u w
 
-attribute [local instance] ProjectiveSpectrum.isPrime
 attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 attribute [local instance_reducible] ProjectiveSpectrum.top
 
@@ -111,7 +110,6 @@ universe u w
 open DCAG.AlgebraicGeometry.ProjStalkGlobalSections
 open DCAG.AlgebraicGeometry.ProjTrivialization
 
-attribute [local instance] ProjectiveSpectrum.isPrime
 attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 attribute [local instance_reducible] ProjectiveSpectrum.top
 
@@ -122,7 +120,7 @@ variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClas
 local instance (x : ProjectiveSpectrum.top 𝒮) : x.asHomogeneousIdeal.toIdeal.IsPrime :=
   x.isPrime
 
-attribute [local instance] fiberModule stalkModuleDegreeZeroModuleAt
+attribute [local instance] stalkModuleDegreeZeroModuleAt
 
 /-- Multiplication in the fibre at `x` is multiplication in the localization of `S` at the prime of
 `x`. -/

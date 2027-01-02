@@ -53,7 +53,6 @@ namespace DCAG.CompleteIntersection.Stability
 open Syntomic.BaseChange
 
 attribute [local instance] Ideal.residueFieldAlgebra
-attribute [local instance] Ideal.isScalarTower_residueField
 attribute [local instance] isScalarTower_baseChange_fiber
 attribute [local instance] fiberAlgebra
 attribute [local instance] isScalarTower_residueField_fiber
@@ -90,8 +89,6 @@ private theorem ringKrullDim_localizationAway_eq {k A : Type*} [Field k] [CommRi
 /-! ### The fibre of a base change -/
 
 section Fiber
-
-attribute [local instance] Algebra.TensorProduct.rightAlgebra
 
 variable (R R' S S' : Type*) [CommRing R] [CommRing R'] [CommRing S] [CommRing S']
   [Algebra R R'] [Algebra R S] [Algebra R S'] [Algebra R' S'] [Algebra S S']

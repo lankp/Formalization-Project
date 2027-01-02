@@ -74,7 +74,6 @@ def homComplexIso (adj : F ⊣ G) (K : CochainComplex V ℤ) (L : CochainComplex
   intro n m hnm
   ext z
   change δ n m (cochainEquiv adj K L n z) = cochainEquiv adj K L m (δ n m z)
-  change n + 1 = m at hnm
   ext p q hpq
   rw [δ_v n m hnm _ p q hpq (q - 1) (p + 1) rfl rfl]
   simp only [cochainEquiv, AddEquiv.coe_mk, Equiv.coe_fn_mk, Cochain.mk_v,
@@ -83,7 +82,6 @@ def homComplexIso (adj : F ⊣ G) (K : CochainComplex V ℤ) (L : CochainComplex
   simp [Adjunction.homEquiv_apply]
 
 /-- On components the isomorphism `homComplexIso` is the bijection of the adjunction. -/
-@[simp]
 theorem homComplexIso_hom_apply (adj : F ⊣ G) (K : CochainComplex V ℤ) (L : CochainComplex W ℤ)
     (n : ℤ) (z : Cochain ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K) L n)
     (p q : ℤ) (hpq : p + n = q) :
@@ -91,7 +89,6 @@ theorem homComplexIso_hom_apply (adj : F ⊣ G) (K : CochainComplex V ℤ) (L : 
       adj.homEquiv _ _ (z.v p q hpq) := rfl
 
 /-- On components the inverse of `homComplexIso` is the inverse bijection of the adjunction. -/
-@[simp]
 theorem homComplexIso_inv_apply (adj : F ⊣ G) (K : CochainComplex V ℤ) (L : CochainComplex W ℤ)
     (n : ℤ) (z : Cochain K ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj L) n)
     (p q : ℤ) (hpq : p + n = q) :

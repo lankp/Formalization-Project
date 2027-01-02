@@ -52,7 +52,6 @@ The derived categories are the models `HasDerivedCategory.standard`.
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
 open DCAG.AlgebraicGeometry.IdealPower
 
-attribute [local instance] CategoryTheory.uliftCategory
 attribute [local instance 10000] HasDerivedCategory.standard
 
 universe u

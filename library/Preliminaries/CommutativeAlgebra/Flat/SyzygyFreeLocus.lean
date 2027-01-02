@@ -26,8 +26,8 @@ is free after inversion of some `g ∉ 𝔮`.
 ## Main results
 
 * `Module.free_localizedModule_atPrime_of_forall_shortExact`: let `0 → K (i+1) → F i → K i → 0` be
-  exact with `F i` finite free over a flat Noetherian `R`-algebra whose fibre ring at `𝔮` is regular
-  of dimension at most `n`. If `(K 0)_𝔮` is flat over `R`, then `(K n)_𝔮` is free.
+  exact with `F i` free over a flat Noetherian `R`-algebra whose fibre ring at `𝔮` is regular of
+  dimension at most `n`. If `(K 0)_𝔮` is flat over `R`, then `(K n)_𝔮` is free.
 * `Ideal.localizationFiberPointRingEquiv`: the ring `S_𝔮/𝔭S_𝔮` is the local ring of `κ(𝔭) ⊗_R S` at
   the point of `𝔮`.
 * `Module.Flat.of_forall_shortExact`, `IsRegularLocalRing.free_of_forall_shortExact`: flatness of
@@ -129,11 +129,6 @@ noncomputable def localizationFiberPointRingEquiv (R : Type*) {S : Type*} [CommR
   (Ideal.Fiber.algEquivAux₂ (R := R) (S := S) (p := q.under R)
       (fiberPoint R q).asIdeal).toRingEquiv.trans
     (fiberRingEquivOfEq R (by exact comap_includeRight_fiberPoint R q))
-
-/-! ### The local homomorphism `R_𝔭 → S_𝔮` -/
-
-attribute [local instance] algebraLocalizationAtPrimeUnder isScalarTower_localizationAtPrimeUnder
-  isLocalHom_algebraMap_localizationAtPrimeUnder
 
 /-! ### The fibre ring of a polynomial ring is regular local of dimension at most `n` -/
 
@@ -352,15 +347,11 @@ theorem IsRegularLocalRing.free_of_forall_shortExact {A : Type u} [CommRing A]
 
 section Syzygy
 
-attribute [local instance] Ideal.algebraLocalizationAtPrimeUnder
-  Ideal.isScalarTower_localizationAtPrimeUnder
-  Ideal.isLocalHom_algebraMap_localizationAtPrimeUnder
-
 variable {R P : Type u} [CommRing R] [CommRing P] [Algebra R P]
 
 /-- Let `𝔮` be a prime of `P` over `𝔭` and let `N` be a finite `P_𝔮`-module that is flat over `R`.
 If `N/𝔭N` is free over `P_𝔮/𝔭P_𝔮`, then `N` is free. -/
-private theorem free_of_free_baseChange_fiber [IsNoetherianRing R] [IsNoetherianRing P]
+private theorem free_of_free_baseChange_fiber [IsNoetherianRing P]
     (q : Ideal P) [q.IsPrime] (N : Type u) [AddCommGroup N] [Module R N]
     [Module (Localization.AtPrime q) N] [IsScalarTower R (Localization.AtPrime q) N]
     [Module.Finite (Localization.AtPrime q) N] [Module.Flat R N]
@@ -382,16 +373,16 @@ private theorem free_of_free_baseChange_fiber [IsNoetherianRing R] [IsNoetherian
   exact .of_equiv (LinearEquiv.extendScalarsOfSurjective Ideal.Quotient.mk_surjective
     (quotTensorEquivQuotSMul _ _))
 
-/-- Let `R → P` be a flat map of Noetherian rings and let `0 → K (i+1) → F i → K i → 0` be exact
-sequences of `P`-modules with `F i` finite free. Let `𝔮` be a prime of `P` over `𝔭` with `(K 0)_𝔮`
-flat over `R` and `P_𝔮/𝔭P_𝔮` regular of dimension at most `n`. Then `(K n)_𝔮` is free over `P_𝔮`. -/
+/-- Let `R → P` be a flat map to a Noetherian ring and let `0 → K (i+1) → F i → K i → 0` be exact
+sequences of `P`-modules with `F i` free. Let `𝔮` be a prime of `P` over `𝔭` with `(K 0)_𝔮` flat
+over `R` and `P_𝔮/𝔭P_𝔮` regular of dimension at most `n`. Then `(K n)_𝔮` is free over `P_𝔮`. -/
 theorem Module.free_localizedModule_atPrime_of_forall_shortExact
-    [IsNoetherianRing R] [IsNoetherianRing P] [Module.Flat R P]
+    [IsNoetherianRing P] [Module.Flat R P]
     {K F : ℕ → Type u}
     [∀ i, AddCommGroup (K i)] [∀ i, Module R (K i)] [∀ i, Module P (K i)]
     [∀ i, IsScalarTower R P (K i)]
     [∀ i, AddCommGroup (F i)] [∀ i, Module R (F i)] [∀ i, Module P (F i)]
-    [∀ i, IsScalarTower R P (F i)] [∀ i, Module.Free P (F i)] [∀ i, Module.Finite P (F i)]
+    [∀ i, IsScalarTower R P (F i)] [∀ i, Module.Free P (F i)]
     (f : ∀ i, K (i + 1) →ₗ[P] F i) (g : ∀ i, F i →ₗ[P] K i)
     (hf : ∀ i, Function.Injective (f i)) (hfg : ∀ i, Function.Exact (f i) (g i))
     (hg : ∀ i, Function.Surjective (g i))

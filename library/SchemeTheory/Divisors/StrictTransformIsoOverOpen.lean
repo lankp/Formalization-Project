@@ -83,39 +83,28 @@ theorem isIso_strictTransformToBlowUp_morphismRestrict {X S : Scheme.{u}} (f : X
       (preimage_le_exceptionalComplement f I h)
   have h2 : IsIso (pullback.snd f (blowUpToBase I) ∣_ (blowUpToBase I ⁻¹ᵁ U)) :=
     isIso_pullbackSnd_morphismRestrict f (blowUpToBase I) U
-  change IsIso (((DCAG.StrictTransform.ideal f (blowUpToBase I)
-    (exceptionalIdeal I)).subschemeι ≫ pullback.snd f (blowUpToBase I)) ∣_
-      (blowUpToBase I ⁻¹ᵁ U))
   rw [morphismRestrict_comp]
   exact IsIso.comp_isIso' h1 h2
 
 /-- The strict transform of a separated morphism is separated. -/
 theorem isSeparated_strictTransformToBlowUp {X S : Scheme.{u}} (f : X ⟶ S) [IsSeparated f]
     (I : S.IdealSheafData) : IsSeparated (strictTransformToBlowUp f I) := by
-  change IsSeparated ((DCAG.StrictTransform.ideal f (blowUpToBase I)
-    (exceptionalIdeal I)).subschemeι ≫ pullback.snd f (blowUpToBase I))
   infer_instance
 
 /-- The strict transform of a morphism locally of finite type is locally of finite type. -/
 theorem locallyOfFiniteType_strictTransformToBlowUp {X S : Scheme.{u}} (f : X ⟶ S)
     [LocallyOfFiniteType f] (I : S.IdealSheafData) :
     LocallyOfFiniteType (strictTransformToBlowUp f I) := by
-  change LocallyOfFiniteType ((DCAG.StrictTransform.ideal f (blowUpToBase I)
-    (exceptionalIdeal I)).subschemeι ≫ pullback.snd f (blowUpToBase I))
   infer_instance
 
 /-- The strict transform of a quasi-compact morphism is quasi-compact. -/
 theorem quasiCompact_strictTransformToBlowUp {X S : Scheme.{u}} (f : X ⟶ S) [QuasiCompact f]
     (I : S.IdealSheafData) : QuasiCompact (strictTransformToBlowUp f I) := by
-  change QuasiCompact ((DCAG.StrictTransform.ideal f (blowUpToBase I)
-    (exceptionalIdeal I)).subschemeι ≫ pullback.snd f (blowUpToBase I))
   infer_instance
 
 /-- The strict transform of a quasi-separated morphism is quasi-separated. -/
 theorem quasiSeparated_strictTransformToBlowUp {X S : Scheme.{u}} (f : X ⟶ S) [QuasiSeparated f]
     (I : S.IdealSheafData) : QuasiSeparated (strictTransformToBlowUp f I) := by
-  change QuasiSeparated ((DCAG.StrictTransform.ideal f (blowUpToBase I)
-    (exceptionalIdeal I)).subschemeι ≫ pullback.snd f (blowUpToBase I))
   infer_instance
 
 end AlgebraicGeometry

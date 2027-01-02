@@ -79,8 +79,6 @@ noncomputable def AdicCompletion.isLimitQuotientCone {R : Type u} [CommRing R] (
         intro m n h
         have hw := s.w (homOfLE h).op
         have := congrArg (fun f : s.pt ⟶ (AdicCompletion.quotientTower I M).obj (.op m) ↦ f x) hw
-        change (AdicCompletion.transitionMap I M h) ((s.π.app (.op n)) x) =
-          (s.π.app (.op m)) x at this
         exact this⟩
       map_add' x y := AdicCompletion.ext fun n ↦ (s.π.app (.op n)).hom.map_add x y
       map_smul' r x := AdicCompletion.ext fun n ↦ (s.π.app (.op n)).hom.map_smul r x })

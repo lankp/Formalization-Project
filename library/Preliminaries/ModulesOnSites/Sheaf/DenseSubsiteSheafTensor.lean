@@ -85,7 +85,6 @@ omit [HasWeakSheafify K AddCommGrpCat.{w}] [K.WEqualsLocallyBijective AddCommGrp
   [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
 /-- Restriction followed by the tensor product with `N`, as a composition of functors. -/
 theorem moduleRestriction_comp_sheafTensorRight_eq
-    [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     (O : Sheaf K CommRingCat.{w})
     (N : SheafOfModules.{w} (DCAG.commRingSheafToRingSheaf O)) :
     ((moduleRestriction.{w} J K v (DCAG.SheafOfModules.Tensor.ringSheaf O) ⋙

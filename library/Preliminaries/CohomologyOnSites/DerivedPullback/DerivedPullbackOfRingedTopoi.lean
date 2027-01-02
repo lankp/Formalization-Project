@@ -84,7 +84,7 @@ variable [(pullbackOnHomotopy f).HasLeftDerivedFunctor
 
 /-- The functor `Lf^*` commutes with the shifts. -/
 @[stacks 06YY "compatibility with shifts"]
-noncomputable instance derivedPullback_commShift : (derivedPullback f).CommShift ℤ :=
+noncomputable instance instCommShiftDerivedPullback : (derivedPullback f).CommShift ℤ :=
   DCAG.PseudoCoherence.leftDerivedCommShift (derivedPullback f) (derivedPullbackComparison f)
     (HomotopyCategory.quasiIso (SheafOfModules.{w} (ringSheaf Y.O)) (ComplexShape.up ℤ)) ℤ
 

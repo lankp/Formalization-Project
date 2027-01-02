@@ -88,8 +88,6 @@ private theorem StalkwiseUnramifiedAt.unramifiedAt_aux {X Y : Scheme.{u}} {f : X
     ext; dsimp
     rw [IsScalarTower.algebraMap_apply Γ(Y, U) Γ(X, V) (Localization _),
       (IsLocalization.algEquiv (.powers r) _ Γ(X, X.basicOpen r)).commutes]
-    change (f.appLE U (X.basicOpen r) e).hom _ =
-      (X.presheaf.map (homOfLE (X.basicOpen_le r)).op).hom ((f.appLE U V hVU).hom _)
     have happ := f.appLE_map hVU (homOfLE (X.basicOpen_le r)).op
     exact DFunLike.congr_fun (CommRingCat.hom_ext_iff.mp happ.symm) _
 

@@ -69,8 +69,6 @@ universe u
 section Rho
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] hasMapBifunctor_sheafTensor_smallEtaleModel
-attribute [local instance 3000] Abelian.toPreadditive
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -213,8 +211,6 @@ theorem isIso_sheafHomPullbackMap_of_hasFiniteTorDimension
 end Rho
 
 section QcHom
-
-attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

@@ -54,7 +54,7 @@ def quasicoherentDerivedPullbackTensor {X Y : Scheme.{u}} (p : Y ⟶ X)
       DCAG.Duality.quasiCoherentDerivedCategory Y :=
   ObjectProperty.lift _ (ObjectProperty.ι _ ⋙ derivedPullback p.toLRSHom.toShHom ⋙
     (derivedTensorProductFunctor Y.toRingedSpace.sheaf).flip.obj K)
-    fun M ↦ isQCohAll_dtenR (isQCohAll_dpull p M.property) hK
+    fun M ↦ isQCohAll_derivedTensor (isQCohAll_derivedPullback p M.property) hK
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {T₁ T₂ W : BigFppfOver B S hS}
   (p : W ⟶ T₁) (q : W ⟶ T₂)
@@ -81,7 +81,7 @@ def representedDerivedAssociatedModuleSpanIso
         (smallEtaleDerivedModulePullback B S hS (representedSpaceMap B S hS p) ⋙
           (smallEtaleDerivedTensor B S hS (representedSpace W)).flip.obj
             ((representedDerivedAssociatedModule B S hS W).obj K) ⋙
-          smallEtaleDerivedModulePushforward B S hS (representedSpaceMap B S hS q)) :=
+          derivedModulePushforward B S hS (representedSpaceMap B S hS q)) :=
   Functor.isoWhiskerLeft
       (quasicoherentDerivedPullbackTensor ((BigFppfOver.toScheme B S hS).map p) K hK)
       (representedDerivedAssociatedModulePushforwardIso q) ≪≫
@@ -89,12 +89,12 @@ def representedDerivedAssociatedModuleSpanIso
       ((DCAG.Duality.derivedQuasiCoherent ((BigFppfOver.toScheme B S hS).obj T₁)).ι ⋙
         derivedPullback ((BigFppfOver.toScheme B S hS).map p).toLRSHom.toShHom)
       (Functor.isoWhiskerRight (representedDerivedAssociatedModuleTensorIso W K)
-        (smallEtaleDerivedModulePushforward B S hS (representedSpaceMap B S hS q))) ≪≫
+        (derivedModulePushforward B S hS (representedSpaceMap B S hS q))) ≪≫
     Functor.isoWhiskerLeft
       (DCAG.Duality.derivedQuasiCoherent ((BigFppfOver.toScheme B S hS).obj T₁)).ι
       (Functor.isoWhiskerRight (representedDerivedPullbackComparisonIso p).symm
         ((smallEtaleDerivedTensor B S hS (representedSpace W)).flip.obj
             ((representedDerivedAssociatedModule B S hS W).obj K) ⋙
-          smallEtaleDerivedModulePushforward B S hS (representedSpaceMap B S hS q)))
+          derivedModulePushforward B S hS (representedSpaceMap B S hS q)))
 
 end AlgebraicGeometry.Space

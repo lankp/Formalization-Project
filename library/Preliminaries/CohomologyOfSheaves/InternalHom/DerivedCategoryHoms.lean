@@ -39,8 +39,6 @@ universe u
 
 namespace DCAG.SheafOfModules
 
-attribute [local instance] HasDerivedCategory.standard
-
 /-- The equivalence between modules on the slice site over `U` and modules on the open subspace `U`
 is additive. -/
 instance sheafOfModulesEquivOver_functor_additive {X : TopCat.{u}} (U : Opens X)

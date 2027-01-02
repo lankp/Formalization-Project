@@ -131,8 +131,6 @@ noncomputable def supportedSectionsSheaf (Z : Set X)
     apply Presheaf.isSheaf_of_isSheaf_comp (Opens.grothendieckTopology X)
       (s := CategoryTheory.forget AddCommGrpCat.{u})
     apply (isSheaf_iff_isSheaf_of_type _ _).mpr
-    change Presieve.IsSheaf (Opens.grothendieckTopology X)
-      (supportedSectionsSubfunctor Z F).toFunctor
     exact supportedSectionsSubfunctor_isSheaf Z F⟩
 
 /-- The inclusion of the sheaf of sections with support in `Z`. -/

@@ -364,8 +364,6 @@ end DCAG.DerivedSingleCounit
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] HasDerivedCategory.standard
-
 /-- Moving `R(d)` past the counit of `L ⊣ R`: if `L(b) ≫ ε = r₁ ≫ r₂` then
 `L(a ≫ (e ≫ b) ≫ R(d)) ≫ ε = L(a ≫ e) ≫ r₁ ≫ r₂ ≫ d`, by naturality of the counit. -/
 theorem _root_.CategoryTheory.Adjunction.map_comp_map_comp_counit {C D : Type*} [Category* C]

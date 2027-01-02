@@ -51,9 +51,7 @@ sufficiently late common tail. -/
 theorem exists_morphismAt (D : LimitNoetherianSituation.{v, u} I)
     {X Y : Scheme.{u}} {pX : X ⟶ D.limitScheme} {pY : Y ⟶ D.limitScheme}
     (f : X ⟶ Y) (hf : f ≫ pY = pX)
-    [QuasiSeparated pX] [LocallyOfFiniteType pX] [QuasiCompact pX]
-    [QuasiSeparated pY] [LocallyOfFiniteType pY] [QuasiCompact pY]
-    (GX : GoodDiagram D pX) (GY : GoodDiagram D pY) :
+    [QuasiCompact pX] (GX : GoodDiagram D pX) (GY : GoodDiagram D pY) :
     ∃ (i₀ : I) (hX : GX.index ≤ i₀) (hY : GY.index ≤ i₀),
       Nonempty (MorphismAt D f GX GY i₀ hX hY) :=
   exists_morphismAt_of_isLimit D f hf GX GY (GoodDiagram.isLimitImageCone D pX GX)
@@ -128,10 +126,6 @@ noncomputable def comp (D : LimitNoetherianSituation.{v, u} I)
   maps := F.maps ≫ G.maps
   over_base := by
     intro j
-    change (F.maps.app j ≫ G.maps.app j) ≫
-      (GoodDiagram.stageMap GZ
-        ((Over.map ((homOfLE hZ).op)).obj j)).imageι ≫
-      pullback.fst _ _ = _
     have hG := G.over_base j
     have hF := F.over_base j
     cat_disch
@@ -178,11 +172,10 @@ private theorem eventually_comp_eq_id (D : LimitNoetherianSituation.{v, u} I)
 /-- The systems of two good diagrams for the same scheme over the limit are isomorphic on a common
 tail, over the base system and inducing the identity of `X`. -/
 @[stacks 0CNS "eventual isomorphism"]
-theorem exists_eventual_iso_imageSystem [FinallySmall.{u} I]
+theorem exists_eventual_iso_imageSystem
     (D : LimitNoetherianSituation.{v, u} I)
     {X : Scheme.{u}} (p : X ⟶ D.limitScheme)
-    [QuasiSeparated p] [LocallyOfFiniteType p] [QuasiCompact p]
-    (G₁ G₂ : GoodDiagram D p) :
+    [QuasiCompact p] (G₁ G₂ : GoodDiagram D p) :
     ∃ (i₀ : I) (h₁ : G₁.index ≤ i₀) (h₂ : G₂.index ≤ i₀)
       (F : MorphismAt D (𝟙 X) G₁ G₂ i₀ h₁ h₂)
       (G : MorphismAt D (𝟙 X) G₂ G₁ i₀ h₂ h₁),
@@ -206,12 +199,10 @@ theorem exists_eventual_iso_imageSystem [FinallySmall.{u} I]
 /-- The comparison between the systems of two choices of good diagrams commutes, at late stages,
 with any morphism of schemes over the limit. -/
 @[stacks 0CNS "naturality"]
-theorem eventually_natural_imageSystem_comparison [FinallySmall.{u} I]
+theorem eventually_natural_imageSystem_comparison
     (D : LimitNoetherianSituation.{v, u} I)
     {X Y : Scheme.{u}} {pX : X ⟶ D.limitScheme}
-    {pY : Y ⟶ D.limitScheme} (f : X ⟶ Y)
-    [QuasiSeparated pX] [LocallyOfFiniteType pX] [QuasiCompact pX]
-    (GX₁ GX₂ : GoodDiagram D pX) (GY₁ GY₂ : GoodDiagram D pY)
+    {pY : Y ⟶ D.limitScheme} (f : X ⟶ Y) (GX₁ GX₂ : GoodDiagram D pX) (GY₁ GY₂ : GoodDiagram D pY)
     (i₀ : I) (hX₁ : GX₁.index ≤ i₀) (hX₂ : GX₂.index ≤ i₀)
     (hY₁ : GY₁.index ≤ i₀) (hY₂ : GY₂.index ≤ i₀)
     (FX : MorphismAt D (𝟙 X) GX₁ GX₂ i₀ hX₁ hX₂)

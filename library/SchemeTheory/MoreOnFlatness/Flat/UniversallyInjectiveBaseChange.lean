@@ -69,7 +69,6 @@ private lemma range_under_localization {T : Type*} [CommRing T] [Algebra A T]
   · rintro ⟨hp, hdis⟩
     refine ⟨⟨Ideal.map (algebraMap A T) p,
       IsLocalization.isPrime_of_isPrime_disjoint (nonZeroSMulDivisors A M) T p hp hdis⟩, ?_⟩
-    change (Ideal.map (algebraMap A T) p).under A = p
     exact IsLocalization.under_map_of_isPrime_disjoint (nonZeroSMulDivisors A M) T hp hdis
 
 /-- The associated primes over `A` of an `A ⧸ I`-module are the inverse images of its associated
@@ -134,8 +133,6 @@ private lemma biUnion_assStacks_eq_compl_regular :
   rw [biUnion_assStacks_quotient_preimage (A := A) (M := M) I,
     biUnion_assStacks_quotient_eq_compl_regular (A := A) (M := M) I]
   ext y
-  change ¬ (Ideal.Quotient.mk I y ∈ nonZeroSMulDivisors (A ⧸ I) M) ↔
-    ¬ (y ∈ nonZeroSMulDivisors A M)
   exact not_congr <|
     (isSMulRegular_iff_mem_nonZeroSMulDivisors (M := M)).symm.trans <|
       (isSMulRegular_quotient_iff (A := A) (M := M) I y).symm.trans <|

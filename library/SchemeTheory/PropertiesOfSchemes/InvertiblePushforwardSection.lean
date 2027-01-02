@@ -352,25 +352,20 @@ private theorem isIso_subschemeι_comp_of_rank_one {X Y : Scheme.{u}} (f : X ⟶
   let : IsScalarTower A B M := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
   let : SMulCommClass B A M := inferInstance
   have hInvM : Module.Invertible A M := by
-    change Module.Invertible A Γ(H, U)
     exact invertible_sections_of_rank_one H hHrank ⟨U, hU⟩
   let : Module.Invertible A M := hInvM
   have hAnn : Module.annihilator B M = ⊥ := by
     rw [← annihilatorIdeal_ideal G Vaff, annihilatorIdeal_on_support_eq_bot F G e]
     simp
   let : FaithfulSMul B M := Module.annihilator_eq_bot.mp hAnn
-  change Function.Bijective (g.app U).hom
   exact algebraMap_bijective_of_faithful_invertible (A := A) (B := B) (M := M)
 
-/-- Let `f : X ⟶ Y` be a separated morphism of finite type and let `F` be a quasi-coherent
-`𝒪_X`-module of finite type whose scheme-theoretic support is finite over `Y`. If the direct
-image `f_* F` is invertible, then `f` admits a section `s`, and `F` is the direct image along `s`
-of `f_* F`. -/
+/-- Let `f : X ⟶ Y` be a morphism and let `F` be a quasi-coherent `𝒪_X`-module of finite type whose
+scheme-theoretic support is finite over `Y`. If the direct image `f_* F` is invertible, then `f`
+admits a section `s`, and `F` is the direct image along `s` of `f_* F`. -/
 @[stacks 0FZP]
 public theorem exists_section_iso_pushforward_of_invertible_pushforward
-    {X Y : Scheme.{u}} (f : X ⟶ Y)
-    [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
-    (F : X.Modules) [F.IsQuasicoherent] [F.IsFiniteType]
+    {X Y : Scheme.{u}} (f : X ⟶ Y) (F : X.Modules) [F.IsQuasicoherent] [F.IsFiniteType]
     [IsFinite ((Scheme.Modules.annihilatorIdeal F).subschemeι ≫ f)]
     [DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property
       ((Scheme.Modules.pushforward f).obj F)] :

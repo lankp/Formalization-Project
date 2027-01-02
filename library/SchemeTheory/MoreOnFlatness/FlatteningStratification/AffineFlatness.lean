@@ -80,7 +80,7 @@ theorem isFlatOver_iff_flat_sections {X S : Scheme.{u}} [IsAffine X] [IsAffine S
 /-- Flatness over `S` of the inverse image of a module on `X` may be tested on a scheme isomorphic
 to `X`. -/
 theorem isFlatOver_pullback_iff_of_iso {X Y Z S : Scheme.{u}} (f : X ⟶ S) (g : X ⟶ Z)
-    (e : Y ≅ X) (F : Z.Modules) [F.IsQuasicoherent] :
+    (e : Y ≅ X) (F : Z.Modules) :
     IsFlatOver f.toLRSHom.toShHom ((Scheme.Modules.pullback g).obj F) ↔
       IsFlatOver (e.hom ≫ f).toLRSHom.toShHom
         ((Scheme.Modules.pullback (e.hom ≫ g)).obj F) := by

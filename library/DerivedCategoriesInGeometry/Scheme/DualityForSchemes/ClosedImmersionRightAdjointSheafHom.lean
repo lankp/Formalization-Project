@@ -56,8 +56,6 @@ ringed spaces.  A closed immersion of schemes is one.
 
 open AlgebraicGeometry CategoryTheory RingedSpaceModuleAdjunction
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 universe u
 
 namespace DCAG.Duality

@@ -80,7 +80,7 @@ theorem singleRightι_d (i j : ℤ) (hij : (ComplexShape.up ℤ).Rel i j) :
   simp [singleRightι]
 
 /-- `F(-, N)` applied degreewise to `K` is isomorphic to `Tot(F(K, N[0]))`. -/
-def singleRightIsoMapBifunctor [(F.flip.obj N).Additive] :
+def singleRightIsoMapBifunctor :
     ((F.flip.obj N).mapHomologicalComplex (ComplexShape.up ℤ)).obj K ≅
       mapBifunctor K ((CochainComplex.singleFunctor C₂ 0).obj N) F (ComplexShape.up ℤ) :=
   Hom.isoOfComponents (fun i ↦ (mapBifunctorSingleRightXIso F K N i).symm) fun i j hij ↦ by
@@ -92,7 +92,7 @@ def singleRightIsoMapBifunctor [(F.flip.obj N).Additive] :
       ((F.map (K.d i j)).naturality (singleObjXSelf (ComplexShape.up ℤ) 0 N).inv)
 
 /-- `Tot(F(K, N[0]))` is isomorphic to `F(-, N)` applied degreewise to `K`. -/
-def mapBifunctorSingleRightIso [(F.flip.obj N).Additive] :
+def mapBifunctorSingleRightIso :
     mapBifunctor K ((CochainComplex.singleFunctor C₂ 0).obj N) F (ComplexShape.up ℤ) ≅
       ((F.flip.obj N).mapHomologicalComplex (ComplexShape.up ℤ)).obj K :=
   (singleRightIsoMapBifunctor F K N).symm

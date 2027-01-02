@@ -18,8 +18,6 @@ public import SchemeTheory.Divisors.RegularSectionCorrespondence
 
 ## Main results
 
-* `AlgebraicGeometry.isInvertible_sheaf_of_presheaf`: the invertibility of a module on a scheme, at
-  the presheaf spelling, re-read at the sheaf spelling the cap products are stated with.
 * `AlgebraicGeometry.exists_isRegularSection_zeroScheme_eq`: the image of the canonical section
   `1_D` of `𝒪_Z(D)` under an isomorphism `𝒪_Z(D) ≅ M` is a regular section of `M` whose zero scheme
   is `D` ([Stacks, Tag 01X0]).
@@ -36,14 +34,6 @@ open CategoryTheory
 universe u
 
 namespace AlgebraicGeometry
-
-/-- The invertibility of a module on a scheme, at the presheaf spelling, re-read at the sheaf
-spelling the cap products are stated with. -/
-theorem isInvertible_sheaf_of_presheaf {X : Scheme.{u}} (L : X.Modules)
-    [h : DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
-    DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L := h
-
-attribute [local instance] isInvertible_sheaf_of_presheaf
 
 section Divisor
 

@@ -796,7 +796,6 @@ affine open is then `AlgebraicGeometry.GroupoidScheme.exists_isInvariantOpen_isA
 theorem exists_isAffineOpen_isInvariantOpen_of_openFiniteSubgroupoid
     {G : GroupoidScheme S} [IsAffine G.objects.left]
     [Flat G.source.left] [LocallyOfFinitePresentation G.source.left]
-    [Flat G.target.left] [LocallyOfFinitePresentation G.target.left]
     {U' : Over S} {g : U' ⟶ G.objects} [IsSeparated g.left] [Etale g.left]
     (R' : AlgebraicGeometry.GroupoidScheme.Restriction G g)
     (P : OpenFiniteSubgroupoid R'.groupoid) (x : R'.groupoid.objects.left) :
@@ -893,7 +892,6 @@ The morphism `U'' ⟶ U'` is an open immersion, and the quasi-splitting is given
 scheme realizing the restriction. -/
 theorem exists_isAffine_isQuasiSplitAt {G : GroupoidScheme S} [IsAffine G.objects.left]
     [Flat G.source.left] [LocallyOfFinitePresentation G.source.left]
-    [Flat G.target.left] [LocallyOfFinitePresentation G.target.left]
     {u : G.objects.left} (E : EtaleQuasiSplitting G u) :
     ∃ (U'' : Over S) (j : U'' ⟶ E.restriction.groupoid.objects) (u'' : U''.left),
       IsAffine U''.left ∧ IsOpenImmersion j.left ∧

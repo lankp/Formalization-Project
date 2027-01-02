@@ -124,14 +124,12 @@ private def derivationTangentMap {A B : Type*} [CommRing A] [CommRing B]
   map_one' := by ext <;> simp
   map_add' a b := by
     apply TrivSqZeroExt.ext
-    · change f (a + b) = f a + f b
-      exact map_add f a b
+    · exact map_add f a b
     · change f (D (a + b)) = f (D a) + f (D b)
       simp
   map_mul' a b := by
     apply TrivSqZeroExt.ext
-    · change f (a * b) = f a * f b
-      exact map_mul f a b
+    · exact map_mul f a b
     · change f (D (a * b)) = f a * f (D b) + f (D a) * f b
       simp [D.leibniz, mul_comm]
 
@@ -485,7 +483,7 @@ private theorem isRegularRing_tensorProduct_of_exists_derivation
     {K L R : Type*} [Field K] [Field L] [Algebra K L]
     [Module.Finite K L] [IsPurelyInseparable K L]
     [CommRing R] [Algebra K R] [IsRegularRing R]
-    (p : ℕ) [Fact p.Prime] [CharP K p] [CharP L p]
+    (p : ℕ) [Fact p.Prime] [CharP L p]
     (hD : ∀ (M : IntermediateField K L) (f : M), (¬ ∃ y : M, f = y ^ p) →
       ∃ D : Derivation ℤ (M ⊗[K] R) (M ⊗[K] R), IsUnit (D (f ⊗ₜ[K] 1))) :
     IsRegularRing (L ⊗[K] R) := by
@@ -624,14 +622,12 @@ private theorem isAdicComplete_tensorProduct_of_finite
     (Ideal.map_le_iff_le_comap.mpr (fun x hx ↦ map_nonunit _ x hx)) hc
     (IsNoetherian.noetherian _)
 
-/-- A formally smooth homomorphism of complete local rings is flat with a geometrically regular
-special fibre. -/
+/-- A local homomorphism of Noetherian local rings that is formally smooth for the topology of the
+maximal ideal of the target is flat with a geometrically regular special fibre. -/
 private theorem flat_geometricallyRegular_of_formallySmoothNAdic
     {A : Type u} {B : Type v}
     [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
-    [IsAdicComplete (maximalIdeal A) A]
     [CommRing B] [IsNoetherianRing B] [IsLocalRing B]
-    [IsAdicComplete (maximalIdeal B) B]
     (f : A →+* B) [IsLocalHom f]
     (hfs : RingHom.FormallySmoothNAdic.{max u v} f (maximalIdeal B)) :
     letI : Algebra A B := f.toAlgebra

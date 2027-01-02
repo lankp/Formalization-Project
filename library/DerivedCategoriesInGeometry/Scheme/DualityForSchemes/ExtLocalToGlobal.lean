@@ -82,11 +82,8 @@ theorem exact_of_locally_surjective_sections
   let fWU : W ⟶ U := homOfLE hWV ≫ fVU
   have ht : S.g.hom.app (op W) (S.X₂.obj.map fWU.op t) = 0 := by
     rw [← ConcreteCategory.comp_apply, S.g.hom.naturality]
-    change S.X₃.obj.map fWU.op (S.g.hom.app (op U) t) = 0
     dsimp [fWU]
     rw [Functor.map_comp]
-    change S.X₃.obj.map (homOfLE hWV).op
-      (S.X₃.obj.map fVU.op (S.g.hom.app (op U) t)) = 0
     simpa using congrArg (fun a ↦ S.X₃.obj.map (homOfLE hWV).op a) he
   obtain ⟨v, hv⟩ := hS W hW _ ht
   refine ⟨TopCat.Presheaf.germ S.X₁.obj W x hxW v, ?_⟩
@@ -235,10 +232,6 @@ section SchemeCase
 -- `_root_` is needed: inside `namespace DCAG.SheafOfModules` an unqualified
 -- `open AlgebraicGeometry` picks up `DCAG.AlgebraicGeometry` instead.
 open _root_.AlgebraicGeometry
-
-attribute [local instance]
-  DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteLimits
-  DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits
 
 variable (X : Scheme.{u})
 

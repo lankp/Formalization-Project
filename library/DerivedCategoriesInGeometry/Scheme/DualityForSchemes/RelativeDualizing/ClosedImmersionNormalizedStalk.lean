@@ -50,8 +50,7 @@ normalized dualizing complex if and only if the dimension function of `ω` is ze
 
 @[expose] public noncomputable section
 
--- The locally small derived categories, which are not global instances.
-attribute [local instance] SheafOfModules.hasDerivedCategory
+-- The locally small model of `D(𝒪_X)` for a scheme `X`, which is not a global instance.
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 open AlgebraicGeometry CategoryTheory

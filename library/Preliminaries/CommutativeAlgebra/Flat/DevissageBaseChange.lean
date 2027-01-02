@@ -252,9 +252,9 @@ the localization `B'` of `B` at the image of `P`. -/
 theorem finite_of_isLocalization {R : Type*} [CommRing R] (P : Submonoid R)
     {A B : Type*} [CommRing A] [CommRing B] [Algebra R A] [Algebra R B] [Algebra B A]
     [IsScalarTower R B A] [Module.Finite B A]
-    (B' : Type*) [CommRing B'] [Algebra R B'] [Algebra B B'] [IsScalarTower R B B']
+    (B' : Type*) [CommRing B'] [Algebra B B']
     [IsLocalization (Algebra.algebraMapSubmonoid B P) B']
-    (A' : Type*) [CommRing A'] [Algebra R A'] [Algebra A A'] [IsScalarTower R A A']
+    (A' : Type*) [CommRing A'] [Algebra A A']
     [IsLocalization (Algebra.algebraMapSubmonoid A P) A']
     [Algebra B A'] [IsScalarTower B A A'] [Algebra B' A'] [IsScalarTower B B' A'] :
     Module.Finite B' A' :=

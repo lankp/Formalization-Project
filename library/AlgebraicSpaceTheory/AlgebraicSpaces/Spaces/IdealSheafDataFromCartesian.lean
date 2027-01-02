@@ -188,7 +188,6 @@ theorem chartIdeal_map_of_surjective_sectionsBaseChange
     clear hz
     induction z using TensorProduct.inductionOn with
     | tmul b x =>
-        change b * chartRestrict (hF := X.2) m x.1 ∈ _
         exact Ideal.mul_mem_left _ _ (Ideal.mem_map_of_mem _ x.2)
     | add a b ha hb =>
         rw [map_add]

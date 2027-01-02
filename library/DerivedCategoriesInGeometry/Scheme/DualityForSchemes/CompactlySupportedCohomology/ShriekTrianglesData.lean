@@ -33,11 +33,7 @@ The ambient scheme of a compactification of a scheme over a Noetherian base is N
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
 
-attribute [local instance] CategoryTheory.uliftCategory
-
 universe v u₁ u₂ u₃
-
-attribute [local instance 10000] HasDerivedCategory.standard
 
 universe u
 

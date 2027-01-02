@@ -38,7 +38,6 @@ namespace AlgebraicGeometry.RingedSite
 
 attribute [local instance] ringSheafSectionsCommRing presheafOfModulesMonoidalCategory
   curriedTensorPreservesZeroMorphisms curriedTensorObjPreservesZeroMorphisms
-  curriedTensorAdditive curriedTensorObjAdditive
 
 variable (X : RingedSite.{u, u, u})
 

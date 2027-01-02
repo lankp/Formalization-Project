@@ -67,10 +67,6 @@ open CategoryTheory CategoryTheory.Limits TopologicalSpace
 
 universe u
 
-attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] DCAG.AssociatedSheaf.hasModuleSheafify
-  DCAG.AssociatedSheaf.moduleSheafifyWEqualsLocallyBijective
-
 namespace AlgebraicGeometry
 
 /-- The residue field `κ(p)` of a prime ideal, as a module over the ring. -/

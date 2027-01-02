@@ -127,8 +127,6 @@ theorem exists_geometricPoint_lift_of_coversTop {F : (BigFppfOver B S hS)ᵒᵖ 
   refine ⟨i, ⟨t', ht⟩, ?_⟩
   have hk : yoneda.map ((SmallEtale.toOver B S hS F).map k) ≫ (V i).1.hom = Y.1.hom :=
     ((SmallEtale.inclusion B S hS F).map k).w
-  change FieldValuedPoint.map B S hS _ (V i).1.hom t' =
-    FieldValuedPoint.map B S hS _ A.1.hom abar
   simp only [FieldValuedPoint.map]
   congr 1
   exact Eq.trans (by rw [← hk]; rfl) hy

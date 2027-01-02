@@ -107,7 +107,6 @@ theorem IsUniversalSolution.of_quotient {m : ℕ} (G : Set (MvPolynomial (Fin m)
       · exact (RingHom.congr_fun k1 a).trans (eval₂_C _ _ _).symm
       · refine Eq.trans ?_ (eval₂_X s' _ n).symm
         rw [← hsel n]
-        change φ (Ideal.Quotient.mk _ _) = _
         cases sel n with
         | inl n => exact k2 n
         | inr n => exact k3 n

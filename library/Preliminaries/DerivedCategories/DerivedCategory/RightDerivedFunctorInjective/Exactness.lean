@@ -435,12 +435,7 @@ public lemma exists_distTriang_singleFunctor [HasDerivedCategory A]
       ?_ ?_ ?_)
   · exact (Plus.singleFunctorιIso A 0).hom.naturality S.f
   · exact (Plus.singleFunctorιIso A 0).hom.naturality S.g
-  · change (Plus.ι.map δ ≫ (Plus.ι.commShiftIso (1 : ℤ)).hom.app
-          ((Plus.singleFunctor A 0).obj S.X₁)) ≫
-        (shiftFunctor (DerivedCategory A) (1 : ℤ)).map
-          (𝟙 ((DerivedCategory.singleFunctor A 0).obj S.X₁)) =
-      𝟙 ((DerivedCategory.singleFunctor A 0).obj S.X₃) ≫ hS.singleδ
-    exact (congrArg (fun v ↦ (Plus.ι.map δ ≫ (Plus.ι.commShiftIso (1 : ℤ)).hom.app
+  · exact (congrArg (fun v ↦ (Plus.ι.map δ ≫ (Plus.ι.commShiftIso (1 : ℤ)).hom.app
           ((Plus.singleFunctor A 0).obj S.X₁)) ≫ v)
         (CategoryTheory.Functor.map_id (shiftFunctor (DerivedCategory A) (1 : ℤ))
           ((DerivedCategory.singleFunctor A 0).obj S.X₁))).trans

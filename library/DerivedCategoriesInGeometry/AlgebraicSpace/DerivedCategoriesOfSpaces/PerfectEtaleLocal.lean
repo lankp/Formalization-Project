@@ -102,7 +102,6 @@ variable (X : RingedSite.{u, v, w})
     (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, v, w} X.O))]
 
 attribute [local instance] ovFunctorLimits ovFunctorColimits overMapLimits overMapColimits
-  locallyOverRingSheafHasDerivedCategory
 
 /-- Let `k : V ⟶ U`.  A strictly perfect complex isomorphic to `E|_U` restricts to one isomorphic to
 `E|_V`. -/
@@ -328,8 +327,7 @@ theorem exists_strictlyPerfect_model_of_postcomp
       (asIso (NatTrans.mapDerivedCategory (overEtaleModulePullbackIso B S hS f hf V).hom)).app E ≪≫
         (Functor.mapDerivedCategoryComp pull oY).app E
 
-attribute [local instance] smallEtaleRingedSite_hasSheafify
-  smallEtaleRingedSite_wEqualsLocallyBijective RingedSite.overMapLimits RingedSite.overMapColimits
+attribute [local instance] RingedSite.overMapLimits RingedSite.overMapColimits
 
 /-- A quasi-isomorphism `P ⟶ F K` and an isomorphism `K ≅ E` in the derived category give an
 isomorphism `P ≅ F E` in the derived category. -/
@@ -426,9 +424,6 @@ theorem isPseudoCoherentFrom_etaleModulePullback
 end Restriction
 
 section Descent
-
-attribute [local instance] smallEtaleRingedSite_hasSheafify
-  smallEtaleRingedSite_wEqualsLocallyBijective
 
 /-- Let `fᵢ : Yᵢ ⟶ X` be étale morphisms such that the étale charts of the `Yᵢ` cover the final
 object of the small étale site of `X`.  If all restrictions `E|_{Yᵢ}` of an object `E` of `D(𝒪_X)`

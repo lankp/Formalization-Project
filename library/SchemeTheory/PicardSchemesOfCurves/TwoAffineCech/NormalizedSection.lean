@@ -122,7 +122,6 @@ theorem existsUnique_smul_eq_of_fibres (s : Γ(L, ⊤))
   have hfree := Module.injective_smul_of_fibres _ hspan
     (finrank_residueField_tensor_ker_eq_one fX U hU hUaff gT fT hT L h1 h0)
   refine hfree ?_
-  change b • _ = a • _
   exact (hcoc b).symm.trans ((congrArg _ hb.symm).trans ha.symm)
 
 include hU hUaff hT h1 h0 in

@@ -58,7 +58,7 @@ theorem isIso_app_of_splitRetract {C D : Type*} [Category* C] [Category* D]
 /-- If a natural transformation of additive functors is an isomorphism at the objects `X i` of a
 finite family, then it is one at their biproduct. -/
 theorem isIso_app_of_biproduct {C D : Type*} [Category* C] [Category* D]
-    [Preadditive C] [Preadditive D] [HasFiniteBiproducts C] [HasFiniteBiproducts D]
+    [Preadditive C] [Preadditive D] [HasFiniteBiproducts C]
     (F G : C ⥤ D) [F.Additive] [G.Additive] {ι : Type*} [Finite ι] (X : ι → C)
     [PreservesBiproduct X F] [PreservesBiproduct X G] (α : F ⟶ G)
     (h : ∀ i, IsIso (α.app (X i))) : IsIso (α.app (⨁ X)) := by

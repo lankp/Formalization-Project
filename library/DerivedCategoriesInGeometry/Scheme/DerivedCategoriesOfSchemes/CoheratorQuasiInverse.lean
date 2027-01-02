@@ -52,9 +52,6 @@ results hold in every model.
 * [Stacks Project, Tag 06VT](https://stacks.math.columbia.edu/tag/06VT)
 -/
 
--- `D(𝒪_X)` in the locally small model, which is not a global instance.
-attribute [local instance] SheafOfModules.hasDerivedCategory
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry

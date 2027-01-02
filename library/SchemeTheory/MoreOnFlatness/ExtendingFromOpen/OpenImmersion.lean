@@ -51,7 +51,6 @@ private theorem isSchemeTheoreticallyDominant_of_isSchemeTheoreticallyDense {S :
 private theorem quasiCompact_ι_of_isRetrocompact {S : Scheme.{u}} (U : S.Opens)
     (hU : IsRetrocompact (U : Set S)) : QuasiCompact U.ι := by
   rw [quasiCompact_iff_isSpectralMap]
-  change IsSpectralMap (Subtype.val : ↑U → S)
   exact IsRetrocompact_iff_isSpectralMap_subtypeVal.mp hU
 
 /-- If `f` is an isomorphism over `U`, then morphisms to `X` that agree after `f` and factor there

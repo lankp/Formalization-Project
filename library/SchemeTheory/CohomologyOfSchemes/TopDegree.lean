@@ -176,7 +176,6 @@ theorem range_topCechDiff :
     rw [topCechDiff_apply, Finset.sum_eq_single i
       (fun j _ hj => by rw [Pi.single_eq_of_ne hj]; simp) (fun h => absurd (Finset.mem_univ i) h)]
     rw [Pi.single_eq_same]
-    change ((-1 : R) ^ (i : ℕ)) • (((-1 : R) ^ (i : ℕ)) • x) = x
     rw [smul_smul, ← mul_pow, neg_mul_neg, one_mul, one_pow, one_smul]
 
 /-- The image of `topCechDiff` is the free module on the Laurent monomials of degree `d` with a

@@ -85,7 +85,6 @@ theorem homogeneousSection_eval_eq_trivializingSection (f : S) (hf : f ∈ 𝒮 
   change LocalizedModule.mk f (1 : x.1.asHomogeneousIdeal.toIdeal.primeCompl)
       = DCAG.AlgebraicGeometry.ProjTrivialization.trivializingFun 𝒮 1 hV x
   rw [DCAG.AlgebraicGeometry.ProjTrivialization.trivializingFun]
-  change Localization.mk f (1 : x.1.asHomogeneousIdeal.toIdeal.primeCompl) = _
   exact congrArg₂ Localization.mk (pow_one f).symm (Subtype.ext (pow_zero f).symm)
 
 /-- The section `f / 1` is a basis of `𝒪(1)` on `D₊(f)`: multiplication by it is bijective on every

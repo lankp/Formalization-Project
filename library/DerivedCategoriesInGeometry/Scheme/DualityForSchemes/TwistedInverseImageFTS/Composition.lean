@@ -128,10 +128,10 @@ end DCAG.Duality
 namespace DCAG.Duality
 
 /-- The two left adjoints of `Rj_*` on `D_QCoh` agree: restriction `j^*` and derived pullback `Lj^*`
-along an open immersion `j` of quasi-compact and quasi-separated schemes are both left adjoint to
-`Rj_*`, hence canonically isomorphic. -/
+along an open immersion `j` of a quasi-compact scheme into a quasi-compact and quasi-separated one
+are both left adjoint to `Rj_*`, hence canonically isomorphic. -/
 def restrictedDerivedRestrictAdjointIso {U Z : Scheme.{u}} (i : U ⟶ Z) [IsOpenImmersion i]
-    [CompactSpace U] [QuasiSeparatedSpace U] [CompactSpace Z] [QuasiSeparatedSpace Z] :
+    [CompactSpace U] [CompactSpace Z] [QuasiSeparatedSpace Z] :
     OpenImmersion.restrictedDerivedRestrict i ≅ quasiCoherentDerivedPullback' i :=
   (OpenImmersion.quasiCoherentDerivedRestrictAdjunction i
       (OpenImmersion.isQuasicoherent_homology_derivedRestrict i)

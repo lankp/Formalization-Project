@@ -93,8 +93,6 @@ namespace DCAG.FibreProductAffineChart
 
 open DCAG.ExternalTensorPullback
 
-attribute [local instance] Algebra.TensorProduct.rightAlgebra
-
 namespace Chart
 
 variable {X Y S : Scheme.{u}} {a : X ⟶ S} {b : Y ⟶ S} (c : Chart a b)

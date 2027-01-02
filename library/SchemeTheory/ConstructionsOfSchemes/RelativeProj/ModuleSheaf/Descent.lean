@@ -38,7 +38,6 @@ the image of `Proj 𝒜(W)`.  This is
 open CategoryTheory AlgebraicGeometry TopologicalSpace Opposite HomogeneousIdeal
 open AlgebraicGeometry.ProjectiveSpectrum.Proj
 open DCAG.ProjModuleComparison DCAG.GradedLocalization
-open scoped DCAG.GradedLocalization
 
 universe u
 

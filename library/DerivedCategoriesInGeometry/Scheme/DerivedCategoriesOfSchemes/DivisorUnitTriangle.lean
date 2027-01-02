@@ -31,7 +31,7 @@ namespace DCAG.Duality
 open DCAG.Duality.DerivedPushforward
 
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-attribute [local instance] schemeModulesMonoidal schemeModulesSymmetric
+attribute [local instance] schemeModulesMonoidal
 
 local notation "Lp" => quasiCoherentDerivedPullback'
 local notation "Rp" => qcqsRestrictedDerivedPushforward

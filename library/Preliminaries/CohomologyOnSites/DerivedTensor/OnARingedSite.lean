@@ -205,7 +205,7 @@ structure DerivedTensorProduct where
   toTensor_commShift₂ :
     letI := commShift₂
     letI : (DCAG.SheafOfModules.Tensor.tensorComplex R).CommShift₂Int :=
-      Functor.map₂HomologicalComplexReg_commShift₂Int _
+      Functor.instCommShift₂IntMap₂HomologicalComplexReg _
     NatTrans.CommShift₂Int (DCAG.DerivedTensor.curriedToTotal DerivedCategory.Q tensor
       (DCAG.SheafOfModules.Tensor.tensorComplex R) toTensor
       (fun f L ↦ by

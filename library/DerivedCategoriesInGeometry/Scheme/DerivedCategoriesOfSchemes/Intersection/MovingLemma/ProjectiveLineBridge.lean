@@ -380,10 +380,6 @@ theorem pullback_fst_awayToLine_zero :
     exact (laurentToOverlap_comp_invert_comp_toLaurent R).symm
   simp only [awayToLine, lineChart, ← Category.assoc, spec_map_comp_spec_map]
   simp only [Fin.isValue, ↓reduceIte, one_ne_zero]
-  change Spec.map (CommRingCat.ofHom ((awayMapZero R).comp (chartPolyEquiv R 0).toRingHom)) ≫
-      projectiveLineXChart R =
-    Spec.map (CommRingCat.ofHom ((awayMapOne R).comp (chartPolyEquiv R 1).toRingHom)) ≫
-      projectiveLineYChart R
   rw [h0, h1, ← spec_map_comp_spec_map, ← spec_map_comp_spec_map, Category.assoc,
     Category.assoc]
   congr 1

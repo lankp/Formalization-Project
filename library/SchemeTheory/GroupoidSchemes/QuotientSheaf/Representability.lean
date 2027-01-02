@@ -58,7 +58,6 @@ theorem sourceMap_comp_yonedaMap (F : C ⥤ Over S) {R U M : Over S} (j : PreRel
     sourceMap F j ≫ F.op.whiskerLeft (yoneda.map f) =
       targetMap F j ≫ F.op.whiskerLeft (yoneda.map f) := by
   ext X r
-  change r ≫ j.source ≫ f = r ≫ j.target ≫ f
   exact congrArg (fun k ↦ r ≫ k) hf.symm
 
 /-- The descent to the quotient presheaf of the map of functors of points of a morphism

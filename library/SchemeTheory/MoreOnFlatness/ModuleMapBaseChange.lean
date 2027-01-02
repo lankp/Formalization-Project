@@ -102,7 +102,6 @@ noncomputable abbrev baseChangeTransition (D : ModuleMapBaseChangeSituation.{u})
   DCAG.BaseChange.transition D.f g
 
 /-- The morphism `X ×_S T' ⟶ X ×_S T` is a morphism over `X`. -/
-@[simp]
 theorem baseChangeTransition_comp_fst (D : ModuleMapBaseChangeSituation.{u}) {T T' : Over D.S}
     (g : T' ⟶ T) :
     D.baseChangeTransition g ≫ pullback.fst D.f T.hom = pullback.fst D.f T'.hom :=

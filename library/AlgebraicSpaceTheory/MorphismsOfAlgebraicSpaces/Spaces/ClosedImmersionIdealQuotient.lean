@@ -123,7 +123,6 @@ theorem annihilatedByKerIdeal_kerIdealSmulQuotient (i : Z ⟶ X)
       (cokernel.π (kerIdealSmul B S hS i F).ι) (V := U.unop) m
   refine DCAG.eq_of_isSeparated _ hT fun W g hg ↦ ?_
   obtain ⟨t, ht⟩ := hsec g hg
-  change ↑(F.val.obj (op W)) at t
   have hm : (kerIdealSmulQuotient B S hS i F).val.map g.op m =
       (cokernel.π (kerIdealSmul B S hS i F).ι).val.app (op W) t := ht.symm
   refine Eq.trans ?_

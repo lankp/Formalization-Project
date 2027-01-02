@@ -149,10 +149,9 @@ noncomputable def ofEqTop (S : Scheme.{u}) {U : S.Opens} (hU : U = ⊤)
     inclusion_isOpenImmersion := fun j ↦ inferInstanceAs (IsOpenImmersion (𝟙 (D.obj j)))
     transition_isPullback := fun f ↦ by
       refine IsPullback.of_vert_isIso ⟨?_⟩
-      change D.map f ≫ 𝟙 _ = 𝟙 _ ≫ D.map f
       simp
-    ambientCone_isLimit := hp.ofIsoLimit (Cone.ext e fun j ↦ by simp)
-    openCone_isLimit := hp
+    isLimitAmbientCone := hp.ofIsoLimit (Cone.ext e fun j ↦ by simp)
+    isLimitOpenCone := hp
     inclusion_compatibility := fun j ↦ by
       have : U.ι ≫ e.inv = 𝟙 _ := by rw [← he]; simp
       simp [reassoc_of% this]
@@ -238,16 +237,13 @@ private theorem exists_of_iSup_affine (S : Scheme.{u}) [QuasiSeparatedSpace S] (
     have : CompactSpace ((U ⊔ A 0 : S.Opens) : Scheme.{u}) :=
       compactSpace_sup U (A 0) (isCompact_iff_compactSpace.mpr ‹_›) (hA 0).isCompact
     obtain ⟨Q₂, hQ₂, hc₂⟩ := ih Q₁.ambient (U ⊔ A 0) (fun l ↦ A l.succ) (fun l ↦ hA l.succ)
-      (by rw [← hcov, iSup_fin_succ_split, sup_assoc]) Q₁.ambientCone Q₁.ambientCone_isLimit
+      (by rw [← hcov, iSup_fin_succ_split, sup_assoc]) Q₁.ambientCone Q₁.isLimitAmbientCone
     obtain ⟨Q, hQ, hQ'⟩ := exists_comp D le_sup_left p Q₁ hQ₁ Q₂ hQ₂
     exact ⟨Q, hQ, hQ' ▸ hc₂.trans (max_le hc₁ (le_max_right _ _))⟩
 
 end AlgebraicGeometry.Scheme.FiniteTypeApproximation
 
 namespace AlgebraicGeometry
-
-attribute [local instance] Scheme.FiniteTypeApproximation.indexPreorder
-  Scheme.FiniteTypeApproximation.indexNonempty Scheme.FiniteTypeApproximation.indexDirected
 
 variable {I : Type u} [Preorder I] [Nonempty I] [IsDirected I (· ≤ ·)] (D : Iᵒᵈ ⥤ Scheme.{u})
   [∀ {i j : Iᵒᵈ} (v : i ⟶ j), IsAffineHom (D.map v)]

@@ -34,9 +34,10 @@ locally quasi-finite and locally of finite type.
 
 * `AlgebraicGeometry.DescentDatum.isEffective_of_affineBaseCase`: for a property stable under base
   change, effectivity over all affine bases implies effectivity over all bases.
-* `AlgebraicGeometry.DescentDatum.isEffective_of_isIndQuasiAffineHom_of_affineBase`,
+* `AlgebraicGeometry.DescentDatum.isEffective_of_isIndQuasiAffineHom_of_mem_fpqcPrecoverage`,
   `AlgebraicGeometry.DescentDatum.isEffective_of_isIndQuasiAffineHom_of_quasiCompact`: descent data
-  that are ind-quasi-affine are effective, over an affine and over an arbitrary base.
+  that are ind-quasi-affine are effective, for an fpqc covering and for a surjective, flat and
+  quasi-compact morphism.
 * `AlgebraicGeometry.DescentDatum.isEffective_of_isSeparated_of_locallyQuasiFinite`: descent data
   that are separated and locally quasi-finite are effective.
 
@@ -79,11 +80,11 @@ theorem isEffective_of_affineBaseCase {P : MorphismProperty Scheme.{u}}
       (MorphismProperty.of_isPullback (D.isPullback_restrictBaseOpenProj U) hP))
   exact (Descended.ofRestrictBaseOpen D U Q).isEffective
 
-/-- Let `f : X ⟶ S` be a morphism to an affine scheme that is an fpqc covering.  Then every descent
-datum relative to `f` whose structure morphism is ind-quasi-affine is effective
-([Stacks, Tag 0APK] for one morphism).  See also [SGA 1, VIII 7.8], [SGA 1, VIII 7.9],
-[SGA 3, VIII 1.7.2], [SGA 3, IX 2.3], [SGA 3, X 5.4], [SGA 3, XXIV 3.11.2]. -/
-theorem isEffective_of_isIndQuasiAffineHom_of_affineBase {S X : Scheme.{u}} [IsAffine S]
+/-- Let `f : X ⟶ S` be a morphism that is an fpqc covering. Then every descent datum relative to `f`
+whose structure morphism is ind-quasi-affine is effective ([Stacks, Tag 0APK] for one morphism). See
+also [SGA 1, VIII 7.8], [SGA 1, VIII 7.9], [SGA 3, VIII 1.7.2], [SGA 3, IX 2.3], [SGA 3, X 5.4],
+[SGA 3, XXIV 3.11.2]. -/
+theorem isEffective_of_isIndQuasiAffineHom_of_mem_fpqcPrecoverage {S X : Scheme.{u}}
     {f : X ⟶ S} (hcov : Presieve.singleton f ∈ Scheme.fpqcPrecoverage S) (D : DescentDatum f)
     (hiqa : IsIndQuasiAffineHom D.over.hom) : DescentData.IsEffective D := by
   have hfam : Presieve.ofArrows (fun _ : ULift.{u} Unit ↦ X) (fun _ ↦ f) ∈
@@ -104,7 +105,8 @@ theorem isEffective_of_isIndQuasiAffineHom_of_quasiCompact {S X : Scheme.{u}} {f
     (hiqa : IsIndQuasiAffineHom D.over.hom) : DescentData.IsEffective D :=
   isEffective_of_affineBaseCase (P := @IsIndQuasiAffineHom)
     (fun _ _ f' _ _ _ _ D' h' ↦
-      isEffective_of_isIndQuasiAffineHom_of_affineBase f'.singleton_mem_fpqcPrecoverage D' h')
+      isEffective_of_isIndQuasiAffineHom_of_mem_fpqcPrecoverage
+        f'.singleton_mem_fpqcPrecoverage D' h')
     D hiqa
 
 /-- Let `f : X ⟶ S` be surjective, flat and quasi-compact.  Then every descent datum relative to `f`

@@ -165,8 +165,7 @@ $$H^i(X_{\textrm{Zar}}, E) \cong H^i(X, \mathbf{L}\varepsilon_X^\ast E).$$" -/
 theorem nonempty_cohomology_schemeAssociated_linearEquiv
     (E : DerivedCategory ((toScheme B S hS).obj T).Modules)
     (hE : DCAG.Duality.derivedQuasiCoherent ((toScheme B S hS).obj T) E) (i : ℤ) :
-    letI : Linear Γ((toScheme B S hS).obj T, ⊤)
-        (Scheme.Modules.Sheaves ((toScheme B S hS).obj T)) :=
+    letI : Linear Γ((toScheme B S hS).obj T, ⊤) ((toScheme B S hS).obj T).Modules :=
       modulesLinear _ (Over.mk ((toScheme B S hS).map (𝟙 T) ≫ ((toScheme B S hS).obj T).toSpecΓ))
     letI := modulesLinearOver Γ((toScheme B S hS).obj T, ⊤) ((toScheme B S hS).obj T).toSpecΓ
       (schemeSpaceMap (𝟙 T))

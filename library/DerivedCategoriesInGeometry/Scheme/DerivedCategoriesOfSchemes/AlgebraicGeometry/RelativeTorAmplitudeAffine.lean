@@ -154,8 +154,6 @@ private lemma quasiIso_projResComplex_π (N : ModuleCat.{u} S) :
     QuasiIso ((ProjectiveResolution.of N).π' :
       FaithfullyFlat.projResComplex N ⟶
         (CochainComplex.singleFunctor (ModuleCat.{u} S) 0).obj N) := by
-  change QuasiIso (HomologicalComplex.extendMap (ProjectiveResolution.of N).π
-    ComplexShape.embeddingDownNat ≫ _)
   have hπ : QuasiIso (ProjectiveResolution.of N).π := ProjectiveResolution.quasiIso _
   have hπ' : QuasiIso (HomologicalComplex.extendMap (ProjectiveResolution.of N).π
       ComplexShape.embeddingDownNat) :=
@@ -266,8 +264,6 @@ open DCAG.Cohomology.TorAmplitude
 open AlgebraicGeometry.RingedSpace
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] AlgebraicGeometry.RingedSpace.restrictModules_preservesFiniteLimits
-  AlgebraicGeometry.RingedSpace.restrictModules_preservesFiniteColimits
 
 variable {X : RingedSpace.{u, u}}
 
@@ -306,9 +302,6 @@ section DerivedTensorBridge
 universe d
 
 variable (X : RingedSpace.{u, u}) [HasDerivedCategory.{d} (OXMod.{u} X)]
-
--- The type of modules of a ringed space unfolds to `OXMod X` only at default transparency.
-attribute [local instance] _root_.DCAG.Cohomology.TorAmplitude.hasDerivedCategoryModules
 
 /-- The model of `D(𝒪_X)` for the modules on the ringed site of opens of `X`. -/
 local instance hasDerivedCategorySiteModules :
@@ -349,7 +342,6 @@ end DerivedTensorBridge
 section StalkwiseCriterion
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
 
 variable (X : RingedSpace.{u, u})
 
@@ -637,7 +629,6 @@ section Fibre
 open DCAG.TorAmplitude
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
 
 /-- For a ring isomorphism `ε : 𝒪_{Spec B, x} ≃ S` and the composite `g : B ⟶ 𝒪_{Spec B, x} ≃ S`,
 the stalk at `x` of the sheaf associated to a `B`-module `N` is `S ⊗_B N`, with scalars restricted
@@ -889,9 +880,6 @@ open DCAG.TorAmplitude (HasTorAmplitudeCanonical HasFiniteTorDimensionCanonical)
 open DCAG.Cohomology.TorAmplitude (LocallyHasFiniteTorDimension)
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-attribute [local instance] AlgebraicGeometry.RingedSpace.restrictModules_preservesFiniteLimits
-  AlgebraicGeometry.RingedSpace.restrictModules_preservesFiniteColimits
 
 variable (R A : Type u) [CommRing R] [CommRing A] [Algebra R A]
 

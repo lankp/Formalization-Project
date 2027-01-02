@@ -62,7 +62,6 @@ private lemma generalizingMap_base_of_isIntegralHom_affine {X Y : Scheme.{u}} (f
   have _ : Algebra.HasGoingDown Γ(Y, ⊤) Γ(X, ⊤) := inferInstance
   have _ := HasRingHomProperty.of_isZariskiLocalAtSource_of_isZariskiLocalAtTarget.{u}
     (topologically GeneralizingMap)
-  change (topologically GeneralizingMap) f
   exact (HasRingHomProperty.iff_of_isAffine (P := topologically GeneralizingMap)).mpr
     (Algebra.HasGoingDown.iff_generalizingMap_primeSpectrumComap.mp inferInstance)
 

@@ -43,9 +43,6 @@ open DCAG.ProjectiveCohomology
 
 universe u
 
-attribute [local instance] MvPolynomial.gradedAlgebra
-attribute [local instance] HasDerivedCategory.standard
-
 namespace DCAG.ProjectiveSpace.Cohomology
 
 /-! ### Finiteness of the two monomial index sets -/
@@ -157,8 +154,7 @@ def zeroDimCochainEquiv (R : Type u) [CommRing R] (d : ℤ) :
         exact x.2
       · rw [ite_eq_right hS]
         exact zero_mem _
-    · change (if S = Finset.univ then (x : (Fin (0 + 1) → ℤ) →₀ R) else 0) = 0
-      refine ite_eq_right fun hSu => hS ?_
+    · refine ite_eq_right fun hSu => hS ?_
       rw [hSu, Finset.card_univ, Fintype.card_fin]
     · exact Subtype.ext (by simp [zeroDimCochainMap])
 

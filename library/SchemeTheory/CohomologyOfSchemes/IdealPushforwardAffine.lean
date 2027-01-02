@@ -16,8 +16,7 @@ import SchemeTheory.Divisors.EffectiveCartierAffineLocal
 /-!
 # Multiples of direct images along affine morphisms
 
-Let `f : Y ⟶ X` be an affine morphism, `F` a quasi-coherent `𝒪_Y`-module and `I` a quasi-coherent
-ideal of `X`.
+Let `f : Y ⟶ X` be an affine morphism, `F` an `𝒪_Y`-module and `I` a quasi-coherent ideal of `X`.
 
 ## Main definitions
 
@@ -120,8 +119,7 @@ def pullbackIdealMultiplePushforwardSections (f : Y ⟶ X) [IsAffineHom f]
 /-- Let `f` be affine and `U` an affine open of `X`.  Then `I(U) · Γ(f_* F, U) = (f⁻¹ I)(f⁻¹ U) ·
 Γ(F, f⁻¹ U)` as submodules of `Γ(f_* F, U)`. -/
 theorem ideal_smul_pushforward_sections_eq (f : Y ⟶ X) [IsAffineHom f]
-    (I : X.IdealSheafData) (F : Y.Modules) [F.IsQuasicoherent]
-    (U : X.affineOpens) :
+    (I : X.IdealSheafData) (F : Y.Modules) (U : X.affineOpens) :
     pushforwardIdealMultipleSections f I F U =
       pullbackIdealMultiplePushforwardSections f I F U := by
   ext s

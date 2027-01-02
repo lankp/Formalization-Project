@@ -162,11 +162,6 @@ lemma freeIsoAssociatedSheaf_hom_app_top (I : Type u) (i : I) :
   rw [(associatedSheafAdjunction.{u, u} X α).homEquiv_id]
   exact (sectionsEvalTop X _).right_inv _
 
-/-- The functor `M ↦ ℱ_M` is a left adjoint. -/
-theorem isLeftAdjoint_associatedSheafFunctor :
-    (associatedSheafFunctor.{u, u} X α).IsLeftAdjoint :=
-  (associatedSheafAdjunction.{u, u} X α).isLeftAdjoint
-
 /-- The functor `M ↦ ℱ_M` commutes with colimits. -/
 @[stacks 01BH "the functor M ↦ ℱ_M commutes with arbitrary colimits"]
 instance preservesColimitsOfSize_associatedSheafFunctor :

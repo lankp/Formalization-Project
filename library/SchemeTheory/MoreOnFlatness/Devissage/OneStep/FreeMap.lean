@@ -120,7 +120,6 @@ private theorem topologicalKrullDim_fiber_ne_top {Y S : Scheme.{u}} (g : Y ⟶ S
   have : IsAffineHom g := isAffineHom_of_isAffine g
   obtain ⟨n, hn⟩ := exists_topologicalKrullDim_fiber_le g
   refine ne_top_of_le_ne_top ?_ (hn s)
-  change ((n : ℕ∞) : WithBot ℕ∞) ≠ ((⊤ : ℕ∞) : WithBot ℕ∞)
   exact fun he ↦ ENat.natCast_ne_top n (WithBot.coe_eq_coe.mp he)
 
 /-! ### Elementary properties of the support -/
@@ -556,7 +555,7 @@ private lemma pos_of_isIso_residueField {r : ℕ}
         ((Scheme.Modules.pullback (D.Y.fromSpecResidueField (D.g.fiberι s ξ))).map α)).symm)
   have h := topologicalKrullDim_supp_pullback_fiberι_lt f F s D ξ _ hy
   rw [D.fiber_dimension s,
-    SheafOfModules.supp_eq_of_iso ((Scheme.Modules.pullback (f.fiberι s)).mapIso D.module_iso),
+    SheafOfModules.supp_eq_of_iso ((Scheme.Modules.pullback (f.fiberι s)).mapIso D.moduleIso),
     ← topologicalKrullDim_supp_pullback_fiberι_eq f D.g D.i D.π D.over_base D.G s] at h
   exact h.false
 

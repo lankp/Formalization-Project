@@ -118,7 +118,7 @@ theorem isCoherent_externalTensorProduct [IsNoetherianRing R] (f : X ⟶ Spec (.
 
 /-- The structure sheaf of the diagonal is coherent. -/
 theorem isCoherent_diagonalUnit [IsNoetherianRing R] (f : X ⟶ Spec (.of R))
-    [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] :
+    [LocallyOfFiniteType f] [IsSeparated f] :
     ((Scheme.Modules.pushforward (pullback.diagonal f)).obj
       (SheafOfModules.unit X.ringCatSheaf)).IsCoherent := by
   have := isLocallyNoetherian_of_locallyOfFiniteType f
@@ -321,7 +321,7 @@ theorem complexOf_acyclic : (complexOf f cover M₀ hM₀).Acyclic := by
 
 /-- A resolution of the diagonal, from a cover of each coherent module on `X ×_R X` by an external
 tensor product. -/
-def ofExternalTensorCovers [QuasiCompact f] [IsSeparated f] : DiagonalResolution f :=
+def ofExternalTensorCovers [IsSeparated f] : DiagonalResolution f :=
   let M₀ : (pullback f f).Modules :=
     (Scheme.Modules.pushforward (pullback.diagonal f)).obj (SheafOfModules.unit _)
   let hM₀ : M₀.IsCoherent := isCoherent_diagonalUnit f
@@ -339,7 +339,7 @@ end DiagonalResolution
 /-- If every coherent module on `X ×_R X` is a quotient of an external tensor product of finite
 locally free modules, the diagonal has a resolution by such products [Stacks, Tag 0FZ2]. -/
 theorem nonempty_diagonalResolution_of_externalTensorCovers [IsNoetherianRing R]
-    (f : X ⟶ Spec (.of R)) [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
+    (f : X ⟶ Spec (.of R)) [LocallyOfFiniteType f] [IsSeparated f]
     (cover : ∀ M : (pullback f f).Modules, M.IsCoherent → ExternalTensorCover f M) :
     Nonempty (DiagonalResolution f) :=
   ⟨DiagonalResolution.ofExternalTensorCovers f cover⟩

@@ -132,8 +132,6 @@ end Abelian
 
 universe v u w
 
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   (R : Sheaf J CommRingCat.{w})
@@ -186,7 +184,8 @@ theorem isFlat_kernel_d_of_kFlat_of_acyclic
   have := ((exactFunctor_iff _).1 (exact_sheafTensorObj_of_isFlat R (hflat n))).1
   have h₂ : Mono (((Tensor.sheafTensor.{u, v, w, w, w} R).obj (K.X n)).map ι) := inferInstance
   have h := ((Tensor.sheafTensor.{u, v, w, w, w} R).map (kernel.ι (K.d n (n + 1)))).naturality ι
-  exact FlatTensorShortExact.mono_of_fac _ _ _ h (FlatTensorShortExact.mono_comp' _ _ h₁ h₂)
+  have := FlatTensorShortExact.mono_comp' _ _ h₁ h₂
+  exact mono_of_mono_fac h
 
 end DCAG.SheafOfModules.KFlatCycles
 

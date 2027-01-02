@@ -53,10 +53,9 @@ universe u
 
 namespace DCAG.Cohomology.DerivedRestriction
 
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat HasDerivedCategory.standard
-  SheafOfModules.monoidalCategorySheafTensor SheafOfModules.symmetricCategorySheafTensor
-  SheafOfModules.monoidalPreadditiveSheafTensor SheafOfModules.monoidalClosedSheafTensor
-  SheafOfModules.preservesColimit_tensorRight_sheafTensor CochainComplex.symmetricCategory
+attribute [local instance] HasDerivedCategory.standard SheafOfModules.monoidalCategorySheafTensor
+  SheafOfModules.symmetricCategorySheafTensor SheafOfModules.monoidalPreadditiveSheafTensor
+  CochainComplex.symmetricCategory
 
 variable (X : RingedSite.{u, u, u}) (U : X.C)
   [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]

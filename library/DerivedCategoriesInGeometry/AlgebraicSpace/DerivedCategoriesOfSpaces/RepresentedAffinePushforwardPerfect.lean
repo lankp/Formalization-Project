@@ -90,10 +90,7 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [local instance] hasProductsOfShape_nat_modules_ringUniverse
-  enoughInjectives_modules_ringUniverse isGrothendieckAbelian_modules_ringUniverse
-
-attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
+attribute [local instance] isGrothendieckAbelian_modules_ringUniverse
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
@@ -338,8 +335,6 @@ theorem exists_hasTorAmplitudeCanonical_representedAffineDerivedSections_derived
     congrArg CommRingCat.Hom.hom (DCAG.Descent.appLE_top_top f le_top)
   refine ⟨c, d, BaseChangeTorAmplitude.hasTorAmplitudeCanonical_of_iso ?_ c d hcd⟩
   refine ?_ ≪≫ e.symm
-  change (ModuleCat.restrictScalars (f.appLE ⊤ ⊤ le_top).hom).mapDerivedCategory.obj
-    (DerivedCategory.Q.obj P) ≅ _
   rw [hφ]
   exact (ModuleCat.restrictScalars
     (representedAffineRingHom B S hS g)).mapDerivedCategoryFactors.app P

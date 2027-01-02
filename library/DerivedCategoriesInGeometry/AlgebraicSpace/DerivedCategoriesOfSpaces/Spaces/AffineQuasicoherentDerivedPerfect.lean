@@ -99,9 +99,6 @@ section Associated
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [local instance] hasProductsOfShape_nat_modules_ringUniverse
-  enoughInjectives_modules_ringUniverse isGrothendieckAbelian_modules_ringUniverse
-
 /-! ### Perfect objects of `D(R)` go to perfect objects -/
 
 /-- For a perfect object `M` of `D(R)`, the object `Φ(M)` is represented by a strictly perfect

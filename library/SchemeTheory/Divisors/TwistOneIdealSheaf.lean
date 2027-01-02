@@ -70,7 +70,6 @@ end DCAG.SheafOfModules.OModuleLocalPresheaf.LocalEquiv
 namespace DCAG.Blowup
 
 attribute [local implicit_reducible] blowUpSpec chartImage
-attribute [local instance] ProjectiveSpectrum.isPrime
 
 variable {R : Type u} [CommRing R] (I : Ideal R)
 
@@ -85,7 +84,6 @@ theorem appTop_eq_appIso {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenImmersion f] :
     Category.assoc, ← Functor.map_comp]
   refine Eq.trans ?_ (congrArg (fun g ↦ Scheme.Hom.app f ⊤ ≫ X.presheaf.map g)
     (Subsingleton.elim (𝟙 (op (f ⁻¹ᵁ (⊤ : Y.Opens)))) _))
-  change Scheme.Hom.app f ⊤ = _
   exact (Category.comp_id _).symm.trans
     (congrArg (Scheme.Hom.app f ⊤ ≫ ·) (X.presheaf.map_id _).symm)
 

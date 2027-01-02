@@ -61,7 +61,7 @@ abbrev stalkRing : RingCat.{u} :=
     (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} X.sheaf).obj x
 
 /-- The stalk of the structure sheaf in `RingCat` is a commutative ring. -/
-instance commRing_stalkRing :
+instance instCommRingStalkRing :
     CommRing ((TopCat.Presheaf.stalk (C := RingCat.{u})
       (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} X.sheaf).obj x : RingCat.{u}) : Type u) :=
   DCAG.StalkTensor.commRingStalk X.presheaf x

@@ -34,7 +34,7 @@ public import Preliminaries.Tags.StacksAttribute
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [-instance] DCAG.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory
+attribute [-instance] DCAG.ModulesOnACategory.ChaoticComparison.instHasDerivedCategorySheafOfModules
   DCAG.ModulesOnACategory.ChaoticComparison.sheafOfModules_isGrothendieckAbelian
 
 universe u

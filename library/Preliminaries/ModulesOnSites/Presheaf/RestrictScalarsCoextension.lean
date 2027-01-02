@@ -178,7 +178,6 @@ theorem coext_mul (φ : O ⟶ O') (F : PresheafOfModules.{u} O) (X : Cᵒᵖ)
 /-- Scaling the zero section gives zero. -/
 theorem coext_smul_zero (φ : O ⟶ O') (F : PresheafOfModules.{u} O) (X : Cᵒᵖ)
     (a : O'.obj X) : a • (0 : coextSec φ F X) = 0 := by
-  change rightMulEndo φ X.unop a ≫ 0 = 0
   exact Limits.comp_zero
 
 /-- The action of `O'(X)` on the section group distributes over addition of sections. -/
@@ -311,7 +310,6 @@ private theorem pom_hom_heq_of_fun_heq {D : Type u} [Category.{u} D] {R : Dᵒ�
 /-- The structure map of `(Over.map g).op.obj V`, as a morphism in `Cᵒᵖ`. -/
 private theorem over_map_hom_op {X Y : Cᵒᵖ} (f : X ⟶ Y) (V : (Over Y.unop)ᵒᵖ) :
     ((Over.map f.unop).op.obj V).unop.hom.op = f ≫ V.unop.hom.op := by
-  change (V.unop.hom ≫ f.unop).op = f ≫ V.unop.hom.op
   exact (op_comp ..)
 
 /-- The restriction of `f` along `g : V ⟶ U` is `h` if the values of the two are equal. -/
@@ -391,7 +389,6 @@ theorem coextMap_id (φ : O ⟶ O') (F : PresheafOfModules.{u} O) (X : Cᵒᵖ) 
         (congrArg RingCat.Hom.hom (O'.map_id X))).inv.app (coextObjModule φ F X) := by
   ext ψ
   simp only [coextMap, coextRestrSemilinear, ModuleCat.semilinearMapAddEquiv]
-  change coextRestrFun φ F (𝟙 X) ψ = ψ
   exact coextRestrFun_id φ F X ψ
 
 /-- The restriction maps of `SheafHom_O(O', F)` are compatible with composition, up to the
@@ -539,8 +536,6 @@ theorem coextFunMap_naturality (φ : O ⟶ O') {F G : PresheafOfModules.{u} O} (
           (ModuleCat.ofHom (coextFunMapLinear φ η Y)) =
       ModuleCat.ofHom (coextFunMapLinear φ η X) ≫ (coextObj φ G).map f := by
   ext ψ
-  change coextFunMapFun φ η Y (coextRestrFun φ F f ψ)
-    = coextRestrFun φ G f (coextFunMapFun φ η X ψ)
   exact coextFunMapFun_restr φ η f ψ
 
 /-- The action of the coextension functor on a morphism `η : F ⟶ G`. -/
@@ -607,11 +602,6 @@ theorem fwdSecApp_naturality_apply (φ : O ⟶ O') (G : PresheafOfModules.{u} O'
     (a' : (O'.obj (Opposite.op A.unop.left) : Type _)) :
     (fwdSecApp φ G F α X g B) ((O'.map f.unop.left.op) a')
       = (F.map f.unop.left.op) ((fwdSecApp φ G F α X g A) a') := by
-  change (α.app (Opposite.op (Opposite.unop B).left)).hom
-        (((O'.map f.unop.left.op).hom a') • (G.map (Opposite.unop B).hom.op) g)
-      = (F.map f.unop.left.op).hom
-        ((α.app (Opposite.op (Opposite.unop A).left)).hom
-          (a' • (G.map (Opposite.unop A).hom.op) g))
   have key : (F.map f.unop.left.op).hom
         ((α.app (Opposite.op (Opposite.unop A).left)).hom
           (a' • (G.map (Opposite.unop A).hom.op) g))
@@ -711,7 +701,6 @@ theorem fwdLinear_smul (φ : O ⟶ O') (G : PresheafOfModules.{u} O') (F : Presh
     (α : (PresheafOfModules.restrictScalars φ).obj G ⟶ F) (X : Cᵒᵖ) (a : (O'.obj X : Type _))
     (g : (G.obj X : Type _)) :
     fwdSec φ G F α X (a • g) = a • fwdSec φ G F α X g := by
-  change fwdSec φ G F α X (a • g) = rightMulEndo φ X.unop a ≫ fwdSec φ G F α X g
   ext V a'
   exact fwdSecApp_smul φ G F α X a g V a'
 
@@ -745,8 +734,6 @@ theorem fwd_naturality (φ : O ⟶ O') (G : PresheafOfModules.{u} O') (F : Presh
         (ModuleCat.ofHom (fwdAppLinear φ G F α Y)) =
       ModuleCat.ofHom (fwdAppLinear φ G F α X) ≫ (coextObj φ F).map f := by
   ext g
-  change fwdSec φ G F α Y ((ConcreteCategory.hom (G.map f)) g)
-      = coextRestrFun φ F f (fwdSec φ G F α X g)
   exact (overRestrict_conj_eq (M := O'asOModule φ) f.unop _ _ fun V =>
     heq_of_eq (funext fun a' => fwdSecApp_restr φ G F α f g V a')).symm
 
@@ -907,11 +894,6 @@ theorem homEquiv_left_inv (φ : O ⟶ O') (G : PresheafOfModules.{u} O')
     (α : (PresheafOfModules.restrictScalars φ).obj G ⟶ F) :
     homEquivInverse φ G F (homEquivForward φ G F α) = α := by
   ext X g
-  change invSecVal φ F X ((homEquivForward φ G F α).app X g) = (ModuleCat.Hom.hom (α.app X)) g
-  change (ConcreteCategory.hom
-      (fwdSecApp φ G F α X g (Opposite.op (Over.mk (𝟙 X.unop)))))
-        (1 : (O'.obj (Opposite.op X.unop) : Type _))
-      = (ModuleCat.Hom.hom (α.app X)) g
   exact fwdSecApp_one φ G F α X g
 
 /-- Sectionwise form of the second half of the Hom-bijection: the forward map applied to the
@@ -971,8 +953,6 @@ theorem homEquiv_naturality_left_symm (φ : O ⟶ O') {G' G : PresheafOfModules.
     homEquivInverse φ G' F (γ ≫ β) =
       (PresheafOfModules.restrictScalars φ).map γ ≫ homEquivInverse φ G F β := by
   ext X g
-  change invSecVal φ F X ((γ ≫ β).app X g)
-      = invSecVal φ F X ((β.app X) ((γ.app X) g))
   rfl
 
 /-- Naturality of the Hom-bijection in `F` (postcomposition with `η : F ⟶ F'`). -/

@@ -51,7 +51,6 @@ namespace DCAG.DirectImageLocalization
 
 open DCAG.AlgebraicSpace DCAG.IntegralTransform
 
-attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] pointTopology
 
 section

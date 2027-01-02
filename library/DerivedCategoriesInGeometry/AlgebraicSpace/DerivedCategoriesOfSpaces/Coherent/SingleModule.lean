@@ -139,7 +139,7 @@ def homologyPushSingleIso (f : Y ⟶ X) (G : Space.Modules.{u, u} B S hS Y.1 Y.2
     (DerivedCategory.homologyFunctor _ (n : ℤ)).obj ((push f).obj ((singleAt Y 0).obj G)) ≅
       moduleHigherPushforward B S hS f G n :=
   (DerivedCategory.homologyFunctor _ (n : ℤ)).mapIso
-      ((smallEtaleDerivedModulePushforwardIso B S hS f).app _) ≪≫
+      ((derivedModulePushforwardIsoTotalRightDerived B S hS f).app _) ≪≫
     homologyDerivedModulePushforwardSingleIso B S hS f G 0 n n (by lia)
 
 /-- The support of a module placed in one degree is the support of the module. -/
@@ -183,7 +183,7 @@ def singlePushIso (hg : IsClosedImmersion B S hS g.hom) :
   have := modulePushforward_additive B S hS g
   have := isRightAdjoint_modulePushforward B S hS g
   have := hasInjectiveResolutions_modules B S hS X.1 X.2
-  exact Functor.isoWhiskerLeft _ (smallEtaleDerivedModulePushforwardIso B S hS g ≪≫
+  exact Functor.isoWhiskerLeft _ (derivedModulePushforwardIsoTotalRightDerived B S hS g ≪≫
     Functor.rightDerivedIsoMapDerivedCategory (modulePushforward B S hS g) _
       (Functor.totalRightDerivedUnit _ _ _)) ≪≫
     (modulePushforward B S hS g).mapDerivedCategorySingleFunctor 0

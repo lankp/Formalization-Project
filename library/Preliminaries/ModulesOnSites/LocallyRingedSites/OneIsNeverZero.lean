@@ -90,7 +90,6 @@ def zeroSection (O : Sheaf J CommRingCat.{w}) :
      naturality := by
        intro U V f
        ext x
-       change 0 = (O.obj.map f).hom 0
        exact (map_zero (O.obj.map f).hom).symm }⟩
 
 /-- The section `1`. -/
@@ -100,7 +99,6 @@ def oneSection (O : Sheaf J CommRingCat.{w}) :
      naturality := by
        intro U V f
        ext x
-       change 1 = (O.obj.map f).hom 1
        exact (map_one (O.obj.map f).hom).symm }⟩
 
 /-- The morphism from the empty sheaf to the equalizer of `0` and `1`. -/

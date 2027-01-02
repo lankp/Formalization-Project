@@ -34,8 +34,6 @@ That the second ring is Noetherian follows; it is a `letI` in the statements, si
 
 open CategoryTheory
 
-attribute [local instance] HasDerivedCategory.standard
-
 universe u
 
 namespace Dualizing

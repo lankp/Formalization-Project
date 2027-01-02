@@ -178,7 +178,7 @@ theorem germ_unitToPushforwardUnit_eq_zero_iff {W : Y.Opens} (hW : IsAffineOpen 
 
 /-- The degree-zero condition of `DCAG.Chow.ExteriorPowerResolution.ofClosedImmersion` from local
 generators. -/
-theorem germ_unitToPushforwardUnit_eq_zero_iff_mem_range [IsClosedImmersion i] {ℰ : Y.Modules}
+theorem germ_unitToPushforwardUnit_eq_zero_iff_mem_range {ℰ : Y.Modules}
     (φ : ℰ ⟶ SheafOfModules.unit Y.ringCatSheaf) {r : ℕ}
     (h : ∀ x : Y, ∃ (W : Y.Opens) (_ : IsAffineOpen W) (hxW : x ∈ W) (f : Fin r → Γ(Y, W))
       (b : Module.Basis (Fin r) ↑(TopCat.Presheaf.stalk Y.sheaf.obj x)

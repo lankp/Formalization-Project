@@ -39,8 +39,6 @@ namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-attribute [local instance] pointTopology
-
 /-- If `u : D ⟶ X` is a monomorphism and `D ⟶ X ⟶ Y` has a compactification, so has the morphism
 from the image of `u` to `Y`. -/
 private theorem HasCompactification.range_ι_comp {D X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}

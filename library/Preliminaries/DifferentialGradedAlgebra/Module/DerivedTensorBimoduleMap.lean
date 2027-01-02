@@ -64,8 +64,6 @@ private def tensorBilinearOfHom {N N' : Bimodule A B} (f : N ⟶ N')
     rw [hd]
   balance p q n x y a := by
     have h := ((tensorDGFunctor N').pure M).balance p q n x (f.rightHom.gradedMap q y) a
-    change ((tensorDGFunctor N').pure M).toLinearMap
-        (MulOpposite.op (a : A.A) • (x : M.M)) (f.rightHom.toFun (y : N.rightModule.M)) = _
     change _ = ((tensorDGFunctor N').pure M).toLinearMap x
       (f.rightHom.toFun ((show N.rightModule.grading (q + n) from
         (N.leftAction.1.action n a).v q (q + n) (by lia) y) : N.rightModule.M))
@@ -164,7 +162,6 @@ theorem tensorHomotopyNatTrans_app {N N' : Bimodule A B} (f : N ⟶ N')
       (tensorCompFunctorQuotientIso N).inv.app M ≫
         (toHomotopyCategory B).map ((tensorModuleNatTrans f).app M) ≫
           (tensorCompFunctorQuotientIso N').hom.app M := by
-  change (tensorHomotopyNatTransAux f).app M = _
   rfl
 
 /-- `1 ⊗ f` between the functors `K(A, d) ⥤ D(B, d)` whose left derived functors are `- ⊗_A^𝐋 N` and

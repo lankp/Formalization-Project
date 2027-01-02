@@ -40,6 +40,7 @@ derived pullback, stalk, specialization
 
 @[expose] public noncomputable section
 
+open AlgebraicGeometry.Scheme.Modules (derivedPullback)
 open CategoryTheory DerivedCategory RingTheory.TorProducts
   CochainComplex.DerivedExtensionScalars
 open DCAG.ModuleSkyscraper (modulesStalkFunctor pullbackStalkIso)
@@ -129,7 +130,7 @@ namespace Hom
 
 /-- The map from the derived pullback of a module placed in degree zero to its pullback. -/
 def derivedPullbackToSingle (M : Y.Modules) :
-    (dpull p).obj ((singleFunctor Y.Modules 0).obj M) ⟶
+    (derivedPullback p).obj ((singleFunctor Y.Modules 0).obj M) ⟶
       (singleFunctor W.Modules 0).obj ((Scheme.Modules.pullback p).obj M) :=
   pullbackComparisonOnComplex p ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj M) ≫
     Q.map ((HomologicalComplex.singleMapHomologicalComplex (Scheme.Modules.pullback p)
@@ -217,7 +218,8 @@ theorem map_derivedPullbackToSingle_pullbackStalkClass (v : W) (M : Y.Modules)
 theorem map_pullbackStalkClass (v : W) {M N : Y.Modules} (g : M ⟶ N)
     (m : (modulesStalkFunctor Y (p v)).obj M) :
     (homologyFunctor (ModuleCat.{u} (W.presheaf.stalk v)) 0).map ((derivedStalkFunctor v).map
-        ((dpull p).map ((singleFunctor Y.Modules 0).map g))) (p.pullbackStalkClass v M m) =
+        ((derivedPullback p).map ((singleFunctor Y.Modules 0).map g)))
+          (p.pullbackStalkClass v M m) =
       p.pullbackStalkClass v N ((modulesStalkFunctor Y (p v)).map g m) := by
   let H := homologyFunctor (ModuleCat.{u} (W.presheaf.stalk v)) 0
   let T := (totalDerivedExtensionScalars.{u, u, u} (p.stalkMap v).hom).functor
@@ -226,7 +228,7 @@ theorem map_pullbackStalkClass (v : W) {M N : Y.Modules} (g : M ⟶ N)
   let g' := (singleFunctor (ModuleCat.{u} (Y.presheaf.stalk (p v))) 0).map
     ((modulesStalkFunctor Y (p v)).map g)
   have h : (p.derivedPullbackSingleStalkIso v M).hom ≫ T.map g' ≫ 𝟙 _ =
-      (derivedStalkFunctor v).map ((dpull p).map G) ≫
+      (derivedStalkFunctor v).map ((derivedPullback p).map G) ≫
         (p.derivedPullbackSingleStalkIso v N).hom := by
     have h₁ := (derivedPullbackStalkIso p v).hom.naturality G
     have h₂ := congrArg T.map (s.hom.naturality g)

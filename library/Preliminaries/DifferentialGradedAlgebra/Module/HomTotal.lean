@@ -155,7 +155,6 @@ def homogeneousMapShiftEquiv {L M : DifferentialGradedModule A} (k n : ℤ) :
     ⟨f.1, by
       refine ⟨fun i x hx ↦ ?_, fun a x ↦ f.2.2 a x⟩
       have h := f.2.1 i x hx
-      change f.1 x ∈ (shift M k).grading (i + n)
       simpa only [shift_grading, add_assoc] using h⟩
   left_inv f := Subtype.ext rfl
   right_inv f := Subtype.ext rfl

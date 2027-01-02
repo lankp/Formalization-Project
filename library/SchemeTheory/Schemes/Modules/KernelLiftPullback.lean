@@ -33,7 +33,7 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-attribute [local instance] schemeModulesMonoidal schemeModulesSymmetric
+attribute [local instance] schemeModulesMonoidal
 
 variable {X : Scheme.{u}} {E L : X.Modules} (v : E ⟶ L) [Epi v]
   [hE : SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} E 2]

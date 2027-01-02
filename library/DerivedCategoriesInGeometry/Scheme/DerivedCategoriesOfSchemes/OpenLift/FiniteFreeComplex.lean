@@ -156,7 +156,6 @@ private lemma exists_hom_from_single_factoring
       HomologicalComplex.mkHomFromSingle_f, HomologicalComplex.singleObjCyclesSelfIso_hom,
       Category.assoc, Category.assoc]
   refine ⟨φ, HomologicalComplex.singleObjHomologySelfIso (ComplexShape.up ℤ) m P, ?_⟩
-  change HomologicalComplex.homologyMap φ m = _
   rw [← cancel_epi (((HomologicalComplex.single C (ComplexShape.up ℤ) m).obj P).homologyπ m),
     HomologicalComplex.homologyπ_naturality, hφ, Category.assoc, hg]
   exact (HomologicalComplex.homologyπ_singleObjHomologySelfIso_hom_assoc _ m P f).symm
@@ -681,8 +680,6 @@ private lemma exists_principal_cover_of_open_immersion
   change (IsOpenImmersion.lift j (g a) (hle ⟨a, ha⟩) ≫ j) x = j y
   rw [IsOpenImmersion.lift_fac]
   exact hx
-
-attribute [local instance] AlgebraicGeometry.tilde.preservesFiniteLimits
 
 /-- The restriction of derived categories along a composite of open immersions is the composite of
 the restrictions. -/

@@ -118,7 +118,6 @@ theorem smul_eq_zero_of_mem (I : Ideal A) (n : ℕ) {a : A} (ha : a ∈ I)
   | _ z =>
     rw [← Submodule.Quotient.mk_smul]
     refine (Submodule.Quotient.mk_eq_zero _).2 ?_
-    change a • (z : M) ∈ power (M := M) I (n + 1)
     have h : a • (z : M) ∈ power (M := M) I (1 + n) :=
       smul_mem_power I (by simpa using ha) z.property
     rwa [Nat.add_comm 1 n] at h
@@ -275,16 +274,13 @@ instance gradedCommRing (I : Ideal A) :
     simp
   natCast_succ n := by
     apply (Submodule.Quotient.eq _).2
-    change ((n + 1 : ℕ) : A) - ((n : A) + 1) ∈ power (M := A) I 1
     simp
   intCast n := mk I 0 ⟨(n : A), by simp [power]⟩
   intCast_ofNat n := by
     apply (Submodule.Quotient.eq _).2
-    change ((n : ℤ) : A) - (n : A) ∈ power (M := A) I 1
     simp
   intCast_negSucc_ofNat n := by
     apply (Submodule.Quotient.eq _).2
-    change ((Int.negSucc n : ℤ) : A) - -(↑(n + 1 : ℕ) : A) ∈ power (M := A) I 1
     simp
 
 /-- The scalar action of the associated graded ring on the associated graded module. -/

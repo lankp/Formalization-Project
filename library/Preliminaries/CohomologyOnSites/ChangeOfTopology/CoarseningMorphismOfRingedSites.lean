@@ -49,7 +49,6 @@ open DCAG.SheafOfModules.Tensor (ringSheaf)
 
 universe u
 
-attribute [local instance] reflectsLimits_of_reflectsIsomorphisms in
 /-- The identity functor is a morphism of sites from a topology to a coarser one. -/
 theorem CategoryTheory.Functor.isMorphismOfSites_id_of_le {C : Type u} [SmallCategory C]
     (J J' : GrothendieckTopology C) (h : J' ≤ J) : (𝟭 C).IsMorphismOfSites J' J := by
@@ -58,9 +57,6 @@ theorem CategoryTheory.Functor.isMorphismOfSites_id_of_le {C : Type u} [SmallCat
   exact Functor.sheafPullbackConstruction.preservesFiniteLimits (𝟭 C) (Type u) J' J
 
 namespace AlgebraicGeometry.RingedSite
-
-attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
-  AlgebraicGeometry.SheafOfModules.isRightAdjoint_sheafPushforwardContinuous_commRingCat
 
 variable (S : RingedSite.{u, u, u}) {J' : GrothendieckTopology S.C} (h : J' ≤ S.J)
 

@@ -55,21 +55,7 @@ universe u
 
 namespace DCAG.SheafOfModules
 
-attribute [local instance] HasDerivedCategory.standard
-
 attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
-  SheafOfModules.symmetricCategorySheafTensor SheafOfModules.monoidalPreadditiveSheafTensor
-  SheafOfModules.monoidalClosedSheafTensor
-  SheafOfModules.preservesColimit_tensorRight_sheafTensor
-  DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorAdditive
-  DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorObjAdditive monoidalSpace'
-  symmetricSpace' monoidalPreadditiveSpace' monoidalClosedSpace' preservesColimitTensorRightSpace'
-  preservesFiniteColimitsTensorRight' preservesFiniteColimitsTensorLeft'
-
-attribute [local instance] RingedSite.ringSheafSectionsCommRing
-  RingedSite.presheafOfModulesMonoidalCategory
-  RingedSite.curriedTensorPreservesZeroMorphisms
-  RingedSite.curriedTensorObjPreservesZeroMorphisms
 
 variable {X : TopCat.{u}} (Rc : Sheaf (Opens.grothendieckTopology X) CommRingCat.{u})
   [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u}]

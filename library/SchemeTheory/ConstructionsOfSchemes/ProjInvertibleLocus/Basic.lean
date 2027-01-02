@@ -71,11 +71,6 @@ attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
   DCAG.SheafOfModules.TensorSheafification.structureSheaf
 attribute [local instance_reducible] ProjectiveSpectrum.top
 
-/-- The action of `ℕ` on `ℤ` by addition, which lets a nonnegatively graded ring act on an
-integer-graded module. -/
-local instance instVAddNatInt : VAdd ℕ ℤ where
-  vadd n z := (n : ℤ) + z
-
 /-! ### The multiplication maps between twists -/
 
 /-- Multiplication maps the graded tensor product of two twists of the regular module into the twist

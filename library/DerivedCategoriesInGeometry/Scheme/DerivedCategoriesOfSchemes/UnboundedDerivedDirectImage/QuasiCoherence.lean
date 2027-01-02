@@ -70,7 +70,7 @@ instance derivedPushforwardModules_isRightDerivedFunctor :
   RingedSpace.derivedPushforward_isRightDerivedFunctor f.toLRSHom.toShHom
 
 /-- The unbounded derived direct image commutes with the shift. -/
-instance derivedPushforwardModules_commShift : (derivedPushforwardModules f).CommShift ℤ :=
+instance instCommShiftDerivedPushforwardModules : (derivedPushforwardModules f).CommShift ℤ :=
   Functor.IsRightDerivedFunctor.commShift _ (derivedPushforwardModulesUnit f)
     (HomotopyCategory.quasiIso X.Modules (ComplexShape.up ℤ)) ℤ
 

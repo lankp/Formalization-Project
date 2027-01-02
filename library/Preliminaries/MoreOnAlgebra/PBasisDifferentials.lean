@@ -73,9 +73,7 @@ private theorem compositumFrobenius_eq_intermediateField
     (hpow : (frobenius K p).fieldRange ≤ S.toSubfield) :
     compositumFrobenius (↥S) K p = S.toSubfield := by
   apply le_antisymm
-  · change Subfield.closure
-      (((algebraMap (↥S) K).range : Set K) ∪ {a : K | ∃ b : K, a = b ^ p}) ≤ _
-    apply Subfield.closure_le.mpr
+  · apply Subfield.closure_le.mpr
     rintro z (⟨s, rfl⟩ | ⟨b, rfl⟩)
     · exact s.2
     · exact hpow ⟨b, by simp [frobenius_def]⟩
@@ -286,8 +284,6 @@ private theorem finiteDimensional_frobeniusFieldRange
         intro a b
         apply Subtype.ext
         simp only [Algebra.smul_def]
-        change (frobenius L p) (algebraMap K L a * b) =
-          ((algebraMap F E (σ a) : E) : L) * (frobenius L p) b
         rw [map_mul]
         congr 1
         rw [IntermediateField.coe_algebraMap_apply E,
@@ -405,7 +401,7 @@ private lemma fieldRange_mono_closure_compl
 
 /-- The subring `A_J` gets smaller if `J` gets larger. -/
 private lemma toA_range_antitone
-    {p : ℕ} [Fact p.Prime] {k : Type u} [Field k] [CharP k p]
+    {p : ℕ} [Fact p.Prime] {k : Type u} [Field k]
     {I : Type v} (n m : ℕ)
     (kJ : Finset I → Subfield k) (hkJ : ∀ {J J'}, J ⊆ J' → kJ J' ≤ kJ J)
     (toA : (J : Finset I) →
@@ -450,8 +446,6 @@ private lemma pow_mem_expand_map_range
     rw [← MvPolynomial.C_pow]
     congr 1
     have hφ : S.subtype.comp φ = frobenius k p := rfl
-    change MvPowerSeries.expand p _ (MvPowerSeries.map S.subtype
-      (MvPowerSeries.map φ c)) = _
     rw [MvPowerSeries.map_map, hφ, ← MvPowerSeries.map_expand,
       MvPowerSeries.map_frobenius_expand]
   | add a b ha hb => simpa only [map_add, add_pow_char] using congrArg₂ (· + ·) ha hb
@@ -461,7 +455,7 @@ private lemma pow_mem_expand_map_range
 /-- A subfield of the fraction field `K` of `A` that contains the `p`-th powers of the elements of
 `A` contains `K^p`. -/
 private lemma frobeniusFieldRange_le_of_pow_mem
-    {p : ℕ} [Fact p.Prime] {A K : Type*} [CommRing A] [IsDomain A]
+    {p : ℕ} [Fact p.Prime] {A K : Type*} [CommRing A]
     [Field K] [Algebra A K] [IsFractionRing A K] [CharP K p]
     (S : Subfield K) (hS : ∀ a : A, algebraMap A K (a ^ p) ∈ S) :
     (frobenius K p).fieldRange ≤ S := by
@@ -508,8 +502,6 @@ private lemma mvPowerSeries_map_finite
       rw [map_sum, ← hc d]
       apply Finset.sum_congr rfl
       intro i _
-      change f (c d i) * s i = MvPowerSeries.coeff d
-        (MvPowerSeries.map f (cs i) * MvPowerSeries.C (s i))
       exact ((MvPowerSeries.coeff_mul_C _ _ _).trans
         (congrArg (· * s i) (MvPowerSeries.coeff_map f d (cs i)))).symm
     rw [hg]
@@ -726,7 +718,7 @@ end DCAG.FieldTheory.PBasisDifferentials
 field of `R` whose `p`-th power is in `R` is in `R`. -/
 private lemma mem_range_of_pow_mem_of_mem_fractionField
     {R A K : Type*} [CommRing R] [IsDomain R] [IsIntegrallyClosed R]
-    [CommRing A] [IsDomain A] [Field K] [Algebra A K] [IsFractionRing A K]
+    [CommRing A] [Field K] [Algebra A K] [IsFractionRing A K]
     (f : R →+* A) (hf : Function.Injective f) {a : A} {p : ℕ} (hp : 0 < p)
     (hap : a ^ p ∈ f.range)
     (ha : algebraMap A K a ∈ Subfield.closure
@@ -754,12 +746,11 @@ private lemma mem_range_of_pow_mem_of_mem_fractionField
 image. -/
 private lemma adjoin_image_range_toSubfield
     {p : ℕ} [Fact p.Prime] {R A K : Type*} [CommRing R] [CommRing A] [Field K]
-    [CharP K p] [Algebra (ZMod p) K] (f : R →+* A) (j : A →+* K) :
+    [Algebra (ZMod p) K] (f : R →+* A) (j : A →+* K) :
     (IntermediateField.adjoin (ZMod p) (j '' (f.range : Set A))).toSubfield =
       Subfield.closure (Set.range (j.comp f)) := by
   apply le_antisymm
-  · change Subfield.closure _ ≤ _
-    apply Subfield.closure_le.mpr
+  · apply Subfield.closure_le.mpr
     rintro a (⟨z, rfl⟩ | ⟨b, ⟨c, rfl⟩, rfl⟩)
     · apply Subfield.subset_closure
       refine ⟨(z.val : R), ?_⟩

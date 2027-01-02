@@ -139,7 +139,6 @@ private lemma subsingleton_h1Cotangent_of_forall_adjoin_finset
     (subsingleton_h1Cotangent_iff_forall_mem_ker_sq k K').mp (H F.vars) G hGker fun j ↦
       (aeval_id_rename_algebraMap_eq_zero_iff hinj _).mp
         (by rw [← pderiv_rename hinj, hGF]; exact hpd _)
-  change F ∈ (RingHom.ker ((aeval (_root_.id : K → K)).toRingHom) : Ideal (MvPolynomial K k)) ^ 2
   rw [← hGF]
   exact map_rename_ker_pow_le 2 (Ideal.mem_map_of_mem _ hG2)
 
@@ -254,10 +253,9 @@ private theorem isDomain_tensorProduct_of_algebraicIndependent {s : Set K}
   Function.Injective.isDomain (Algebra.TensorProduct.congr e AlgEquiv.refl).symm.toRingHom
     (AlgEquiv.injective _)
 
-/-- A separably generated field extension that is essentially of finite type is geometrically
-reduced. -/
+/-- A separably generated field extension is geometrically reduced. -/
 private theorem isGeometricallyReduced_of_isSeparablyGenerated (k K : Type*) [Field k] [Field K]
-    [Algebra k K] [Algebra.EssFiniteType k K] [Algebra.IsSeparablyGenerated k K] :
+    [Algebra k K] [Algebra.IsSeparablyGenerated k K] :
     Algebra.IsGeometricallyReduced k K := by
   obtain ⟨s, hs, hsep⟩ :=
     Algebra.IsSeparablyGenerated.isSeparable (k := k) (K := K)

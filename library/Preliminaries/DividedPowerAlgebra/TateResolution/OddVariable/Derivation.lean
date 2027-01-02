@@ -58,6 +58,7 @@ def fstAlgHom : OddVariableExtension 𝒜 1 →ₐ[R] A :=
 theorem fstAlgHom_apply (x : OddVariableExtension 𝒜 1) :
     fstAlgHom 𝒜 x = (coefficients 𝒜 1 x).1 := rfl
 
+omit [GradedAlgebra 𝒜] in
 /-- The element $a + bT$ has degree $m + 1$ if and only if $a$ has degree $m + 1$ and $b$ degree
 $m$. -/
 theorem mem_grade_succ_iff_coefficients (m : ℕ) (x : OddVariableExtension 𝒜 1) :
@@ -65,6 +66,7 @@ theorem mem_grade_succ_iff_coefficients (m : ℕ) (x : OddVariableExtension 𝒜
       (coefficients 𝒜 1 x).1 ∈ 𝒜 (m + 1) ∧ (coefficients 𝒜 1 x).2 ∈ 𝒜 m := by
   rw [mem_grade_coefficients_iff, ite_eq_left (Nat.le_add_left 1 m), Nat.add_sub_cancel]
 
+omit [GradedAlgebra 𝒜] in
 /-- The element $a + bT$ has degree $0$ if and only if $a$ has degree $0$ and $b = 0$. -/
 theorem mem_grade_zero_iff_coefficients (x : OddVariableExtension 𝒜 1) :
     x ∈ grade 𝒜 1 0 ↔ (coefficients 𝒜 1 x).1 ∈ 𝒜 0 ∧ (coefficients 𝒜 1 x).2 = 0 := by

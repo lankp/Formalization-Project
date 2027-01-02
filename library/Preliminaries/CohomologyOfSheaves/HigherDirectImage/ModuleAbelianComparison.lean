@@ -36,8 +36,6 @@ namespace DCAG.AlgebraicGeometry.HigherDirectImage
 
 universe u
 
-attribute [local instance] HasDerivedCategory.standard
-
 variable {X Y : Scheme.{u}} (f : X ⟶ Y)
 
 /-- The abelian sheaf underlying `R^p f_*` of a sheaf of modules on a scheme is `R^p f_*` of the

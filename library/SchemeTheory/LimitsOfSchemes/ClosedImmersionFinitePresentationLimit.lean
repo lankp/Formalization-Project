@@ -93,8 +93,9 @@ theorem isClosedImmersion_subschemeDiagram_map (K : Y.IdealSheafData)
       ((subschemeDiagram K).obj H).hom) := hcomp ▸ inferInstance
   exact IsClosedImmersion.of_comp_isClosedImmersion _ ((subschemeDiagram K).obj H).hom
 
-/-- The canonical map from a closed subscheme to one of its finite-presentation enlargements. -/
-def toFinitePresentationStage (g : Z ⟶ Y) [IsClosedImmersion g] (hg : K ≤ g.ker)
+/-- The map from `Z` to a finite-presentation closed subscheme above `K`, for a morphism `g : Z ⟶ Y`
+whose kernel contains `K`. -/
+def toFinitePresentationStage (g : Z ⟶ Y) (hg : K ≤ g.ker)
     (J : FinitePresentationSubscheme K) : Z ⟶ J.1.subscheme :=
   IsClosedImmersion.lift J.1.subschemeι g
     ((Scheme.IdealSheafData.ker_subschemeι J.1).le.trans (J.2.2.trans hg))
@@ -102,21 +103,21 @@ def toFinitePresentationStage (g : Z ⟶ Y) [IsClosedImmersion g] (hg : K ≤ g.
 /-- The map `toFinitePresentationStage g hg J` composed with the closed immersion of the stage `J`
 into `Y` is `g`. -/
 @[simp]
-theorem toFinitePresentationStage_fac (g : Z ⟶ Y) [IsClosedImmersion g] (hg : K ≤ g.ker)
+theorem toFinitePresentationStage_fac (g : Z ⟶ Y) (hg : K ≤ g.ker)
     (J : FinitePresentationSubscheme K) :
     toFinitePresentationStage g hg J ≫ J.1.subschemeι = g :=
   IsClosedImmersion.lift_fac _ _ _
 
 /-- The leg of `AlgebraicGeometry.finitePresentationCone` at one stage. -/
-def finitePresentationConeLeg (g : Z ⟶ Y) [IsClosedImmersion g] (hg : K ≤ g.ker)
+def finitePresentationConeLeg (g : Z ⟶ Y) (hg : K ≤ g.ker)
     (J : (FinitePresentationSubscheme K)ᵒᵖ) :
     (Over.mk g : Over Y) ⟶ (subschemeDiagram K).obj J :=
   Over.homMk (toFinitePresentationStage g hg J.unop)
     (by simp [subschemeDiagram])
 
-/-- The cone, with vertex a closed immersion whose ideal sheaf dominates `K`, on the inverse system
-of finite-presentation closed subschemes above `K`. -/
-def finitePresentationCone (g : Z ⟶ Y) [IsClosedImmersion g] (hg : K ≤ g.ker) :
+/-- The cone, with vertex a morphism to `Y` whose kernel contains `K`, on the inverse system of
+finite-presentation closed subschemes above `K`. -/
+def finitePresentationCone (g : Z ⟶ Y) (hg : K ≤ g.ker) :
     Cone (subschemeDiagram K) where
   pt := Over.mk g
   π :=

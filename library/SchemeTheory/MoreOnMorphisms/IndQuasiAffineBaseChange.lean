@@ -114,7 +114,6 @@ instance hasAffineProperty_isIndQuasiAffineHom :
       · exact fun _ _ _ ↦ id
     · intro X Y _ f r H
       have : IsIndQuasiAffine X := H
-      change IsIndQuasiAffine _
       rw [Scheme.preimage_basicOpen_top]
       exact IsIndQuasiAffine.of_isOpenImmersion (X.basicOpen (f.appTop r)).ι
     · exact fun f S hS hS' ↦ isIndQuasiAffine_of_span_eq_top f hS fun r hr ↦ hS' ⟨r, hr⟩

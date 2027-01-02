@@ -59,7 +59,6 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 namespace DCAG.Cohomology.BaseChange
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
 
 /-! ### Isomorphisms in commutative diagrams -/
 
@@ -202,12 +201,11 @@ theorem comp_rightDerivedFunctorPlusComp_app (K : HomotopyCategory.Plus A₀) :
     (F'.rightDerivedFunctorPlus.map_comp _ _)
 
 include hρ in
-/-- **Two squares stacked vertically.** Let `P` and `P'` preserve injective objects, let `G'` and
-`H` have invertible units, and let `K` be a bounded below complex of injectives at which the
-comparison of the upper square is invertible. Then the comparison of the outer rectangle is
-invertible at `K` exactly when that of the lower square is invertible at `P(K)`. -/
+/-- **Two squares stacked vertically.** Let `P` and `P'` preserve injective objects, and let `K` be
+a bounded below complex of injectives at which the comparison of the upper square is invertible.
+Then the comparison of the outer rectangle is invertible at `K` exactly when that of the lower
+square is invertible at `P(K)`. -/
 theorem isIso_derived_comp_app_iff [P.PreservesInjectiveObjects] [P'.PreservesInjectiveObjects]
-    [IsIso G'.rightDerivedFunctorPlusUnith] [IsIso H.rightDerivedFunctorPlusUnith]
     (K : HomotopyCategory.Plus A₀) (hK : ∀ n : ℤ, Injective (K.obj.as.X n))
     (hσ : IsIso ((derived P P' G' H σ e').app (DerivedCategory.Plus.Qh.obj K))) :
     IsIso ((derived (P ⋙ F) (P' ⋙ F') G H ρ e).app (DerivedCategory.Plus.Qh.obj K)) ↔
@@ -238,7 +236,6 @@ omit hρ in
 /-- `isIso_derived_comp_app_iff` for functors `PF` and `P'F'` equal to the composites `P ⋙ F` and
 `P' ⋙ F'`. -/
 theorem isIso_derived_comp_app_iff' [P.PreservesInjectiveObjects] [P'.PreservesInjectiveObjects]
-    [IsIso G'.rightDerivedFunctorPlusUnith] [IsIso H.rightDerivedFunctorPlusUnith]
     (PF : A₀ ⥤ B) [PF.Additive] (hPF : PF = P ⋙ F) (P'F' : C₀ ⥤ D) [P'F'.Additive]
     (hP'F' : P'F' = P' ⋙ F') (ρ' : PF ⋙ G ⟶ H ⋙ P'F')
     (hρ' : ∀ M : A₀, HEq (ρ'.app M) (τ.app (P.obj M) ≫ F'.map (σ.app M)))

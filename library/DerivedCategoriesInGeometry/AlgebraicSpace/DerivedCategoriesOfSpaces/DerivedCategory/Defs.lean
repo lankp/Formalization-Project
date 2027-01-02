@@ -169,10 +169,10 @@ abbrev pull (f : X ⟶ Y) : D B S hS Y ⥤ D B S hS X :=
   smallEtaleDerivedModulePullback B S hS f
 
 /-- **`Rf_*`** (GL26 `sec:prelim_stacks_functors`): the derived direct image
-`D(X) ⥤ D(Y)` along `f : X ⟶ Y`, AxiomMath's `smallEtaleDerivedModulePushforward`.  An abbreviation,
+`D(X) ⥤ D(Y)` along `f : X ⟶ Y`, AxiomMath's `derivedModulePushforward`.  An abbreviation,
 so that the exactness, the shift and the additivity of AxiomMath's functor apply. -/
 abbrev push (f : X ⟶ Y) : D B S hS X ⥤ D B S hS Y :=
-  smallEtaleDerivedModulePushforward B S hS f
+  derivedModulePushforward B S hS f
 
 /-- **`Lf^* ⊣ Rf_*`** on `D(𝒪)` (Stacks 07A6), AxiomMath's `smallEtaleDerivedAdjunction`. -/
 def pullPushAdj (f : X ⟶ Y) : pull f ⊣ push f :=

@@ -101,8 +101,8 @@ lemma isZero_stalkFunctor_obj_of_notMem_supp (M : X.Modules) {x : X}
 /-- A colimit-preserving additive functor sends the projection to the cokernel of a morphism with
 vanishing source to an isomorphism. -/
 lemma isIso_map_cokernelπ_of_isZero
-    {C : Type (u + 1)} [Category.{u, u + 1} C] [Preadditive C] [HasZeroObject C]
-    {D : Type (u + 1)} [Category.{u, u + 1} D] [Preadditive D] [HasZeroObject D]
+    {C : Type (u + 1)} [Category.{u, u + 1} C] [Preadditive C]
+    {D : Type (u + 1)} [Category.{u, u + 1} D] [Preadditive D]
     (T : C ⥤ D) [T.PreservesZeroMorphisms] [PreservesColimits T]
     {A B : C} (f : A ⟶ B) [HasCokernel f] (hA : IsZero (T.obj A)) :
     IsIso (T.map (cokernel.π f)) := by
@@ -177,7 +177,6 @@ lemma supp_cokernel_subset_supp (F : X.Modules) (K : Subobject F) :
   rw [supp_eq_setOf_nontrivial_stalk, supp_eq_setOf_nontrivial_stalk]
   intro x hx
   let T := AlgebraicGeometry.SheafOfModules.stalkFunctor X.ringCatSheaf x
-  change Nontrivial (T.obj (cokernel K.arrow)) at hx
   by_contra hF
   exact not_nontrivial_iff_isZero.mpr
     (isZero_map_cokernel_of_isZero T K.arrow (not_nontrivial_iff_isZero.mp hF)) hx

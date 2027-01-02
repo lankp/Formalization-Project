@@ -52,7 +52,6 @@ Proj, graded module, twisting sheaf, coherent sheaf
 @[expose] public section
 
 open AlgebraicGeometry AlgebraicGeometry.ProjectiveSpectrum.Proj CategoryTheory Limits
-open scoped DCAG.GradedLocalization
 
 universe u w
 

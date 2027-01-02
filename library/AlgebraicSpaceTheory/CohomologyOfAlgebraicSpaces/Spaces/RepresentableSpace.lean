@@ -24,8 +24,6 @@ import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
-
 universe u
 
 namespace AlgebraicGeometry.Space

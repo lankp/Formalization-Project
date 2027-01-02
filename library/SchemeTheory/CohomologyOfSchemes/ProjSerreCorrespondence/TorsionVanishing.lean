@@ -36,7 +36,6 @@ public import SchemeTheory.MorphismsOfSchemes.Differentials.Relative
 
 open CategoryTheory TopologicalSpace Opposite
 open AlgebraicGeometry AlgebraicGeometry.ProjectiveSpectrum.Proj
-open scoped DCAG.GradedLocalization
 
 namespace DCAG.AlgebraicGeometry.ProjSerreCorrespondence
 

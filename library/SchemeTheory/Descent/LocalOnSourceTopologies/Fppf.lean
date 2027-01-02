@@ -134,7 +134,6 @@ instance universallyOpen_isLocalAtSource :
       rw [hcomp]
       exact (h j).universally_isOpenMap (pullback.snd i₂ (𝒰.f j ≫ f)) i₂
         (pullback.fst i₂ (𝒰.f j ≫ f)) (IsPullback.of_hasPullback i₂ (𝒰.f j ≫ f))
-    change IsOpenMap f'
     rw [← hpull.isoPullback_hom_fst]
     exact IsOpenMap.comp (g := (pullback.fst i₂ f).base)
       (f := hpull.isoPullback.hom.base) hstd hpull.isoPullback.hom.isOpenMap

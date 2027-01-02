@@ -82,7 +82,6 @@ theorem isIso_structureSheafHom_pullback_snd_of_isIso_appTop {S X T : Scheme.{u}
   let ψ : T.sheaf ⟶ (TopCat.Sheaf.pushforward CommRingCat p.base).obj (pullback f g).sheaf :=
     ⟨p.c⟩
   have hψ : IsIso ψ := TopCat.Sheaf.isIso_iff_isIso_basis hB (fun i ↦ by
-    change IsIso (p.app i.1)
     exact isIso_app_pullback_snd_of_isIso_appTop f g i.1 i.2.isCompact i.2.isQuasiSeparated)
   rw [← isIso_iff_of_reflects_iso _ (sheafToPresheaf _ _)]
   change IsIso (Functor.whiskerRight p.toLRSHom.toHom.c (forget₂ CommRingCat RingCat))

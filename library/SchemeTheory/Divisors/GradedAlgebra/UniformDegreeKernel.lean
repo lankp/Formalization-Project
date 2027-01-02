@@ -116,7 +116,6 @@ theorem exists_homogeneous_numerator_in_kernel
   have ha' := mul_pow_mem_graded_add 𝒜 hf (m + 1) ha
   refine ⟨n + (m + 1), a * f ^ (m + 1), ha', by lia, ?_, ?_⟩
   · rw [map_mul, map_pow, pow_succ]
-    change φ a * (φ f ^ m * φ f) = 0
     rw [← mul_assoc, mul_comm (φ a) (φ f ^ m), hm, zero_mul]
   · exact awayMk_mul_pow 𝒜 hf n (m + 1) a ha ha'
 

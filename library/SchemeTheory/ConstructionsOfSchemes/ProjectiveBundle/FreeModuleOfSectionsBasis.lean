@@ -139,8 +139,6 @@ theorem exists_eq_sum_freeBasisSection
       map_zero' := rfl
       map_add' := fun _ _ ↦ rfl }
   refine (map_sum ev _ _).trans (Finset.sum_congr rfl fun i _ ↦ ?_)
-  change Scheme.Modules.Hom.app (SheafOfModules.ιFree (R := T.ringCatSheaf) i) ⊤
-      (Scheme.Modules.Hom.app (π i) ⊤ s) = _
   have h2 : ∀ c : Γ(T, ⊤), c = c • (1 : Γ(T, ⊤)) := fun c ↦ (mul_one c).symm
   exact (congrArg (Scheme.Modules.Hom.app (SheafOfModules.ιFree (R := T.ringCatSheaf) i) ⊤)
     (h2 (Scheme.Modules.Hom.app (π i) ⊤ s))).trans (Scheme.Modules.Hom.app_smul _ _ _)

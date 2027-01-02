@@ -64,7 +64,6 @@ open DCAG.AlgebraicSpace DCAG.CategoricalPreliminaries
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] pointTopology
 
 /-- A smooth proper geometrically connected curve of genus one over a field is a geometrically

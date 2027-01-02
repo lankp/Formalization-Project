@@ -43,7 +43,6 @@ open scoped DirectSum
 
 namespace DCAG.AlgebraicGeometry.ProjDegreeOpenSections
 
-attribute [local instance] ProjectiveSpectrum.isPrime
 attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 

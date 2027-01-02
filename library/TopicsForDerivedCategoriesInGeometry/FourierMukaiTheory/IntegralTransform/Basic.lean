@@ -49,8 +49,6 @@ open DCAG.AlgebraicSpace
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- `(Y₁ ×_S Y₂, p₁, p₂)` is a product in `AlgebraicSpaces B S hS` (Stacks 02X0). -/

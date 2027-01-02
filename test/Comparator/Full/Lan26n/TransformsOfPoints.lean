@@ -89,8 +89,10 @@ omit [LocallyOfFiniteType a] in
 theorem lem_transform_of_point_second_claim {z : X} (hz : IsClosed ({z} : Set X))
     (E : DerivedCategory (pullback a b).Modules) :
     Nonempty ((fourierMukai a b E).obj (CompleteIntersection.skyscraperObj X z) ≅
-      (dpush (baseChangeInclusion a b (X.fromSpecResidueField z) ≫ pullback.snd a b)).obj
-        ((dpull (baseChangeInclusion a b (X.fromSpecResidueField z))).obj E)) :=
+      (Scheme.Modules.derivedPushforward (baseChangeInclusion a b (X.fromSpecResidueField z) ≫
+        pullback.snd a b)).obj
+        ((Scheme.Modules.derivedPullback (baseChangeInclusion a b (X.fromSpecResidueField z))).obj
+          E)) :=
   ⟨DCAG.FieldKernels.integralTransformSkyscraperIso a b hz E⟩
 
 /-- **Lemma 3.4 (last claim)**, by `FieldKernels.isIso_baseChangeInclusion_snd`. -/
@@ -114,7 +116,7 @@ variable {Z : Scheme.{u}} (L : Z.Modules) (s : LocallyConstant Z ℤ)
 /-- **Notation 3.5 (restriction to a level set)**, by
     `AlgebraicGeometry.Scheme.Modules.nonempty_derivedPullback_locallyConstantShift_iso`. -/
 theorem notation_3_5_restriction_to_level_set (i : ℤ) :
-    Nonempty ((dpull (levelSet s i).ι).obj (locallyConstantShift L s) ≅
+    Nonempty ((Scheme.Modules.derivedPullback (levelSet s i).ι).obj (locallyConstantShift L s) ≅
       ((DerivedCategory.singleFunctor _ 0).obj ((restrictFunctor (levelSet s i).ι).obj L))⟦i⟧) :=
   AlgebraicGeometry.Scheme.Modules.nonempty_derivedPullback_locallyConstantShift_iso L s i
 
@@ -145,11 +147,13 @@ theorem lem_family [QuasiCompact a] [IsProper b]
     {E : DerivedCategory (pullback a b).Modules} (hE : boundedCoherentDerived _ E)
     (y : {z : Z // IsClosed ({z} : Set Z)} → Y) (hy : ∀ z, IsClosed ({y z} : Set Y))
     (m : {z : Z // IsClosed ({z} : Set Z)} → ℤ)
-    (h : ∀ z, Nonempty ((dpull (fibreInclusion a b z.2)).obj E ≅ (skyscraperObj Y (y z))⟦m z⟧)) :
+    (h : ∀ z, Nonempty ((Scheme.Modules.derivedPullback (fibreInclusion a b z.2)).obj E ≅
+      (skyscraperObj Y (y z))⟦m z⟧)) :
     ∃ (g : Z ⟶ Y) (w : g ≫ b = a) (L : Z.Modules) (s : LocallyConstant Z ℤ),
       DCAG.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property L ∧
       (∀ z, g z.1 = y z ∧ s z.1 = m z) ∧
-      Nonempty (E ≅ (dpush (pullback.lift (f := a) (g := b) (𝟙 Z) g (by simp [w]))).obj
+      Nonempty (E ≅ (Scheme.Modules.derivedPushforward
+        (pullback.lift (f := a) (g := b) (𝟙 Z) g (by simp [w]))).obj
         (Scheme.Modules.locallyConstantShift L s)) :=
   DCAG.FieldKernels.exists_iso_pushforward_graph a b hE y hy m h
 

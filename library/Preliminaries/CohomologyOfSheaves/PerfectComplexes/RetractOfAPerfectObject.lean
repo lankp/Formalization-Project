@@ -71,7 +71,6 @@ theorem isPerfect_Q_obj_of_isStrictlyPerfect [HasDerivedCategory.{d} (OXMod.{u, 
 
 /-- If `i : M ⟶ K` has a retraction and `K` is a perfect object of `D(O_X)`, then `M` is perfect. -/
 theorem isPerfect_of_retract [HasDerivedCategory.{d} (OXMod.{u, u} X)]
-    [∀ V : Opens X.carrier, HasDerivedCategory.{d'} (OXMod.{u, u} (X.restrict V.isOpenEmbedding))]
     {M K : DerivedCategory (OXMod.{u, u} X)} (i : M ⟶ K) (r : K ⟶ M) (hir : i ≫ r = 𝟙 M)
     (hK : DCAG.Cohomology.PerfectComplexes.IsPerfect K) :
     DCAG.Cohomology.PerfectComplexes.IsPerfect M := by

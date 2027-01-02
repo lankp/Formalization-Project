@@ -52,7 +52,8 @@ restricts to $D^b_{\operatorname{coh}}(Y_2)$ is part of `isEquivalenceOn_transla
 def translationTransform (E : DerivedCategory (pullback f₁ f₂).Modules)
     (l : 𝟙_ (Over (Spec (.of k))) ⟶ G) :
     DerivedCategory Y₂.Modules ⥤ DerivedCategory Y₂.Modules :=
-  fourierMukai f₂ f₁ (swapKernel f₁ f₂ (rightKernel f₁ f₂ E)) ⋙ dpush (translateHom f₁ l) ⋙
+  fourierMukai f₂ f₁ (swapKernel f₁ f₂ (rightKernel f₁ f₂ E)) ⋙
+    derivedPushforward (translateHom f₁ l) ⋙
     fourierMukai f₁ f₂ E
 
 end DCAG.FieldKernels

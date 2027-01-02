@@ -50,8 +50,6 @@ universe u
 namespace AlgebraicGeometry.Scheme.Hom
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] CategoryTheory.Limits.comp_preservesFiniteLimits
-  CategoryTheory.Limits.comp_preservesFiniteColimits
 
 variable {X S : Scheme.{u}} (f : X ⟶ S) (x : X)
 
@@ -72,12 +70,7 @@ public theorem ringStalkMap_eq_comp :
 
 /-! ### [Stacks, Tag 09U9] for the Tor clause of relative perfectness, at an arbitrary object -/
 
-/-- The stalk ring of the inverse-image ringed space is commutative, at every point. -/
-local instance commRing_stalk_inverseImage_at (y : X) :
-    CommRing (ToType (TopCat.Presheaf.stalk (C := RingCat.{u})
-      (structureSheafOfRings.{u}
-        (RingedSpace.inverseImage S.toRingedSpace f.base)).obj y)) :=
-  RingedSpace.commRingStalkStructureSheafOfRings _ _
+attribute [local instance] instCommRingStalkInverseImage
 
 /-- For a genuine family of derived tensor products, an object `E` of `D(𝒪_X)`, considered over
 `f⁻¹𝒪_S`, has locally finite Tor dimension if and only if `X` has an open covering such that on each
@@ -111,7 +104,7 @@ public theorem locallyHasFiniteTorDimension_derivedScalarRestriction_iff_exists_
 /-! ### The coefficient-stalk bridge at an arbitrary object -/
 
 /-- The stalk ring of the structure sheaf of `X` is commutative, at every point. -/
-local instance commRing_stalk_structure_at (y : X) :
+local instance instCommRingStalkStructureSheaf (y : X) :
     CommRing (ToType (TopCat.Presheaf.stalk (C := RingCat.{u})
       (structureSheafOfRings.{u} X.toRingedSpace).obj y)) :=
   RingedSpace.commRingStalkStructureSheafOfRings _ _

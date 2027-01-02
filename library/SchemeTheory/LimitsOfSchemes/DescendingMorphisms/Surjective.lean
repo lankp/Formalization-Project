@@ -102,9 +102,7 @@ theorem exists_surjective_baseChange_of_surjective_limitBaseChange
     [∀ {i j : I} (g : i ⟶ j), IsAffineHom (S.map g)]
     (c : Cone S) (hc : IsLimit c) (i₀ : I)
     (X₀ Y₀ : Over (S.obj i₀)) (f₀ : X₀ ⟶ Y₀)
-    [CompactSpace (S.obj i₀)] [QuasiSeparatedSpace (S.obj i₀)]
-    [CompactSpace X₀.left] [QuasiSeparatedSpace X₀.left]
-    [CompactSpace Y₀.left] [QuasiSeparatedSpace Y₀.left]
+    [CompactSpace X₀.left] [CompactSpace Y₀.left] [QuasiSeparatedSpace Y₀.left]
     [LocallyOfFinitePresentation f₀.left]
     [Surjective ((Over.pullback (c.π.app i₀)).map f₀).left] :
     ∃ (i : I) (g : i ⟶ i₀),

@@ -37,8 +37,6 @@ open AlgebraicGeometry.RingedSite
 
 variable {X : RingedSite.{u, v, w}}
 
-attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
-
 variable [HasSheafify X.J AddCommGrpCat.{w}]
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
 

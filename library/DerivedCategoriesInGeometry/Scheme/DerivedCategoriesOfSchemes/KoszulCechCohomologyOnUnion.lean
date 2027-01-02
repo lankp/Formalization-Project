@@ -226,8 +226,6 @@ def cechDerivedSectionsIso (f : Fin r → A) :
     have : ∀ K, IsIso (α.app K) := by
       intro K
       refine isIso_alternatingCechToDerivedComparison_unionCover f _ (fun q ↦ ?_)
-      change ((Scheme.Modules.restrictFunctor (unionOfBasicOpens f).ι).obj
-        ((sheafifyModule A).obj (K.X q))).IsQuasicoherent
       have : ((sheafifyModule A).obj (K.X q)).IsQuasicoherent :=
         inferInstanceAs ((tilde.functor A).obj (K.X q)).IsQuasicoherent
       exact Scheme.Modules.isQuasicoherent_restrictFunctor (unionOfBasicOpens f).ι

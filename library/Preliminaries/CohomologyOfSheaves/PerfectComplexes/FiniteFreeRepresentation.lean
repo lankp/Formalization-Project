@@ -104,7 +104,6 @@ theorem isFiniteLocallyFree_of_iso {M N : OXMod.{u, u} X} (e : M ≅ N)
             _root_.SheafOfModules.LocalGeneratorsData.{u} M), ?_, ?_⟩
   · constructor
     intro i
-    change IsIso (generatingSectionsComp (q.generators i) (e.inv.over (q.X i))).π
     have hiso : IsIso (q.generators i).π := hq.isIso i
     have hover : IsIso (e.inv.over (q.X i)) := inferInstance
     exact isIso_of_hom_eq

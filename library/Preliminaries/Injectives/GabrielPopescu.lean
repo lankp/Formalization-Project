@@ -106,15 +106,13 @@ functor of every functor at `X`. -/
 lemma coconeOfTerminalUnder_isRightDerivedValueAt
     {A : Type*} {B : Type*} [Category A] [Category B]
     (F : CategoryTheory.Functor A B) (W : MorphismProperty A)
-    [W.ContainsIdentities] (X : A) (t₀ : W.Under ⊤ X)
+    (X : A) (t₀ : W.Under ⊤ X)
     (ht : Limits.IsTerminal t₀) :
     F.IsRightDerivedValueAt W X
       (Limits.coconeOfDiagramTerminal ht
         (MorphismProperty.Under.forget W ⊤ X ⋙ Under.forget X ⋙ F)) := by
   refine ⟨t₀, 𝟙 _, (Category.id_comp _).trans (by simp), fun s ↦ ?_⟩
   refine ⟨t₀, ht.from s, ht.from t₀, ?_⟩
-  change F.map (ht.from s).right =
-    F.map (ht.from s).right ≫ 𝟙 _ ≫ F.map (ht.from t₀).right
   simp
 
 end DCAG.Injectives

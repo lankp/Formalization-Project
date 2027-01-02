@@ -57,7 +57,6 @@ noncomputable def SequentialPostnikovSystem.lift (S : ObjectProperty C₁) [S.Is
   δ n := ObjectProperty.homMk (P.δ n ≫ ((S.ι.commShiftIso (1 : ℤ)).app
     (⟨P.obj (n + 1), hY (n + 1)⟩ : S.FullSubcategory)).inv)
   distinguished n := by
-    change S.ι.mapTriangle.obj _ ∈ distTriang C₁
     refine isomorphic_distinguished _ (P.distinguished n) _
       (Triangle.isoMk _ _ (Iso.refl (P.obj (n + 1))) (Iso.refl (X (n + 1))) (Iso.refl (P.obj n))
         ?_ ?_ ?_)

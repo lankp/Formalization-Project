@@ -56,11 +56,10 @@ section Model
 variable [HasDerivedCategory.{w₁} (SheafOfModules.{u} (structureSheafRing X))]
   [HasDerivedCategory.{w₂} (SheafOfModules.{u} (structureSheafRing Y))]
 
-attribute [local instance] hasDerivedCategoryModulesX hasDerivedCategoryModulesY
+attribute [local instance] hasDerivedCategoryModulesY
 
 /-! ### The tensorator on K-flat complexes -/
 
-attribute [local instance] CochainComplex.KFlatMonoidal.homotopyMonoidal in
 /-- Let `K` and `L` be K-flat complexes of `O_Y`-modules. Under the isomorphisms `Lf^* M ≅ f^* M`
 for K-flat `M`, the comparison `Lf^*(K ⊗^L L) ⟶ Lf^* K ⊗^L Lf^* L` of
 `derivedPullbackCanonicalMonoidal` is the comparison `f^*(K ⊗ L) ⟶ f^* K ⊗ f^* L` of complexes. -/

@@ -61,7 +61,7 @@ noncomputable def stalkMapLinear (φ : M ⟶ N) (x : X) :
   DCAG.Modules.stalkLinearMap φ
 
 /-- The map on stalks given by `φ` sends the germ of `m` to that of `φ m`. -/
-@[simp] lemma stalkMapLinear_germ (φ : M ⟶ N) (x : X) (U : Opens X) (hx : x ∈ U)
+lemma stalkMapLinear_germ (φ : M ⟶ N) (x : X) (U : Opens X) (hx : x ∈ U)
     (m : ↑(M.obj (op U))) :
     stalkMapLinear φ x ((TopCat.Presheaf.germ M.presheaf U x hx).hom m)
       = (TopCat.Presheaf.germ N.presheaf U x hx).hom ((φ.app (op U)).hom m) :=
@@ -80,7 +80,7 @@ noncomputable def fromStalkLinear (β : M ⟶ DCAG.Modules.skyscraperPresheaf R 
   ModuleCat.ofHom (DCAG.Modules.stalkMapOfSkyscraperPresheafHom R x A M β)
 
 /-- The linear map given by `β` sends the germ of `m` to the value of `β m`. -/
-@[simp] lemma fromStalkLinear_germ (β : M ⟶ DCAG.Modules.skyscraperPresheaf R x A) (U : Opens X)
+lemma fromStalkLinear_germ (β : M ⟶ DCAG.Modules.skyscraperPresheaf R x A) (U : Opens X)
     (hx : x ∈ U) (m : ↑(M.obj (op U))) :
     (fromStalkLinear β).hom ((TopCat.Presheaf.germ M.presheaf U x hx).hom m)
       = (β.app (op U)).hom m ⟨hx⟩ :=

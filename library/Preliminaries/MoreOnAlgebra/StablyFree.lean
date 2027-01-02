@@ -40,8 +40,6 @@ def quotientPiMap (I : Ideal R) {ι : Type v} : (ι → R) →ₗ[R] (ι → R �
   map_add' x y := by ext i; simp
   map_smul' r x := by
     ext i
-    change Ideal.Quotient.mk I (r * x i) =
-      Ideal.Quotient.mk I r * Ideal.Quotient.mk I (x i)
     exact (Ideal.Quotient.mk I).map_mul r (x i)
 
 /-- Coordinatewise reduction `Rᶥ → (R ⧸ I)ᶥ` is surjective. -/

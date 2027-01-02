@@ -91,8 +91,6 @@ private lemma exists_away_eq_of_localization_eq
     exact hd1 b hb hbp
   refine ⟨a, ha, RingHom.ext fun b ↦ ?_⟩
   have hgen : b ∈ Algebra.adjoin R (S : Set B) := by rw [hS]; trivial
-  change algebraMap A (Localization.Away a) (φ b) =
-    algebraMap A (Localization.Away a) (ψ b)
   refine Algebra.adjoin_induction (R := R) (s := (S : Set B))
     (p := fun b _ ↦ algebraMap A (Localization.Away a) (φ b) =
       algebraMap A (Localization.Away a) (ψ b)) (fun b hbS ↦ ?_) (fun r ↦ by simp)

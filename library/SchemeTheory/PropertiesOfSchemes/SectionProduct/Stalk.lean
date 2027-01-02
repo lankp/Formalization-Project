@@ -207,12 +207,7 @@ theorem surjective_pstalkHom_sheafify_map
 
 section SheafLevel
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-  DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
-  DCAG.SheafInternalHom.isMonoidal_localIso
-  DCAG.SheafInternalHom.isLocalization_sheafify DCAG.SheafInternalHom.monoidalCategory
-  DCAG.SheafInternalHom.sheafifyMonoidal DCAG.SheafInternalHom.braidedCategory
-  DCAG.SheafInternalHom.schemeMonoidalCategory
+attribute [local instance] DCAG.SheafInternalHom.schemeMonoidalCategory
   DCAG.SectionRingGeometric.schemeBraidedCategory
 
 /-- A morphism of modules is surjective on the stalk at `x`. -/
@@ -311,7 +306,6 @@ end SheafLevel
 section MulMap
 
 attribute [local instance] DCAG.SheafInternalHom.schemeMonoidalCategory
-  DCAG.SectionRingGeometric.schemeBraidedCategory
 
 attribute [local implicit_reducible] MonoidalCategory.tensorPow
 

@@ -40,9 +40,10 @@ $E$, and let $s \colon Y_2 \times_k Y_1 \to Y_1 \times_k Y_2$ exchange the facto
 
 @[expose] public noncomputable section
 
+open AlgebraicGeometry.Scheme.Modules (derivedPullback)
 open AlgebraicGeometry CategoryTheory Limits
 open DCAG.CategoricalPreliminaries DCAG.IntegralTransform
-open DCAG.Duality
+open DCAG.Duality hiding derivedPullback
 open DCAG.KunnethLowDegree (flat_of_spec_field)
 open DCAG.CompleteIntersection (derivedPushforwardStructureSheaf)
 open DCAG.AlgebraicGeometry.ProperSupportCoherent
@@ -227,8 +228,8 @@ theorem nonempty_leftKernel_iso_rightKernel :
     ⟨Functor.isoWhiskerLeft (ObjectProperty.ιOfLE (boundedCoherentDerived_le_isQuasicoherent Y₂))
       (Functor.isoWhiskerRight i (derivedQuasiCoherent Y₁).ι)⟩
   let s := pullbackSymmetry f₂ f₁
-  let e := dpullCompIsoIdOfCompEqId s.inv s.hom s.inv_hom_id
-  exact ⟨(e.app _).symm ≪≫ (dpull s.inv).mapIso j ≪≫ e.app _⟩
+  let e := derivedPullbackCompIsoIdOfCompEqId s.inv s.hom s.inv_hom_id
+  exact ⟨(e.app _).symm ≪≫ (derivedPullback s.inv).mapIso j ≪≫ e.app _⟩
 
 end IsPartnerKernel
 

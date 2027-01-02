@@ -329,9 +329,6 @@ private lemma finite_hom_of_perfect_pseudoCoherent
   obtain ⟨e⟩ := nonempty_homology_tensor_derivedDual_linearEquiv.{u, v} X' Y' hX'
   exact finite_hom_of_scalarLift X Y (Module.Finite.equiv e)
 
-attribute [local instance] ModuleCat.liftedModuleMonoidalStruct
-  ModuleCat.liftedModuleMonoidal ModuleCat.liftedModuleMonoidalPreadditive
-
 /-- The tensor functor of a derived Hom datum adds upper bounds. -/
 private lemma derivedHomData_tensor_isLE
     {R : Type u} [CommRing R] [HasDerivedCategory.{u + 1} (ModuleCat.{u} R)]

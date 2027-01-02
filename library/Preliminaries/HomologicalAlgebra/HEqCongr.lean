@@ -139,7 +139,7 @@ end DCAG.HEqCongr
 open DCAG.HEqCongr in
 /-- Close a goal `HEq a b` in which `a` and `b` are the same morphism up to proofs and up to the
 spelling of the objects and categories they mention.  See `DCAG.HEqCongr.heqByCongr`. -/
-elab "heq_congr" : tactic => withMainContext do
+elab (name := heqCongr) "heq_congr" : tactic => withMainContext do
   let g ← getMainGoal
   let (_, args) ← heqGoalArgs g
   g.assign (← heqByCongr args[1]! args[3]!)
@@ -149,7 +149,7 @@ open DCAG.HEqCongr in
 /-- Close a goal `HEq a b` in which `a` and `b` are the same term up to proofs and up to the
 spelling of the objects, categories and instances they mention, by congruence through every
 common head.  See `DCAG.HEqCongr.heqFullAux`. -/
-elab "heq_congr_full" : tactic => withMainContext do
+elab (name := heqCongrFull) "heq_congr_full" : tactic => withMainContext do
   let g ← getMainGoal
   let (_, args) ← heqGoalArgs g
   let cache ← IO.mkRef {}
@@ -160,7 +160,7 @@ elab "heq_congr_full" : tactic => withMainContext do
 open DCAG.HEqCongr in
 /-- Turn a goal `HEq (G.map (f ≫ g)) b` into `HEq (G.map f ≫ G.map g) b`, by
 `CategoryTheory.Functor.map_comp` with the arguments read off the goal. -/
-elab "heq_split_map_comp" : tactic => withMainContext do
+elab (name := heqSplitMapComp) "heq_split_map_comp" : tactic => withMainContext do
   let g ← getMainGoal
   let (lvl, args) ← heqGoalArgs g
   let lhs := args[1]!

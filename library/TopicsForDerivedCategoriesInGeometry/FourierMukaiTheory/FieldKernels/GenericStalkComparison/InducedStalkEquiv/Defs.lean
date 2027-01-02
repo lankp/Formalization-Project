@@ -27,7 +27,8 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.FieldKerne
 
 @[expose] public noncomputable section
 
-open AlgebraicGeometry CategoryTheory Limits DCAG.Duality TopologicalSpace
+open AlgebraicGeometry CategoryTheory Limits TopologicalSpace
+open DCAG.Duality hiding derivedPullback
 open AlgebraicGeometry.Scheme.Modules
 open DCAG.DerivedTensor.RingedSite DCAG.ModuleSkyscraper
 
@@ -59,9 +60,10 @@ For the dualizing sheaves there is exactly one such $\psi$
 @[paper Lan26n "not:partner" "the comparison"]
 structure IsInducedStalkEquiv
     (θ : ((derivedTensorProductFunctor (pullback f₁ f₂).toRingedSpace.sheaf).obj E).obj
-        ((dpull (pullback.fst f₁ f₂)).obj ((DerivedCategory.singleFunctor _ 0).obj M₁)) ≅
+        ((derivedPullback (pullback.fst f₁ f₂)).obj ((DerivedCategory.singleFunctor _ 0).obj M₁)) ≅
       ((derivedTensorProductFunctor (pullback f₁ f₂).toRingedSpace.sheaf).obj E).obj
-        ((dpull (pullback.snd f₁ f₂)).obj ((DerivedCategory.singleFunctor _ 0).obj M₂))) (n : ℤ)
+        ((derivedPullback (pullback.snd f₁ f₂)).obj ((DerivedCategory.singleFunctor _ 0).obj M₂)))
+          (n : ℤ)
     (ψ : M₁.presheaf.stalk (genericPoint Y₁) ≃+ M₂.presheaf.stalk (φ (genericPoint U))) :
     Prop where
   /-- The isomorphism is linear along that of $k(Y_1)$ and $\mathcal{O}_{Y_2, \xi_2}$. -/

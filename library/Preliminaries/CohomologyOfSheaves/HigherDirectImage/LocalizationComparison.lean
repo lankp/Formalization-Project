@@ -81,8 +81,7 @@ universe u
 
 namespace DCAG.Cohomology.HigherDirectImage
 
-attribute [local instance] preservesBinaryBiproducts_of_preservesBinaryCoproducts
-  preservesBinaryBiproducts_of_preservesBinaryProducts
+attribute [local instance] preservesBinaryBiproducts_of_preservesBinaryProducts
 
 /-- The open subspace `(U, 𝒪_X|_U)` of a ringed space `X`. It is reducible: the instances for
 sheaves on it need the topology of the carrier. -/
@@ -182,8 +181,6 @@ theorem restrictedMorphism_comp_openSubspaceInclusion :
     openSubspaceInclusion X (preimageOpen f V) ≫ f =
       restrictedMorphism f V ≫ openSubspaceInclusion Y V := by
   apply InducedCategory.hom_ext
-  change (openSubspaceInclusion X (preimageOpen f V)).hom ≫ f.hom =
-    (restrictedMorphism f V).hom ≫ (openSubspaceInclusion Y V).hom
   refine PresheafedSpace.hext _ _ rfl (heq_of_eq (NatTrans.ext (funext fun W₀ ↦ ?_)))
   change f.hom.c.app W₀ ≫ X.presheaf.map
         ((preimageOpen f V).isOpenEmbedding.isOpenMap.adjunction.counit.app

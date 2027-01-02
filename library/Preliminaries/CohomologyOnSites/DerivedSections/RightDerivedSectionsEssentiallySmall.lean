@@ -92,7 +92,6 @@ theorem nonempty_extFunctorObj_iso_rightDerived_of_extZeroIso
   let : (extDeltaFunctor (𝟭 A) X).IsUniversal :=
     extDeltaFunctor_isUniversal (𝟭 A) X (by
       intro I hI m a
-      change Ext X I (m + 1) at a
       exact Ext.eq_zero_of_injective a)
   let : (DCAG.DerivedIndexing.rightDerivedDeltaFunctorOfEnoughInjectives G).IsUniversal :=
     DeltaFunctor.isUniversal_of_isZero_injective _ (by

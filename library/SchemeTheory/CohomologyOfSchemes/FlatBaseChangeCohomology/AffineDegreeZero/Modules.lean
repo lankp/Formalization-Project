@@ -63,9 +63,6 @@ theorem baseModule_eq_instModule (f : X ⟶ S) (F : X.Modules) :
       ↑Γ((Scheme.Modules.pushforward f).obj F, (⊤ : S.Opens))) :=
   Module.ext (by
     funext r a
-    change (Scheme.Hom.appLE f ⊤ ⊤ (le_preimage_top f ⊤)).hom r •
-        (show Γ(F, (⊤ : X.Opens)) from a)
-      = r • (show Γ((Scheme.Modules.pushforward f).obj F, (⊤ : S.Opens)) from a)
     exact (congrArg (fun t : Γ(S, (⊤ : S.Opens)) ⟶ Γ(X, f ⁻¹ᵁ (⊤ : S.Opens)) ↦
         (CommRingCat.Hom.hom t) r • (show Γ(F, f ⁻¹ᵁ (⊤ : S.Opens)) from a))
         (appLE_top_eq_app f)).trans

@@ -66,8 +66,6 @@ universe u
 
 namespace DCAG.Cohomology
 
-attribute [local instance] HasDerivedCategory.standard
-
 variable (X : Scheme.{u}) (U : X.Opens)
 
 /-- Sections over an open `U`, as a functor from `𝒪_X`-modules to `Γ(X, U)`-modules. -/

@@ -120,10 +120,6 @@ noncomputable def squareIso :
 
 end Square
 
-attribute [local instance] Limits.preservesBinaryBiproducts_of_preservesBinaryProducts
-  RingedSpaceModuleAdjunction.modulePushforward_isRightAdjoint
-  RingedSpaceModuleAdjunction.modulePushforward_additive
-
 /-! ### Derived sections and pushforward for a morphism of ringed spaces -/
 
 section RingedSpace
@@ -140,7 +136,7 @@ theorem rightAcyclic_restrictScalars {R S : Type u} [Ring R] [Ring S] (g : R →
 
 -- A shortcut: the search for this instance is slow.
 attribute [local instance]
-  DCAG.Cohomology.PushforwardAcyclic.sheafOfModules_abelian
+  DCAG.Cohomology.PushforwardAcyclic.instAbelianSheafOfModules
 
 /-- Restriction of scalars along `Γ(V, 𝒪_Y) → Γ(f⁻¹(V), 𝒪_X)` is additive. Instance search does not
 identify the source ring with `Γ(V, f_* 𝒪_X)`. -/

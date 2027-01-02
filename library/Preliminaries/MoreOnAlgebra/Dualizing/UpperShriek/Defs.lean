@@ -84,7 +84,6 @@ theorem finite_toRingHom (p : PolynomialPresentation f) : p.toRingHom.Finite :=
 /-- A homomorphism with a presentation is of finite type. -/
 theorem finiteType (p : PolynomialPresentation f) : f.FiniteType := by
   let : Algebra R A := f.toAlgebra
-  change Algebra.FiniteType R A
   exact Algebra.FiniteType.of_surjective p.toAlgHom p.surjective
 
 /-- The functor $- ⊗^L_R P$ for the polynomial algebra `P` of a presentation. Since `P` is flat over

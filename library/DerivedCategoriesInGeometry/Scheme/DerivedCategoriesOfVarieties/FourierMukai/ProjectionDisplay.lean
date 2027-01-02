@@ -41,8 +41,9 @@ in the proof).
 
 @[expose] public noncomputable section
 
+open AlgebraicGeometry.Scheme.Modules (derivedPullback derivedPushforward derivedTensor)
 open CategoryTheory CategoryTheory.Limits
-open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces
+open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces hiding derivedPullback derivedPushforward
 open DCAG.DerivedTensor.RingedSite
 
 universe u
@@ -69,11 +70,11 @@ def pushforwardSndTensorSingleIsoOfIsPerfect
     (E : DerivedCategory (Limits.pullback f g).Modules) (G : Y.Modules)
     (hG : DCAG.Cohomology.PerfectComplexes.IsPerfect (X := Y.toRingedSpace)
       ((DerivedCategory.singleFunctor Y.Modules 0).obj G)) :
-    (dtenLeft Y ((dpush (Limits.pullback.snd f g)).obj E)).obj
+    (dtenLeft Y ((derivedPushforward (Limits.pullback.snd f g)).obj E)).obj
         ((DerivedCategory.singleFunctor Y.Modules 0).obj G) ≅
-      (dpush (Limits.pullback.snd f g)).obj
+      (derivedPushforward (Limits.pullback.snd f g)).obj
         ((dtenLeft (Limits.pullback f g) E).obj
-          ((dpull (Limits.pullback.snd f g)).obj
+          ((derivedPullback (Limits.pullback.snd f g)).obj
             ((DerivedCategory.singleFunctor Y.Modules 0).obj G))) :=
   haveI := isIso_dprojectionRight_snd_single_of_isPerfect f g E G hG
   asIso ((dprojectionFormulaRight (Limits.pullback.snd f g) E).app
@@ -88,16 +89,16 @@ def fourierMukaiTensorSingleIsoOfIsPerfect (K : DerivedCategory (Limits.pullback
     (dtenLeft Y ((fourierMukai f g K).obj
           ((DerivedCategory.singleFunctor X.Modules 0).obj E))).obj
         ((DerivedCategory.singleFunctor Y.Modules 0).obj G) ≅
-      (dpush (Limits.pullback.snd f g)).obj
+      (derivedPushforward (Limits.pullback.snd f g)).obj
         ((dtenLeft (Limits.pullback f g)
-            ((dtenR (Limits.pullback f g) K).obj
-              ((dpull (Limits.pullback.fst f g)).obj
+            (((derivedTensor (Limits.pullback f g)).flip.obj K).obj
+              ((derivedPullback (Limits.pullback.fst f g)).obj
                 ((DerivedCategory.singleFunctor X.Modules 0).obj E)))).obj
-          ((dpull (Limits.pullback.snd f g)).obj
+          ((derivedPullback (Limits.pullback.snd f g)).obj
             ((DerivedCategory.singleFunctor Y.Modules 0).obj G))) :=
   pushforwardSndTensorSingleIsoOfIsPerfect f g
-    ((dtenR (Limits.pullback f g) K).obj
-      ((dpull (Limits.pullback.fst f g)).obj
+    (((derivedTensor (Limits.pullback f g)).flip.obj K).obj
+      ((derivedPullback (Limits.pullback.fst f g)).obj
         ((DerivedCategory.singleFunctor X.Modules 0).obj E))) G hG
 
 /-- A finite locally free module in degree zero is perfect. -/

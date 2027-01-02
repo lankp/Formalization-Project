@@ -48,8 +48,6 @@ namespace AlgebraicGeometry.RingedToposSiteHom
 variable {X Y : RingedTopos.{u, u, u}} (f : RingedToposSiteHom X Y)
   (hmos : f.u.IsMorphismOfSites Y.J X.J)
 
-attribute [local instance] SheafOfModules.isRightAdjoint_sheafPushforwardContinuous_commRingCat
-
 /-- The structure map `f⁻¹ O_Y ⟶ f⁻¹ O_Y` of `g` is an isomorphism. -/
 theorem isIso_fSharpInverseImage_auxHomG :
     IsIso ((auxHomG f).toRingedToposHom hmos).fSharpInverseImage := by

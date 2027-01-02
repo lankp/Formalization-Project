@@ -40,8 +40,7 @@ namespace Resolution
 variable {R S σ : Type u} [CommRing R] [CommRing S] [Algebra R S]
   {φ : MvPolynomial σ R →ₐ[R] S} (T : Resolution R S σ φ)
 
-attribute [local instance] Resolution.ring Resolution.algebra Resolution.graded Resolution.strict
-  Resolution.dga
+attribute [local instance] Resolution.ring Resolution.algebra Resolution.graded Resolution.dga
 
 /-- The differential from degree $i + 1$ to degree $i$. -/
 def differentialAt (i : ℕ) : T.grade (i + 1) →ₗ[R] T.grade i :=
@@ -62,7 +61,6 @@ theorem range_differentialAt_succ (i : ℕ) :
   apply le_antisymm
   · rw [LinearMap.range_le_ker_iff]
     ext y
-    change T.differential (T.differential y.1) = 0
     exact IsDifferentialGradedAlgebra.d_sq_zero (𝒜 := T.grade) (d := T.differential) y.1
   · intro x hx
     obtain ⟨y, hy, hdy⟩ := T.exact_positive (i + 1) x.1 (by lia) x.2
@@ -78,7 +76,6 @@ theorem range_differentialAt_zero :
     LinearMap.range (T.differentialAt 0) = LinearMap.ker (T.augmentationAtZero) := by
   apply le_antisymm
   · rintro x ⟨y, rfl⟩
-    change T.augmentation (T.differential y.1) = 0
     exact T.augmentation_differential y.1
   · intro x hx
     obtain ⟨y, hy, hdy⟩ := T.exact_zero x.1 x.2 hx
@@ -117,7 +114,6 @@ def augmentationHom :
   refine ChainComplex.mkHom C Dc f0 f1 ?_ ?_
   · ext x
     simp only [ModuleCat.hom_comp, LinearMap.comp_apply, f1, zero_comp]
-    change 0 = T.augmentation (T.differential x.1)
     exact (T.augmentation_differential x.1).symm
   · intro n _
     exact ⟨0, (HomologicalComplex.isZero_single_obj_X (ComplexShape.down ℕ) 0

@@ -7,10 +7,10 @@ this library needs, and revised to its conventions.
 -/
 module
 
+public import Preliminaries.CommutativeAlgebra.GradedAlgebra.DegreeAction
 public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.BaseAlgebra
 public import Mathlib.AlgebraicGeometry.Modules.Tilde
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjStructureSheaf
-public import SchemeTheory.ConstructionsOfSchemes.GradedLocalization.ModuleMaps
 
 /-!
 # Sections of the associated module sheaf on an affine chart of Proj
@@ -44,14 +44,13 @@ and compatible with restriction.
 
 @[expose] public section
 
-open CategoryTheory TopologicalSpace Opposite TopCat DirectSum DCAG.GradedLocalization
+open CategoryTheory TopologicalSpace Opposite TopCat DirectSum
 open AlgebraicGeometry
 
 namespace AlgebraicGeometry.ProjectiveSpectrum.Proj
 
 attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 attribute [local implicit_reducible] PresheafOfModules.presheaf SheafOfModules.toSheaf
-attribute [local instance] ProjectiveSpectrum.isPrime
 attribute [local instance_reducible] ProjectiveSpectrum.top
 
 universe u v w t
@@ -178,7 +177,6 @@ noncomputable def chartDegreeZeroEquiv
     E.toAddEquiv
   refine { A with map_smul' := ?_ }
   intro r x
-  change E (I.hom (r • x)) = α r • E (I.hom x)
   change E (I.hom (((Spec (.of (HomogeneousLocalization.Away 𝒜 f))).presheaf.map
     V.leTop.op ((Scheme.ΓSpecIso _).inv r)) • (show Γ(N.restrict i, V) from x))) = _
   rw [imageSectionsIso_smul]

@@ -211,10 +211,8 @@ theorem torIsoTor'.hsDP_comp (M : ModuleCat.{u} R) (n : ℕ) :
           ≫ torIsoTor'.hsTau R M n) := by
     cases n with
     | zero =>
-      change (torIsoTor'.hsTauAux R M 0).fst ≫ _ = _
       exact (torIsoTor'.hsSC0_exact R M).liftFromProjective_comp _ _
     | succ m =>
-      change (torIsoTor'.hsTauAux R M (m + 1)).fst ≫ _ = _
       exact (torIsoTor'.hsSCsucc_exact R M m).liftFromProjective_comp _ _
   apply Limits.biprod.hom_ext' <;>
     apply Limits.biprod.hom_ext <;>

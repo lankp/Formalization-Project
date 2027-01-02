@@ -184,7 +184,6 @@ theorem ker_conormalDualBaseChange
     simpa [θ, Module.toModuleEnd_apply] using congrArg
       (fun k : kernelModule.{u, v} R A →ₗ[R] kernelModule.{u, v} R A ↦ ((k x).down : R)) hr
   · rintro ⟨r, rfl⟩
-    change conormalDualBaseChange.{u, v} _ = 0
     refine TensorProduct.AlgebraTensorModule.ext fun a x ↦ ?_
     have hx : algebraMap R A (x.down : R) = 0 := RingHom.mem_ker.mp x.down.property
     rw [conormalDualBaseChange_apply_tmul, kernelDualRestriction_apply,
@@ -260,7 +259,6 @@ abbrev kernelShortComplex : ShortComplex (ModuleCat.{max v u} R) :=
       apply LinearMap.ext
       intro x
       apply ULift.ext
-      change algebraMap R A (x.down : R) = (0 : ULift.{v} A).down
       simpa using RingHom.mem_ker.mp x.down.property)
 
 /-- The sequence `0 ⟶ I ⟶ R ⟶ A ⟶ 0` is exact. -/
@@ -342,7 +340,6 @@ theorem linearMap_lift_eq_zero (hf : Function.Surjective (algebraMap R A))
     (g : ULift.{v} A →ₗ[R] ULift.{max v u} R) : g = 0 := by
   have hone : g (ULift.up 1) = 0 := by
     refine ULift.ext ?_
-    change (g (ULift.up 1)).down = (0 : R)
     apply eq_zero_of_mul_kernel_eq_zero hI
     intro x
     have hx : (x : R) • (ULift.up (1 : A) : ULift.{v} A) = 0 := by

@@ -139,10 +139,6 @@ def evaluationTensorMap (t r n : ℤ) (hn : t + r = n) :
     (fun c φ k ↦ evaluationSection_smul_right X U.unop t r n hn c φ k)
   naturality {U V} f := by
     refine ModuleCat.MonoidalCategory.tensor_ext fun φ k ↦ ?_
-    change evaluationSection X V.unop t r n hn
-        (((sheafHomComplex X L M).obj.X t).val.map f φ) ((K.X r).val.map f k) =
-      ((sheafHomComplex X (sheafHomComplex X K L).obj M).obj.X n).val.map f
-        (evaluationSection X U.unop t r n hn φ k)
     exact (evaluationSection_restrict X U.unop V.unop f.unop t r n hn φ k).symm
 
 /-- The values of `evaluationTensorMap` on pure tensors. -/

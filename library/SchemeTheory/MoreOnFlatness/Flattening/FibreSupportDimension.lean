@@ -92,7 +92,6 @@ theorem genericPoint_mem_open_of_surjective_on_base {X S : Scheme.{u}} (f : X �
     (hV : Function.Surjective (V.ι ≫ f).base) (s : S) :
     f.fiberι s (genericPoint (f.fiber s)) ∈ V := by
   obtain ⟨v, hv⟩ := hV s
-  change f (V.ι v) = s at hv
   subst s
   have hv' : f.asFiber (V.ι v) ∈ (f.fiberι (f (V.ι v))) ⁻¹' (V : Set X) := by
     change f.fiberι (f (V.ι v)) (f.asFiber (V.ι v)) ∈ V

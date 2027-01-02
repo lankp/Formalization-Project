@@ -158,7 +158,6 @@ noncomputable def tensorFiberLeg (X : C) (x : Φ.fiber.obj X) :
 
 /-- `DCAG.tensorFiberLeg` sends a pure tensor `a ⊗ₜ s` to the tensor product of the germs of
 `a` and `s`. -/
-@[simp]
 lemma tensorFiberLeg_tmul (X : C) (x : Φ.fiber.obj X) (a : A.obj (op X)) (s : F.obj (op X)) :
     tensorFiberLeg A F X x (a ⊗ₜ[(ringPresheaf O).obj (op X)] s) =
       moduleFiberGerm Φ O A X x a ⊗ₜ moduleFiberGerm Φ O F X x s :=
@@ -174,7 +173,6 @@ noncomputable def tensorObjRestr {X Y : C} (f : X ⟶ Y) :
 omit [LocallySmall.{w} C] in
 /-- Restriction in the objectwise tensor product sends a pure tensor to the pure tensor of the
 restrictions. -/
-@[simp]
 lemma tensorObjRestr_tmul {X Y : C} (f : X ⟶ Y) (a : A.obj (op Y)) (s : F.obj (op Y)) :
     tensorObjRestr A F f (a ⊗ₜ[(ringPresheaf O).obj (op Y)] s) =
       restrAddHom A f a ⊗ₜ[(ringPresheaf O).obj (op X)] restrAddHom F f s :=
@@ -218,7 +216,6 @@ noncomputable def tensorFiberCompare :
 
 /-- `DCAG.tensorFiberCompare` sends the germ of a pure tensor `a ⊗ₜ s` to the tensor product
 of the germs of `a` and `s`. -/
-@[simp]
 lemma tensorFiberCompare_germ_tmul (X : C) (x : Φ.fiber.obj X) (a : A.obj (op X))
     (s : F.obj (op X)) :
     tensorFiberCompare A F (tensorObjGerm A F X x (a ⊗ₜ[(ringPresheaf O).obj (op X)] s)) =

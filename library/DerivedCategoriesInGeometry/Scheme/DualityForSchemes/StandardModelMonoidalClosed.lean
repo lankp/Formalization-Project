@@ -42,8 +42,6 @@ universe u
 
 namespace DCAG.Duality.TwistedInverseImageDuality
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable (X : Scheme.{u})
 
 /-- The monoidal structure of `D(𝒪_X)` at the standard model whose tensor product is the derived
@@ -58,7 +56,7 @@ def stdMonoidal : MonoidalCategory (Std X) :=
 def stdSymmetric : @SymmetricCategory (Std X) _ (stdMonoidal X) :=
   RingedSite.derivedTensorSymmetric (DCAG.SheafOfModules.ringedSite X.sheaf)
 
-attribute [local instance] stdMonoidal stdSymmetric
+attribute [local instance] stdMonoidal
 
 /-- The braiding identifies `(tensor X).flip`, the bifunctor `B ↦ (- ⊗ᴸ B)`, with
 `curriedTensor`, the bifunctor `B ↦ (B ⊗ᴸ -)`. -/

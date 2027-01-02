@@ -60,13 +60,7 @@ universe u w
 
 namespace DCAG.AlgebraicGeometry.ProjVeroneseRestrict
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-  DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
-  DCAG.SheafInternalHom.isMonoidal_localIso
-  DCAG.SheafInternalHom.isLocalization_sheafify DCAG.SheafInternalHom.monoidalCategory
-  DCAG.SheafInternalHom.sheafifyMonoidal DCAG.SheafInternalHom.braidedCategory
-  DCAG.SheafInternalHom.schemeMonoidalCategory
-  DCAG.SectionRingGeometric.schemeBraidedCategory
+attribute [local instance] DCAG.SheafInternalHom.schemeMonoidalCategory
 
 variable {Y : Scheme.{u}}
 

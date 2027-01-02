@@ -155,8 +155,6 @@ theorem restrictₗ_restrictₗ {Y : Scheme.{u}} (M : Y.Modules) {U' U V : Y.Ope
   let := moduleOfLE M h
   let := moduleOfLE M h'
   let := moduleOfLE M (h'.trans h)
-  change (M.presheaf.map (homOfLE h').op) ((M.presheaf.map (homOfLE h).op) y)
-    = (M.presheaf.map (homOfLE (h'.trans h)).op) y
   exact (ConcreteCategory.congr_hom (M.presheaf.map_comp (homOfLE h).op (homOfLE h').op) y).symm
 
 /-- The scalar tower `Γ(Y, V) → Γ(Y, U) → Γ(M, U')` for nested opens `U' ≤ U ≤ V`: the two
@@ -171,8 +169,6 @@ theorem isScalarTowerOfLE_of_le {Y : Scheme.{u}} (M : Y.Modules) {U' U V : Y.Ope
   let := moduleOfLE M h'
   let := moduleOfLE M (h'.trans h)
   refine IsScalarTower.of_algebraMap_smul fun r m ↦ ?_
-  change ((Y.presheaf.map (homOfLE h').op).hom ((Y.presheaf.map (homOfLE h).op).hom r)) • m
-    = ((Y.presheaf.map (homOfLE (h'.trans h)).op).hom r) • m
   exact congrArg (· • m)
     (ConcreteCategory.congr_hom (Y.presheaf.map_comp (homOfLE h).op (homOfLE h').op) r).symm
 

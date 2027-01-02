@@ -100,9 +100,6 @@ section TensorComparison
 
 open CochainComplex.DerivedTensor
 
-attribute [local instance] ModuleCat.liftedModuleMonoidalStruct
-  ModuleCat.liftedModuleMonoidal ModuleCat.liftedModuleMonoidalPreadditive
-
 /-- Isomorphic functors send the same morphisms to quasi-isomorphisms. -/
 private theorem quasiIso_map_iff_of_natIso
     {C D ι : Type*} [Category* C] [Category* D] [Abelian D]
@@ -230,7 +227,7 @@ complex shapes. -/
 private theorem quasiIso_map_extendMap
     {C D ι ι' : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
     (F : C ⥤ D) [F.Additive] {c : ComplexShape ι} {c' : ComplexShape ι'}
-    (e : c.Embedding c') [e.IsRelIff]
+    (e : c.Embedding c')
     {K L : HomologicalComplex C c} (f : K ⟶ L)
     [QuasiIso ((F.mapHomologicalComplex c).map f)] :
     QuasiIso ((F.mapHomologicalComplex c').map (HomologicalComplex.extendMap f e)) := by
@@ -246,8 +243,6 @@ section LiftedTensor
 private abbrev lower (R : Type uR) [CommRing R] :
     ModuleCat.{max uR w} (ULift.{w} R) ⥤ ModuleCat.{max v uR w} R :=
   restrictUlift.{max uR w, uR, v} (ULift.ringEquiv.symm : R ≃+* ULift.{w} R)
-
-attribute [local instance] ULift.algebra'
 
 /-- Extension of scalars to `A` of a module `lower M`, restricted to `R`, is `lower` of the tensor
 product of `ULift A` and `M`. -/
@@ -298,9 +293,6 @@ end LiftedTensor
 section UnitResolution
 
 open CochainComplex.DerivedTensor CochainComplex.KFlat
-
-attribute [local instance] ModuleCat.liftedModuleMonoidalStruct
-  ModuleCat.liftedModuleMonoidal ModuleCat.liftedModuleMonoidalPreadditive ULift.algebra'
 
 private theorem quasiIso_map_cochainComplex_π' {C D : Type*} [Category* C] [Abelian C]
     [Category* D] [Abelian D] (Ext : C ⥤ D) [Ext.Additive] {M : C} (P : ProjectiveResolution M)

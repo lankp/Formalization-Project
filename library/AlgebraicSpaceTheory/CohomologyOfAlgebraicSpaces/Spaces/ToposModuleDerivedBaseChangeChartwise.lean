@@ -27,8 +27,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] enoughInjectives_modules
-
 attribute [local instance] chartwiseLocalityHasDerivedCategory
 
 /-- If `a ≫ b ≫ c ≫ d`, `a`, `c` and `d` are isomorphisms, then so is `b`. -/

@@ -37,7 +37,6 @@ of modules on `Proj 𝒮` is additive and exact [Stacks, Tag 01M7].
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace AlgebraicGeometry DirectSum
-open DCAG.GradedLocalization
 open DCAG.AlgebraicGeometry.ProjStalkGlobalSections
 
 namespace DCAG.AlgebraicGeometry.ProjSheafFunctoriality
@@ -46,7 +45,6 @@ universe u v w t t'
 
 open GradedModuleCat
 
-attribute [local instance] ProjectiveSpectrum.isPrime
 attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 

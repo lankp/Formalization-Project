@@ -124,13 +124,11 @@ theorem monomialPow_single {I : Type*} (x : I → M) (i : I) (n : ℕ) :
   Finsupp.prod_single_index (pow_zero (x i))
 
 /-- The monomial at the zero exponent function is `1`. -/
-@[simp]
 theorem monomialFamily_zero {I : Type*} (x : I → M) {p : ℕ} (hp : 0 < p) :
     monomialFamily x p (BoundedExp.zero hp) = 1 :=
   monomialPow_zero x
 
 /-- The monomial at the exponent function `1` in the slot `i` is `x i`. -/
-@[simp]
 theorem monomialFamily_single {I : Type*} (x : I → M) {p : ℕ} (hp : 1 < p) (i : I) :
     monomialFamily x p (BoundedExp.single hp i) = x i := by
   change monomialPow x (Finsupp.single i 1) = x i
@@ -183,9 +181,9 @@ theorem PBasis.basis_apply {I : Type*} {k : Type*} [Field k] [Algebra k K] {x : 
   ega "0 21.4.4" "Sufficiency",
   ega "0 21.4.6" "(b) ⇒ (a)"]
 theorem derivation_eq_zero_of_mem_compositumFrobenius
-    {M : Type*} [AddCommGroup M] [Module K M] [Module k M] [IsScalarTower k K M]
+    {M : Type*} [AddCommGroup M] [Module K M] [Module k M]
     (D : Derivation k K M)
-    (p : ℕ) [Fact (Nat.Prime p)] [CharP K p]
+    (p : ℕ) [CharP K p]
     {a : K} (ha : a ∈ compositumFrobenius k K p) :
     D a = 0 := by
   induction ha using Subfield.closure_induction with
@@ -201,7 +199,7 @@ theorem derivation_eq_zero_of_mem_compositumFrobenius
 
 /-- The universal derivation `d : K → Ω_{K/k}` vanishes on `kK^p`. -/
 theorem KaehlerDifferential.D_eq_zero_of_mem_compositumFrobenius
-    (p : ℕ) [Fact (Nat.Prime p)] [CharP K p]
+    (p : ℕ) [CharP K p]
     {a : K} (ha : a ∈ compositumFrobenius k K p) :
     (KaehlerDifferential.D k K) a = 0 :=
   derivation_eq_zero_of_mem_compositumFrobenius (KaehlerDifferential.D k K) p ha
@@ -228,7 +226,7 @@ private theorem derivation_monomialPow {I : Type*} [DecidableEq I] {x : I → K}
 /-- A derivation with `x_i ↦ x_i` and `x_j ↦ 0` for `j ≠ i` turns a relation between monomials into
 a relation without the monomial `x^A`. -/
 private theorem sum_sub_mul_smul_monomialFamily_eq_zero {I : Type*} [DecidableEq I]
-    {p : ℕ} [DecidableEq (BoundedExp I p)] {x : I → K} [Fact (Nat.Prime p)] [CharP K p] {i : I}
+    {p : ℕ} [DecidableEq (BoundedExp I p)] {x : I → K} [CharP K p] {i : I}
     {ε : Derivation k K K} (hε : ∀ j, ε (x j) = if j = i then x i else 0)
     {s : Finset (BoundedExp I p)} {A : BoundedExp I p} (hA : A ∉ s)
     {g : BoundedExp I p → compositumFrobenius k K p}
@@ -253,7 +251,7 @@ private theorem sum_sub_mul_smul_monomialFamily_eq_zero {I : Type*} [DecidableEq
 is zero, then `{x_i}` is `p`-independent: the monomials are eigenvectors of these derivations, with
 distinct eigenvalues. -/
 private theorem pIndependent_of_exists_derivation {I : Type*} [DecidableEq I] {x : I → K} {p : ℕ}
-    [Fact (Nat.Prime p)] [CharP K p] (hx : ∀ i, x i ≠ 0)
+    [CharP K p] (hx : ∀ i, x i ≠ 0)
     (hε : ∀ i, ∃ ε : Derivation k K K, ∀ j, ε (x j) = if j = i then x i else 0) :
     PIndependent k x p := by
   classical
@@ -283,7 +281,7 @@ private theorem pIndependent_of_exists_derivation {I : Type*} [DecidableEq I] {x
 `p`-independent over `k`. See also [EGA, 0 21.4.5]. -/
 @[ega "0 21.4.6" "(b) ⇒ (c)"]
 theorem pIndependent_of_linearIndependent_differentials
-    {I : Type*} (x : I → K) (p : ℕ) [Fact (Nat.Prime p)] [CharP K p]
+    {I : Type*} (x : I → K) (p : ℕ) [CharP K p]
     (hd : LinearIndependent K (fun i ↦ (KaehlerDifferential.D k K) (x i))) :
     PIndependent k x p := by
   classical
@@ -428,7 +426,7 @@ theorem span_monomials_pow_mem_compositum {I : Type*} (x : I → K) (p : ℕ)
 
 /-- The `kK^p`-span of the monomials `x^E` is closed under multiplication. -/
 theorem span_monomials_mul_mem {I : Type*} (x : I → K) (p : ℕ)
-    [hp : Fact (Nat.Prime p)] [CharP K p]
+    [hp : Fact (Nat.Prime p)]
     {a b : K}
     (ha : a ∈ Submodule.span (compositumFrobenius k K p) (Set.range (monomialFamily x p)))
     (hb : b ∈ Submodule.span (compositumFrobenius k K p) (Set.range (monomialFamily x p))) :
@@ -483,7 +481,7 @@ private theorem mem_span_monomialFamily_of_mem {S : Set K} (p : ℕ) (hp1 : 1 < 
 
 /-- The `kK^p`-span of the monomials `x^E` is closed under powers. -/
 private theorem span_monomials_pow_mem {I : Type*} (x : I → K) (p : ℕ) [hp : Fact (Nat.Prime p)]
-    [CharP K p] {a : K} (n : ℕ)
+    {a : K} (n : ℕ)
     (ha : a ∈ Submodule.span (compositumFrobenius k K p) (Set.range (monomialFamily x p))) :
     a ^ n ∈ Submodule.span (compositumFrobenius k K p) (Set.range (monomialFamily x p)) := by
   induction n with

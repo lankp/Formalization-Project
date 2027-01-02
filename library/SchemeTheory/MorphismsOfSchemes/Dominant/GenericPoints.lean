@@ -84,8 +84,6 @@ private theorem specMap_minPoint_range {A B : CommRingCat} (φ : A ⟶ B)
     (p : Spec A) (hp : p.asIdeal ∈ minimalPrimes A)
     (hcl : p ∈ closure (Set.range (Spec.map φ))) :
     p ∈ Set.range (Spec.map φ) := by
-  change (p : PrimeSpectrum A) ∈
-    closure (Set.range (PrimeSpectrum.comap φ.hom)) at hcl
   exact minPoint_range φ.hom p hp hcl
 
 /-- A generic point in an affine open `U` is a minimal prime of `Γ(S, U)`. -/

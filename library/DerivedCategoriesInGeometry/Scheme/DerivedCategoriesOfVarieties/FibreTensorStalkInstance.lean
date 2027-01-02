@@ -6,10 +6,10 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.Basic
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.GorensteinSchemes.GlobalInvertible
 public import Preliminaries.DerivedCategories.Duality.DerivedAmplitude.UpperBounds
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Intersection.TorFormula.CoherentTorSheaves
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukaiPushforwardTriangulated
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensor
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.ExtensionByZeroBaseChange
 public import Preliminaries.MoreOnAlgebra.KFlat.ScalarEquivalenceDerivedTensor

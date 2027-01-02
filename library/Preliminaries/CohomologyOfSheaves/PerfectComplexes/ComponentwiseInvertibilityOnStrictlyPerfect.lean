@@ -43,7 +43,7 @@ attribute [local instance] DCAG.Topology.RingedSpaceSheafifyOpens.opensHasSheafi
 isomorphism at every shift of `𝒪_X` in every degree. Then it is an isomorphism at every shift of
 every strictly perfect complex. -/
 theorem isIso_app_of_isStrictlyPerfect {X : RingedSpace.{u, u}} {D : Type*} [Category* D]
-    [HasShift D ℤ] [Preadditive D] [HasZeroObject D] [HasFiniteBiproducts D]
+    [HasShift D ℤ] [Preadditive D] [HasZeroObject D]
     [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
     (F G : DerivedCategory (OXMod.{u, u} X) ⥤ D)
     (hFs : F.CommShift ℤ) (hGs : G.CommShift ℤ)

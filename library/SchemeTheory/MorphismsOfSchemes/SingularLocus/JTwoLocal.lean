@@ -85,7 +85,7 @@ theorem isJ2_sectionRing_of_isJ2 {X : Scheme.{u}} [IsLocallyNoetherian X]
 locally of finite type over `X` is open. -/
 @[ega "IV 7.8.6" "more general"]
 theorem isOpen_regularLocus_of_affineJ2_cover {X Y : Scheme.{u}}
-    [IsLocallyNoetherian X] {ι : Type u} (U : ι → X.affineOpens)
+    {ι : Type u} (U : ι → X.affineOpens)
     (hU : (⨆ i, (U i).1) = ⊤) (hJ2 : ∀ i, _root_.IsJ2 Γ(X, (U i).1))
     (f : Y ⟶ X) [LocallyOfFiniteType f] : IsOpen (regularLocus Y) := by
   have hJ1 : ∀ (i : ι) (W : Y.affineOpens), W.1 ≤ f ⁻¹ᵁ (U i).1 → _root_.IsJ1 Γ(Y, W.1) := by

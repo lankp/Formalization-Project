@@ -122,8 +122,6 @@ lemma map_mem_iff_of_combEquiv {C : Type u} [Category.{v} C]
       ((F.2.map G).presieve₀ ∈ K (G.obj F.1)) := by
   rcases E with ⟨U, E⟩
   rcases F with ⟨V, F⟩
-  change (∃ hUV : U = V,
-    PreZeroHypercover.CombinatoriallyEquivalent (hUV ▸ E) F) at h
   rcases h with ⟨hUV, hEquiv⟩
   cases hUV
   have hp : (E.map G).presieve₀ = (F.map G).presieve₀ := by

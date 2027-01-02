@@ -49,8 +49,6 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
-
 variable {C : Type u} [SmallCategory C] {D : Type u} [SmallCategory D]
   (J : GrothendieckTopology D) (K : GrothendieckTopology C)
   (u : D ⥤ C) [u.IsContinuous J K]

@@ -60,8 +60,7 @@ inverted by `F`.  Then every `X` stands in a distinguished triangle `Y ⟶ X ⟶
 `F Y = 0`, and every morphism to `X` from an object `W` with `F W = 0` factors uniquely
 through `Y`. -/
 lemma exists_fiber_localization
-    (F : C ⥤ C) [F.Additive] [F.CommShift ℤ] [F.IsTriangulated]
-    (η : 𝟭 C ⟶ F) (hη : ∀ X, IsIso (η.app (F.obj X)))
+    (F : C ⥤ C) [F.CommShift ℤ] [F.IsTriangulated] (η : 𝟭 C ⟶ F) (hη : ∀ X, IsIso (η.app (F.obj X)))
     (hFη : ∀ X, IsIso (F.map (η.app X))) (X : C) :
     ∃ (T : Triangle C), T ∈ distTriang C ∧ T.obj₂ = X ∧
       T.obj₃ = F.obj X ∧ IsZero (F.obj T.obj₁) ∧
@@ -95,7 +94,7 @@ the others, and `s` a finite set of indices.  Then for every `X` there is `Y ⟶
 for all `i ∈ s`, through which every morphism to `X` from an object `W` with `F i W = 0` for all `i
 ∈ s` factors uniquely. -/
 lemma exists_finite_localization_coreflection
-    {ι : Type*} (F : ι → C ⥤ C) [∀ i, (F i).Additive]
+    {ι : Type*} (F : ι → C ⥤ C)
     [∀ i, (F i).CommShift ℤ] [∀ i, (F i).IsTriangulated]
     (η : ∀ i, 𝟭 C ⟶ F i)
     (hη : ∀ i X, IsIso ((η i).app ((F i).obj X)))

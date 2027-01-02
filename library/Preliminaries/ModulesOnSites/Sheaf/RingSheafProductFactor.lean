@@ -40,8 +40,6 @@ namespace DCAG.SheafOfModules
 
 namespace Tensor
 
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-
 /-- The sheaf of modules `L` is invertible. -/
 abbrev IsInvertibleModule {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     (S : Sheaf J CommRingCat.{w}) (L : _root_.SheafOfModules.{w} (ringSheaf S)) : Prop :=
@@ -178,7 +176,6 @@ theorem factorInclusion_comp_factorProjection (n : ι) :
     factorInclusion hp n ≫ factorProjection hp n = 𝟙 (factorModule hp n) := by
   refine _root_.SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun U ↦
     ModuleCat.hom_ext (LinearMap.ext fun a ↦ ?_))
-  change (hp.π n).hom.app U (hp.inclSection n U a) = a
   exact hp.app_inclSection_self n U a
 
 /-- The `n`-th factor is a direct summand of `R`. -/

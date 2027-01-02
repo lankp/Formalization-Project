@@ -384,7 +384,6 @@ private theorem quotient_tensor_completion_equiv
     refine ⟨x, ?_⟩
     have hc : e (c - algebraMap A C x) ∈ (I ^ n).map (algebraMap A (AdicCompletion I A)) := by
       rw [Ideal.map_pow, ← AdicCompletion.ker_evalₐ I hI, RingHom.mem_ker]
-      change AdicCompletion.evalₐ I n (e _) = 0
       simp [map_sub, e.commutes, ← hx, AlgHom.commutes]
     have := Ideal.mem_map_of_mem e.symm.toAlgHom.toRingHom hc
     rw [Ideal.map_map, AlgHom.toRingHom_eq_coe, AlgHom.comp_algebraMap] at this

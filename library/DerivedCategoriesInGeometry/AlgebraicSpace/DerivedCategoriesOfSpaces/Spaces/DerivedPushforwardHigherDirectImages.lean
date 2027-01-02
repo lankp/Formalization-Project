@@ -26,8 +26,8 @@ Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S`.  The deri
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.smallEtaleDerivedModulePushforwardIso`: `Rf_*` as the right derived
-  functor of `AlgebraicGeometry.Space.modulePushforward`
+* `AlgebraicGeometry.Space.derivedModulePushforwardIsoTotalRightDerived`: `Rf_*` as the right
+  derived functor of `AlgebraicGeometry.Space.modulePushforward`
 * `AlgebraicGeometry.Space.homologyDerivedModulePushforwardSingleIso`: `H^m(Rf_*(𝓕[-a])) ≅
   R^{m-a}f_*𝓕`
 * `AlgebraicGeometry.Space.smallEtaleDerivedPushforwardCompIso`,
@@ -51,22 +51,18 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
-
 attribute [local instance] isGrothendieckAbelian_modules
 
-
-attribute [local instance]
-  DCAG.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 variable {X Y Z : AlgebraicSpaces B S hS}
 
-/-- The derived direct image along the morphism of small étale ringed topoi of `f` is the right
-derived functor of the direct image of modules. -/
-def smallEtaleDerivedModulePushforwardIso (f : X ⟶ Y) :
-    smallEtaleDerivedModulePushforward B S hS f ≅
+/-- The derived direct image `derivedModulePushforward`, that of the morphism of small étale ringed
+topoi of `f`, is isomorphic to the right derived functor `totalRightDerived (modulePushforward f)`
+of the direct image of modules. -/
+def derivedModulePushforwardIsoTotalRightDerived (f : X ⟶ Y) :
+    derivedModulePushforward B S hS f ≅
       (DCAG.DerivedFunctor.totalRightDerived (modulePushforward B S hS f) :
         DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
           DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)) :=
@@ -93,7 +89,7 @@ def homologyDerivedModulePushforwardSingleIso (f : X ⟶ Y)
     (exists_quasiIso_isKInjective_modules B S hS X.1 X.2) M a m n hn
 
 /-- The functor `Rf_*` commutes with shifts. -/
-instance commShift_derivedModulePushforward (f : X ⟶ Y) :
+instance instCommShiftTotalRightDerivedModulePushforward (f : X ⟶ Y) :
     (DCAG.DerivedFunctor.totalRightDerived (modulePushforward B S hS f) :
       DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
         DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)).CommShift ℤ :=
@@ -115,8 +111,8 @@ instance isTriangulated_derivedModulePushforward (f : X ⟶ Y) :
 /-- The isomorphism `Rf_* ⋙ Rg_* ≅ R(f ≫ g)_*` of derived direct images along the morphisms of small
 étale ringed topoi. -/
 def smallEtaleDerivedPushforwardCompIso (f : X ⟶ Y) (g : Y ⟶ Z) :
-    smallEtaleDerivedModulePushforward B S hS f ⋙ smallEtaleDerivedModulePushforward B S hS g ≅
-      smallEtaleDerivedModulePushforward B S hS (f ≫ g) :=
+    derivedModulePushforward B S hS f ⋙ derivedModulePushforward B S hS g ≅
+      derivedModulePushforward B S hS (f ≫ g) :=
   ((smallEtaleDerivedAdjunction B S hS g).comp
       (smallEtaleDerivedAdjunction B S hS f)).rightAdjointUniq
     ((smallEtaleDerivedAdjunction B S hS (f ≫ g)).ofNatIsoLeft
@@ -134,9 +130,9 @@ def derivedModulePushforwardCompIso (f : X ⟶ Y) (g : Y ⟶ Z) :
         (DCAG.DerivedFunctor.totalRightDerived (modulePushforward B S hS g) :
           DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤
             DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2)) :=
-  (smallEtaleDerivedModulePushforwardIso B S hS (f ≫ g)).symm ≪≫
+  (derivedModulePushforwardIsoTotalRightDerived B S hS (f ≫ g)).symm ≪≫
     (smallEtaleDerivedPushforwardCompIso B S hS f g).symm ≪≫
-    Functor.isoWhiskerRight (smallEtaleDerivedModulePushforwardIso B S hS f) _ ≪≫
-    Functor.isoWhiskerLeft _ (smallEtaleDerivedModulePushforwardIso B S hS g)
+    Functor.isoWhiskerRight (derivedModulePushforwardIsoTotalRightDerived B S hS f) _ ≪≫
+    Functor.isoWhiskerLeft _ (derivedModulePushforwardIsoTotalRightDerived B S hS g)
 
 end AlgebraicGeometry.Space

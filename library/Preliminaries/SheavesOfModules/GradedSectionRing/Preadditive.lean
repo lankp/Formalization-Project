@@ -44,7 +44,7 @@ public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 * `PresheafOfModules.monoidalPreadditive`: the tensor product of sheaves of modules is biadditive:
   the monoidal structure `monoidalCategory` on sheaves of modules is
   `CategoryTheory.MonoidalPreadditive`.
-* `DCAG.SheafOfModules.sheafifyFunctor_monoidal`: sheafification of presheaves of modules is a
+* `DCAG.SheafOfModules.instMonoidalSheafifyFunctor`: sheafification of presheaves of modules is a
   monoidal functor for `monoidalCategory`.
 * `DCAG.SheafOfModules.sheafifyFunctor_additive`: sheafification of presheaves of modules is an
   additive functor.
@@ -152,7 +152,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 attribute [local instance] monoidalCategory
 
 /-- Sheafification of presheaves of modules is a monoidal functor for `monoidalCategory`. -/
-noncomputable instance sheafifyFunctor_monoidal : (sheafifyFunctor 𝒪 h𝒪).Monoidal :=
+noncomputable instance instMonoidalSheafifyFunctor : (sheafifyFunctor 𝒪 h𝒪).Monoidal :=
   inferInstanceAs ((Localization.Monoidal.toMonoidalCategory
     (sheafifyFunctor 𝒪 h𝒪) (localIso (J := J) 𝒪) (sheafifyUnitIso 𝒪 h𝒪)).Monoidal)
 

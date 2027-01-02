@@ -67,7 +67,7 @@ def mapDerivedCategoryBoundedCompιIso :
 /-- The action of an exact functor on bounded derived categories commutes with the shift: it does
 so after composition with the fully faithful inclusion of `D^b`, where it becomes the action on
 unbounded derived categories. -/
-noncomputable instance commShift_mapDerivedCategoryBounded :
+noncomputable instance instCommShiftMapDerivedCategoryBounded :
     F.mapDerivedCategoryBounded.CommShift ℤ :=
   Functor.CommShift.ofComp F.mapDerivedCategoryBoundedCompιIso ℤ
 
@@ -87,8 +87,6 @@ namespace AlgebraicGeometry
 /-! ### Orthogonal decompositions of an abelian category -/
 
 open scoped ZeroObject
-
-attribute [local instance] Abelian.hasFiniteBiproducts
 
 -- `CategoryTheory.catToReflQuiver` is a second instance path from `Category` to `Quiver`; when it
 -- is the one chosen for the `⟶` in the types of `proj` and `incl`, rewriting with them fails.

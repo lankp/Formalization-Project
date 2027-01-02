@@ -99,8 +99,6 @@ variable [X.J.WEqualsLocallyBijective AddCommGrpCat.{0}]
 variable [∀ V : X.C, HasSheafify (X.J.over V) AddCommGrpCat.{0}]
 variable [∀ V : X.C, (X.J.over V).WEqualsLocallyBijective AddCommGrpCat.{0}]
 
-attribute [local instance] ovFunctorLimits ovFunctorColimits overMapLimits overMapColimits
-
 /-- The category of sheaves of modules over the restriction of the structure sheaf to an object
 `V` of the site has a derived category. -/
 local instance trianglesHasDerivedOver (V : X.C) :

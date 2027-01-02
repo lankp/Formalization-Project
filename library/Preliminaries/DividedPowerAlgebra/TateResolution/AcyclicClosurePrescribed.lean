@@ -62,9 +62,7 @@ universe u v w
 attribute [local instance] GradedDPAlgebra.ring GradedDPAlgebra.algebra
   GradedDPAlgebra.graded GradedDPAlgebra.strict
 
-attribute [local instance] gradedLimitGradedAlgebra gradedLimitStrictlyGradedComm
-
-attribute [local instance] TateDatum.dga TateDatum.compatible
+attribute [local instance] TateDatum.dga
 
 /-! ### The homology of the Koszul algebra in degree $1$ -/
 

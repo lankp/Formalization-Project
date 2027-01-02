@@ -44,8 +44,7 @@ shifts, and the counit of `j^* ⊣ Rj_*` is invertible on the quasi-coherent der
 * [Stacks Project, Tag 0A9L](https://stacks.math.columbia.edu/tag/0A9L)
 -/
 
--- The locally small models of `D(𝒪_X)`, for sheaves on a site and for schemes.
-attribute [local instance] SheafOfModules.hasDerivedCategory
+-- The locally small model of `D(𝒪_X)` for a scheme `X`, which is not a global instance.
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 @[expose] public noncomputable section
@@ -76,8 +75,6 @@ def quasiCoherentDerivedRestrictCommShift :
       ((ObjectProperty.ι (DerivedCategoryB.derivedCategoryB
         (A := Y.Modules) (SheafOfModules.isQuasicoherent Y.ringCatSheaf))) ⋙
         derivedRestrict j) hresj) ℤ
-
-attribute [local instance] quasiCoherentDerivedRestrictCommShift
 
 /-- The counit of `j^* ⊣ Rj_*` between full subcategories is invertible at an object if and only if
 the counit on the derived categories is. -/

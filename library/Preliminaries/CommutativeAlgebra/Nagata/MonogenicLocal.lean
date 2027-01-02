@@ -45,8 +45,8 @@ open Polynomial IsLocalRing
 
 /-! ### Generalities on N-1 -/
 
-/-- A Noetherian normal domain is N-1: its integral closure is itself. -/
-theorem isN1_of_isIntegrallyClosed (R : Type*) [CommRing R] [IsDomain R] [IsNoetherianRing R]
+/-- An integrally closed ring is N-1: its integral closure is itself. -/
+theorem isN1_of_isIntegrallyClosed (R : Type*) [CommRing R]
     [IsIntegrallyClosed R] : IsN1 R := by
   change Module.Finite R (integralClosure R (FractionRing R))
   rw [IsIntegrallyClosed.integralClosure_eq_bot (R := R) (FractionRing R)]
@@ -119,7 +119,6 @@ theorem isFractionRing_of_injective {A C K : Type u} [CommRing A] [IsDomain A] [
     refine mem_nonZeroDivisors_of_ne_zero fun hc ↦ hbK ?_
     rw [IsScalarTower.algebraMap_apply A C K, hc, map_zero]
   refine ⟨⟨algebraMap A C a, ⟨algebraMap A C b, hbC⟩⟩, ?_⟩
-  change z * algebraMap C K (algebraMap A C b) = algebraMap C K (algebraMap A C a)
   rw [← IsScalarTower.algebraMap_apply A C K, ← IsScalarTower.algebraMap_apply A C K, ← hz,
     div_mul_cancel₀ _ hbK]
 
@@ -396,8 +395,7 @@ private theorem exists_mul_algebraMap_eq_of_adjoin_singleton {A C D : Type u} [C
   refine ⟨⟨α * a ^ k', ⟨α' * a ^ (n + k), ?_⟩⟩, ?_⟩
   · rw [hmemN, map_mul, map_pow]
     exact hα'u.mul (hau.pow (n + k))
-  · change z * algebraMap A E (α' * a ^ (n + k)) = algebraMap A E (α * a ^ k')
-    simp only [map_mul, map_pow]
+  · simp only [map_mul, map_pow]
     linear_combination (-(z * algebraMap A E a ^ (n + k))) * hk2' +
       (algebraMap A E a ^ k * algebraMap A E a ^ k' * F (m : C)) * hz' +
       (algebraMap A E a ^ (k + k')) * hd' + (algebraMap A E a ^ k') * hk2
@@ -434,9 +432,9 @@ private theorem isIntegrallyClosed_of_isLocalization_powers {A C D E : Type u} [
 /-- Let `D` be a localization of `C = A[y]`. If the localizations of `D` at its maximal ideals are
 N-1, then so is `D`. -/
 theorem isN1_of_forall_isN1_atPrime {A C D K : Type u} [CommRing A] [IsDomain A]
-    [IsIntegrallyClosed A] [CommRing C] [IsDomain C] [CommRing D] [IsDomain D]
+    [IsIntegrallyClosed A] [CommRing C] [CommRing D] [IsDomain D]
     [Field K] [Algebra A C] [Algebra C K] [Algebra A K] [IsScalarTower A C K] [IsFractionRing A K]
-    [Algebra C D] [Algebra D K] [IsScalarTower C D K] [IsNoetherianRing D]
+    [Algebra C D] [IsNoetherianRing D]
     (M : Submonoid C) [IsLocalization M D] (hM : M ≤ nonZeroDivisors C)
     (hinj : Function.Injective (algebraMap C K))
     (y : C) (hgen : Algebra.adjoin A ({y} : Set C) = ⊤)
@@ -609,7 +607,7 @@ private theorem exists_mul_algebraMap_eq_of_atPrime {A K : Type u} [CommRing A] 
 /-- Let `𝔭` be a prime of height one of the normal Noetherian domain `A`. If `𝔭` contains `A ∩ yA`,
 then `y` lies in `A_𝔭`. -/
 theorem exists_mul_eq_of_height_eq_one {A C K : Type u} [CommRing A] [IsDomain A]
-    [IsNoetherianRing A] [IsIntegrallyClosed A] [CommRing C] [IsDomain C] [Field K]
+    [IsNoetherianRing A] [IsIntegrallyClosed A] [CommRing C] [Field K]
     [Algebra A C] [Algebra C K] [Algebra A K] [IsScalarTower A C K] [IsFractionRing A K]
     (hinj : Function.Injective (algebraMap C K)) (y : C) (hy0 : y ≠ 0)
     (𝔭 : Ideal A) [𝔭.IsPrime] (hh : 𝔭.height = 1)
@@ -678,7 +676,6 @@ private theorem isLocalization_comap_primeCompl {A C T : Type u} [CommRing A] [C
     have Hm : algebraMap C T (algebraMap A C s) ^ m * algebraMap C T (u : C)
         = algebraMap C T (algebraMap A C γ) := by
       rw [← map_pow, ← map_mul, hm]
-    change z * algebraMap A T (γ * s ^ n) = algebraMap A T (α * s ^ m)
     simp only [IsScalarTower.algebraMap_apply A C T, map_mul, map_pow]
     rw [← Hm, ← Hn, ← hz]
     ring
@@ -687,7 +684,6 @@ private theorem isLocalization_comap_primeCompl {A C T : Type u} [CommRing A] [C
     obtain ⟨u, hu⟩ := IsLocalization.exists_of_eq (M := q.primeCompl) (S := T) hxx
     obtain ⟨m, γ, hm⟩ := exists_pow_mul_eq_algebraMap y hgen s a hs (u : C)
     refine ⟨⟨γ, key (u : C) u.2 m γ hm⟩, hAC ?_⟩
-    change algebraMap A C (γ * x) = algebraMap A C (γ * x')
     rw [map_mul, map_mul, ← hm, mul_assoc, mul_assoc, hu]
 
 /-- Let `y = a/s` with `s ∉ 𝔮`. Then the localization of `C = A[y]` at `𝔮` is a localization of `A`
@@ -736,7 +732,7 @@ private theorem isLocalization_atPrime_comap_localization {A C : Type u} [CommRi
   exact isLocalization_of_comap hAC y hgen a s hsy q fun h ↦ hs (hq.le h)
 
 private theorem isRegularLocalRing_and_height_eq_one_of_comap_mem {A C K : Type u} [CommRing A]
-    [IsDomain A] [IsIntegrallyClosed A] [CommRing C] [IsDomain C] [Field K] [Algebra A C]
+    [IsDomain A] [IsIntegrallyClosed A] [CommRing C] [Field K] [Algebra A C]
     [Algebra C K] [Algebra A K] [IsScalarTower A C K] [IsFractionRing A K]
     (hinj : Function.Injective (algebraMap C K)) (y : C) (hgen : Algebra.adjoin A ({y} : Set C) = ⊤)
     (hy0 : y ≠ 0) (𝔮 : Ideal C) [𝔮.IsPrime] [IsNoetherianRing A]

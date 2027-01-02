@@ -107,12 +107,11 @@ instance small_presheaf_obj (X : Cᵒᵖ) : Small.{m} (M.presheaf.obj X) :=
   inferInstanceAs (Small.{m} (M.obj X))
 
 /-- The `Rp(X)`-module structure on the sections of `shrinkPresheaf M.presheaf` over `X`. -/
-instance module_shrinkPresheaf (X : Cᵒᵖ) :
+instance instModuleShrinkPresheaf (X : Cᵒᵖ) :
     Module (Rp.obj X) ((shrinkPresheaf.{m, t} M.presheaf).obj X) :=
   inferInstanceAs (Module (Rp.obj X) (Shrink.{m} (M.presheaf.obj X)))
 
 /-- The bijection `Shrink.addEquiv` commutes with the multiplication by scalars. -/
-@[simp]
 theorem shrinkPresheaf_addEquiv_smul (X : Cᵒᵖ) (r : Rp.obj X)
     (x : (shrinkPresheaf.{m, t} M.presheaf).obj X) :
     Shrink.addEquiv (r • x) = r • Shrink.addEquiv x :=

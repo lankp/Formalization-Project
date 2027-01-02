@@ -51,8 +51,6 @@ noncomputable section
 
 universe w v t
 
-attribute [local instance] FinallySmall.preservesColimitsOfShape_of_isFiltered
-
 namespace DCAG
 
 variable {C : Type t} [Category.{v} C] [LocallySmall.{w} C]

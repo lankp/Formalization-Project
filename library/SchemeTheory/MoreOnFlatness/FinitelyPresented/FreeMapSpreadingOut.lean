@@ -173,7 +173,6 @@ private theorem exists_smul_eq_smul {S : Type*} [CommRing S] (T : Submonoid S) (
       (algebraMap_mem_primeCompl T Sf Q' t) w.2
   refine ⟨⟨a, hmem⟩, t, fun x => ?_⟩
   rw [← algebraMap_smul (A := Sf) (a : S) x]
-  change algebraMap S Sf a • x = _
   rw [key, mul_smul, algebraMap_smul]
 
 /-- If `P` is a module over `S[T⁻¹]` on which the elements outside the prime ideal `Q'` are
@@ -223,7 +222,6 @@ private theorem isLocalizedModule_comp_atPrime {S : Type*} [CommRing S]
         show (w : Sf) • g₁ x₁ = (w : Sf) • g₁ x₂ from hw]
     obtain ⟨t, ht⟩ := IsLocalizedModule.exists_of_eq (S := T) (f := g₁) ha
     refine ⟨⟨(t : S), algebraMap_mem_primeCompl T Sf Q' t⟩ * a, ?_⟩
-    change ((t : S) * (a : S)) • x₁ = ((t : S) * (a : S)) • x₂
     rw [mul_smul, mul_smul]
     exact ht
 
@@ -446,11 +444,11 @@ private theorem projective_localizedModule_fin (R S : Type u) [CommRing R] [Comm
   exact Module.Projective.of_equiv'
     (LocalizedModule.equivTensorProduct r.primeCompl (Fin n → S)).symm
 
-/-- Let `R → S` be a flat ring map of finite presentation with geometrically integral fibres,
-let `q ⊆ S` be a prime lying over `r = q ∩ R`, write `p = rS` for the generic point of the fibre
-over `r`, let `N` be a finite `S`-module and let `alpha : S^{⊕ n} → N` become injective over
-`κ(p)`. If `N_q` is flat over `R` then `alpha_r : S_r^{⊕ n} → N_r` is universally injective as a
-map of `R`-modules. -/
+/-- Let `R → S` be a flat ring map of finite presentation with geometrically integral fibres, let
+`q ⊆ S` be a prime lying over `r = q ∩ R`, write `p = rS` for the generic point of the fibre over
+`r`, let `N` be an `S`-module and let `alpha : S^{⊕ n} → N` become injective over `κ(p)`. If `N_q`
+is flat over `R` then `alpha_r : S_r^{⊕ n} → N_r` is universally injective as a map of `R`-modules.
+-/
 @[stacks 05IA "the implication (1) ⟹ (3), the universal injectivity of `α_𝔯` over `R_𝔯`"]
 theorem Module.universallyInjective_localizedMap_of_flat_localizedModule
     (R S : Type u) [CommRing R] [CommRing S] [Algebra R S]
@@ -458,7 +456,7 @@ theorem Module.universallyInjective_localizedMap_of_flat_localizedModule
     [GeometricallyIntegral (Spec.map (ofHom (algebraMap R S)))]
     (q : Ideal S) [q.IsPrime]
     (N : Type w) [AddCommGroup N] [Module S N] [Module R N] [IsScalarTower R S N]
-    [Module.Finite S N] (n : ℕ) (alpha : (Fin n → S) →ₗ[S] N)
+    (n : ℕ) (alpha : (Fin n → S) →ₗ[S] N)
     (halpha : letI := Ideal.isPrime_map_of_geometricallyIntegral R S (q.under R)
       Function.Injective (alpha.rTensor
         (Ideal.map (algebraMap R S) (q.under R)).ResidueField))
@@ -587,7 +585,7 @@ theorem Module.flat_localizedModule_coker_of_flat_localizedModule
     [GeometricallyIntegral (Spec.map (ofHom (algebraMap R S)))]
     (q : Ideal S) [q.IsPrime]
     (N : Type u) [AddCommGroup N] [Module S N] [Module R N] [IsScalarTower R S N]
-    [Module.Finite S N] (n : ℕ) (alpha : (Fin n → S) →ₗ[S] N)
+    (n : ℕ) (alpha : (Fin n → S) →ₗ[S] N)
     (halpha : letI := Ideal.isPrime_map_of_geometricallyIntegral R S (q.under R)
       Function.Injective (alpha.rTensor
         (Ideal.map (algebraMap R S) (q.under R)).ResidueField))

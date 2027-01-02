@@ -38,9 +38,6 @@ dense interior ([Stacks, Tag 0ATU]), and its two projections preserve the interi
 * [Stacks Project, Tag 0ATU](https://stacks.math.columbia.edu/tag/0ATU)
 -/
 
--- `D(𝒪_X)` in the locally small model, which is not a global instance.
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory

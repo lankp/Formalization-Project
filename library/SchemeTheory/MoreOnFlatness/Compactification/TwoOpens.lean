@@ -173,7 +173,7 @@ private theorem exists_disjoint_closure_pointsOver [IsNoetherian S] [LocallyOfFi
   have := quasiSeparatedSpace_of_quasiSeparated f
   have := DCAG.Compactification.isNoetherian_of_isProper E.toBase
   obtain ⟨Y, c, hc, h⟩ :=
-    DCAG.Compactification.blowup_separates_proper_preimages_of_open_complements (S := S)
+    DCAG.Compactification.blowup_separates_proper_preimages_of_open_complements
       E.opens E.proj inferInstance U₁ U₂ hU
   have := isProper_of_isAdmissibleBlowup _ c hc
   have := isIso_morphismRestrict_of_isAdmissibleBlowup _ c hc
@@ -361,7 +361,6 @@ private theorem disjoint_preimage_closure (E₁ : ProperExtension f U₁) (E₂ 
       rw [← hd w, ← hl w]
       exact hw
     rw [← E₁.ι_homOfLE, E₁.ι_mem_pointsOver] at hw'
-    change ((pullback.lift _ _ h).imageι ≫ pullback.snd _ _) ((pullback.lift _ _ h).toImage w) ∈ _
     rw [← Scheme.Hom.comp_apply, Scheme.Hom.toImage_imageι_assoc, pullback.lift_snd,
       Scheme.Hom.comp_apply, Scheme.Hom.comp_apply, E₂.ι_mem_pointsOver, ← Scheme.Hom.comp_apply,
       E₂.incl_proj, ← Scheme.Hom.comp_apply, hr]

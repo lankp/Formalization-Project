@@ -91,8 +91,6 @@ structure Compactification {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) where
 
 section Functors
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 /-- **`f^! := Lj^* ∘ p^×`** (GL26 `sec:duality_functors`, [Nee23, Construction 9.4]) for a
 Nagata compactification `c : f = p ∘ j` of `f : Y ⟶ X`, `X` quasi-compact and quasi-separated:
 the functor `D_qc(X) ⥤ D_qc(Y)`, `E ↦ Lj^*(p^× E)`. -/
@@ -143,8 +141,6 @@ namespace DCAG.Duality
 open DCAG.AlgebraicSpace
 
 universe u
-
-attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

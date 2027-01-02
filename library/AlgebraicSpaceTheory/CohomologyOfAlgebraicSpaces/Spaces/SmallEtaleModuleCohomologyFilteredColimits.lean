@@ -127,46 +127,7 @@ abbrev smallEtaleModelGlobalSectionsForget :
       (ringSheaf (smallEtaleModelRingedSite B S hS F hF).O).obj) ⥤ Ab.{u} :=
   forget₂ _ _
 
-/-- The functor `smallEtaleGlobalSectionsForget` preserves small colimits. -/
-theorem preservesColimitsOfShape_smallEtaleGlobalSectionsForget
-    (I : Type u) [Category.{u} I] :
-    PreservesColimitsOfShape I (smallEtaleGlobalSectionsForget B S hS F hF) :=
-  ModuleCat.forget₂PreservesColimitsOfShape _ _
-
-/-- The functor `smallEtaleGlobalSectionsForget` preserves finite colimits. -/
-theorem preservesFiniteColimits_smallEtaleGlobalSectionsForget :
-    PreservesFiniteColimits (smallEtaleGlobalSectionsForget B S hS F hF) :=
-  ⟨fun _ _ _ ↦ ModuleCat.forget₂PreservesColimitsOfShape _ _⟩
-
-/-- The functor `smallEtaleGlobalSectionsForget` preserves finite limits. -/
-theorem preservesFiniteLimits_smallEtaleGlobalSectionsForget :
-    PreservesFiniteLimits (smallEtaleGlobalSectionsForget B S hS F hF) :=
-  ⟨fun _ _ _ ↦ inferInstance⟩
-
-/-- The functor `smallEtaleModelGlobalSectionsForget` preserves small colimits. -/
-theorem preservesColimitsOfShape_smallEtaleModelGlobalSectionsForget
-    (I : Type u) [Category.{u} I] :
-    PreservesColimitsOfShape I (smallEtaleModelGlobalSectionsForget B S hS F hF) :=
-  ModuleCat.forget₂PreservesColimitsOfShape _ _
-
-/-- The functor `smallEtaleModelGlobalSectionsForget` preserves finite colimits. -/
-theorem preservesFiniteColimits_smallEtaleModelGlobalSectionsForget :
-    PreservesFiniteColimits (smallEtaleModelGlobalSectionsForget B S hS F hF) :=
-  ⟨fun _ _ _ ↦ ModuleCat.forget₂PreservesColimitsOfShape _ _⟩
-
-/-- The functor `smallEtaleModelGlobalSectionsForget` preserves finite limits. -/
-theorem preservesFiniteLimits_smallEtaleModelGlobalSectionsForget :
-    PreservesFiniteLimits (smallEtaleModelGlobalSectionsForget B S hS F hF) :=
-  ⟨fun _ _ _ ↦ inferInstance⟩
-
 /-! ### Comparison with the small model -/
-
-attribute [local instance] preservesColimitsOfShape_smallEtaleGlobalSectionsForget
-  preservesFiniteColimits_smallEtaleGlobalSectionsForget
-  preservesFiniteLimits_smallEtaleGlobalSectionsForget
-  preservesColimitsOfShape_smallEtaleModelGlobalSectionsForget
-  preservesFiniteColimits_smallEtaleModelGlobalSectionsForget
-  preservesFiniteLimits_smallEtaleModelGlobalSectionsForget
 
 /-- The group of global sections of a module is that of its restriction to the small model. -/
 def smallEtaleGlobalSectionsForgetModelIso :

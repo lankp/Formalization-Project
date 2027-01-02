@@ -96,12 +96,11 @@ private theorem free_and_finite_ringCat_stalk {X : Scheme.{u}} (M : X.Modules) (
   exact ⟨Module.Free.of_equiv eN, Module.Finite.of_surjective (R := A) (S := B) (M := N) (P := N)
     (σ := (↑eAB : A →+* B)) eN eN.surjective⟩
 
-/-- A coherent module on a locally Noetherian scheme whose stalk at a point is free is finite
-free on a neighbourhood of that point. This is [Stacks, Tag 0B8J] with the freeness and
-finiteness of the stalk supplied by coherence: the stalk is a finite module, so a free stalk is
-free of some finite rank `r`, and coherence also gives the finite presentation that Tag 0B8J
-requires. -/
-theorem exists_free_restrict_of_free_stalk {X : Scheme.{u}} [IsLocallyNoetherian X]
+/-- A coherent module on a scheme whose stalk at a point is free is finite free on a neighbourhood
+of that point. This is [Stacks, Tag 0B8J] with the freeness and finiteness of the stalk supplied by
+coherence: the stalk is a finite module, so a free stalk is free of some finite rank `r`, and
+coherence also gives the finite presentation that Tag 0B8J requires. -/
+theorem exists_free_restrict_of_free_stalk {X : Scheme.{u}}
     (M : X.Modules) (hM : _root_.SheafOfModules.IsCoherent.{u} M) (x : X)
     (h : Module.Free (X.presheaf.stalk x)
       ((DCAG.ModuleSkyscraper.modulesStalkFunctor X x).obj M)) :

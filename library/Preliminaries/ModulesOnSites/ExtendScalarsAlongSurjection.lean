@@ -57,7 +57,6 @@ theorem bijective_one_tmul (hf : Function.Surjective f)
     { toFun := fun s => g s • LinearMap.id
       map_add' := fun s t => by
         ext m
-        change g (s + t) • m = g s • m + g t • m
         rw [← add_smul]
         exact smul_eq_smul_of_apply_eq f hM (by rw [hfg, map_add, hfg, hfg]) m
       map_smul' := fun r s => by

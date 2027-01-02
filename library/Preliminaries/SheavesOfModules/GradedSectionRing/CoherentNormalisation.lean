@@ -74,7 +74,6 @@ end DCAG.Monoidal.PowerSystem
 namespace DCAG.SheafOfModules.Invertible
 
 attribute [local instance] DCAG.SheafOfModules.monoidalCategory
-  DCAG.SheafOfModules.braidedCategory DCAG.SheafOfModules.symmetricCategory
 
 attribute [local implicit_reducible] DCAG.SheafOfModules.TensorSheafification.structureSheaf
   DCAG.SheafOfModules.Tensor.ringSheaf

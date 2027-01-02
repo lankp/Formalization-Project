@@ -49,9 +49,6 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [local instance] isGrothendieckAbelian_modules_ringUniverse
-  DCAG.SmallDerivedCategory.hasColimitsOfShape_discrete_derivedCategory
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
 
 /-- The object `𝒪_Y[n]` is the structure sheaf placed in degree `-n`. -/

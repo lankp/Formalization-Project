@@ -120,8 +120,6 @@ theorem coextRestrFun_app (φ : O ⟶ O') (F : PresheafOfModules.{u} O.obj) {X Y
 private theorem coextMap_apply_eq (φ : O ⟶ O') (F : PresheafOfModules.{u} O.obj) {X Y : Cᵒᵖ}
     (f : X ⟶ Y) (ψ : coextSec φ.hom F X) :
     (coextObj φ.hom F).map f ψ = coextRestrFun φ.hom F f ψ := by
-  change (ModuleCat.semilinearMapAddEquiv (RingCat.Hom.hom (O'.obj.map f)) _ _
-    (coextRestrSemilinear φ.hom F f)) ψ = _
   exact LinearMap.congr_fun (congrArg ModuleCat.Hom.hom
     (ModuleCat.semilinearMapAddEquiv_apply _ _ _ (coextRestrSemilinear φ.hom F f))) ψ
 
@@ -152,8 +150,6 @@ noncomputable def coextIsoLinSub (φ : O ⟶ O') (F : PresheafOfModules.{u} O.ob
     funext W
     apply ConcreteCategory.hom_ext
     intro w
-    change (ConcreteCategory.hom ((coextRestrFun φ.hom F f ψ).app W)) w =
-      (ConcreteCategory.hom (ψ.app ((Over.map f.unop).op.obj W))) w
     exact DFunLike.congr_fun (congrArg ConcreteCategory.hom
       (eq_of_heq (coextRestrFun_app φ F f ψ W))) w)
 

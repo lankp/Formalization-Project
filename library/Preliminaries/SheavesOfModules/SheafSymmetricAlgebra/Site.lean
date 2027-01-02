@@ -234,7 +234,6 @@ def siteGen : F ⟶ siteGradedPiece F 1 where
 
 /-- On underlying elements, `siteGen F` over `X` is the canonical map
 `SymmetricAlgebra.ι` of the sections of `F` over `X`. -/
-@[simp]
 theorem siteGen_app_val (X : Cᵒᵖ) (m : F.obj X) :
     (PresheafOfModules.Hom.app (siteGen F) X m).val =
       SymmetricAlgebra.ι ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X) m := rfl

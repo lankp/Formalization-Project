@@ -70,7 +70,6 @@ theorem isIso_underivedSquareComparison_app_of_isPushout
       exact (map_add ((underivedSquareComparison f g h i sq).app M).hom x y).trans
         ((congrArg₂ (· + ·) hx hy).trans (map_add e.symm x y).symm)
   rw [ConcreteCategory.isIso_iff_bijective]
-  change Function.Bijective (((underivedSquareComparison f g h i sq).app M).hom : _ → _)
   exact (funext he).symm ▸ e.symm.bijective
 
 /-- Let `A' = A ⊗_R R'` and let `N` be a bounded above complex of `A`-modules with terms flat over

@@ -48,8 +48,6 @@ public theorem topologicalKrullDimAt_fiber_eq_of_specialization_of_mem_genericPo
   have : LocallyOfFiniteType f := inferInstance
   obtain ⟨U, hdense, hrel⟩ := exists_open_relativeDimension_fiberwise_dense f
   have : LocallyOfFiniteType (f.fiberToSpecResidueField (f x)) := by
-    change LocallyOfFiniteType
-      (CategoryTheory.Limits.pullback.snd f (S.fromSpecResidueField (f x)))
     infer_instance
   have : IsLocallyNoetherian (f.fiber (f x)) :=
     LocallyOfFiniteType.isLocallyNoetherian (f.fiberToSpecResidueField (f x))
@@ -60,7 +58,6 @@ public theorem topologicalKrullDimAt_fiber_eq_of_specialization_of_mem_genericPo
       Scheme.mem_of_mem_genericPoints_of_isOpen_of_dense (f.fiber (f x)) hopen (hdense (f x)) hx
     simpa only [Set.mem_preimage, f.fiberι_asFiber] using hm
   obtain ⟨d, hxd⟩ : ∃ d, x ∈ U d := by
-    change x ∈ (iSup U : X.Opens) at hxm
     exact Opens.mem_iSup.mp hxm
   exact (topologicalKrullDimAt_fiber_eq_of_relativeDimension f (U d) d (hrel d) x'
       (hxx.mem_open (U d).2 hxd)).trans
@@ -96,8 +93,6 @@ public theorem isNowhereDense_fiberι_preimage_iff_of_isHomeomorph {X X' Y Y' : 
   let e : g.fiber y' ≃ₜ f.fiber (b y') :=
     (g.fiberHomeo y').trans (aH.sets hsets) |>.trans (f.fiberHomeo (b y')).symm
   have heval (z : g.fiber y') : f.fiberι (b y') (e z) = a (g.fiberι y' z) := by
-    change f.fiberι (b y') ((f.fiberHomeo (b y')).symm
-      ((aH.sets hsets) ((g.fiberHomeo y') z))) = _
     exact Scheme.Hom.fiberι_fiberHomeo_symm ..
   have himage : e '' ((g.fiberι y') ⁻¹' A) = (f.fiberι (b y')) ⁻¹' B := by
     ext z
@@ -107,7 +102,6 @@ public theorem isNowhereDense_fiberι_preimage_iff_of_isHomeomorph {X X' Y Y' : 
       rw [heval]
       exact (hA _).mp hz'
     · refine ⟨e.symm z, ?_, by simp⟩
-      change g.fiberι y' (e.symm z) ∈ A
       refine (hA _).mpr ?_
       rwa [← heval, e.apply_symm_apply]
   rw [← himage]

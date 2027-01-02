@@ -49,14 +49,6 @@ universe u
 
 namespace AlgebraicGeometry.FinitePartChart
 
-attribute [local instance] DCAG.Morphisms.isFinite_isZariskiLocalAtTarget
-  DCAG.Morphisms.isFinite_respectsIso
-
-attribute [local instance] schemeSizeBelow_isClosedUnderIsomorphisms
-  schemeSizeBelow_isClosedUnderLimitsOfShape_walkingCospan
-  BigFppfSite.hasPullbacks_schemes
-  Space.preservesLimitsOfShape_walkingCospan_toScheme
-
 /-- The two composites of `g` through the pullback square agree after mapping to the base. -/
 private theorem comp_snd_comp_eq_comp_fst_comp {X Y S T : Scheme.{u}} (f : X ⟶ Y) (b : T ⟶ Y)
     (g : S ⟶ pullback b f) : (g ≫ pullback.snd b f) ≫ f = (g ≫ pullback.fst b f) ≫ b := by
@@ -241,7 +233,6 @@ private theorem subsingleton_pullback_of_singleton_purelyInseparable_fiber
         (g ≫ pullback.snd a f) (IsLocalRing.closedPoint K) = x := by
       apply Set.mem_singleton_iff.mp
       rw [← hf]
-      change f ((g ≫ pullback.snd a f) (IsLocalRing.closedPoint K)) = y
       exact (congrArg (fun k : Spec (.of K) ⟶ Y ↦ k (IsLocalRing.closedPoint K))
         (comp_snd_comp_eq_comp_fst_comp f a g)).trans (ha _)
     apply pullback.hom_ext

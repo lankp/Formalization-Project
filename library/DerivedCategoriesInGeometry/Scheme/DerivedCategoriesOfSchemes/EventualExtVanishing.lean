@@ -70,7 +70,6 @@ universe u
 namespace DCAG.DerivedQCoh
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] comp_preservesFiniteLimits comp_preservesFiniteColimits
 
 section Restriction
 

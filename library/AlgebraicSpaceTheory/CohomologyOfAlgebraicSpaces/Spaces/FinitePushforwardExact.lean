@@ -35,8 +35,6 @@ public import Preliminaries.ModulesOnSites.Sites.Topos.AbelianPushforwardExact
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [local instance] HasDerivedCategory.standard
-
 universe u
 
 namespace AlgebraicGeometry.Space

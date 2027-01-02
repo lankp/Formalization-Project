@@ -143,7 +143,6 @@ theorem bijective_comp_unit_app_iff (adj : F ⊣ G) (P X : D) :
   have hfun : (fun f : P ⟶ X ↦ f ≫ adj.unit.app X) =
       (adj.homEquiv P (F.obj X)) ∘ (fun f : P ⟶ X ↦ F.map f) := by
     funext f
-    change f ≫ adj.unit.app X = adj.unit.app P ≫ G.map (F.map f)
     exact adj.unit.naturality f
   rw [hfun, Equiv.comp_bijective]
 

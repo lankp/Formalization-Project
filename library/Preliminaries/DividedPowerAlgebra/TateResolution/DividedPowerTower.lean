@@ -35,8 +35,6 @@ universe u v z
 attribute [local instance] GradedDPAlgebra.ring GradedDPAlgebra.algebra
   GradedDPAlgebra.graded GradedDPAlgebra.strict
 
-attribute [local instance] gradedLimitGradedAlgebra gradedLimitStrictlyGradedComm
-
 section Bundled
 
 variable {R : Type u} [CommRing R]

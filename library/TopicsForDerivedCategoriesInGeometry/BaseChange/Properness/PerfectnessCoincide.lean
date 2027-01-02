@@ -63,8 +63,6 @@ open DCAG.AlgebraicSpace DCAG.RelativelyPerfect
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **Stacks 08IK**: on a Noetherian algebraic space every object of `D^-_coh` is

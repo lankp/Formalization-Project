@@ -358,10 +358,10 @@ private def OneStepDevissageAt.etaleBaseChangeOneStep (e : (Scheme.Modules.pullb
   finite_presentation := E.toOneStepDevissage.finite_presentation.imp
     (MorphismProperty.of_isPullback hX) (.imp (MorphismProperty.of_isPullback hX)
       (MorphismProperty.of_isPullback hX))
-  module_iso :=
+  moduleIso :=
     have := DCAG.AlgebraicGeometry.AffineBaseChangeIso.isIso_baseChangeNatTrans_of_isAffineHom hX
       E.toOneStepDevissage.G
-    e.symm ≪≫ (Scheme.Modules.pullback q).mapIso E.toOneStepDevissage.module_iso ≪≫
+    e.symm ≪≫ (Scheme.Modules.pullback q).mapIso E.toOneStepDevissage.moduleIso ≪≫
       asIso ((DCAG.AlgebraicGeometry.AffinePushforward.baseChangeNatTrans hX.w).app
         E.toOneStepDevissage.G)
   finite := MorphismProperty.of_isPullback hY E.toOneStepDevissage.finite

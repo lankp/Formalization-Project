@@ -51,9 +51,9 @@ section Compactness
 variable {C : Type u₁} [Category.{v₁} C] [Preadditive C]
   {D : Type u₂} [Category.{v₂} D] [Preadditive D]
 
-/-- Let `L ⊣ R` be an adjunction of additive functors such that `R` preserves coproducts. Then `L`
-maps compact objects to compact objects. -/
-lemma isCompactObject_map_of_adjunction {L : C ⥤ D} {R : D ⥤ C} [L.Additive] [R.Additive]
+/-- Let `L ⊣ R` be an adjunction with `L` additive such that `R` preserves coproducts. Then `L` maps
+compact objects to compact objects. -/
+lemma isCompactObject_map_of_adjunction {L : C ⥤ D} {R : D ⥤ C} [L.Additive]
     (adj : L ⊣ R) [∀ I : Type w, PreservesColimitsOfShape (Discrete I) R]
     {K : C} (hK : IsCompactObject.{w} K) : IsCompactObject.{w} (L.obj K) := by
   classical

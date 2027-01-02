@@ -507,8 +507,6 @@ theorem flat_of_le
 
 section Stage
 
-attribute [local instance] Algebra.TensorProduct.rightAlgebra
-
 variable {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
   (ρ : ∀ i, A i →+* R) (σ : ∀ i, B i →+* S)
   (hρ : ∀ i j (h : i ≤ j) x, ρ j (a i j h x) = ρ i x)

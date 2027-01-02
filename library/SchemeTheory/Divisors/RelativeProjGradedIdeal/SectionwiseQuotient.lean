@@ -357,9 +357,6 @@ theorem quotHomEquiv_apply (n : ℤ) (T : S.Modules)
 /-- The quotient homomorphism kills the inclusion of the ideal. -/
 theorem ι_comp_quotMkApp (n : ℤ) : (ℐ.piece n).ι ≫ quotMkApp 𝒜 ℐ n = 0 := by
   ext U x
-  change PresheafOfModules.Hom.app
-      (PresheafOfModules.sheafifyUnit (𝟙 S.ringCatSheaf.obj) (preQuotPiece 𝒜 ℐ n)) U
-      ((preQuotProj 𝒜 ℐ n).app U ((ℐ.piece n).ι.val.app U x)) = 0
   exact Eq.trans
     (congrArg (PresheafOfModules.Hom.app
         (PresheafOfModules.sheafifyUnit (𝟙 S.ringCatSheaf.obj) (preQuotPiece 𝒜 ℐ n)) U)
@@ -404,9 +401,6 @@ def quotMkAppIsColimit :
     (fun s => (SheafOfModules.fullyFaithfulForget S.ringCatSheaf).map_injective
       (preQuotProj_comp_unit_comp_coforkDesc 𝒜 ℐ n s))
     (fun s m hm => (quotHomEquiv 𝒜 ℐ n s.pt).injective (by
-      change PresheafOfModules.sheafifyUnit (𝟙 S.ringCatSheaf.obj) (preQuotPiece 𝒜 ℐ n) ≫ m.val =
-        PresheafOfModules.sheafifyUnit (𝟙 S.ringCatSheaf.obj) (preQuotPiece 𝒜 ℐ n) ≫
-          (coforkDesc 𝒜 ℐ n s).val
       refine Eq.trans ?_ (unit_comp_coforkDesc 𝒜 ℐ n s).symm
       refine DCAG.quot_hom_ext (ℐ.piece n).ι.val ?_
       refine Eq.trans ?_ (DCAG.quotπ_comp_quotDesc _ _ _).symm

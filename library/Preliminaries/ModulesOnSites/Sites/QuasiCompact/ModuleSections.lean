@@ -124,7 +124,6 @@ private noncomputable def finiteSupportSubmodule : c.pt.val.Submodule where
       smul_mem' := by
         rintro a x ⟨t, ht⟩
         refine ⟨t, ?_⟩
-        change ((projector F c hc t).val.app X).hom (a • x) = a • x
         rw [map_smul, ht] }
   map {X Y} g := by
     rintro x ⟨t, ht⟩
@@ -173,9 +172,7 @@ private lemma finiteSupport_of_quasiCompact (W : C) (hW : J.IsQuasiCompactObject
   apply V.ext_of_isSeparatedFor (Presieve.isSeparatedFor_iff_generate.2
       ((DCAG.SheafOfModules.isSheaf_forgetPresheaf c.pt).isSeparated _ hV))
   intro j
-  change c.pt.val.map (V.f j).op ((projector F c hc e).val.app (op W) x) = c.pt.val.map (V.f j).op x
   rw [← φ.w₀ j]
-  change c.pt.val.map ((φ.h₀ j) ≫ (φ.s₀ j).1.2).op ((projector F c hc e).val.app (op W) x) = _
   have hx := fixed_of_subset F c hc
     (show t (φ.s₀ j) ⊆ e from Finset.subset_biUnion_of_mem t
       (hfin.mem_toFinset.mpr ⟨j, rfl⟩)) _ _ (ht (φ.s₀ j))
@@ -239,8 +236,6 @@ private lemma projector_apply (t : Finset ι) (X : Cᵒᵖ) (x : c.pt.val.obj X)
   | empty => rfl
   | @insert i t hi ih =>
     simp only [projector, Finset.sum_insert hi] at *
-    change ((projection F c hc i ≫ c.inj i).val.app X x +
-      (∑ j ∈ t, projection F c hc j ≫ c.inj j).val.app X x) = _
     exact congrArg _ (ih)
 
 private noncomputable def sectionsCofanIsColimit (W : C) (hW : J.IsQuasiCompactObject W) :

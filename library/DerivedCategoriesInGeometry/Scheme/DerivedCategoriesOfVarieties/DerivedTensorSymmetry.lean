@@ -47,8 +47,6 @@ open DCAG.SheafOfModules.DerivedMonoidal
 universe u
 
 attribute [local instance 100000] HasDerivedCategory.standard
-attribute [local instance] DCAG.AssociatedSheaf.hasModuleSheafify
-  DCAG.AssociatedSheaf.moduleSheafifyWEqualsLocallyBijective
 
 namespace AlgebraicGeometry
 

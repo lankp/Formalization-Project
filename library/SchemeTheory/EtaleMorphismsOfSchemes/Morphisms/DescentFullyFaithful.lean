@@ -79,8 +79,6 @@ private theorem trivial_gluingPullbackIso_hom_snd (U : Over S) :
   rw [hb]
   have hi := Over.prodLeftIsoPullback_inv_fst ((Over.map (𝟙 S)).obj (D.obj ()))
     (Over.mk (𝟙 S))
-  change (((Over.map (𝟙 S)).obj (D.obj ())).prodLeftIsoPullback (Over.mk (𝟙 S))).inv ≫
-      Over.Hom.left prod.fst = pullback.fst ((D.obj ()).hom ≫ 𝟙 S) (𝟙 S) at hi
   exact hi
 
 /-- The gluing isomorphism of the canonical descent datum of a scheme over `S` exchanges the two

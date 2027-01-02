@@ -7,6 +7,7 @@ this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.CommutativeAlgebra.GradedAlgebra.DegreeAction
 public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 public import SchemeTheory.TopologiesOnSchemes.Syntomic.Coverings
 public import SchemeTheory.TopologiesOnSchemes.Fppf.Coverings
@@ -46,8 +47,6 @@ import Preliminaries.Tags.EgaSgaAttribute
 
 ## Main results
 
-* `DCAG.SheafOfModules.sectionDegreeVAdd`: the degree action of the `ℕ`-graded section ring on the
-  `ℤ`-graded section module.
 * `DCAG.SheafOfModules.tensorGlobalSection_add_left`: the pairing of global sections is additive in
   its left argument.
 * `DCAG.SheafOfModules.tensorGlobalSection_add_right`: the pairing of global sections is additive in
@@ -72,8 +71,6 @@ open scoped DirectSum TensorProduct
 universe v u w
 
 namespace DCAG.SheafOfModules
-
-attribute [local instance] monoidalCategoryPresheafOfModules
 
 /-- A direct sum decomposes into the ranges of the inclusions of its summands: the component map
 sends each summand into the corresponding range. -/
@@ -100,10 +97,6 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (hO : Presheaf.IsSheaf J (ringPresheaf O))
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify J AddCommGrpCat.{w}]
-
-/-- The degree action of the `ℕ`-graded section ring on the `ℤ`-graded section module. -/
-scoped instance sectionDegreeVAdd : VAdd ℕ ℤ where
-  vadd n j := (n : ℤ) + j
 
 /-- The section ring of an invertible sheaf `L`: the direct sum of the global sections of the
 nonnegative tensor powers of `L`. -/

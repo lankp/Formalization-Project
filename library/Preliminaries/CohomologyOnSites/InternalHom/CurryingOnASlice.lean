@@ -140,9 +140,6 @@ def curryTensorMap :
     apply ModuleCat.MonoidalCategory.tensor_ext
     intro k l
     have hw : V'.unop.hom = f.unop.left ≫ V.unop.hom := (Over.w f.unop).symm
-    change curryRule X U K L M n α t r d hd V'.unop.hom
-        ((K.X t).val.map f.unop.left.op k) ((L.X r).val.map f.unop.left.op l) =
-      (M.X d).val.map f.unop.left.op (curryRule X U K L M n α t r d hd V.unop.hom k l)
     rw [hw]
     exact curryRule_restrict α t r d hd V.unop.hom f.unop.left k l
 
@@ -165,7 +162,7 @@ variable [HasWeakSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective Ad
 def curryComponent (c d : ℤ) (hcd : c + n = d) :
     (restrictComplex X (((tensorComplex X.O).obj K).obj L) U).X c ⟶
       (restrictComplex X M U).X d :=
-  tensorComplexOverMk (fun t r htr ↦ curryTensorMap α t r d (by lia))
+  tensorComplexOverMk.{u} (fun t r htr ↦ curryTensorMap α t r d (by lia))
 
 /-- The morphism `Tot(K ⊗ L)ᶜ|_U ⟶ Mᵈ|_U` takes `k ⊗ l` to `α(k)(l)`. -/
 lemma curryComponent_section (c d : ℤ) (hcd : c + n = d) (t r : ℤ) (htr : t + r = c)

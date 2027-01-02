@@ -38,8 +38,6 @@ open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
 
 universe u
 
-attribute [local instance] HasDerivedCategory.standard
-
 namespace DCAG.Cohomology.CechAffineCover
 
 variable (X : Scheme.{u})

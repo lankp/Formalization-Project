@@ -88,12 +88,8 @@ end Abstract
 
 /-! ### Morphisms from the shifts of a compact generator -/
 
--- overrides AxiomMath's global `ChaoticComparison.sheafOfModules_hasDerivedCategory`
+-- overrides AxiomMath's global `ChaoticComparison.instHasDerivedCategorySheafOfModules`
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
-attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

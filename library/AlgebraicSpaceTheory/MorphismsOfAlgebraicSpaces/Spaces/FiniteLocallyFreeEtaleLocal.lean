@@ -96,14 +96,12 @@ theorem isEffectiveDescentAlongSurjectiveEtale_isFiniteLocallyFreeOfRank (r : �
 /-! ### Properties that are étale local on the target -/
 
 /-- Let `Q` be a property of morphisms of schemes that is local on the target, implies that the
-morphism is affine, descends along fppf coverings and has effective descent. A morphism of algebraic
-spaces is representable with property `Q` if and only if its base change to some surjective étale
-chart of the target is. -/
+morphism is affine and has effective descent along surjective étale morphisms. A morphism of
+algebraic spaces is representable with property `Q` if and only if its base change to some
+surjective étale chart of the target is. -/
 @[stacks 03ZW "(1) and (3), for a property of morphisms with effective descent"]
 theorem presheaf_iff_exists_etaleChart
-    {Q : MorphismProperty Scheme.{u}} [Q.RespectsIso]
-    [Q.DescendsAlong (@Surjective ⊓ @Flat ⊓ @LocallyOfFinitePresentation)]
-    (hQ : IsZariskiLocalAtTarget Q)
+    {Q : MorphismProperty Scheme.{u}} [Q.RespectsIso] (hQ : IsZariskiLocalAtTarget Q)
     (hQaff : ∀ {Z W : Scheme.{u}} (p : W ⟶ Z), Q p → IsAffine Z → IsAffine W)
     (hdesc : IsEffectiveDescentAlongSurjectiveEtale B S hS Q)
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
@@ -131,7 +129,6 @@ morphism has property `Q` if and only if its base change to a given surjective �
 -/
 theorem presheaf_iff_of_surjectiveEtaleChart
     {Q : MorphismProperty Scheme.{u}} [Q.RespectsIso] [Q.IsStableUnderBaseChange]
-    [Q.DescendsAlong (@Surjective ⊓ @Flat ⊓ @LocallyOfFinitePresentation)]
     (hQ : IsZariskiLocalAtTarget Q)
     (hQaff : ∀ {Z W : Scheme.{u}} (p : W ⟶ Z), Q p → IsAffine Z → IsAffine W)
     (hdesc : IsEffectiveDescentAlongSurjectiveEtale B S hS Q)
@@ -160,7 +157,6 @@ theorem presheaf_iff_of_surjectiveEtaleChart
 `Q` if and only if its base change to a given étale chart that is surjective on points has it. -/
 theorem presheaf_iff_of_etaleChart_surjectiveOnPoints
     {Q : MorphismProperty Scheme.{u}} [Q.RespectsIso] [Q.IsStableUnderBaseChange]
-    [Q.DescendsAlong (@Surjective ⊓ @Flat ⊓ @LocallyOfFinitePresentation)]
     (hQ : IsZariskiLocalAtTarget Q)
     (hQaff : ∀ {Z W : Scheme.{u}} (p : W ⟶ Z), Q p → IsAffine Z → IsAffine W)
     (hdesc : IsEffectiveDescentAlongSurjectiveEtale B S hS Q)

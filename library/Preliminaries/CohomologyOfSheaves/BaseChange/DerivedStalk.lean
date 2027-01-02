@@ -71,7 +71,7 @@ namespace AlgebraicGeometry
 
 /-- A derived category of `X.Modules` is one of the modules over the sheaf of rings of the ringed
 space underlying `X`, the category on which the derived pullback is defined. -/
-local instance hasDerivedCategory_ringedSpaceModules {Z : Scheme.{u}}
+local instance instHasDerivedCategoryRingedSpaceModules {Z : Scheme.{u}}
     [h : HasDerivedCategory.{w} Z.Modules] :
     HasDerivedCategory.{w} (SheafOfModules.{u} (structureSheafRing Z.toSheafedSpace)) := h
 

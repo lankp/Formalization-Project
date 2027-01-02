@@ -202,7 +202,7 @@ theorem isIso_homologyMap_derivedPullbackSheafHomMap_of_distTriang
   have hY := AlgebraicGeometry.RingedSite.isIso_homologyMap_derivedSheafHom_map_of_isLE₃
     (DCAG.SheafOfModules.ringedSite Y.sheaf) T hT n hC M a hM j hj
   let : (derivedPullbackFunctor h).CommShift ℤ :=
-    DCAG.Cohomology.KFlatDerivedPullback.derivedPullback_commShift h
+    DCAG.Cohomology.KFlatDerivedPullback.instCommShiftDerivedPullback h
   have : (derivedPullbackFunctor h).IsTriangulated :=
     DCAG.Cohomology.KFlatDerivedPullback.derivedPullback_isTriangulated h
   have hX := AlgebraicGeometry.RingedSite.isIso_homologyMap_derivedSheafHom_map_of_isLE₃

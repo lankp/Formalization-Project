@@ -39,28 +39,11 @@ open scoped TensorProduct
 
 universe u
 
-attribute [local instance] Algebra.TensorProduct.rightAlgebra
 attribute [local instance] MvPolynomial.algebraMvPolynomial
 
 /-!
 ### Base change of a quotient
 -/
-
-/-- The scalar tower `A → A[X] ⧸ I → L[X] ⧸ I · L[X]`. -/
-theorem isScalarTower_quotient_mvPolynomial (A L : Type*) [CommRing A] [CommRing L]
-    [Algebra A L] {σ : Type*} (I : Ideal (MvPolynomial σ A)) :
-    IsScalarTower A (MvPolynomial σ A ⧸ I)
-      (MvPolynomial σ L ⧸ I.map (algebraMap (MvPolynomial σ A) (MvPolynomial σ L))) :=
-  IsScalarTower.of_algebraMap_eq fun x ↦ by
-    rw [IsScalarTower.algebraMap_apply A (MvPolynomial σ A) (MvPolynomial σ A ⧸ I),
-      Ideal.Quotient.algebraMap_eq, Ideal.Quotient.algebraMap_quotient_map_quotient,
-      IsScalarTower.algebraMap_apply A (MvPolynomial σ L)
-        (MvPolynomial σ L ⧸ I.map (algebraMap (MvPolynomial σ A) (MvPolynomial σ L))),
-      Ideal.Quotient.algebraMap_eq]
-    congr 1
-    simp [← MvPolynomial.algebraMap_eq, IsScalarTower.algebraMap_apply A L (MvPolynomial σ L)]
-
-attribute [local instance] isScalarTower_quotient_mvPolynomial
 
 /-!
 ### The descent of a presentation to a subalgebra of finite type over `ℤ`

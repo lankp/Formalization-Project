@@ -54,9 +54,8 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [local instance] abelianModulesSheafTensor monoidalModules symmetricModules
-  monoidalPreadditiveModules monoidalClosedModules hasTensorModules monoidalComplexes
-  modulePullback_preservesAntidiagonalCoproducts liftMonoidal CochainComplex.symmetricCategory
+attribute [local instance] abelianModulesSheafTensor symmetricModules monoidalPreadditiveModules
+  monoidalComplexes CochainComplex.symmetricCategory
 
 attribute [local implicit_reducible]
   DCAG.KFlat.modulePullback CategoryTheory.sheafCompose AlgebraicGeometry.SheafedSpace.sheaf

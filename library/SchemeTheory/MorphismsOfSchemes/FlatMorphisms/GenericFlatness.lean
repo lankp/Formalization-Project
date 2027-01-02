@@ -91,7 +91,6 @@ private theorem tensor_quotient_algebraMap_surjective
     have htmul : c ⊗ₜ[B] Ideal.Quotient.mk I b =
         (algebraMap B C b * c) ⊗ₜ[B] (1 : B ⧸ I) := by
       rw [show Ideal.Quotient.mk I b = b • (1 : B ⧸ I) by
-        change algebraMap B (B ⧸ I) b = _
         exact Algebra.algebraMap_eq_smul_one b]
       rw [TensorProduct.tmul_smul]
       change (b • c) ⊗ₜ[B] (1 : B ⧸ I) = _
@@ -220,7 +219,6 @@ private theorem affineOverlap_preimage_eq_support_compl
     exact (PrimeSpectrum.isClosed_iff_zeroLocus_ideal Z).mp hZ |>.choose_spec
   rw [Module.support_eq_zeroLocus, Ideal.annihilator_quotient, ← hzero]
   ext x
-  change x ∈ f ⁻¹' (V.1 : Set X) ↔ x ∉ Z
   constructor
   · intro hx hdiff
     exact hdiff.2 (Set.mem_preimage.mpr hx)
@@ -246,7 +244,6 @@ private theorem range_localized_affineChart
   have himage : W.2.fromSpec '' (PrimeSpectrum.basicOpen a : Set (PrimeSpectrum Γ(X, W.1))) =
       (X.basicOpen a : Set X) :=
     congrArg (fun O : X.Opens => (O : Set X)) (W.2.fromSpec_image_basicOpen a)
-  change Set.range (W.2.fromSpec ∘ PrimeSpectrum.comap (algebraMap Γ(X, W.1) C)) = _
   exact (hcomp.trans (congrArg (fun t => W.2.fromSpec '' t) hrange)).trans himage
 
 /-- If the quotient by `affineOverlapIdeal W W'` is of finite presentation and free after inverting
@@ -590,10 +587,7 @@ private theorem affineCommonGoodOpen_dense
   have hqV : hVaff'.fromSpec q ∈ (V.1 : Set S) := hrange ▸ Set.mem_range_self q
   have hqO : hVaff'.fromSpec q ∈ O := hVO' hqV
   have hqGoodOpen : hVaff'.fromSpec q ∈ affineCommonGoodOpen f F := by
-    change hVaff'.fromSpec q ∈ (⨆ W : S.affineOpens,
-      affineCommonGoodChartOpen f F W : S.Opens)
     exact Opens.mem_iSup.mpr ⟨V, by
-      change hVaff'.fromSpec q ∈ affineCommonGoodChartOpen f F V
       exact ⟨q, hq.2, rfl⟩⟩
   exact ⟨hVaff'.fromSpec q, ⟨hqO, hqGoodOpen⟩⟩
 
@@ -695,7 +689,6 @@ private theorem affineCommonGoodOpen_quasiSeparated
     convert ht using 1
     ext x
     have hx : (g x).1 = f x.1 := Scheme.Hom.coe_resLE_apply f le_rfl x
-    change (g x).1 ∈ S.basicOpen a ↔ f x.1 ∈ S.basicOpen a
     exact iff_of_eq (congrArg (fun z : S => z ∈ S.basicOpen a) hx)
   have : QuasiSeparatedSpace (g ⁻¹ᵁ O).toScheme :=
     (isQuasiSeparated_iff_quasiSeparatedSpace _ (g ⁻¹ᵁ O).2).mp hqs'
@@ -940,7 +933,6 @@ private theorem affineCommonGoodOpen_sheaf_properties
     obtain ⟨z, hz⟩ := (hs x).2.1
     have ht := (AlgebraicGeometry.isFlatOverAt_iff_modulePullback_isFlatOverAt
       (j x) g G z (Flat.stalkMap (j x) z)).mpr ((hs x).2.2.1 z)
-    change AlgebraicGeometry.IsFlatOverAt g.toLRSHom.toShHom G ((j x) z) at ht
     have hz' : (j x) z = x := hz
     rwa [hz'] at ht
   · let 𝒰 : (f ⁻¹ᵁ U).toScheme.OpenCover := Scheme.Cover.mkOfCovers

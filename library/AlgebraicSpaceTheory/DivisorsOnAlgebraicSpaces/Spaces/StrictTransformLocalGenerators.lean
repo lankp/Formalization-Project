@@ -75,8 +75,9 @@ section ZeroLocus
 
 attribute [local instance] pointTopology
 
-/-- The image of a closed immersion into an affine scheme is the zero locus of its ideal. -/
-private theorem range_eq_zeroLocus_of_ker_eq_ofIdealTop {W Y : Scheme.{u}} [IsAffine Y]
+/-- The image of a closed immersion whose ideal sheaf comes from an ideal of global sections is the
+zero locus of this ideal. -/
+private theorem range_eq_zeroLocus_of_ker_eq_ofIdealTop {W Y : Scheme.{u}}
     (φ : W ⟶ Y) [_root_.AlgebraicGeometry.IsClosedImmersion φ] {J : Ideal Γ(Y, ⊤)}
     (hker : φ.ker = Scheme.IdealSheafData.ofIdealTop J) :
     Set.range ⇑φ = Y.zeroLocus (U := ⊤) (J : Set Γ(Y, ⊤)) := by

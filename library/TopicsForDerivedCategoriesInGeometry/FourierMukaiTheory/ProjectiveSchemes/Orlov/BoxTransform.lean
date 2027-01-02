@@ -37,6 +37,7 @@ natural in `K` as well.
 
 @[expose] public section
 
+open AlgebraicGeometry.Scheme.Modules (derivedPullback derivedPushforward)
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
 open DCAG.DerivedTensor.RingedSite
 open DCAG.Cohomology.DerivedProjectionFormula (projectionFormulaMap
@@ -78,7 +79,7 @@ def boxTransformHom (K E : DerivedCategory X.Modules) (B : DerivedCategory Y.Mod
     (T₁ := derivedTensorProductFunctor X.toRingedSpace.sheaf)
     (T₂ := derivedTensorProductFunctor Y.toRingedSpace.sheaf)
     (T := derivedTensorProductFunctor (pullback f g).toRingedSpace.sheaf)
-    (p' := dpull (pullback.snd f g))
+    (p' := derivedPullback (pullback.snd f g))
     (dbaseChange (pullback.fst f g) (pullback.snd f g) f g (pullback_condition_shHom f g))
     (projectionFormulaMap (pullback.snd f g).toLRSHom.toShHom)
     (DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackTensorIso
@@ -88,7 +89,8 @@ def boxTransformHom (K E : DerivedCategory X.Modules) (B : DerivedCategory Y.Mod
 /-- **The comparison is natural in the transformed object** `K`. -/
 theorem boxTransformHom_naturality_transform {K K' : DerivedCategory X.Modules} (a : K ⟶ K')
     (E : DerivedCategory X.Modules) (B : DerivedCategory Y.Modules) :
-    ((derivedTensorProductFunctor Y.toRingedSpace.sheaf).map ((dpull g).map ((dpush f).map
+    ((derivedTensorProductFunctor Y.toRingedSpace.sheaf).map
+      ((derivedPullback g).map ((derivedPushforward f).map
         (((derivedTensorProductFunctor X.toRingedSpace.sheaf).map a).app E)))).app B ≫
       boxTransformHom f g K' E B =
     boxTransformHom f g K E B ≫ (kernelIntegralTransformMap f g a).app (derivedBox f g E B) :=
@@ -101,7 +103,8 @@ theorem boxTransformHom_naturality_transform {K K' : DerivedCategory X.Modules} 
 /-- **The comparison is natural in the first factor** `E`. -/
 theorem boxTransformHom_naturality_left (K : DerivedCategory X.Modules)
     {E E' : DerivedCategory X.Modules} (a : E ⟶ E') (B : DerivedCategory Y.Modules) :
-    ((derivedTensorProductFunctor Y.toRingedSpace.sheaf).map ((dpull g).map ((dpush f).map
+    ((derivedTensorProductFunctor Y.toRingedSpace.sheaf).map
+      ((derivedPullback g).map ((derivedPushforward f).map
         (((derivedTensorProductFunctor X.toRingedSpace.sheaf).obj K).map a)))).app B ≫
       boxTransformHom f g K E' B =
     boxTransformHom f g K E B ≫
@@ -116,7 +119,8 @@ theorem boxTransformHom_naturality_left (K : DerivedCategory X.Modules)
 /-- **The comparison is natural in the second factor** `B`. -/
 theorem boxTransformHom_naturality_right (K E : DerivedCategory X.Modules)
     {B B' : DerivedCategory Y.Modules} (b : B ⟶ B') :
-    ((derivedTensorProductFunctor Y.toRingedSpace.sheaf).obj ((dpull g).obj ((dpush f).obj
+    ((derivedTensorProductFunctor Y.toRingedSpace.sheaf).obj
+      ((derivedPullback g).obj ((derivedPushforward f).obj
         (((derivedTensorProductFunctor X.toRingedSpace.sheaf).obj K).obj E)))).map b ≫
       boxTransformHom f g K E B' =
     boxTransformHom f g K E B ≫
@@ -135,13 +139,13 @@ theorem isIso_boxTransformHom [QuasiCompact f] [QuasiSeparated f] [Flat f]
     (K E : DerivedCategory X.Modules) (B : DerivedCategory Y.Modules) (hK : IsQCohAll K)
     (hE : IsQCohAll E) (hB : IsQCohAll B) : IsIso (boxTransformHom f g K E B) := by
   have hKE : IsQCohAll (((derivedTensorProductFunctor X.toRingedSpace.sheaf).obj K).obj E) :=
-    isQCohAll_dtenR hK hE
+    isQCohAll_derivedTensor hK hE
   let _ := Scheme.Modules.canonicalDerivedMonoidal (pullback f g)
   exact Functor.isIso_tensorComparison (C₁ := DerivedCategory X.Modules)
     (C₂ := DerivedCategory Y.Modules) (C₃ := DerivedCategory S.Modules)
     (D := DerivedCategory (pullback f g).Modules) _ _ _ _ K E B
     (isIso_dbaseChange_app f g _ hKE)
-    (isIso_projectionFormulaMap_snd f g _ B (isQCohAll_dpull (pullback.fst f g) hKE) hB)
+    (isIso_projectionFormulaMap_snd f g _ B (isQCohAll_derivedPullback (pullback.fst f g) hKE) hB)
     ((DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackTensorIso
       (pullback.fst f g).toLRSHom.toShHom).app (K, E)).isIso_hom (Iso.isIso_hom _)
 

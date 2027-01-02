@@ -98,8 +98,6 @@ private theorem mono_toSheaf_of_mono {M N : _root_.SheafOfModules.{u} R}
     ((_root_.SheafOfModules.toSheaf R).map f)
   rw [Sheaf.Hom.mono_iff_presheaf_mono, NatTrans.mono_iff_mono_app]
   intro U
-  change Mono ((forget₂ (ModuleCat (R.obj.obj U)) AddCommGrpCat).map
-    ((_root_.SheafOfModules.evaluation R U).map f))
   exact Functor.map_mono (forget₂ (ModuleCat (R.obj.obj U)) AddCommGrpCat)
     ((_root_.SheafOfModules.evaluation R U).map f)
 
@@ -144,9 +142,7 @@ private theorem stalk_injective_of_kernel_stalk_isZero
   let T := AlgebraicGeometry.SheafOfModules.stalkShortComplex R S x
   let gx := T.g
   intro a b hab
-  change (ConcreteCategory.hom gx) a = (ConcreteCategory.hom gx) b at hab
   have hmem : a - b ∈ gx.hom.ker := by
-    change gx.hom (a - b) = 0
     exact (map_sub (ConcreteCategory.hom gx) a b).trans (sub_eq_zero.mpr hab)
   obtain ⟨c, hc⟩ := (ShortComplex.ab_exact_iff_ker_le_range).mp hSx hmem
   obtain rfl : c = 0 := (AddCommGrpCat.subsingleton_of_isZero hK).elim _ _
@@ -187,9 +183,6 @@ private theorem mono_over_of_injective_stalk (φ : G ⟶ F) (U : Opens X)
       (C := AddCommGrpCat.{u})
       (((_root_.SheafOfModules.toSheaf R).map φ).hom) V.unop.left
       (fun y hy ↦ by
-        change Function.Injective (ConcreteCategory.hom
-          ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} y).map
-            (((_root_.SheafOfModules.toSheaf R).map φ).hom)))
         exact hφ y ((V.unop.hom.le : V.unop.left ≤ U) hy))
   have hGroup : Mono ((forget₂ (ModuleCat (R.obj.obj W)) AddCommGrpCat).map
       ((_root_.SheafOfModules.evaluation R W).map φ)) :=

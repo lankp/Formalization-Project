@@ -66,7 +66,6 @@ isomorphism. -/
 instance isIso_representedSmallEtaleRingedToposHom_fSharp :
     IsIso (representedSmallEtaleRingedToposHom
       B S hS U).fSharp := by
-  change IsIso (representedCommRingStructureMap B S hS U ≫ _)
   exact IsIso.comp_isIso' inferInstance (Iso.isIso_inv _)
 
 /-- The pullback of modules from the small étale site of $X_0$ to that of $X$ is exact. -/

@@ -332,12 +332,6 @@ section LocallySmall
 
 variable {C : Type u} [Category.{v} C]
 
-/-- A locally small category is essentially small in every universe that contains it. -/
-theorem essentiallySmall_asSmall : EssentiallySmall.{max z v u} C :=
-  EssentiallySmall.mk' (AsSmall.equiv.{v, u, max z v u} (C := C))
-
-attribute [local instance] essentiallySmall_asSmall
-
 /-- Presheaves of abelian groups in a universe that contains the site have a sheafification. -/
 theorem hasSheafify_largeCoefficients (J : GrothendieckTopology C) : HasSheafify J Ab.{max z v u} :=
   GrothendieckTopology.hasSheafify_addCommGrpCat_of_essentiallySmall.{max z v u, v, u} J

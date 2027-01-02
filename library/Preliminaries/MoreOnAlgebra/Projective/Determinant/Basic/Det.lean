@@ -124,19 +124,13 @@ theorem map_comp {P : Type*} [AddCommGroup P] [Module R P]
     ExteriorAlgebra.map g (ExteriorAlgebra.map f x.1)
   simp [← ExteriorAlgebra.map_comp_map]
 
-/-- Linearly equivalent finite projective modules have the same rank at every prime. -/
-theorem rankAtStalk_congr [Module.Finite R M] [Module.Projective R M]
-    [Module.Finite R N] [Module.Projective R N] (e : M ≃ₗ[R] N)
-    (p : PrimeSpectrum R) : Module.rankAtStalk M p = Module.rankAtStalk N p := by
-  exact congrFun (Module.rankAtStalk_eq_of_equiv e) p
-
 /-- The determinant map of a linear equivalence is bijective. -/
 theorem map_bijective [Module.Finite R M] [Module.Projective R M]
     [Module.Finite R N] [Module.Projective R N] (e : M ≃ₗ[R] N) :
     Function.Bijective
-      (map (fun p ↦ rankAtStalk_congr e p) e.toLinearMap) := by
-  let F := map (fun p ↦ rankAtStalk_congr e p) e.toLinearMap
-  let G := map (fun p ↦ (rankAtStalk_congr e p).symm) e.symm.toLinearMap
+      (map (congrFun (Module.rankAtStalk_eq_of_equiv e)) e.toLinearMap) := by
+  let F := map (congrFun (Module.rankAtStalk_eq_of_equiv e)) e.toLinearMap
+  let G := map (fun p ↦ (congrFun (Module.rankAtStalk_eq_of_equiv e) p).symm) e.symm.toLinearMap
   have hGF (x : module (R := R) (M := M)) : G (F x) = x := by
     apply Subtype.ext
     change ExteriorAlgebra.map e.symm.toLinearMap
@@ -157,7 +151,7 @@ projective modules. -/
 noncomputable def mapEquiv [Module.Finite R M] [Module.Projective R M]
     [Module.Finite R N] [Module.Projective R N] (e : M ≃ₗ[R] N) :
     module (R := R) (M := M) ≃ₗ[R] module (R := R) (M := N) :=
-  LinearEquiv.ofBijective (map (fun p ↦ rankAtStalk_congr e p) e.toLinearMap)
+  LinearEquiv.ofBijective (map (congrFun (Module.rankAtStalk_eq_of_equiv e)) e.toLinearMap)
     (map_bijective e)
 
 /-- An endomorphism of an invertible module is scalar multiplication by a unique scalar. -/
@@ -223,7 +217,6 @@ private theorem det_eq_linearMap_det_of_ιMulti [Module.Finite R M] [Module.Proj
   rw [exteriorPower.ιMultiDual_apply_ιMulti, map_smul,
     exteriorPower.ιMultiDual_apply_ιMulti] at hcoeff
   have hs (i : Fin n) : Set.powersetCard.ofFinEmbEquiv.symm s i = i := by
-    change Finset.orderEmbOfFin Finset.univ _ i = i
     exact (congrFun (Finset.orderEmbOfFin_unique (by simp) (fun _ ↦ Finset.mem_univ _)
       strictMono_id) i).symm
   have hmatrix :

@@ -112,7 +112,6 @@ theorem open_fiber_comparison_range
   refine ⟨?_, fun hx ↦ ?_⟩
   · rintro ⟨a, rfl⟩
     have hw := congrArg (fun φ : (U.ι ≫ f).fiber y ⟶ X ↦ φ a) h.w
-    change f.fiberι y (j a) = U.ι ((pullback.fst (U.ι ≫ f) (Y.fromSpecResidueField y)) a) at hw
     rw [← U.range_ι]
     exact ⟨_, hw.symm⟩
   · obtain ⟨u, hu⟩ : f.fiberι y x ∈ Set.range U.ι := by rwa [U.range_ι]
@@ -121,7 +120,6 @@ theorem open_fiber_comparison_range
     refine ⟨h.isoPullback.inv w, ?_⟩
     have hw := congrArg (fun φ : pullback (f.fiberι y) U.ι ⟶ f.fiber y ↦ φ w)
       h.isoPullback_inv_fst
-    change (h.isoPullback.inv ≫ j) w = x
     exact hw.trans hw₀
 
 /-- The square of an open `W` of the source of `f` and its inverse image in a base change of `f`. -/

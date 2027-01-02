@@ -173,7 +173,7 @@ variable {X : Scheme.{u}}
 
 /-- The sections of a sheaf of modules over an open form a module over the sections of the structure
 sheaf. -/
-noncomputable local instance (moduleSheaf : X.Modules) (openSet : X.Opens) :
+noncomputable local instance instModulePresheafObj (moduleSheaf : X.Modules) (openSet : X.Opens) :
     Module (X.presheaf.obj (op openSet)) (moduleSheaf.val.obj (op openSet)) :=
   (moduleSheaf.val.obj (op openSet)).isModule
 

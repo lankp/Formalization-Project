@@ -502,12 +502,8 @@ private theorem finiteVariableMap_injective {R : Type u} [CommRing R]
       GradedDPHom.id (finiteVariableAlgebra A deg hdeg S) := by
     apply finiteVariableAlgebra_hom_ext A deg hdeg S
     · intro a
-      change r.hom ((finiteVariableMap A deg hdeg h).hom
-        ((finiteVariableCoefficient A deg hdeg S).hom a)) = _
       exact (congrArg r.hom (finiteVariableMap_coefficient A deg hdeg h a)).trans (hr.1 a)
     · intro i
-      change r.hom ((finiteVariableMap A deg hdeg h).hom
-        (finiteVariableGenerator A deg hdeg S i)) = _
       exact (congrArg r.hom (finiteVariableMap_generator A deg hdeg h i)).trans
         ((hr.2 _).trans (dite_eq_left i.property))
   have hl : Function.LeftInverse r.hom (finiteVariableMap A deg hdeg h).hom := fun x ↦

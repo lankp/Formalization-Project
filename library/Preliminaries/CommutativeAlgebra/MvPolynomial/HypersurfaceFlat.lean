@@ -63,8 +63,6 @@ theorem flat_quotient_span_singleton [Finite σ] [IsNoetherianRing R] {h : MvPol
   have hmap : Ideal.map (algebraMap R (Localization.AtPrime q)) p =
       P.map (algebraMap (MvPolynomial σ R) (Localization.AtPrime q)) := by
     rw [Ideal.map_map]; rfl
-  change Ideal.Quotient.mk (Ideal.map (algebraMap R (Localization.AtPrime q)) p) _ ∈
-    nonZeroDivisors (Localization.AtPrime q ⧸ Ideal.map (algebraMap R (Localization.AtPrime q)) p)
   rw [hmap]
   have hprime := IsLocalization.isPrime_of_isPrime_disjoint q.primeCompl (Localization.AtPrime q)
     P hP hdisj

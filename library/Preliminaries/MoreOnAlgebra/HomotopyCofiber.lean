@@ -175,7 +175,6 @@ private theorem coneD0_formula
       ModuleCat.ofHom (LinearMap.snd R (K.X 1) (K.X 0)) ≫ g.f 0 := by
   apply ModuleCat.hom_ext
   ext x
-  change coneD0lin K K g x = _
   rfl
 
 private theorem coneDS_fst_formula
@@ -258,7 +257,6 @@ private noncomputable def cofiberIsoCone
     HomologicalComplex.homotopyCofiber g ≅ coneComplex K K g :=
   HomologicalComplex.Hom.isoOfComponents (cofiberToConeX K g) (by
     intro i j hij
-    change j + 1 = i at hij
     subst i
     exact cofiberToConeX_comm K g j)
 
@@ -530,7 +528,6 @@ private noncomputable def extendHomotopyCofiberIso
   (HomologicalComplex.Hom.isoOfComponents
     (fun i ↦ (extendHomotopyCofiberXIso K L a i).symm) (by
     intro i j hij
-    change i + 1 = j at hij
     subst j
     cases i with
     | ofNat n =>

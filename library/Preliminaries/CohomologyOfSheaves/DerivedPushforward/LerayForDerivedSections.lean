@@ -200,7 +200,6 @@ private theorem preservesEpimorphisms_evaluation_of_subsingleton {Z : RingedSpac
     subst U
     obtain rfl : i = 𝟙 W := Subsingleton.elim _ _
     exact ⟨s, by
-      change φ.val.app (op W) s = t
       rwa [op_id, (((SheafOfModules.toSheaf.{u} (structureSheafRing Z)).obj N).obj).map_id] at hs⟩
 
 /-- The sections over the open point of the Sierpiński space attached to `V`. It is reducible since

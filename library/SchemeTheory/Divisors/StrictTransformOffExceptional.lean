@@ -81,7 +81,6 @@ variable {X S : Scheme.{u}} (f : X ⟶ S) (ℐ : S.IdealSheafData)
 not meet the inverse image of the exceptional divisor. -/
 theorem isIso_strictTransformι_restrict {V : (blowUpPullback f ℐ).Opens}
     (hV : V ≤ exceptionalPullbackCompl f ℐ) : IsIso (strictTransformι f ℐ ∣_ V) := by
-  change IsIso ((strictTransformIdeal f ℐ).subschemeι ∣_ V)
   exact DCAG.StrictTransform.isIso_subschemeι_restrict_of_le_ker
     (strictTransformIdeal_eq_ker f ℐ).le hV
 

@@ -106,10 +106,6 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
-
-attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X X' : AlgebraicSpaces B S hS}
 
 /-- The isomorphism `K ≅ 𝒪_X ⊗ K` on an algebraic space, the inverse of `K ⊗ 𝒪_X ≅ K` followed by

@@ -54,8 +54,6 @@ open DCAG.RelativeProj (projectiveBundle projectiveBundleToBase tautologicalDatu
 
 universe u
 
-attribute [local instance] MvPolynomial.gradedAlgebra
-
 namespace DCAG.HodgeWeil
 
 open DCAG.AlgebraicGeometry.ProjPolyChart (projToSpecCoeff polyGrading)

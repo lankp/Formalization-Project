@@ -127,9 +127,6 @@ objects. -/
 lemma underlyingMapIso_arrow {C : Type*} [Category C] {X Y : C} (e : X ≅ Y) (P : Subobject X) :
     (underlyingMapIso e P).hom ≫ (Subobject.mapIsoToOrderIso e P).arrow = P.arrow ≫ e.hom := by
   let η := (Subobject.lowerCompRepresentativeIso (MonoOver.map e.hom)).app P
-  change η.inv.hom.left ≫ (Subobject.representative.obj
-      ((Subobject.mapIsoToOrderIso e P))).obj.hom =
-    (Subobject.representative.obj P).obj.hom ≫ e.hom
   exact MonoOver.w η.inv
 
 /-- `underlyingMapIso` is compatible with the inclusion of one subobject in a larger one. -/

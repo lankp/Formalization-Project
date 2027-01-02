@@ -171,9 +171,7 @@ private theorem baseChange_equiv_toLinearMap_eq {n : ℕ}
   let β : (S ⊗[R] (⋀[R]^n (Fin r → R))) ≃ₗ[S] (⋀[S]^n (Fin r → S)) := bLHS.equiv bRHS (Equiv.refl _)
   apply bLHS.ext
   intro s
-  change β (bLHS s) = βMap (bLHS s)
   rw [key]
-  change bLHS.equiv bRHS (Equiv.refl _) (bLHS s) = bRHS s
   simp [Module.Basis.equiv_apply]
 
 /-- The map takes the basis of the base change of the exterior power to the basis of the exterior
@@ -188,13 +186,11 @@ private theorem baseChange_basis_eq {n : ℕ}
   let bS : Module.Basis (Fin r) S (Fin r → S) := Pi.basisFun S (Fin r)
   let bRHS : Module.Basis (Set.powersetCard (Fin r) n) S (⋀[S]^n (Fin r → S)) :=
     Module.Basis.exteriorPower n bS
-  change βMap (((Module.Basis.exteriorPower n bR).baseChange S) s) = _
   rw [Module.Basis.baseChange_apply, exteriorPower.coe_basis]
   set σ := Set.powersetCard.ofFinEmbEquiv.symm s
   have hfam : exteriorPower.ιMulti_family R n (⇑bR) s
       = exteriorPower.ιMulti R n (fun i ↦ bR (σ i)) := rfl
   rw [hfam, βMap_gen]
-  change _ = bRHS s
   rw [show bRHS s = exteriorPower.ιMulti_family S n (⇑bS) s from
     congrFun (exteriorPower.coe_basis S n bS) s]
   have hfam2 : exteriorPower.ιMulti_family S n (⇑bS) s
@@ -224,11 +220,7 @@ lemma extPow_baseChange_natEquiv (n : ℕ) :
       βMap (1 ⊗ₜ[R] (exteriorPower.ιMulti R n v))
         = exteriorPower.ιMulti S n (fun i ↦ (fun j ↦ algebraMap R S (v i j))) := by
     intro v
-    change (LinearMap.liftBaseChange S gNatMap) (1 ⊗ₜ[R] (exteriorPower.ιMulti R n v)) = _
     rw [LinearMap.liftBaseChange_tmul, one_smul]
-    change exteriorPower.alternatingMapLinearEquiv
-      (gAlt.compLinearMap (algebraMapPi (S := S) (r := r)))
-      (exteriorPower.ιMulti R n v) = _
     exact exteriorPower.alternatingMapLinearEquiv_apply_ιMulti ..
   let bR := Pi.basisFun R (Fin r)
   let bS := Pi.basisFun S (Fin r)
@@ -433,7 +425,6 @@ lemma koszulComplex_baseChange_chainComm (f : Fin r → R) (M : Type*) [AddCommG
   intro n m x
   by_cases h : n = m + 1
   · subst h
-    change (ePre m).symm _ = _
     apply (ePre m).injective
     rw [LinearEquiv.apply_symm_apply]
     simp only [seqComplexTensor, koszulComplexBaseChange, ChainComplex.of_d, ModuleCat.hom_ofHom]

@@ -177,23 +177,10 @@ noncomputable def extensionTensorObjIso :
       (extensionFunctor (ringPresheaf O) U).obj (extensionTensorPullback O U F M) :=
   PresheafOfModules.isoMk (extensionTensorFiberIso O U F M) (by
     intro X Y f
-    change extensionTensorRestriction O U F M f ≫
-        (ModuleCat.restrictScalars ((ringPresheaf O).map f).hom).map
-          (extensionTensorFiberIso O U F M Y).hom =
-      (extensionTensorFiberIso O U F M X).hom ≫
-        extensionRestriction (ringPresheaf O) U (extensionTensorPullback O U F M) f
     refine extensionTensor_hom_ext O U F M _ _ fun p => ?_
     apply ModuleCat.hom_ext
     apply TensorProduct.ext'
     intro x y
-    change (extensionTensorFiberIso O U F M Y).hom
-        (extensionRestriction (ringPresheaf O) U M f
-            (Sigma.ι (extensionSummands (ringPresheaf O) U M X) p x)
-          ⊗ₜ[(ringPresheaf O).obj Y] F.restrictₛₗ f y) =
-      extensionRestriction (ringPresheaf O) U (extensionTensorPullback O U F M) f
-        ((extensionTensorFiberIso O U F M X).hom
-          (Sigma.ι (extensionSummands (ringPresheaf O) U M X) p x
-            ⊗ₜ[(ringPresheaf O).obj X] y))
     refine (congrArg (fun z ↦ (extensionTensorFiberIso O U F M Y).hom
       (z ⊗ₜ[(ringPresheaf O).obj Y] F.restrictₛₗ f y))
         (extensionRestriction_ι_apply (ringPresheaf O) U M f p (f.unop ≫ p) rfl x)).trans

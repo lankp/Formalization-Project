@@ -72,8 +72,6 @@ open DCAG.AlgebraicSpace DCAG.BaseChange
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 namespace SepEtale
@@ -113,8 +111,6 @@ lemma diag_p₂ : diag s ≫ p₂ s = 𝟙 Y :=
   ObjectProperty.hom_ext _ (pullback.diagonal_snd s.hom)
 
 instance instMonoDiag : Mono (diag s) := mono_of_mono_fac (diag_p₁ s)
-
-attribute [local instance] pointTopology
 
 /-- The complement of the diagonal of a separated étale morphism `s`: an algebraic space `V` with
 a flat, quasi-compact, quasi-separated monomorphism `j : V ⟶ Y ×_X Y` whose image in

@@ -288,7 +288,6 @@ private theorem exists_isLocalization_fiberRing {R S : Type*} [CommRing R] [Comm
 
 /-! ### Cohen–Macaulayness over the two fibres -/
 
-attribute [local instance] Algebra.TensorProduct.rightAlgebra in
 /-- **Cohen–Macaulayness of the local rings of the fibres of `S/R` and `S'/R'`.** Let
 `S' = R' ⊗_R S` with `R → S` of finite type, let `𝔭' ⊆ R'` lie over `𝔭 ⊆ R`, and let `q` and `q'`
 be primes of the two fibres `κ(𝔭) ⊗_R S` and `κ(𝔭') ⊗_{R'} S'` whose contractions to `S` and to

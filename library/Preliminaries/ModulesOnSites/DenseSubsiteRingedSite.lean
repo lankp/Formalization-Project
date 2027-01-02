@@ -83,8 +83,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 
 universe w u₁ v₁ u₂ v₂
 
-attribute [local instance] CategoryTheory.hasInitialSheafOfTypes
-
 namespace AlgebraicGeometry.RingedSite
 
 variable {C : Type u₁} [Category.{v₁} C] (J : GrothendieckTopology C)

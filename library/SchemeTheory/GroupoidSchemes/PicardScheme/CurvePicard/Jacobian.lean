@@ -57,21 +57,18 @@ def degreeZeroAddSubgroup (T : BigFppfOver B (Spec (.of k)) hk) :
     AddSubgroup ((picardFunctor B hX hk f).obj (op T)) where
   carrier := (curveDegreeSubfunctor B hX hk f σ hσ 0).obj (op T)
   zero_mem' t := by
-    change fibreEuler _ _ _ _ _ _ _ _ _ _ - fibreEuler _ _ _ _ _ _ _ _ _ _ = 0
     exact sub_self _
   add_mem' {a b} ha hb t := by
     change curveFibreDegree B hX hk f σ hσ T (a + b) t = 0
     rw [curveFibreDegree, fibreDegree_add]
     exact (congrArg₂ (· + ·) (ha t) (hb t)).trans (add_zero 0)
   neg_mem' {a} ha t := by
-    change curveFibreDegree B hX hk f σ hσ T (-a) t = 0
     have h := fibreDegree_add B hX hk f σ hσ (isIso_baseChangeProj_c_of_isCurve B hX hk f σ hσ)
       T (-a) a t
     rw [neg_add_cancel] at h
     have h0 : curveFibreDegree B hX hk f σ hσ T 0 t = 0 := sub_self _
     have ha' := ha t
     simp only [curveFibreDegree] at h0 ha' ⊢
-    change fibreDegree _ _ _ _ _ _ _ _ _ _ = 0 at ha'
     lia
 
 /-- Restriction of degree-zero points along a morphism of test schemes, as a homomorphism. -/

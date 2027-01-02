@@ -77,7 +77,6 @@ def lineConstantSection (S : Scheme.{u})
 theorem lineConstantSection_comp (S : Scheme.{u})
     (e : (⊤_ Scheme.{u}) ⟶ projectiveLine (ULift.{u} ℤ)) :
     lineConstantSection S e ≫ (relativeProjectiveLine S ↘ S) = 𝟙 S := by
-  change lineConstantSection S e ≫ pullback.fst _ _ = _
   exact pullback.lift_fst _ _ _
 
 /-- A constant section of `ℙ¹_S ⟶ S` is a closed immersion: it is a section of a separated
@@ -107,7 +106,6 @@ def affineChart (S : Scheme.{u}) : affineLineOver S ⟶ relativeProjectiveLine S
 @[simp]
 theorem affineChart_comp (S : Scheme.{u}) :
     affineChart S ≫ (relativeProjectiveLine S ↘ S) = pullback.fst _ _ := by
-  change affineChart S ≫ pullback.fst _ _ = _
   exact pullback.lift_fst _ _ _
 
 /-- The affine chart is the base change of the chart `𝔸¹_ℤ ⟶ ℙ¹_ℤ` along the projection of

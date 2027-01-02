@@ -109,9 +109,6 @@ theorem exists_piAddEquiv (A : Type*) [CommRing A] (M : Type*) [AddCommGroup M] 
       ((AddEquiv.piCongrRight fun i ↦ (TensorProduct.comm A M (Bi i)).toAddEquiv).trans
         (AddEquiv.piCongrRight e)),
     fun b m i ↦ ?_⟩
-  change e i (TensorProduct.comm A M (Bi i)
-    (TensorProduct.piRight A A M Bi (TensorProduct.comm A (∀ i, Bi i) M
-      (b ⊗ₜ[A] m)) i)) = e i (b i ⊗ₜ[A] m)
   rfl
 
 end Module.BaseChange

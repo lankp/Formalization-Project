@@ -108,7 +108,6 @@ def lift {Q : Type t} [AddCommGroup Q] [Module R Q] (f : M →ₗ[R] N →ₗ[R]
   Submodule.liftQ _ (TensorProduct.lift f) (balancingRelations_le_ker f hf)
 
 /-- The map determined by `f` sends `x ⊗ y` to `f x y`. -/
-@[simp]
 theorem lift_tmul {Q : Type t} [AddCommGroup Q] [Module R Q] (f : M →ₗ[R] N →ₗ[R] Q)
     (hf : IsBalancedBilinear A f) (x : M) (y : N) : lift f hf (tmul R A M N x y) = f x y :=
   rfl

@@ -98,10 +98,7 @@ def monoidalUnitIsoSingleFunctorObj
     R).choose_spec.choose_spec.choose
   exact (T.tensorProduct.rightUnitor.app (𝟙_ _)).symm ≪≫ ((e.app (𝟙_ _)).app _).symm ≪≫ λ_ _
 
-attribute [local instance] ModuleCat.liftedModuleMonoidalStruct ModuleCat.liftedModuleMonoidal
-  ModuleCat.liftedModuleMonoidalPreadditive
-  ModuleCat.liftedModuleSymmetric ModuleCat.liftedModuleMonoidalClosed
-  CochainComplex.symmetricCategory
+attribute [local instance] CochainComplex.symmetricCategory
 
 variable (A : Type u) [CommRing A]
 

@@ -362,7 +362,7 @@ private lemma not_exists_finite_of_two_le_depth (S : Type u) [CommRing S] [IsNoe
 /-- If `R_𝔮` is a normal domain for all primes `𝔮 < 𝔭`, then so are the localizations of `R_𝔭` at
 its non-maximal primes. -/
 private lemma normal_localization_atPrime_of_forall_lt {R : Type u} [CommRing R]
-    [IsNoetherianRing R] (p : Ideal R) [p.IsPrime]
+    (p : Ideal R) [p.IsPrime]
     (h : ∀ q : Ideal R, ∀ _ : q.IsPrime, q < p →
       IsDomain (Localization.AtPrime q) ∧ IsIntegrallyClosed (Localization.AtPrime q)) :
     ∀ P : Ideal (Localization.AtPrime p), ∀ _ : P.IsPrime,
@@ -598,10 +598,10 @@ private lemma isDomain_of_two_le_depth (S : Type u) [CommRing S] [IsNoetherianRi
     rw [add_zero] at huv
     exact hcon.1 (htN.1 a (hI.1 (huv ▸ hu)))
 
-/-- A reduced Noetherian local ring of depth at least `2` is integrally closed in its total ring of
+/-- A Noetherian local ring of depth at least `2` is integrally closed in its total ring of
 fractions if its localizations at the non-maximal primes are normal domains. -/
 private lemma isIntegrallyClosed_of_two_le_depth (S : Type u) [CommRing S] [IsNoetherianRing S]
-    [IsLocalRing S] [IsReduced S] (hdep : 2 ≤ Module.depth S (maximalIdeal S) S)
+    [IsLocalRing S] (hdep : 2 ≤ Module.depth S (maximalIdeal S) S)
     (hloc : ∀ P : Ideal S, ∀ _ : P.IsPrime, P ≠ maximalIdeal S →
       IsDomain (Localization.AtPrime P) ∧ IsIntegrallyClosed (Localization.AtPrime P)) :
     IsIntegrallyClosed S := by

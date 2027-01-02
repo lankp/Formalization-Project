@@ -36,16 +36,16 @@ namespace DCAG.AlgebraicGeometry.AmpleDimensionOne
 
 attribute [local instance 100] specializationOrder
 
-/-- The Krull dimension of an integral scheme for the specialization order is its topological Krull
-dimension. -/
-theorem krullDim_eq_topologicalKrullDim (X : Scheme.{u}) [IsIntegral X] :
+/-- The Krull dimension of a scheme for the specialization order is its topological Krull dimension.
+-/
+theorem krullDim_eq_topologicalKrullDim (X : Scheme.{u}) :
     Order.krullDim X = topologicalKrullDim X := by
   rw [topologicalKrullDim]
   exact Order.krullDim_eq_of_orderIso (irreducibleSetEquivPoints (α := X)).symm
 
-/-- The points of an integral scheme of topological Krull dimension one have coheight at most one
-for the specialization order. -/
-theorem coheight_le_one (X : Scheme.{u}) [IsIntegral X]
+/-- The points of a scheme of topological Krull dimension one have coheight at most one for the
+specialization order. -/
+theorem coheight_le_one (X : Scheme.{u})
     (hdim : topologicalKrullDim X = 1) (x : X) :
     (Order.coheight x : WithBot ℕ∞) ≤ 1 :=
   calc (Order.coheight x : WithBot ℕ∞) ≤ Order.krullDim X := Order.coheight_le_krullDim x

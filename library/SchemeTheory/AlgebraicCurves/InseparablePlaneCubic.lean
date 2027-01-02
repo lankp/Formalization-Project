@@ -63,8 +63,6 @@ universe u
 
 namespace DCAG.Curves.InseparableGenus
 
-attribute [local instance] MvPolynomial.gradedAlgebra
-
 section CubeRoot
 
 open TensorProduct

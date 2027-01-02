@@ -46,10 +46,6 @@ theorem residueFieldMap_specMap {R S : CommRingCat.{u}} (φ : R ⟶ S) (q : Prim
   apply CommRingCat.hom_ext
   ext z
   obtain ⟨w, rfl⟩ := Ideal.Quotient.mk_surjective z
-  change IsLocalRing.residue _ ((Spec.map φ).stalkMap q w) =
-    IsLocalRing.residue _ ((Spec.stalkIso S q).inv.hom
-      (Localization.localRingHom (PrimeSpectrum.comap φ.hom q).asIdeal q.asIdeal φ.hom rfl
-        ((Spec.stalkIso R (PrimeSpectrum.comap φ.hom q)).hom.hom w)))
   exact congrArg (IsLocalRing.residue _) (Scheme.localRingHom_comp_stalkIso_apply φ q w).symm
 
 end AlgebraicGeometry

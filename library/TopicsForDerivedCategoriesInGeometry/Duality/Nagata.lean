@@ -123,8 +123,3 @@ theorem nonempty_rhoData_of_isNoethSepFpHom {Z Y X : AlgebraicSpaces B S hS} {f 
     (isFiniteType_of_isNoethSepFpHom hf) hg.separated (isFiniteType_of_isNoethSepFpHom hg)
 
 end DCAG.Duality
-
-#print axioms DCAG.Duality.nonempty_compactification
-#print axioms DCAG.Duality.nonempty_rhoData
-#print axioms DCAG.Duality.isFiniteType_of_isNoethSepFpHom
-#print axioms DCAG.Duality.nonempty_rhoData_of_isNoethSepFpHom

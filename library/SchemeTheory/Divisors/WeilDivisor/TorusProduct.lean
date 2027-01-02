@@ -251,10 +251,8 @@ private theorem exists_torusOverGenericPoint [IsIntegral X] :
   have : IsPreimmersion j := inferInstance
   refine ⟨j, fun v ↦ isIso_stalkMap_of_flat_of_isPreimmersion j v, this,
     isMaximallyDominating_of_flat j, ?_, ?_, fun w hw ↦ ?_⟩
-  · change (e.inv ≫ pullback.snd x p) ≫ p = _ ≫ x
-    rw [Category.assoc, ← pullback.condition, ← he, Category.assoc, e.inv_hom_id_assoc]
-  · change (e.inv ≫ pullback.snd x p) ≫ pullback.snd f (torusMap k M) = _
-    rw [Category.assoc, ← he', e.inv_hom_id_assoc]
+  · rw [Category.assoc, ← pullback.condition, ← he, Category.assoc, e.inv_hom_id_assoc]
+  · rw [Category.assoc, ← he', e.inv_hom_id_assoc]
   · have hx : p w ∈ Set.range x := by
       rw [hw]
       exact ⟨IsLocalRing.closedPoint X.functionField, X.fromSpecStalk_closedPoint⟩
@@ -401,7 +399,6 @@ private theorem eq_regularPullback_liftedCycle [IsIntegral X] [IsLocallyNoetheri
   rw [AlgebraicCycle.regularPullback_apply]
   split_ifs with h
   · have h' : coheight (p w) = 1 := h.2
-    change E w = liftedCycle f E g hg₂ (p w)
     rw [show liftedCycle f E g hg₂ (p w) = E (g (p w) h') from dite_eq_left h']
     congr 1
     exact eq_of_coheight_eq_one_of_apply_eq f (hg₂ _ h').symm h' h.1 (hg₁ _ h')

@@ -61,7 +61,6 @@ private theorem algebraMap_comp_sectionRingZeroMap (U : s.base.Opens) :
       (show Γ(s.base, U) →+* s.sectionRing U from s.sectionRingBaseMap U) := by
   ext r i
   have hmem : s.sectionRingBaseMap U r ∈ s.sectionRingGrading U 0 := by
-    change s.sectionRingBaseMap U r ∈ (DirectSum.of (s.sectionPieces U) 0).range
     let r' : (forget₂ CommRingCat RingCat).obj Γ(s.base, U) := r
     change (s.sectionRingStructure).baseMap U r' ∈ _
     rw [(s.sectionRingStructure).baseMap_apply U r']

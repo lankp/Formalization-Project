@@ -37,8 +37,6 @@ universe uR uA uM
 
 namespace DCAG.DerivedHom.BaseChange
 
-attribute [local instance] Dualizing.extendScalarsAdditiveOfRingHom
-
 /-- The inverse component of the descended comparison of [stacks 0E1W] at a K-flat pair,
 with the chain-level map localized and nothing around it. -/
 theorem modelRestrictScalarsNatIso_inv_app_tensorKFlat_q_map

@@ -294,7 +294,6 @@ noncomputable def exteriorAlgebraGen : F ⟶ exteriorAlgebraPiece 1 F where
     Subtype.ext (ExteriorAlgebra.mapₛₗ_ι _ (F.restrictₛₗ f) m).symm)
 
 /-- The value of the degree-one generator at a section `m` over `X` is `ExteriorAlgebra.ι m`. -/
-@[simp]
 theorem exteriorAlgebraPieceVal_gen (X : Cᵒᵖ) (m : F.obj X) :
     exteriorAlgebraPieceVal 1 F X (PresheafOfModules.Hom.app (exteriorAlgebraGen F) X m) =
       ExteriorAlgebra.ι ((O ⋙ forget₂ _ RingCat).obj X) m := rfl

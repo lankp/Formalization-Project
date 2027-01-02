@@ -59,8 +59,6 @@ theorem moduleSheafFunctor_map_inverseImageAdjDirectImageModules_counit_app
   change (Sheaf.moduleSheafFunctor (inverseImageRingSheaf f O)).map
       ((toposModulesHomEquiv f O ((directImageModules f O).obj F) F).symm (𝟙 _)) = _
   rw [moduleSheafFunctor_map_toposModulesHomEquiv_symm]
-  change (f.adj.homEquiv (Sheaf.moduleSheaf O ((directImageModules f O).obj F))
-    (Sheaf.moduleSheaf (inverseImageRingSheaf f O) F)).symm (𝟙 _) = _
   exact f.adj.homEquiv_symm_id _
 
 /-- The counit of the adjunction of inverse and direct image of sheaves of modules is an isomorphism

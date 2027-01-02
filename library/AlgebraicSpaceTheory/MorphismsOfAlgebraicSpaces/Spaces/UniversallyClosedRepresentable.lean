@@ -42,8 +42,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] pointTopology
-
 /-- Let `v i : V i → C` be open maps whose images cover `C`, and let `q (p i d) = v i (r i d)` be
 commutative squares with `D i → A ×_C V i` surjective. If every `r i : D i → V i` is closed, then `q
 : A → C` is closed. -/

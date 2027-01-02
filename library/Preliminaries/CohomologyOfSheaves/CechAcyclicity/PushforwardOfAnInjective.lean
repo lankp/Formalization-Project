@@ -48,7 +48,7 @@ namespace DCAG.Cohomology.PushforwardAcyclic
 attribute [local instance] HasDerivedCategory.standard
 
 /-- Sheaves of modules on a ringed space form an abelian category. -/
-local instance sheafOfModules_abelian (X : RingedSpace.{u, u}) :
+local instance instAbelianSheafOfModules (X : RingedSpace.{u, u}) :
     Abelian (SheafOfModules.{u} (structureSheafRing X)) := inferInstance
 
 /-- The underlying abelian sheaf of the pushforward of an injective module is flasque. -/

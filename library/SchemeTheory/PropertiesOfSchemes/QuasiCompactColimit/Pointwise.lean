@@ -94,7 +94,6 @@ def descFun (s : Cocone F) : ToType c.pt → ToType s.pt :=
 
 omit [IsFiltered K] in
 /-- The map `descFun c hT s` commutes with the maps of the cocones. -/
-@[simp]
 theorem descFun_ι (s : Cocone F) (k : K) (a : F.obj k) :
     descFun c hT s (c.ι.app k a) = s.ι.app k a := by
   have h := ConcreteCategory.congr_hom (hT.fac ((forget CommRingCat.{u}).mapCocone s) k) a

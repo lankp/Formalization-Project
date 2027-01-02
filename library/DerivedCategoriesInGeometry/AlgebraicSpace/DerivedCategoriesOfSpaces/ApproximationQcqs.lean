@@ -41,10 +41,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-attribute [local instance 10000] HasDerivedCategory.standard smallEtaleRingedSite_hasSheafify
-  smallEtaleRingedSite_wEqualsLocallyBijective smallEtaleRingedSite_hasSheafify_over
-  smallEtaleRingedSite_wEqualsLocallyBijective_over
-
 /-- **Stacks 08HP.**  Let `S` be a scheme and let `X` be a quasi-compact and quasi-separated
 algebraic space over `S`.  Then approximation by perfect complexes holds on `X`. -/
 @[stacks 08HP]

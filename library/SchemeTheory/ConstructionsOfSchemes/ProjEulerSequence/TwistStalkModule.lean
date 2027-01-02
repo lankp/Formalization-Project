@@ -41,13 +41,10 @@ also agrees with the action of the `RingCat`-valued stalk.
 
 open CategoryTheory TopologicalSpace Opposite TopCat DirectSum
 open AlgebraicGeometry
-open DCAG.GradedLocalization
-
 namespace DCAG.AlgebraicGeometry.ProjStalkGlobalSections
 
 universe u w t
 
-attribute [local instance] ProjectiveSpectrum.isPrime
 attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 attribute [local instance_reducible] ProjectiveSpectrum.top
 

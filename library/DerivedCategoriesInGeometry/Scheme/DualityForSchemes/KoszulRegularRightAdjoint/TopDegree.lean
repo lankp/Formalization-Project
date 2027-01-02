@@ -76,8 +76,6 @@ abbrev selfExt {r : ℕ}
 
 section Standard
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 /-- **The top self-Ext sheaf of `𝒪_X/J` is the top cohomology sheaf of
 `𝓗om^•(i_*(𝒪_Z[0]), I)`**, as `𝒪_X`-modules. -/
 def restrictScalarsSelfExtTopIso {r : ℕ}
@@ -174,8 +172,6 @@ instance isIso_quotientRingIsoRing_hom : IsIso (quotientRingIsoRing i).hom :=
 section Exterior
 
 open _root_.SheafOfModules.GradedAlgebra
-
-attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {r : ℕ}
   (hr : ∀ x ∈ idealQuotientSupport X.toRingedSpace (idealOf i),
@@ -314,8 +310,6 @@ def pushforwardExteriorPowerIso
 end Exterior
 
 section
-
-attribute [local instance 10000] HasDerivedCategory.standard
 
 /-- **The degree-one self-Ext sheaf of `𝒪_X/J` is `𝓗om(J, 𝒪_X/J)`.** -/
 def selfExtModelOneIso :

@@ -74,8 +74,6 @@ open ZeroObject DCAG.AlgebraicSpace
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 attribute [local instance] pointTopology
@@ -103,8 +101,6 @@ theorem isClosedImmersion_residueRep (T₀ : BigFppfOver B S hS)
   rw [residueRep_hom]
   refine (BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS
     (@AlgebraicGeometry.IsClosedImmersion.{u}) _).2 ?_
-  change AlgebraicGeometry.IsClosedImmersion
-    ((BigFppfOver.toScheme B S hS).map (schemePointRepresentative B S hS T₀ p).siteHom)
   rw [toScheme_map_siteHom_schemePointRepresentative]
   exact isClosed_singleton_iff_isClosedImmersion.1 hp
 

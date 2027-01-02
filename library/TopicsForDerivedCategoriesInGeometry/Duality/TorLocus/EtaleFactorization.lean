@@ -60,8 +60,6 @@ namespace DCAG.Duality
 
 open DCAG.AlgebraicSpace
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {U W X Y Z T X₁ P : AlgebraicSpaces B S hS}
   {u : W ⟶ X} {f : W ⟶ Y} {g : X ⟶ Z} {v : Y ⟶ Z} {r : U ⟶ W} {θ : T ⟶ Z} {θX : X₁ ⟶ X}

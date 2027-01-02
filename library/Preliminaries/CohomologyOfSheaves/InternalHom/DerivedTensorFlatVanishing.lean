@@ -51,10 +51,7 @@ variable [HasSheafify J AddCommGrpCat.{u}]
   [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
 attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
-  SheafOfModules.symmetricCategorySheafTensor SheafOfModules.monoidalPreadditiveSheafTensor
-  SheafOfModules.monoidalClosedSheafTensor
-  SheafOfModules.preservesColimit_tensorRight_sheafTensor
-  CochainComplex.symmetricCategory
+  SheafOfModules.monoidalPreadditiveSheafTensor
 
 /-- Every term of the termwise complex `p ↦ M[0]^p ⊗_O N` is a zero object when `M ⊗_O N` is:
 in degree zero it is `M ⊗_O N` up to the identification `M[0]^0 ≅ M`, and in every other degree

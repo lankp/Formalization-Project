@@ -135,7 +135,7 @@ theorem isZero_hgroup_one_subobject_biprod
     (hH₁ : ∀ J : Subobject (SheafOfModules.unit X.ringCatSheaf),
       (Subobject.underlying.obj J).IsQuasicoherent →
         IsZero (Hgroup X.ringCatSheaf ⊤ 1 (Subobject.underlying.obj J)))
-    (M : SheafOfModules.{u} X.ringCatSheaf) [M.IsQuasicoherent]
+    (M : SheafOfModules.{u} X.ringCatSheaf)
     (hM : ∀ J : Subobject M, (Subobject.underlying.obj J).IsQuasicoherent →
       IsZero (Hgroup X.ringCatSheaf ⊤ 1 (Subobject.underlying.obj J)))
     (I : Subobject (M ⊞ SheafOfModules.unit X.ringCatSheaf))

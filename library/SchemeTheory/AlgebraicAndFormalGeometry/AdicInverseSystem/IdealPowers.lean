@@ -46,8 +46,7 @@ attribute [local instance] AlgebraicGeometry.Scheme.Modules.submoduleCompleteLat
 
 namespace DCAG.Algebraization
 
-attribute [local instance] sectionsModuleΓ sectionsModuleΓSheaf
-  sectionsModuleRingCatSheaf
+attribute [local instance] sectionsModuleΓ sectionsModuleRingCatSheaf
 
 /-- A morphism `M ⟶ N` maps `I ^ n M` into every submodule of `N` that contains `I ^ n N`. -/
 lemma idealPowerMultiple_le_sheafSubmoduleComap {X : Scheme.{u}} (I : X.IdealSheafData)

@@ -46,7 +46,6 @@ universe u
 theorem isHenselization_self (R : Type u) [CommRing R]
     [HenselianLocalRing R] : IsHenselization R (ResidueField R) R := by
   have het : (CommAlgCat.etale.{u} R) (CommAlgCat.of R R) := by
-    change Algebra.Etale R R
     infer_instance
   exact IsHenselization.of_ind_etale.{u, u, u} inferInstance
     (CategoryTheory.ObjectProperty.le_ind (CommAlgCat.etale.{u} R) (CommAlgCat.of R R) het)

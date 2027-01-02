@@ -50,8 +50,6 @@ open DCAG.AlgebraicSpace DCAG.BaseChange DCAG.CategoricalPreliminaries
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- A morphism of `D_qc(Y)` is sent to an isomorphism by `Lg^* : D_qc(Y) ⥤ D_qc(X)` iff its

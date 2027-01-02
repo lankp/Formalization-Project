@@ -48,8 +48,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 attribute [local instance 10000] HasDerivedCategory.standard
 
 attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
-  preservesFiniteColimits_etaleModulePullback smallEtaleRingedSite_hasSheafify
-  smallEtaleRingedSite_wEqualsLocallyBijective
+  preservesFiniteColimits_etaleModulePullback
 
 /-- The supported lifting property of an étale morphism `j : Z ⟶ Y` at a set `Zs` of points of `Y`:
 for each perfect `P` on `Z` supported over `Zs`, each `G` in `D_QCoh(𝒪_Y)` and each `α : P ⟶ j^*G`
@@ -132,7 +131,7 @@ instance etaleModulePullbackEquivalence_mapDerivedCategory_functor_additive
   inferInstanceAs ((etaleModulePullbackEquivalence B S hS e).functor.mapDerivedCategory).Additive
 
 /-- The equivalence of derived categories given by an isomorphism of spaces commutes with shifts. -/
-noncomputable instance etaleModulePullbackEquivalence_mapDerivedCategory_functor_commShift
+noncomputable instance instCommShiftEtaleModulePullbackEquivalenceMapDerivedCategoryFunctor
     {Y Y' : AlgebraicSpaces B S hS} (e : Y ≅ Y') :
     (CategoryTheory.Equivalence.mapDerivedCategory
       (etaleModulePullbackEquivalence B S hS e)).functor.CommShift ℤ :=
@@ -206,7 +205,7 @@ theorem supportedLiftProperty_of_iso {Y Z Y' Z' : AlgebraicSpaces B S hS} (j : Z
   have hG₁ := derivedQuasicoherent_etaleModulePullback B S hS eY.inv (hE _) G hG
   obtain ⟨Q₁, hQ₁, hQ₁Z, c₀, b₀, hc₀⟩ := h P₁ hP₁ hP₁Z G₁ hG₁ α₁
   obtain ⟨c, hc⟩ := CategoryTheory.exists_biprod_shift_iso_comp_map_eq
-    (hε' := etaleModulePullbackEquivalence_mapDerivedCategory_functor_commShift B S hS eZ)
+    (hε' := instCommShiftEtaleModulePullbackEquivalenceMapDerivedCategoryFunctor B S hS eZ)
     EY.functor EZ.functor R₀ R
     σ eP eG α α₁ hα₁ c₀ b₀ hc₀
   exact ⟨EY.functor.obj Q₁,

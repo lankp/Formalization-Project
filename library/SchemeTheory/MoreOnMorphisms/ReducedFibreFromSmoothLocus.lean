@@ -35,8 +35,6 @@ open scoped TensorProduct
 
 universe u
 
-attribute [local instance] Algebra.TensorProduct.rightAlgebra
-
 namespace Algebra
 
 /-- Let `C` be an algebra of finite type over a Noetherian ring `A`.  Then the set of primes of `A`

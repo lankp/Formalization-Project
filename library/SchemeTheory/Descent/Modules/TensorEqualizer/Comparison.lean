@@ -150,8 +150,6 @@ theorem tensorPushforwardComparison_condition
       ModuleCat.ofHom (tensorPushforwardComparison R A D) ≫
         ModuleCat.ofHom (DescentData.rightUnitBaseChangeHom R A D) := by
   refine ModuleCat.hom_ext (LinearMap.ext fun x ↦ ?_)
-  change DescentData.transition12AfterUnitHom R A D (tensorPushforwardComparison R A D x) =
-    DescentData.rightUnitBaseChangeHom R A D (tensorPushforwardComparison R A D x)
   induction x using TensorProduct.inductionOn with
   | add x y hx hy => simp only [map_add, hx, hy]
   | tmul a m =>

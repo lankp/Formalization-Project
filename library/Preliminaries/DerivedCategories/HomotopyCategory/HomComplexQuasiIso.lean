@@ -60,7 +60,6 @@ def homComplexMap : K.HomComplex I' ⟶ K'.HomComplex I where
     rw [δ_ofHom_comp, δ_comp_ofHom (z₁ := (z : Cochain K I' n)) (f := g) (m := m)]
 
 /-- In degree `n` the morphism `homComplexMap f g` is `cochainMap f g n`. -/
-@[simp]
 lemma homComplexMap_f_apply (n : ℤ) (z : Cochain K I' n) :
     AddCommGrpCat.Hom.hom ((homComplexMap f g).f n) z = cochainMap f g n z := rfl
 

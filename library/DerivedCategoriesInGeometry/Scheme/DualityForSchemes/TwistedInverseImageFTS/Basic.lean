@@ -31,7 +31,7 @@ the right adjoint of `Rf̄_*` on `D_QCoh` ([Stacks, Tag 0A9E]). The upper shriek
 
 ## Main results
 
-* `DCAG.Duality.commShift_upperShriek`, `DCAG.Duality.isTriangulated_upperShriek`: `f^!` is an
+* `DCAG.Duality.instCommShiftSchemeShriek`, `DCAG.Duality.isTriangulated_schemeShriek`: `f^!` is an
   exact functor of triangulated categories.
 * `DCAG.Duality.upperShriekProperIso`: for `f` proper and the identity compactification, `f^!` is
   the right adjoint `a` of `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)`.
@@ -155,7 +155,7 @@ def schemeShriek :
     quasiCoherentDerivedPullback' j.immersion
 
 /-- The functor `f^!` commutes with the shift. -/
-instance commShift_upperShriek : (schemeShriek f j).CommShift ℤ :=
+instance instCommShiftSchemeShriek : (schemeShriek f j).CommShift ℤ :=
   let := (twistedInverseImageAdjunction j.toBase
     (isQuasicoherent_homology_derivedPushforward_of_qcqs j.toBase)).rightAdjointCommShift ℤ
   let := commShiftQuasiCoherentDerivedPullback j.immersion
@@ -166,7 +166,7 @@ instance commShift_upperShriek : (schemeShriek f j).CommShift ℤ :=
       quasiCoherentDerivedPullback' j.immersion).CommShift ℤ)
 
 /-- The functor `f^!` is an exact functor of triangulated categories. -/
-instance isTriangulated_upperShriek : (schemeShriek f j).IsTriangulated := by
+instance isTriangulated_schemeShriek : (schemeShriek f j).IsTriangulated := by
   have hpush := isQuasicoherent_homology_derivedPushforward_of_qcqs j.toBase
   have hpull := isQuasicoherent_homology_derivedPullback' j.immersion
   have hpushImm := isQuasicoherent_homology_derivedPushforward_of_qcqs j.immersion

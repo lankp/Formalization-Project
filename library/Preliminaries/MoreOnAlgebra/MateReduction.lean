@@ -48,8 +48,6 @@ universe uR uA uRp uS uT v w
 
 namespace Dualizing
 
-attribute [local instance] Algebra.TensorProduct.rightAlgebra
-
 /-- Extension of scalars along a ring homomorphism `f : S →+* T` is an additive functor. -/
 local instance {S : Type uS} {T : Type uT} [CommRing S] [CommRing T] (f : S →+* T) :
     (ModuleCat.extendScalars.{uS, uT, w} f).Additive := by

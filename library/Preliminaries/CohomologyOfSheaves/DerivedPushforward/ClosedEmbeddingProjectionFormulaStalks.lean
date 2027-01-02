@@ -323,7 +323,7 @@ private lemma tensorProjectionMap_bijective
     {R A M₀ M N P : Type u} [CommRing R] [CommRing A] [Algebra R A]
     [AddCommGroup M₀] [AddCommGroup M] [AddCommGroup N] [AddCommGroup P]
     [Module R M₀] [Module R M] [Module A M] [IsScalarTower R A M]
-    [Module R N] [Module R P] [Module A P] [IsScalarTower R A P]
+    [Module R N] [Module A P]
     (eM : M₀ ≃ₗ[R] M) (eP : P ≃ₗ[A] A ⊗[R] N) (g : (M₀ ⊗[R] N) →+ (M ⊗[A] P))
     (hg : ∀ (m : M₀) (n : N), g (m ⊗ₜ[R] n) = eM m ⊗ₜ[A] eP.symm ((1 : A) ⊗ₜ[R] n)) :
     Function.Bijective g := by

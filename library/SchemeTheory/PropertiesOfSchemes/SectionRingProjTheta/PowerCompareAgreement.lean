@@ -55,11 +55,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-  DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
-  DCAG.SheafInternalHom.isMonoidal_localIso
-  DCAG.SheafInternalHom.isLocalization_sheafify DCAG.SheafInternalHom.monoidalCategory
-  DCAG.SheafInternalHom.braidedCategory
+attribute [local instance] DCAG.SheafInternalHom.monoidalCategory
 
 /-- The isomorphisms `tensorIso` and `tensorObjIso` from the monoidal tensor product to the tensor
 product sheaf are equal. -/
@@ -100,11 +96,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-  DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
-  DCAG.SheafInternalHom.isMonoidal_localIso
-  DCAG.SheafInternalHom.isLocalization_sheafify DCAG.SheafInternalHom.monoidalCategory
-  DCAG.SheafInternalHom.braidedCategory
+attribute [local instance] DCAG.SheafInternalHom.monoidalCategory
 
 variable (L : SheafOfModules.{w} (structureSheaf 𝒪 h𝒪))
   [DCAG.SheafOfModules.IsInvertible 𝒪 h𝒪 L]

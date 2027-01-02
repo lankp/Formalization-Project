@@ -133,7 +133,6 @@ theorem map_comp_squareDerivedComparison_app (M : CochainComplex (ModuleCat.{u} 
   have hG : Tg.map (DerivedCategory.Q.map π) ≫ alphaG R R' (res[algebraMap R A].obj M) =
       alphaG R R' P ≫ DerivedCategory.Q.map (ext[algebraMap R R'].map π) :=
     (totalDerivedExtensionScalars.{u, u, u} (algebraMap R R')).comparison.naturality π
-  change Tg.map _ ≫ Tg.map _ ≫ τ ≫ _ = _
   rw [Functor.map_comp, reassoc_of% hsq, ← Tg.map_comp_assoc (restrictQIso _ M).inv,
     Iso.inv_hom_id, Tg.map_id, Category.id_comp, hnat, reassoc_of% hG,
     eq_extendScalars_comp_tau0C M N ψ₀ P π κ₀ hκ]
@@ -346,7 +345,6 @@ omit [Module.Flat R R₀] in
 image of `b` in `A'`. -/
 theorem modelRingMap_apply_of_algebra (b : B₀) :
     modelRingMap R A R' B R₀ b = algebraMap A' B (modelRingMap R A R' A' R₀ b) := by
-  change baseChangeTensorRingMap (R := R) (A := A) (R' := R') (A' := B) _ = _
   exact RingHom.congr_fun
     (baseChangeTensorRingMap_comp_algebraMap (R := R) (A := A) (R' := R') (A' := A') B) _
 

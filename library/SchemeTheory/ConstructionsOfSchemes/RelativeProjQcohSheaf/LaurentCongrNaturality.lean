@@ -327,8 +327,6 @@ open DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.LaurentCongr
 open DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.LaurentPullback
 open DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.LaurentComposition
 
-attribute [local instance] DCAG.PullbackGradedAlgebra.monoidalCategory
-
 /-- Let `a^*L ≅ L'`, `k^*L' ≅ L''` and `(a ∘ k)^*L ≅ L''` be compatible isomorphisms. The
 isomorphism `(a ∘ k)^*(L^{⊗i}) ≅ L''^{⊗i}` is the composite of the inverse image of
 `a^*(L^{⊗i}) ≅ L'^{⊗i}` with `k^*(L'^{⊗i}) ≅ L''^{⊗i}`. -/
@@ -363,7 +361,6 @@ theorem laurentPullbackCongrIso_comp {W V T : Scheme.{u}} (a : V ⟶ T) (k : W �
 /-- The isomorphism `(a ∘ k)^*L ≅ k^*L'` given by an isomorphism `a^*L ≅ L'`. -/
 abbrev compCongrIso {W V T : Scheme.{u}} (a : V ⟶ T) (k : W ⟶ V)
     (L : SheafOfModules.{u} (structureRingSheaf T.toRingedSpace))
-    [DCAG.SheafOfModules.IsInvertible T.toRingedSpace.presheaf (isSheafStruct T) L]
     {L' : SheafOfModules.{u} (structureRingSheaf V.toRingedSpace)}
     (e : (pullbackFunctor (ringedSpaceHom a)).obj L ≅ L') :
     (pullbackFunctor (ringedSpaceHom (k ≫ a))).obj L ≅

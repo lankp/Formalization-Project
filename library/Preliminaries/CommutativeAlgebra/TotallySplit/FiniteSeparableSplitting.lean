@@ -63,7 +63,7 @@ theorem exists_finiteSeparable_isFiniteSplit_tensorProduct {K A : Type u} [Field
 /-- The number of factors of a totally split base change is the dimension of the algebra over
 the original field. -/
 theorem nonempty_algEquiv_fun_of_isFiniteSplit {K K' A : Type u} [Field K] [Field K']
-    [Algebra K K'] [CommRing A] [Algebra K A] [Module.Finite K A]
+    [Algebra K K'] [CommRing A] [Algebra K A]
     [Algebra.IsFiniteSplit K' (K' ⊗[K] A)] :
     Nonempty ((K' ⊗[K] A) ≃ₐ[K'] (Fin (Module.finrank K A) → K')) := by
   obtain ⟨n, ⟨e⟩⟩ := Algebra.IsFiniteSplit.nonempty_algEquiv_fun K' (K' ⊗[K] A)

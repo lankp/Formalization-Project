@@ -90,13 +90,7 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
-attribute [local instance] pointTopology
-
-attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
-  preservesFiniteColimits_etaleModulePullback
+attribute [local instance] etaleModulePullback_additive preservesFiniteColimits_etaleModulePullback
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

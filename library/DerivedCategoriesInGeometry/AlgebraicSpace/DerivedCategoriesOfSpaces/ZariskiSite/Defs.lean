@@ -105,7 +105,7 @@ def schemeAssociated : DerivedCategory ((BigFppfOver.toScheme B S hS).obj T).Mod
   representedDerivedAssociatedModule B S hS T
 
 instance : (schemeAssociated T).CommShift ℤ :=
-  commShift_representedDerivedAssociatedModule B S hS T
+  instCommShiftRepresentedDerivedAssociatedModule B S hS T
 
 instance : (schemeAssociated T).IsTriangulated :=
   isTriangulated_representedDerivedAssociatedModule B S hS T

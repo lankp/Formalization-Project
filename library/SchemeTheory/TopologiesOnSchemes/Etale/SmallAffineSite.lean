@@ -112,7 +112,6 @@ private theorem exists_isCovering_isAffine (B : BigEtaleSite.{u}) (T : B.Scheme)
   refine ⟨V, hV, fun i ↦ ?_⟩
   obtain ⟨e, he⟩ := hβ i
   have : IsAffine (U.X (β i)) := by
-    change IsAffine (A.openCover.X (β i).down)
     infer_instance
   have h : IsAffine ((V.map B.inclusion).X i) := IsAffine.of_isIso e.hom
   refine ⟨h, ?_⟩
@@ -446,7 +445,6 @@ theorem smallAffineEtale_inclusion_isCocontinuous
       rw [← Sieve.functorPullback_pullback]
       simpa [← Sieve.pullback_comp, Category.assoc] using ihQ hf X' (𝟙 _)
   intro X R hR
-  change (SmallEtale.precoverage B S hS).Saturate (G.obj X) R at hR
   simpa [G] using hSat hR X (𝟙 _)
 
 /-- The inclusion of the small affine étale site of a scheme into its small étale site is a special
@@ -477,7 +475,6 @@ theorem SmallAffineEtale.inclusion_isSpecialCocontinuous
       ((SmallEtale.mem_precoverage_iff B S hS).2
         ⟨E.map G, rfl, hCover.1⟩)
   have hle : J ≤ G.restrictedTopology K := by
-    change P.toGrothendieck ≤ ((K.toPrecoverage).comap G).toGrothendieck
     exact Precoverage.toGrothendieck_monotone hPmap
   have hge : G.restrictedTopology K ≤ J := by
     intro X R hR

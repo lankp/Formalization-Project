@@ -37,8 +37,6 @@ universe u
 
 namespace DCAG.BaseChange
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- Let $t \colon T \to S'$ be a morphism of Noetherian algebraic spaces and $f_1$, $f_2$ proper

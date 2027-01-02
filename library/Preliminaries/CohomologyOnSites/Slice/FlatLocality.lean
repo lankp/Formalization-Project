@@ -88,8 +88,6 @@ end MonoLocality
 
 section Flat
 
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-
 variable {X : RingedSite.{u, v, w}}
   [HasSheafify X.J AddCommGrpCat.{w}]
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]

@@ -64,7 +64,6 @@ private theorem algebra_etale_sections_of_etale (k : Type u) [Field k] {Z : Sche
     Algebra.Etale k Γ(Z, ⊤) := by
   let := ((Scheme.ΓSpecIso (.of k)).inv ≫ p.appTop).hom.toAlgebra
   rw [← RingHom.etale_algebraMap]
-  change RingHom.Etale ((Scheme.ΓSpecIso (CommRingCat.of k)).inv ≫ p.appTop).hom
   rw [CommRingCat.hom_comp]
   exact RingHom.Etale.stableUnderComposition _ _
     (RingHom.Etale.of_bijective

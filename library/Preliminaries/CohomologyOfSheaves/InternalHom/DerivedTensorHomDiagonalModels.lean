@@ -41,8 +41,6 @@ namespace AlgebraicGeometry.RingedSite
 universe u
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] ringSheafSectionsCommRing presheafOfModulesMonoidalCategory
-  curriedTensorPreservesZeroMorphisms curriedTensorObjPreservesZeroMorphisms
 
 variable (X : RingedSite.{u, u, u})
   [HasSheafify X.J AddCommGrpCat.{u}]

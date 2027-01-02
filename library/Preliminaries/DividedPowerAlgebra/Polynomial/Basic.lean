@@ -16,7 +16,7 @@ public import Preliminaries.DividedPowerAlgebra.Extend.Existence
 /-!
 # Divided power polynomial algebras
 
-For a divided power ring $(A, I, \gamma)$ and finitely many variables $x_i$, the divided power
+For a divided power ring $(A, I, \gamma)$ and variables $x_i$, the divided power
 polynomial algebra $A\langle x_i \rangle$ is `DividedPowerAlgebra A (ι →₀ A)`. It is free on the
 divided power monomials, and the sum of $I A\langle x_i \rangle$ and the augmentation ideal has
 canonical divided powers.
@@ -254,7 +254,7 @@ private theorem integralTensorCoefficientPresentation_ker
     (MvPolynomial.aeval (fun a : A ↦ a) : MvPolynomial A ℤ →ₐ[ℤ] A)
     (coefficientPresentation_surjective A)
 
-private theorem coefficientPresentationRing_flat (A : Type u) [CommRing A] :
+private theorem coefficientPresentationRing_flat (A : Type u) :
     (algebraMap ℤ (MvPolynomial A ℤ)).Flat := by
   let : Module.Free ℤ (MvPolynomial A ℤ) :=
     Module.Free.of_basis (MvPolynomial.basisMonomials A ℤ)
@@ -602,7 +602,6 @@ private theorem map_inf_ker_eq_mul_of_leftInverse
   refine le_antisymm (fun x hx ↦ ?_) Ideal.mul_le_inf
   simpa [show g x = 0 from hx.2] using sub_map_mem_mul_ker_of_leftInverse h hx.1
 
-attribute [local instance 2000] Algebra.toModule in
 private theorem integralTensorCoefficientIdeal_inf_positive_eq_mul
     (A : Type u) [CommRing A] (ι : Type w) :
     (RingHom.ker (coefficientPresentation A)).map
@@ -712,7 +711,6 @@ private noncomputable def coefficientTensorDividedPowerAlgebraLift
   DividedPowerAlgebra.lift (coefficientTensorPositiveDividedPowers A ι)
     (coefficientTensorLinearMap A ι) (coefficientTensorLinearMap_mem A ι)
 
-attribute [local instance 2000] Algebra.toModule in
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
 private theorem coefficientTensorDividedPowerAlgebraLift_variableMonomial
     (A : Type u) [CommRing A] (ι : Type w) (i : ι) (n : ℕ) :
@@ -727,7 +725,6 @@ private theorem coefficientTensorDividedPowerAlgebraLift_variableMonomial
   simp [coefficientTensorDividedPowerAlgebraLift, coefficientTensorLinearMap,
     dividedPowerPolynomialVariableMonomial, Finsupp.linearCombination_apply]
 
-attribute [local instance 2000] Algebra.toModule in
 private theorem coefficientTensorPositiveDividedPowers_dpow_variable
     (A : Type u) [CommRing A] (ι : Type w) (i : ι) (n : ℕ) :
     (coefficientTensorPositiveDividedPowers A ι).dpow n
@@ -760,7 +757,6 @@ private theorem coefficientTensorPositiveDividedPowers_dpow_variable
   rw [integralPositiveDividedPowersTensor_dpow_variable] at hd
   simpa [f, v, Algebra.TensorProduct.map_tmul] using hd
 
-attribute [local instance 2000] Algebra.toModule in
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
 private theorem coefficientTensorDividedPowerAlgebraLift_variableMonomial_eq
     (A : Type u) [CommRing A] (ι : Type w) (i : ι) (n : ℕ) :
@@ -773,7 +769,6 @@ private theorem coefficientTensorDividedPowerAlgebraLift_variableMonomial_eq
   rw [coefficientTensorDividedPowerAlgebraLift_variableMonomial,
     coefficientTensorPositiveDividedPowers_dpow_variable]
 
-attribute [local instance 2000] Algebra.toModule in
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
 private theorem coefficientTensorDividedPowerAlgebraLift_monomial
     (A : Type u) [CommRing A] (ι : Type w) (n : ι →₀ ℕ) :
@@ -798,7 +793,6 @@ private noncomputable def coefficientTensorToDividedPowerAlgebra
     (Algebra.TensorProduct.commRight ℤ A
       (DividedPowerAlgebra ℤ (ι →₀ ℤ))).symm.toAlgHom
 
-attribute [local instance 2000] Algebra.toModule in
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
 private theorem coefficientTensorToDividedPowerAlgebra_monomial
     (A : Type u) [CommRing A] (ι : Type w) (n : ι →₀ ℕ) :
@@ -821,7 +815,6 @@ private noncomputable def coefficientTensorBasis (A : Type u) [CommRing A]
     (Algebra.TensorProduct.commRight ℤ A
       (DividedPowerAlgebra ℤ (ι →₀ ℤ))).toLinearEquiv
 
-attribute [local instance 2000] Algebra.toModule in
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
 private theorem coefficientTensorBasis_apply (A : Type u) [CommRing A]
     (ι : Type w) (n : ι →₀ ℕ) :
@@ -880,7 +873,6 @@ private noncomputable def coefficientTensorDividedPowerAlgebraEquiv
     (AlgHom.ext (coefficientTensorToDividedPowerAlgebra_comp_lift A ι))
     (AlgHom.ext (coefficientTensorDividedPowerAlgebraLift_comp A ι))
 
-attribute [local instance 2000] Algebra.toModule in
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
 /-- The divided power monomials are linearly independent over the coefficient ring. -/
 theorem monomial_linearIndependent (A : Type u) [CommRing A]
@@ -971,7 +963,6 @@ private theorem polynomialDividedPowers_of_positive (A : DividedPowerRing.{u})
     rw [hδ.1 n (Ideal.mem_map_of_mem _ ha)]
     exact hc.dpow_comp a ha
 
-attribute [local instance 2000] Algebra.toModule in
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
 private theorem coefficientTensorToDividedPowerAlgebra_variableMonomial
     (A : Type u) [CommRing A] (ι : Type w) (i : ι) (n : ℕ) :
@@ -1014,7 +1005,6 @@ private theorem coefficientTensorPositiveIdeal_equiv
     simpa [Algebra.TensorProduct.map_tmul] using
       (coefficientTensorToDividedPowerAlgebra_variableMonomial A ι i n)
 
-attribute [local instance 2000] Algebra.toModule in
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
 private noncomputable def coefficientPositiveDividedPowers
     (A : Type u) [CommRing A] (ι : Type w) :
@@ -1022,7 +1012,6 @@ private noncomputable def coefficientPositiveDividedPowers
   _root_.DividedPowers.ofRingEquiv (coefficientTensorPositiveIdeal_equiv A ι)
     (coefficientTensorPositiveDividedPowers A ι)
 
-attribute [local instance 2000] Algebra.toModule in
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
 private theorem coefficientPositiveDividedPowers_dpow_variable
     (A : Type u) [CommRing A] (ι : Type w) (i : ι) (n : ℕ) :
@@ -1048,11 +1037,10 @@ private theorem coefficientPositiveDividedPowers_dpow_variable
   rw [AlgEquiv.symm_apply_apply, hdp]
   exact coefficientTensorToDividedPowerAlgebra_variableMonomial A ι i n
 
-/-- Existence of a divided power structure on the divided power ideal of a finite-variable
-divided power polynomial algebra which sends `xᵢ` to `xᵢ^[n]` and makes the coefficient map a
-divided power morphism. -/
+/-- Existence of a divided power structure on the divided power ideal of a divided power polynomial
+algebra which sends `xᵢ` to `xᵢ^[n]` and makes the coefficient map a divided power morphism. -/
 theorem dividedPowerPolynomialDividedPowers_exists
-    (A : DividedPowerRing.{u}) (ι : Type w) [Finite ι] :
+    (A : DividedPowerRing.{u}) (ι : Type w) :
     ∃ δ : _root_.DividedPowers (dividedPowerPolynomialIdeal A.ideal ι),
       (∀ (i : ι) (n : ℕ), δ.dpow n (dividedPowerPolynomialVariable A i) =
         dividedPowerPolynomialVariableMonomial A i n) ∧
@@ -1062,17 +1050,17 @@ theorem dividedPowerPolynomialDividedPowers_exists
     (coefficientPositiveDividedPowers A ι)
     (coefficientPositiveDividedPowers_dpow_variable A ι)
 
-/-- The canonical divided power structure on the divided power ideal of a finite-variable
-divided power polynomial algebra. -/
+/-- The canonical divided power structure on the divided power ideal of a divided power polynomial
+algebra. -/
 @[stacks 07H5 "divided power structure"]
 noncomputable def dividedPowerPolynomialDividedPowers (A : DividedPowerRing.{u})
-    (ι : Type w) [Finite ι] : _root_.DividedPowers (dividedPowerPolynomialIdeal A.ideal ι) :=
+    (ι : Type w) : _root_.DividedPowers (dividedPowerPolynomialIdeal A.ideal ι) :=
   (dividedPowerPolynomialDividedPowers_exists A ι).choose
 
 /-- The canonical divided powers send `xᵢ` to the distinguished monomial `xᵢ^[n]`. -/
 @[stacks 07H5 "value on variables"]
 theorem dividedPowerPolynomialDividedPowers_dpow_variable
-    (A : DividedPowerRing.{u}) (ι : Type w) [Finite ι] (i : ι) (n : ℕ) :
+    (A : DividedPowerRing.{u}) (ι : Type w) (i : ι) (n : ℕ) :
     (dividedPowerPolynomialDividedPowers A ι).dpow n
         (dividedPowerPolynomialVariable A i) =
       dividedPowerPolynomialVariableMonomial A i n :=
@@ -1082,7 +1070,7 @@ theorem dividedPowerPolynomialDividedPowers_dpow_variable
 power rings. -/
 @[stacks 07H5 "coefficient morphism"]
 theorem dividedPowerPolynomialCoefficient_isDPMorphism
-    (A : DividedPowerRing.{u}) (ι : Type w) [Finite ι] :
+    (A : DividedPowerRing.{u}) (ι : Type w) :
     _root_.DividedPowers.IsDPMorphism A.dividedPowers
       (dividedPowerPolynomialDividedPowers A ι)
       (algebraMap A (DividedPowerAlgebra A (ι →₀ A))) :=

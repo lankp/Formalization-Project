@@ -303,7 +303,6 @@ noncomputable def homComplexFunctor (L : CochainComplex (ModuleCat.{u} R) ℤ) :
   map f := postcomp R L _ _ f
   map_id M := by
     ext n z
-    change z.comp (Cochain.ofHom (𝟙 M)) (add_zero n) = z
     exact Cochain.comp_id z
   map_comp f g := by
     ext n z
@@ -319,9 +318,6 @@ noncomputable def homMap {A B A' B' : CochainComplex (ModuleCat.{u} R) ℤ}
     (f : HomComplexR R A B ⟶ HomComplexR R A' B') (g : A ⟶ B) : A' ⟶ B' :=
   Cocycle.homOf (Cocycle.mk ((f.f 0).hom (Cochain.ofHom g)) 1 rfl (by
     have h := congrArg (fun k ↦ k.hom (Cochain.ofHom g)) (f.comm 0 1)
-    change δ 0 1 ((f.f 0).hom (Cochain.ofHom g)) = 0
-    change δ 0 1 ((f.f 0).hom (Cochain.ofHom g)) =
-      (f.f 1).hom (δ 0 1 (Cochain.ofHom g)) at h
     exact h.trans ((congrArg (f.f 1).hom (δ_ofHom _)).trans (map_zero _))))
 
 /-- The cochain of `homMap f g` is the image under `f` of the cochain of `g`. -/

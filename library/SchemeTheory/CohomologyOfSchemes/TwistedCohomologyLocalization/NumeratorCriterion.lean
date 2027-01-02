@@ -39,8 +39,6 @@ universe u
 
 namespace DCAG.Cohomology.TwistedLocalizationMap
 
-attribute [local instance] DCAG.SheafOfModules.sectionDegreeVAdd
-
 attribute [local implicit_reducible] _root_.SheafOfModules.forget
   PresheafOfModules.restrictScalars TensorSheafification.structureSheaf
 
@@ -48,8 +46,6 @@ variable (X : Scheme.{u})
   (L : SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
   [IsInvertible X.presheaf
     (structureSheafRing X.toRingedSpace).property L]
-
-attribute [local instance] DCAG.SheafOfModules.tensorRightEquiv
 
 variable (s : L.sections) (F : X.Modules) (p : ℕ) (U : X.Opens)
 

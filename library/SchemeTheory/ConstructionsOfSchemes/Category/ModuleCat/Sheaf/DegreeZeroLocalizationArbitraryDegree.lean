@@ -67,10 +67,6 @@ open DirectSum
 
 universe u v w t
 
-/-- The natural numbers act on `ℤ` by translation. -/
-local instance instVAddNatIntDegreeZeroArbitraryDegree : VAdd ℕ ℤ where
-  vadd n z := (n : ℤ) + z
-
 variable {R : Type u} {M : Type v} {σ : Type w} {τ : Type t}
   [CommRing R] [AddCommGroup M] [Module R M]
   [SetLike σ R] [AddSubgroupClass σ R] (A : ℕ → σ) [GradedRing A]

@@ -50,8 +50,6 @@ open DCAG.AlgebraicSpace
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
 
 /-- An object of `D^b_coh(X)` is zero in `D_sg(X)` if and only if it is perfect (Stacks, Tag 05RK,

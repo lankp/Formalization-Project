@@ -69,11 +69,6 @@ local notation "globalRing" hX:max =>
     (DCAG.SheafOfModules.Tensor.ringSheaf
       (AlgebraicGeometry.RingedSite.O (smallEtaleRingedSite _ _ _ _ hX)))
 
-attribute [local instance] hasProductsOfShape_nat_modules_ringUniverse
-  enoughInjectives_modules_ringUniverse isGrothendieckAbelian_modules_ringUniverse
-
-attribute [local instance] DerivedCategory.homologyFunctor_linear
-
 /-! ### Scalars on objects and on sections -/
 
 /-- A global function acts on the sections of a sheaf of modules over a chart by its value on the

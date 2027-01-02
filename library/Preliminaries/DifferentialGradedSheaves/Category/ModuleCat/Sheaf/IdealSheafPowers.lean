@@ -154,7 +154,6 @@ def powSieve (n : ℕ) {X : Cᵒᵖ} (x : ToType (R.obj.obj X)) : Sieve X.unop w
   downward_closed := by
     intro W W' f hf g
     have h : ((g ≫ f).op : X ⟶ op W') = f.op ≫ g.op := rfl
-    change (R.obj.map ((g ≫ f).op)).hom x ∈ _
     rw [h, structureMap_comp_apply]
     exact map_mem_idealAt_pow g.op n hf
 

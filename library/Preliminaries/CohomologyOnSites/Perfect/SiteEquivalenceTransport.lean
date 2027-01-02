@@ -66,7 +66,7 @@ variable {X Y : RingedSite.{u, v, w}} in
 /-- The localized structure map of an equivalence of ringed sites is invertible when the
 structure map is. -/
 instance isIso_siteEquivPsiOver_hom (eqv : Y.C ≌ X.C)
-    [eqv.functor.IsContinuous Y.J X.J] [eqv.inverse.IsContinuous X.J Y.J]
+    [eqv.inverse.IsContinuous X.J Y.J]
     (ψ : (DCAG.SheafOfModules.Tensor.ringSheaf X.O) ⟶
       (eqv.inverse.sheafPushforwardContinuous RingCat.{w} X.J Y.J).obj
         (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)) [IsIso ψ] (W : Y.C) :

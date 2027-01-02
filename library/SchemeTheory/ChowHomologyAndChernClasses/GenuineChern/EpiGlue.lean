@@ -69,9 +69,9 @@ theorem isIso_of_epi_of_isInvertible {M N : Y.Modules} (φ : M ⟶ N) [hφ : Epi
   have hNs : DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 N := hN
   exact @DCAG.SheafOfModules.isIso_of_epi_of_isInvertible Y.toRingedSpace M N φ hφ hMs hNs
 
-/-- A unique factorization of an epimorphism `q₂` through an epimorphism `q₁` between invertible
-modules is a unique isomorphism. -/
-private theorem existsUnique_iso_of_existsUnique_comp_eq (q₁ : F ⟶ L₁) [Epi q₁] (q₂ : F ⟶ L₂)
+/-- A unique factorization of an epimorphism `q₂` onto an invertible module through a morphism `q₁`
+to an invertible module is a unique isomorphism. -/
+private theorem existsUnique_iso_of_existsUnique_comp_eq (q₁ : F ⟶ L₁) (q₂ : F ⟶ L₂)
     [Epi q₂]
     (h₁ : DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L₁)
     (h₂ : DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L₂)

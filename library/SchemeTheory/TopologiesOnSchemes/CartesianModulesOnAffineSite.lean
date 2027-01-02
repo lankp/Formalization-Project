@@ -110,7 +110,6 @@ theorem exists_finite_flat_refinement
     ((Scheme.precoverage @Flat).comap L).toPretopology
   have hle : P.toGrothendieck ≤ K.toGrothendieck := by
     refine Precoverage.toGrothendieck_le_iff_le_toPrecoverage.mpr fun X R hR ↦ ?_
-    change Sieve.generate R ∈ K.toGrothendieck X
     exact ⟨R, hP R hR, Sieve.le_generate R⟩
   obtain ⟨R, hR, hRS⟩ := (Pretopology.mem_toGrothendieck K U S).mp (hle U hS)
   refine ⟨R.preZeroHypercover, hR.1.to_subtype, ?_, (Sieve.generate_le_iff _ _).mpr ?_⟩

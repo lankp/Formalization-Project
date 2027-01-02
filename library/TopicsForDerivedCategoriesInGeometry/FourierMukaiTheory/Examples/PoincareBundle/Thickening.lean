@@ -146,7 +146,6 @@ theorem smul_eq_zero_of_not_trivial {X X₀ : Scheme.{u}} (i : X₀ ⟶ X)
     rw [zeroScheme_ideal_of_trivialization X M s (V x) t _ rfl]
     exact Ideal.mem_span_singleton_self _
   rw [Scheme.Hom.ker_apply, RingHom.mem_ker] at ht
-  change M.presheaf.map (homOfLE le_top).op (a • s) = M.presheaf.map (homOfLE le_top).op 0
   rw [Scheme.Modules.map_smul, map_zero]
   apply t.injective
   rw [map_smul, map_zero, smul_eq_mul]
@@ -289,8 +288,6 @@ theorem appTop_specMap_fstHom (k : Type u) [Field k] (w : k[ε]) :
       (Scheme.ΓSpecIso (.of k)).inv (TrivSqZeroExt.fst w) := by
   have := Scheme.ΓSpecIso_inv_naturality
     (CommRingCat.ofHom (TrivSqZeroExt.fstHom k k k).toRingHom)
-  change _ = (CommRingCat.ofHom (TrivSqZeroExt.fstHom k k k).toRingHom ≫
-    (Scheme.ΓSpecIso (.of k)).inv) w
   exact congr($(this.symm) w)
 
 /-- Two functions on the spectrum of the dual numbers which vanish at the closed point have product

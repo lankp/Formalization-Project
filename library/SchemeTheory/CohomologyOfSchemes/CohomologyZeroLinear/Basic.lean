@@ -30,8 +30,6 @@ namespace AlgebraicGeometry
 
 universe u
 
-attribute [local instance] HasDerivedCategory.standard
-
 variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
 
 /-- The restriction of scalars from `Γ(X, 𝒪_X)` to `k`, for a scheme `X` over `k`. -/

@@ -42,11 +42,9 @@ private lemma stalkMap_germ_appIso_inv {X Y : Scheme.{u}} (f : X ⟶ Y)
     f.stalkMap x (Y.presheaf.germ (f ''ᵁ U) (f x) (by simpa) ((f.appIso U).inv r)) =
       X.presheaf.germ U x hx r := by
   rw [Scheme.Hom.germ_stalkMap_apply]
-  change (X.presheaf.germ _ x _).hom ((f.app (f ''ᵁ U)).hom ((f.appIso U).inv.hom r)) = _
   have hcomp := congrArg (fun g : Γ(X, U) ⟶ Γ(X, f ⁻¹ᵁ f ''ᵁ U) ↦ g.hom r)
     (Scheme.Hom.appIso_inv_app f U)
   dsimp only [CommRingCat.hom_comp, RingHom.comp_apply] at hcomp
-  change (X.presheaf.germ _ x _).hom _ = _
   rw [hcomp]
   simpa using X.presheaf.germ_res_apply (eqToHom (f.preimage_image_eq U)) x
     (by simpa using hx) r

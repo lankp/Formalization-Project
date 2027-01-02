@@ -48,9 +48,6 @@ private theorem pullbackWeakAssoc_comp_open_first {X Y Z : Scheme.{u}}
   let G' := (Scheme.Modules.pullback g).obj G
   have h₁ := (isWeaklyAssociatedPoint_iff_of_iso
     ((Scheme.Modules.pullbackComp f g).app G) x).symm
-  change DCAG.Divisors.IsWeaklyAssociatedPoint
-      ((Scheme.Modules.pullback (f ≫ g)).obj G) x ↔
-    DCAG.Divisors.IsWeaklyAssociatedPoint G (g.base (f.base x))
   exact h₁.trans ((isWeaklyAssociatedPoint_pullback_iff_of_isOpenImmersion f G' x).trans
     (hg G (f.base x)))
 
@@ -111,9 +108,6 @@ private theorem pullbackWeakAssoc_comp_open_second {X Y Z : Scheme.{u}}
     AlgebraicGeometry.Scheme.Modules.isQuasicoherent_pullback g G
   have h₁ := (isWeaklyAssociatedPoint_iff_of_iso
     ((Scheme.Modules.pullbackComp f g).app G) x).symm
-  change DCAG.Divisors.IsWeaklyAssociatedPoint
-      ((Scheme.Modules.pullback (f ≫ g)).obj G) x ↔
-    DCAG.Divisors.IsWeaklyAssociatedPoint G (g.base (f.base x))
   exact h₁.trans ((hf G' x).trans
     (isWeaklyAssociatedPoint_pullback_iff_of_isOpenImmersion g G (f.base x)))
 
@@ -146,7 +140,6 @@ private theorem pullbackWeakAssoc_isStandardEtale_affine
     rw [← Spec.map_comp]
     congr 1
     ext r
-    change algebraMap R A r = P.equivRing.symm (algebraMap R P.P.Ring r)
     exact (P.equivRing.symm.commutes r).symm
   rw [hfac]
   exact pullbackWeakAssoc_comp_open_first e.hom _ hstd
@@ -205,7 +198,6 @@ private theorem pullbackWeakAssoc_etale
   have : IsAffine U.toScheme := hU
   have : IsAffine V.toScheme := hV
   have : Etale k := by
-    change Etale (h.resLE V U e)
     exact (HasRingHomProperty.iff_of_isAffine (P := @Etale)).2
       ((RingHom.Etale.respectsIso.arrow_mk_iso_iff (arrowResLEAppIso h V U e)).2
         (h.etale_appLE hV hU e))

@@ -59,7 +59,6 @@ def overSmul (r : (structureSheaf Rc).obj.obj (op U)) : G.over U ⟶ G.over U :=
       naturality := by
         intro W Z f
         ext x
-        change coeff Z • (G.over U).val.map f x = (G.over U).val.map f (coeff W • x)
         exact (congrArg (fun c ↦ c • (G.over U).val.map f x) (coeff_natural f)).symm.trans
           ((G.over U).val.map_smul f (coeff W) x).symm }
   exact ⟨PresheafOfModules.homMk p (by
@@ -84,7 +83,6 @@ lemma overSmul_app_top (r : (structureSheaf Rc).obj.obj (op U)) (x : G.val.obj (
   have hq : q = 𝟙 W := Quiver.Hom.unop_inj (Over.OverMorphism.ext (Subsingleton.elim _ _))
   let x₀ : (G.over U).val.obj W := x
   let r₀ : ((structureSheaf Rc).over U).obj.obj W := r
-  change (overSmul G U r).val.app W x₀ = r₀ • x₀
   calc (overSmul G U r).val.app W x₀ = (((structureSheaf Rc).over U).obj.map q r₀) • x₀ :=
         overSmul_app G U r W x₀
     _ = r₀ • x₀ := by
@@ -199,19 +197,15 @@ def precomp (β : F₁ ⟶ F) (H : SheafHom Rc F G) (H' : SheafHom Rc F₁ G) : 
         have hle : V.unop ≤ U.unop := f.unop.le
         have hf : f = (homOfLE hle).op := Subsingleton.elim _ _
         rw [hf]
-        change q V (H.obj.val.map (homOfLE hle).op s) =
-          H'.obj.val.map (homOfLE hle).op (q U s)
         exact precomp_restrict β H H' hle s }
   exact ⟨PresheafOfModules.homMk p (by
     intro U r s
-    change q U (r • s) = r • q U s
     exact precomp_smul β H H' U.unop r s)⟩
 
 /-- `precomp β H H'` is the precomposition with `β` on sections. -/
 lemma isPrecomp_precomp (β : F₁ ⟶ F) (H : SheafHom Rc F G) (H' : SheafHom Rc F₁ G) :
     IsPrecomp Rc β H H' (precomp β H H') := by
   intro U s
-  change H'.sectionsEquiv U ((H'.sectionsEquiv U).symm (β.over U ≫ H.sectionsEquiv U s)) = _
   exact (H'.sectionsEquiv U).apply_symm_apply _
 
 /-- The precomposition with the identity is the identity. -/

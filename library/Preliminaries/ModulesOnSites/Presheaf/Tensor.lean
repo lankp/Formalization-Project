@@ -107,12 +107,10 @@ lemma map_id_apply (X : Cᵒᵖ) (x : M.obj X) : M.map (𝟙 X) x = x :=
   ConcreteCategory.congr_hom (M.map_id X) x
 
 /-- Restricting a section along an identity morphism leaves it unchanged. -/
-@[simp]
 lemma restrictₛₗ_id_apply (X : Cᵒᵖ) (x : M.obj X) : M.restrictₛₗ (𝟙 X) x = x :=
   M.map_id_apply X x
 
 /-- Restricting a section along `f ≫ g` is restricting it along `f` and then along `g`. -/
-@[simp]
 lemma restrictₛₗ_comp_apply {X Y Z : Cᵒᵖ} (f : X ⟶ Y) (g : Y ⟶ Z) (x : M.obj X) :
     M.restrictₛₗ (f ≫ g) x = M.restrictₛₗ g (M.restrictₛₗ f x) :=
   M.map_comp_apply f g x
@@ -158,7 +156,6 @@ variable {F : PresheafOfModules.{z} (O ⋙ forget₂ CommRingCat RingCat)}
 
 /-- Restriction in `tensorObj F G` sends `x ⊗ₜ y` to the tensor product of the restrictions of
 `x` and `y`. -/
-@[simp]
 lemma tensorObj_restrictₛₗ_tmul {X Y : Cᵒᵖ} (f : X ⟶ Y) (x : F.obj X) (y : G.obj X) :
     (tensorObj F G).restrictₛₗ f (x ⊗ₜ y) = F.restrictₛₗ f x ⊗ₜ G.restrictₛₗ f y :=
   ModuleCat.tensorRestrictMap_tmul _ _ _ _ _
@@ -198,7 +195,6 @@ noncomputable def tensorMk
     exact (naturality f x y).symm
 
 /-- On sections over `X`, the morphism `tensorMk app …` sends `x ⊗ₜ y` to `app X x y`. -/
-@[simp]
 lemma tensorMk_tmul
     (app : ∀ (X : Cᵒᵖ), F.obj X → G.obj X → P.obj X) (add_left) (smul_left) (add_right)
     (smul_right) (naturality) (X : Cᵒᵖ) (x : F.obj X) (y : G.obj X) :
@@ -233,7 +229,6 @@ noncomputable def tensorHom (u : F ⟶ F') (v : G ⟶ G') : tensorObj F G ⟶ te
         restrictₛₗ_naturality_apply v f y])
 
 /-- On sections over `X`, the morphism `tensorHom u v` sends `x ⊗ₜ y` to `u x ⊗ₜ v y`. -/
-@[simp]
 lemma tensorHom_tmul (u : F ⟶ F') (v : G ⟶ G') (X : Cᵒᵖ) (x : F.obj X) (y : G.obj X) :
     Hom.app (tensorHom u v) X (x ⊗ₜ y) = Hom.app u X x ⊗ₜ Hom.app v X y :=
   tensorMk_tmul _ _ _ _ _ _ _ _ _
@@ -346,7 +341,6 @@ lemma tensorBifunctor_map_app (leftHom : F ⟶ F')
 
 /-- The uncurried bifunctor `tensorBifunctor O` sends a pair of morphisms `(leftHom, rightHom)`
 to `tensorHom leftHom rightHom`. -/
-@[simp]
 lemma tensorBifunctor_uncurry_map (leftHom : F ⟶ F') (rightHom : G ⟶ G') :
     (Functor.uncurry.obj (tensorBifunctor O)).map
         ((leftHom, rightHom) : (F, G) ⟶ (F', G')) =

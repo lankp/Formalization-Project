@@ -59,13 +59,7 @@ universe u w
 
 namespace DCAG.AlgebraicGeometry.ProjTripleClassifying
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-  DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
-  DCAG.SheafInternalHom.isMonoidal_localIso
-  DCAG.SheafInternalHom.isLocalization_sheafify DCAG.SheafInternalHom.monoidalCategory
-  DCAG.SheafInternalHom.sheafifyMonoidal DCAG.SheafInternalHom.braidedCategory
-  DCAG.SheafInternalHom.schemeMonoidalCategory
-  DCAG.SectionRingGeometric.schemeBraidedCategory
+attribute [local instance] DCAG.SheafInternalHom.schemeMonoidalCategory
 
 variable {σ : Type w} {A : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
   (𝒜 : ℕ → σ) [GradedRing 𝒜] {Y : Scheme.{u}} {d : ℕ} {L L' : Y.Modules}
@@ -103,7 +97,6 @@ open MonoidalCategory
 open DCAG.PullbackTensorCoherence
 open DCAG.SheafOfModules.TensorPower RingedSpaceModuleAdjunction
 
-attribute [local instance] DCAG.PullbackGradedAlgebra.monoidalCategory
 attribute [local instance] isInvertible_piece
 
 namespace Twisting
@@ -166,13 +159,7 @@ end Site
 
 section Scale
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-  DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
-  DCAG.SheafInternalHom.isMonoidal_localIso
-  DCAG.SheafInternalHom.isLocalization_sheafify DCAG.SheafInternalHom.monoidalCategory
-  DCAG.SheafInternalHom.sheafifyMonoidal DCAG.SheafInternalHom.braidedCategory
-  DCAG.SheafInternalHom.schemeMonoidalCategory
-  DCAG.SectionRingGeometric.schemeBraidedCategory
+attribute [local instance] DCAG.SheafInternalHom.schemeMonoidalCategory
 
 variable {T S : Scheme.{u}} {f : T ⟶ S} {B : SheafGradedAlgebra S} {d : ℕ}
 
@@ -232,7 +219,7 @@ open DCAG.AlgebraicGeometry.ProjTripleClassifying (classifyingHom Triple
   classifyingHom_eq_of_family)
 
 /-- The map `ψ` and the map for `a d` that it gives have the same morphism `T ⟶ Proj Γ(S, 𝒜)`. -/
-theorem toProj_classifyingHom_twistingScale [IsAffine S] (hd : 0 < d) {a : ℕ} (ha : 0 < a)
+theorem toProj_classifyingHom_twistingScale (hd : 0 < d) {a : ℕ} (ha : 0 < a)
     (ψ : Twisting f (situationAlgebra B) ((d : ℕ) : ℤ) L)
     (hgenP : (⨆ g : B.grading (⊤ : S.Opens) d, nonvanishingOpen T L
       (psiSection (B.grading (⊤ : S.Opens)) (veroneseSections ψ) g)) = ⊤)

@@ -107,12 +107,10 @@ theorem isFiltered_coherentSubobject
     let I : Subobject F := imageSubobject f
     have hAle : A.1 ≤ I := by
       apply Subobject.le_of_comm (biprod.inl ≫ factorThruImageSubobject f)
-      change (biprod.inl ≫ factorThruImageSubobject f) ≫ I.arrow = A.1.arrow
       rw [Category.assoc, imageSubobject_arrow_comp]
       simp [f]
     have hDle : D.1 ≤ I := by
       apply Subobject.le_of_comm (biprod.inr ≫ factorThruImageSubobject f)
-      change (biprod.inr ≫ factorThruImageSubobject f) ≫ I.arrow = D.1.arrow
       rw [Category.assoc, imageSubobject_arrow_comp]
       simp [f]
     exact ⟨⟨I, isCoherent_imageSubobject B S hS X hX f hsum ‹_›⟩, P.homMk (homOfLE hAle),

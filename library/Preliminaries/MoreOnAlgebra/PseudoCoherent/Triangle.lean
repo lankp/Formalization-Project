@@ -77,8 +77,6 @@ lemma ιcomp_comm (n : ℤ) (P : CochainComplex (ModuleCat.{v} R) ℤ) (i : ℤ)
   by_cases hi : n ≤ i
   · have hi1 : n ≤ i + 1 := by lia
     rw [ιcomp, ιcomp, dite_eq_left hi, dite_eq_left hi1]
-    change _ = ((P.restriction (ComplexShape.embeddingUpIntGE n)).extend
-        (ComplexShape.embeddingUpIntGE n)).d i (i+1) ≫ _
     rw [HomologicalComplex.extend_d_eq _ (ComplexShape.embeddingUpIntGE n)
           (emb_f_eq n i hi) (emb_f_eq n (i+1) hi1),
         HomologicalComplex.restriction_d_eq _ (ComplexShape.embeddingUpIntGE n)
@@ -168,8 +166,6 @@ lemma isIso_homologyMap_ι (n : ℤ) (P : CochainComplex (ModuleCat.{v} R) ℤ) 
 /-- At degree `n`, the truncation inclusion is epi on homology. -/
 lemma epi_homologyMap_ι (n : ℤ) (P : CochainComplex (ModuleCat.{v} R) ℤ) :
     Epi (HomologicalComplex.homologyMap (ιmap n P) n) := by
-  change Epi (ShortComplex.homologyMap ((HomologicalComplex.shortComplexFunctor (ModuleCat.{v} R)
-      (ComplexShape.up ℤ) n).map (ιmap n P)))
   have h2 : IsIso ((HomologicalComplex.shortComplexFunctor (ModuleCat.{v} R)
       (ComplexShape.up ℤ) n).map (ιmap n P)).τ₂ := by
     rw [HomologicalComplex.shortComplexFunctor_map_τ₂]

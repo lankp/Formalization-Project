@@ -70,10 +70,6 @@ universe u
 
 namespace AlgebraicGeometry
 
-attribute [local instance] HasDerivedCategory.standard
-  AlgebraicGeometry.tilde.preservesFiniteLimits
-  DCAG.AffineTilde.preservesFiniteColimits_tildeFunctor
-
 /-! ### The ringed site of `Spec R` -/
 
 /-- The ringed site of opens of `Spec R`. It is reducible, since its modules are the

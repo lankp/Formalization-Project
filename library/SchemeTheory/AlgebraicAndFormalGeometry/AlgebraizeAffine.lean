@@ -44,8 +44,6 @@ open scoped AlgebraicGeometry
 
 universe u
 
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.submoduleCompleteLattice
-
 namespace DCAG.Algebraization
 
 /-- The projection to the cokernel of `f` is zero on the image of `f`. -/

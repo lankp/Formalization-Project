@@ -367,8 +367,6 @@ private lemma germPullback_local_section {X : Type u} [TopologicalSpace X]
   have hyV : y.1 ∈ V := hV ⟨y, hyW⟩
   have hσ := hs (⟨y, hyW⟩ : W)
   have hg := F.germ_res_apply (homOfLE hAV) y.1 hyA s
-  change σ.1 (⟨y, trivial⟩ : (⊤ : Opens E)) =
-    (⟨y.1, F.germ V y.1 hyV s⟩ : GermPullback.Germs F) at hσ
   exact hσ.trans (congrArg (fun ξ ↦ (⟨y.1, ξ⟩ : GermPullback.Germs F)) hg.symm)
 
 /-- A family of compatible germs on a subset of a scheme is locally the family of germs of a section
@@ -510,8 +508,6 @@ private lemma colimit_sections_eq_of_germ_eq
     have hpI : p ∈ U i.val := subset_of_eq_iInter hE i.val hp
     have hpJ : p ∈ U j.val := subset_of_eq_iInter hE j.val hp
     have hval := congrArg (fun σ ↦ σ.1 (⟨⟨p, hp⟩, trivial⟩ : (⊤ : Opens E))) he
-    change (⟨p, F.presheaf.germ (U i.val) p hpI s⟩ : GermPullback.Germs F.presheaf) =
-      ⟨p, F.presheaf.germ (U j.val) p hpJ t⟩ at hval
     exact ⟨hpI, hpJ, SpectralSheafSystem.germs_snd_eq hval⟩
   obtain ⟨k, hk⟩ := exists_opens_le_of_iInter_subset U hqc hdir E hE S hES
   have hkI : U k ≤ U i.val := fun p hp ↦ (hk hp).1
@@ -523,12 +519,6 @@ private lemma colimit_sections_eq_of_germ_eq
   apply TopCat.Presheaf.section_ext F (U k)
   intro p hp
   have hg := (hk hp).2.2
-  change F.presheaf.germ (U i.val) p (hkI hp) s =
-    F.presheaf.germ (U j.val) p (hkJ hp) t at hg
-  change F.presheaf.germ (U k) p hp
-      (F.presheaf.map (homOfLE hkI).op s) =
-    F.presheaf.germ (U k) p hp
-      (F.presheaf.map (homOfLE hkJ).op t)
   exact (F.presheaf.germ_res_apply (homOfLE hkI) p hp s).trans
     (hg.trans (F.presheaf.germ_res_apply (homOfLE hkJ) p hp t).symm)
 

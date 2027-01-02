@@ -47,12 +47,7 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-attribute [local instance] DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorAdditive
-  DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorObjAdditive
-
 variable (X : Scheme.{u})
-
-attribute [local instance] DCAG.Topology.SheafTensorAdditiveOnOpens.hasMapBifunctorSheafTensor
 
 /-- The monoidal structure of [Stacks, Tag 0FPT] on the standard model of `D(𝒪_X)`, whose tensor
 product is the derived tensor product. It is an abbreviation, since it is used as an instance. -/

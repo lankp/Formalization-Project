@@ -57,7 +57,6 @@ private theorem map_add_of_comp_eq
   change P.obj (Opposite.op Y) at a b
   change f.app _ a = Q.restrictₛₗ k.op x at ha
   change f.app _ b = Q.restrictₛₗ k.op y at hb
-  change N.restrictₛₗ k.op (φ X (x + y)) = N.restrictₛₗ k.op (φ X x + φ X y)
   calc N.restrictₛₗ k.op (φ X (x + y))
       = φ (Opposite.op Y) (Q.restrictₛₗ k.op (x + y)) := (hn k.op (x + y)).symm
     _ = φ (Opposite.op Y) (f.app (Opposite.op Y) (a + b)) := by
@@ -87,7 +86,6 @@ private theorem map_smul_of_comp_eq
   rintro Y k ⟨a, ha⟩
   change P.obj (Opposite.op Y) at a
   change f.app _ a = Q.restrictₛₗ k.op x at ha
-  change N.restrictₛₗ k.op (φ X (r • x)) = N.restrictₛₗ k.op (r • φ X x)
   calc N.restrictₛₗ k.op (φ X (r • x))
       = φ (Opposite.op Y) (Q.restrictₛₗ k.op (r • x)) := (hn k.op (r • x)).symm
     _ = φ (Opposite.op Y) (R.map k.op r • Q.restrictₛₗ k.op x) := by

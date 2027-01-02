@@ -185,8 +185,6 @@ variable (f : R →+* A) (g : R →+* R') (h : A →+* A') (i : R' →+* A')
   [HasDerivedCategory (ModuleCat.{max v uR uA uRp uAp} A)]
   [HasDerivedCategory (ModuleCat.{max v uR uA uRp uAp} R')]
   [HasDerivedCategory (ModuleCat.{max v uR uA uRp uAp} A')]
-  [(ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp uAp} g).IsLeftAdjoint]
-  [(ModuleCat.extendScalars.{uA, uAp, max v uR uA uRp uAp} h).IsLeftAdjoint]
   (hc : R →+* A') (h1 : h.comp f = hc) (h2 : i.comp g = hc)
   (L_g : DerivedCategory (ModuleCat.{max v uR uA uRp uAp} R) ⥤
     DerivedCategory (ModuleCat.{max v uR uA uRp uAp} R'))

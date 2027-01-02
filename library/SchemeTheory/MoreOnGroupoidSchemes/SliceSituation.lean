@@ -494,7 +494,6 @@ end SliceSituation
 @[stacks 04MY "the stabilizer is locally closed"]
 theorem stabilizerArrow_isImmersion {S : Scheme.{u}} (G : GroupoidScheme S) :
     IsImmersion (stabilizerArrow G) := by
-  change IsImmersion ((pullback.fst (sourceTarget G) (diagonal G)).left)
   have hd : IsImmersion (diagonal G).left := by
     change IsImmersion (pullback.diagonal G.objects.hom)
     infer_instance

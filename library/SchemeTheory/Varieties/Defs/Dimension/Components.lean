@@ -102,7 +102,6 @@ private lemma topologicalKrullDim_preimage_eq {k : Type u} [Field k] {X Y : Sche
       rwa [I.range_subschemeι, Scheme.IdealSheafData.coe_support_vanishingIdeal Zc]
     exact ⟨z, y, hz.symm⟩
   have himg : I.subschemeι '' V = j '' (j ⁻¹' Z) := by
-    change I.subschemeι '' (I.subschemeι ⁻¹' Set.range j) = j '' (j ⁻¹' Z)
     rw [Set.image_preimage_eq_inter_range, Set.image_preimage_eq_inter_range,
       I.range_subschemeι, Scheme.IdealSheafData.coe_support_vanishingIdeal Zc, Set.inter_comm]
     rfl

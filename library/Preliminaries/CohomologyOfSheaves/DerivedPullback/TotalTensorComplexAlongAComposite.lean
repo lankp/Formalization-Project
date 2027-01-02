@@ -275,8 +275,6 @@ open RingedSpaceModuleAdjunction
 open DCAG.RingedSpace
 open DCAG.Cohomology.DerivedPullbackTensor
 
-attribute [local instance] modulePullback_preservesAntidiagonalCoproducts
-
 attribute [local implicit_reducible] structureSheafRing
   DCAG.SheafOfModules.Tensor.ringSheaf
   DCAG.KFlat.modulePullback TopCat.Presheaf.IsSheaf TopCat.Sheaf

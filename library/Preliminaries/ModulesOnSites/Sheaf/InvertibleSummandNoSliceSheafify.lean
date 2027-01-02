@@ -179,7 +179,6 @@ private lemma map_smul_of_comp_eq {R : Cᵒᵖ ⥤ RingCat.{w}} {M₁ M₂ N : P
   rintro W p ⟨x : M₁.obj _, hx : f.app _ x = M₂.map p.op y⟩
   have hφ' : ∀ z : M₂.obj Z, φ.app _ (M₂.map p.op z) = N.map p.op (φ.app _ z) :=
     CategoryTheory.congr_fun (φ.naturality p.op)
-  change N.map p.op (φ.app Z (r • y)) = N.map p.op (r • φ.app Z y)
   have hR : N.map p.op (r • φ.app Z y) = (R.map p.op r) • φ.app (op W) (M₂.map p.op y) :=
     (N.map_smul p.op r (φ.app Z y)).trans
       (congrArg (fun z => (R.map p.op r) • z) (hφ' y).symm)

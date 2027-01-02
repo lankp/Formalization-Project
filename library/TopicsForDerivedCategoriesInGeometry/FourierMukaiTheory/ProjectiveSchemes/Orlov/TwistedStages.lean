@@ -38,6 +38,7 @@ complexes in low degrees split.
 
 @[expose] public section
 
+open AlgebraicGeometry.Scheme.Modules (derivedPushforward)
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open DCAG.Ample
 open DCAG.DerivedTensor.RingedSite
@@ -71,7 +72,7 @@ cohomology only in degrees `≥ 0`. -/
 theorem isGE_pushforwardTensor_twistPerfect (l : ℤ) (R : DiagonalResolution A.hom) (n : ℕ) :
     (pushforwardTensor (twistPerfect L l) (R.leftPerfect n)).obj.IsGE 0 :=
   DCAG.AlgebraicGeometry.ProperSupportCoherent.isGE_derivedPushforward A.hom _ 0
-    (isGE_dtenR_single_of_isFlat _ inferInstance (R.left n)
+    (isGE_derivedTensor_single_of_isFlat _ inferInstance (R.left n)
       (AlgebraicGeometry.SheafOfModules.isFlat_of_isFiniteLocallyFree _
         (R.left_finiteLocallyFree n)))
 
@@ -90,7 +91,7 @@ theorem exists_forall_isLE_pushforwardTensor_twistPerfect (hL : IsAmple A.left L
     ⟨hcoh.1.2, hcoh.2⟩ 0
   refine ⟨N, fun l hl ↦ (DerivedCategory.isLE_iff _ _).2 fun i hi ↦ ?_⟩
   refine ((hN l hl i hi.le).2 (E.obj.isZero_of_isLE 0 i hi)).of_iso
-    ((DerivedCategory.homologyFunctor _ i).mapIso ((dpush A.hom).mapIso
+    ((DerivedCategory.homologyFunctor _ i).mapIso ((derivedPushforward A.hom).mapIso
       (derivedTensorSymmIso _ _ _)))
 
 /-- For `W` in `D^b_coh(X ×_k X)` with cohomology only in degree `a`, the same holds for
@@ -131,7 +132,6 @@ theorem exists_forall_distTriang_twistPerfect :
     (DCAG.Cohomology.PerfectComplexTriangles.isPerfect_shift (X := A.left.toRingedSpace) hS' 1))
     h₂).elim _ _
   subst hδ
-  change (ObjectProperty.ι _).mapTriangle.obj _ ∈ distTriang (DerivedCategory A.left.Modules)
   refine isomorphic_distinguished _ hT _
     (Triangle.isoMk _ _ (Iso.refl S) (Iso.refl M.obj) (Iso.refl (twistPerfect L l).obj) ?_ ?_ ?_)
   · exact (Category.comp_id _).trans (Category.id_comp i).symm

@@ -29,7 +29,6 @@ universe u
 namespace AlgebraicGeometry
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] HasExt.standard
 
 /-- The isomorphism of `Hom_{D(𝒪_X)}(𝒪_X, ℱ[i])` with the cohomology `Hⁱ(X, ℱ)`. -/
 def derivedHomStructureSheafEquivCohomology (X : Scheme.{u}) (F : X.Modules) (i : ℕ) :

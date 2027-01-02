@@ -56,7 +56,7 @@ end AlgebraicGeometry
 
 namespace DCAG.Duality
 
-attribute [local instance] schemeModulesMonoidal schemeModulesSymmetric
+attribute [local instance] schemeModulesMonoidal
 
 variable {X A B Z₁ Z₂ W : Scheme.{u}} {q₁ : A ⟶ X} {q₂ : B ⟶ X} {i₁ : Z₁ ⟶ A} {i₂ : Z₂ ⟶ B}
   {p₁ : W ⟶ Z₁} {p₂ : W ⟶ Z₂}

@@ -46,8 +46,6 @@ attribute [local instance 10000] HasDerivedCategory.standard
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {T T' : BigFppfOver B S hS}
   (g : T ⟶ T')
 
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-
 /-- A complex has Tor amplitude in an interval on a slice of the small étale site if and only if its
 stalks have it at every geometric point that lifts to the slice. -/
 theorem hasTorAmplitude_derivedRestriction_iff_forall_relativeStalk

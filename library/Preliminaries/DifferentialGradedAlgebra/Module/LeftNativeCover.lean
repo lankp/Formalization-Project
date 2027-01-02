@@ -144,7 +144,7 @@ structure IsAdmissibleShortExact {K L M : LeftModule A} (f : Hom K L) (g : Hom L
 
 /-- Relabelling along an injective index map `f`, as a map of direct sums *out of* the larger
 sum: the `i`-th component of the image is the `f i`-th component of the argument. -/
-def projIdx {ι κ : Type u} [DecidableEq ι] (A : DifferentialGradedAlgebra R)
+def projIdx {ι κ : Type u} (A : DifferentialGradedAlgebra R)
     (f : ι → κ) (hf : Function.Injective f) :
     (⨁ _ : κ, A.A) →ₗ[R] (⨁ _ : ι, A.A) where
   toFun x := DFinsupp.comapDomain f hf x
@@ -154,7 +154,7 @@ def projIdx {ι κ : Type u} [DecidableEq ι] (A : DifferentialGradedAlgebra R)
     simp [DFinsupp.comapDomain_apply, DirectSum.smul_apply]
 
 /-- Components of a relabelling projection. -/
-@[simp] theorem projIdx_apply {ι κ : Type u} [DecidableEq ι] (A : DifferentialGradedAlgebra R)
+@[simp] theorem projIdx_apply {ι κ : Type u} (A : DifferentialGradedAlgebra R)
     (f : ι → κ) (hf : Function.Injective f) (x : ⨁ _ : κ, A.A) (i : ι) :
     projIdx A f hf x i = x (f i) := rfl
 
@@ -391,7 +391,7 @@ theorem mem_twoCellSum_grading {ι : Type u} [DecidableEq ι] (k : ι → ℤ) (
     x ∈ (twoCellSum A k b).grading n ↔ ∀ c, x c ∈ A.grading (n + twoCellShift k c) := Iff.rfl
 
 /-- A relabelling projection is `A`-linear. -/
-theorem projIdx_smul {ι κ : Type u} [DecidableEq ι] (A : DifferentialGradedAlgebra R)
+theorem projIdx_smul {ι κ : Type u} (A : DifferentialGradedAlgebra R)
     (f : ι → κ) (hf : Function.Injective f) (a : A.A) (x : ⨁ _ : κ, A.A) :
     projIdx A f hf (a • x) = a • projIdx A f hf x :=
   DirectSum.ext fun i ↦ by
@@ -417,7 +417,7 @@ theorem projIdx_inclIdx {ι κ : Type u} [DecidableEq ι] [DecidableEq κ]
 
 /-- Relabelling along `f` and then projecting along an index map with disjoint image
 vanishes. -/
-theorem projIdx_inclIdx_of_ne {ι ι' κ : Type u} [DecidableEq ι] [DecidableEq ι']
+theorem projIdx_inclIdx_of_ne {ι ι' κ : Type u} [DecidableEq ι]
     [DecidableEq κ] (A : DifferentialGradedAlgebra R) (f : ι → κ) {g : ι' → κ}
     (hg : Function.Injective g) (h : ∀ i j, f i ≠ g j) (x : ⨁ _ : ι, A.A) :
     projIdx A g hg (inclIdx A f x) = 0 :=
@@ -478,7 +478,6 @@ def twoCellIncl (A : DifferentialGradedAlgebra R) {ι : Type u} [DecidableEq ι]
         rw [inclIdx_apply_eq A Sum.inr_injective x i]
         exact hx i
   map_d := LinearMap.ext fun x ↦ by
-    change inclIdx A Sum.inr (diagDiff A x) = twoCellDiff A b (inclIdx A Sum.inr x)
     exact (twoCellDiff_inclIdx_inr A b x).symm
 
 /-- The projection `⨁ᵢ Q_{kᵢ} ⟶ ⨁ᵢ A[-kᵢ]` onto the `x`-summands. -/
@@ -491,8 +490,6 @@ def twoCellProj (A : DifferentialGradedAlgebra R) {ι : Type u} [DecidableEq ι]
     rw [projIdx_apply A Sum.inl Sum.inl_injective x i]
     exact hx (Sum.inl i)
   map_d := LinearMap.ext fun x ↦ by
-    change projIdx A Sum.inl Sum.inl_injective (twoCellDiff A b x)
-      = diagDiff A (projIdx A Sum.inl Sum.inl_injective x)
     exact projIdx_twoCellDiff_inl A b x
 
 /-- The projection to the summands of the `yᵢ`, a graded retraction of `twoCellIncl`. -/

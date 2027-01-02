@@ -299,10 +299,10 @@ section Functors
 variable {D : Type u} [Category.{v} D] [Preadditive D] {E : Type u₂} [Category.{v₂} E]
   [Preadditive E]
 
-/-- Let `L ⊣ G` be an adjunction of additive functors. If the map `⨁ᵢ Hom(L(K), Aᵢ) → Hom(L(K), S)`
-is bijective, then so is the map `⨁ᵢ Hom(K, G(Aᵢ)) → Hom(K, G(S))`. -/
+/-- Let `L ⊣ G` be an adjunction with `L` additive. If the map `⨁ᵢ Hom(L(K), Aᵢ) → Hom(L(K), S)` is
+bijective, then so is the map `⨁ᵢ Hom(K, G(Aᵢ)) → Hom(K, G(S))`. -/
 lemma bijective_cofanMap_of_adjunction_of_bijective {L : D ⥤ E} {G : E ⥤ D} [L.Additive]
-    [G.Additive] (adj : L ⊣ G) (K : D) {I : Type*} [DecidableEq I]
+    (adj : L ⊣ G) (K : D) {I : Type*} [DecidableEq I]
     {A : I → E} {S : E} (j : ∀ i, A i ⟶ S) (h : Function.Bijective (cofanMap (L.obj K) j)) :
     Function.Bijective (cofanMap K fun i ↦ G.map (j i)) := by
   have hj : (cofanMap K fun i ↦ G.map (j i)).comp
@@ -316,10 +316,10 @@ lemma bijective_cofanMap_of_adjunction_of_bijective {L : D ⥤ E} {G : E ⥤ D} 
     (bijective_directSumMap _ fun i ↦ (adj.homAddEquiv K (A i)).bijective)
     (adj.homAddEquiv K S).bijective (DFunLike.congr_fun hj)).2 h
 
-/-- Let `L ⊣ G` be an adjunction of additive functors and `K` an object with `L(K)` compact. If the
+/-- Let `L ⊣ G` be an adjunction with `L` additive and `K` an object with `L(K)` compact. If the
 morphisms `jᵢ : Aᵢ ⟶ S` exhibit `S` as a direct sum, then the map `⨁ᵢ Hom(K, G(Aᵢ)) → Hom(K, G(S))`
 is bijective. -/
-lemma bijective_cofanMap_of_adjunction {L : D ⥤ E} {G : E ⥤ D} [L.Additive] [G.Additive]
+lemma bijective_cofanMap_of_adjunction {L : D ⥤ E} {G : E ⥤ D} [L.Additive]
     (adj : L ⊣ G) (K : D) (hLK : IsCompactObject.{w} (L.obj K)) {I : Type w} [DecidableEq I]
     {A : I → E} {S : E} (j : ∀ i, A i ⟶ S) (hc : IsColimit (Cofan.mk S j)) :
     Function.Bijective (cofanMap K fun i ↦ G.map (j i)) :=

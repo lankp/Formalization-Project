@@ -142,7 +142,6 @@ theorem relationMap_mem_relations (r : R) (z : T ⊗[S] M) :
 theorem relations_le_ker_actionLift :
     (relations T ρ).restrictScalars S ≤ LinearMap.ker (actionLift ρ hρ) := by
   intro z hz
-  change z ∈ relations T ρ at hz
   refine Submodule.iSup_induction (motive := fun x ↦ x ∈ LinearMap.ker (actionLift ρ hρ))
     (fun r ↦ LinearMap.range (relationMap T ρ r)) hz ?_ ?_ ?_
   · rintro r _ ⟨w, rfl⟩

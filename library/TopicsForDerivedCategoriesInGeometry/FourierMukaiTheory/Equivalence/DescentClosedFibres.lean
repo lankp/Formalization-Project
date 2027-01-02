@@ -68,8 +68,6 @@ open DCAG.AlgebraicSpace DCAG.BaseChange DCAG.CategoricalPreliminaries
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 /-! ### Full faithfulness from the unit -/
 
 section Unit

@@ -112,12 +112,11 @@ private theorem weaklyAssociatedPoints_eq_empty_of_comp_eq_zero {X : Scheme.{u}}
   exact not_nontrivial_iff_subsingleton.mpr this
     (DCAG.Divisors.IsWeaklyAssociatedPoint.nontrivial hx)
 
-/-- Let `X` be affine and let `q : F ⟶ G` be a map from a quasi-coherent module that is injective on
-the stalks at the weakly associated points of `F`. A map from a quasi-coherent module to `F` whose
-composite with `q` is zero is zero. -/
+/-- Let `q : F ⟶ G` be a map from a quasi-coherent module that is injective on the stalks at the
+weakly associated points of `F`. A map from a quasi-coherent module to `F` whose composite with `q`
+is zero is zero. -/
 theorem image_eq_zero_of_stalk_injective_on_weaklyAssociatedPoints
-    {X : Scheme.{u}} [IsAffine X] {A F G : X.Modules}
-    [A.IsQuasicoherent] [F.IsQuasicoherent]
+    {X : Scheme.{u}} {A F G : X.Modules} [A.IsQuasicoherent] [F.IsQuasicoherent]
     (i : A ⟶ F) (q : F ⟶ G)
     (hiq : i ≫ q = 0)
     (hinj : ∀ x : X, x ∈ DCAG.Divisors.weaklyAssociatedPoints F →
@@ -135,8 +134,7 @@ theorem image_eq_zero_of_stalk_injective_on_weaklyAssociatedPoints
 /-- Let `X` be affine. A map from a quasi-coherent module `F` that is injective on the stalks at the
 weakly associated points of `F` is injective on global sections. -/
 theorem appTop_injective_of_stalk_injective_on_weaklyAssociatedPoints
-    {X : Scheme.{u}} [IsAffine X] {F G : X.Modules} [F.IsQuasicoherent]
-    (q : F ⟶ G)
+    {X : Scheme.{u}} {F G : X.Modules} [F.IsQuasicoherent] (q : F ⟶ G)
     (hinj : ∀ x : X, x ∈ DCAG.Divisors.weaklyAssociatedPoints F →
       Function.Injective ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map
         ((Scheme.Modules.toPresheaf X).map q)).hom) :
@@ -159,7 +157,6 @@ theorem appTop_injective_of_stalk_injective_on_weaklyAssociatedPoints
     exact (q.app_presheaf_map (homOfLE le_top) s).trans (by rw [hs]; exact map_zero _)
   have he := congrArg (fun a ↦ (F.unitHomEquiv a).val (Opposite.op ⊤))
     (image_eq_zero_of_stalk_injective_on_weaklyAssociatedPoints i q hiq hinj)
-  change (F.unitHomEquiv i).val (Opposite.op ⊤) = 0 at he
   rw [hit] at he
   change F.presheaf.map (𝟙 (Opposite.op ⊤)) s = 0 at he
   simpa using he

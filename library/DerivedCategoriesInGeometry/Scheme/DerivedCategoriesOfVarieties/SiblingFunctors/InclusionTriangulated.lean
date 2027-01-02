@@ -40,7 +40,7 @@ variable {C : Type u} [Category.{v} C] [HasZeroObject C] [HasShift C ℤ] [Pread
 /-- The inclusion of a triangulated subcategory into a larger one commutes with the shift: it
 does so after composition with the fully faithful inclusion of the larger subcategory, where it
 becomes the inclusion of the smaller one. -/
-noncomputable instance commShift_ιOfLE (h : P ≤ Q) : (ιOfLE h).CommShift ℤ :=
+noncomputable instance instCommShiftιOfLE (h : P ≤ Q) : (ιOfLE h).CommShift ℤ :=
   Functor.CommShift.ofComp (ιOfLECompιIso h) ℤ
 
 /-- The identification of the inclusion of a triangulated subcategory into a larger one, followed

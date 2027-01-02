@@ -45,9 +45,6 @@ universe u
 
 namespace AlgebraicGeometry
 
-attribute [local instance] Algebra.TensorProduct.rightAlgebra
-attribute [local instance] Localization.AtPrime.algebraOfLiesOver
-
 /-- The local rings of a scheme locally of finite type over a field are essentially of finite type
 over the field. -/
 private lemma essFiniteType_fieldToStalk {k : Type u} [Field k] {X : Scheme.{u}}
@@ -145,10 +142,8 @@ private theorem isFlatAt_pullback_snd_of_isFlatAt_fst_and_converse {X Y Y' : Sch
     (R := R) (S := A) (R' := B) (T := T) (S' := C) (M := A) (M' := C) M
     (Algebra.linearMap A C) (IsBaseChange.linearMap A C)
   refine ⟨fun h ↦ ?_, fun hg h ↦ ?_⟩
-  · change (pY.stalkMap x').hom.Flat
-    exact RingHom.flat_algebraMap_iff.mpr (key.1 (RingHom.flat_algebraMap_iff.mp h))
-  · change (f.stalkMap (pX.base x')).hom.Flat
-    exact RingHom.flat_algebraMap_iff.mpr <| key.2 (RingHom.flat_algebraMap_iff.mp h)
+  · exact RingHom.flat_algebraMap_iff.mpr (key.1 (RingHom.flat_algebraMap_iff.mp h))
+  · exact RingHom.flat_algebraMap_iff.mpr <| key.2 (RingHom.flat_algebraMap_iff.mp h)
       (RingHom.flat_algebraMap_iff.mp <| RingHom.Flat.comp
         (RingHom.Flat.of_bijective (ConcreteCategory.bijective_of_isIso _)) hg)
 

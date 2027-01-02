@@ -42,10 +42,6 @@ universe u
 
 namespace AlgebraicGeometry.RingedSite
 
-attribute [local instance] ringSheafSectionsCommRing presheafOfModulesMonoidalCategory
-  curriedTensorPreservesZeroMorphisms curriedTensorObjPreservesZeroMorphisms
-  curriedTensorAdditive curriedTensorObjAdditive hasFiniteBiproducts_sheafOfModules
-
 variable (X : RingedSite.{u, u, u})
 
 /-- The zero morphism from the zero complex to an acyclic complex is a quasi-isomorphism: in

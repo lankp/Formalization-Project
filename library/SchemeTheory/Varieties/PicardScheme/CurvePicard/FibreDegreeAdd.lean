@@ -204,7 +204,6 @@ is `d + 1 - g`. -/
 theorem isDegreeComponent_degreeSubfunctor (d : ℤ) :
     DCAG.AbelMap.IsDegreeComponent B hX hk f d (degreeSubfunctor B hX hk f σ hσ hOiso d) := by
   intro T L hL
-  change (∀ t, fibreDegree B hX hk f σ hσ hOiso T _ t = d) ↔ _
   refine forall_congr' fun t ↦ ?_
   rw [fibreDegree, fibreEuler_zero]
   have he : fibreEuler B hX hk f σ hσ hOiso T ((toPicardFunctor B hX hk f).app (op T)

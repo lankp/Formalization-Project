@@ -54,8 +54,6 @@ open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 
 universe u w
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 namespace DCAG.Duality
 
 variable {X : Scheme.{u}} [IsLocallyNoetherian X] [HasDerivedCategory.{w} X.Modules]

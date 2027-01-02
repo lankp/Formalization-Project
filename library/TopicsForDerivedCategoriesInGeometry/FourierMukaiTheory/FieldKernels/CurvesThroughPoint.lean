@@ -30,7 +30,8 @@ $\operatorname{Supp}(E)$ has finite fibre.
 
 @[expose] public section
 
-open AlgebraicGeometry CategoryTheory Limits DCAG.Duality
+open AlgebraicGeometry CategoryTheory Limits
+open DCAG.Duality hiding derivedPullback
 open AlgebraicGeometry.Scheme.Modules
 open DCAG.CompleteIntersection
 
@@ -61,7 +62,7 @@ theorem preimage_fibreInclusionSnd_eq_singleton [IsIntegral Y₁] {y : Y₁}
       y ∈ Set.range i → (∀ c, Dualizing.IsGorensteinLocalRing (Y₁.presheaf.stalk (i c))) →
       ∀ (N : C.Modules)
         [DCAG.SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2 N],
-      Nonempty ((dpull i).obj
+      Nonempty ((derivedPullback i).obj
           ((DerivedCategory.singleFunctor Y₁.Modules 0).obj (dualizingSheaf f₁)) ≅
         (DerivedCategory.singleFunctor C.Modules 0).obj N) →
       invertibleCurveDegree k (i ≫ f₁)
@@ -103,7 +104,7 @@ theorem mem_pointLocusFst_of_forall_degree_ne_zero [IsIntegral Y₁] {y : Y₁}
       y ∈ Set.range i → (∀ c, Dualizing.IsGorensteinLocalRing (Y₁.presheaf.stalk (i c))) →
       ∀ (N : C.Modules)
         [DCAG.SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2 N],
-      Nonempty ((dpull i).obj
+      Nonempty ((derivedPullback i).obj
           ((DerivedCategory.singleFunctor Y₁.Modules 0).obj (dualizingSheaf f₁)) ≅
         (DerivedCategory.singleFunctor C.Modules 0).obj N) →
       invertibleCurveDegree k (i ≫ f₁)

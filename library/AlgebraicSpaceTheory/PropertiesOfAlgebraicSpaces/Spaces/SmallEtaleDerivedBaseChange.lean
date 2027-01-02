@@ -24,7 +24,7 @@ Let `g' ≫ f = f' ≫ g` be a commutative square of algebraic spaces, with `f :
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.smallEtaleDerivedModulePushforward`: the derived direct image
+* `AlgebraicGeometry.Space.derivedModulePushforward`: the derived direct image
   `Rf_* : D(𝒪_X) ⥤ D(𝒪_Y)`.
 * `AlgebraicGeometry.Space.smallEtaleDerivedAdjunction`: the adjunction `Lf^* ⊣ Rf_*`.
 * `AlgebraicGeometry.Space.smallEtaleDerivedPullbackCompIso`: the isomorphism
@@ -52,9 +52,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [local instance]
-  DCAG.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The modules on the small étale ringed topos of an algebraic space form a Grothendieck abelian
@@ -67,16 +64,27 @@ instance isGrothendieckAbelian_smallEtaleRingedToposModules (X : AlgebraicSpaces
 
 variable {X Y Z X' Y' : AlgebraicSpaces B S hS}
 
-/-- The derived direct image `Rf_*` along a morphism of algebraic spaces. -/
-abbrev smallEtaleDerivedModulePushforward (f : X ⟶ Y) :
-    DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ⥤
-      DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) :=
+/-- The derived direct image `Rf_* : D(𝒪_X) ⥤ D(𝒪_Y)` of a morphism `f : X ⟶ Y` of algebraic spaces:
+that of the morphism of small étale ringed topoi of `f`. It is isomorphic to the right derived
+functor `DCAG.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)` of the direct image of
+modules, by `derivedModulePushforwardIsoTotalRightDerived`. An abbreviation, so that the results
+on ringed topoi apply. -/
+abbrev derivedModulePushforward (f : X ⟶ Y) :
+    DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
+      DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) :=
   DCAG.Cohomology.DerivedPushforward.derivedPushforward (X := smallEtaleRingedTopos B S hS X)
     (Y := smallEtaleRingedTopos B S hS Y) (smallEtaleRingedToposHom B S hS f)
 
+/-- The shift structure of `Rf_*`. -/
+instance instCommShiftDerivedModulePushforward (f : X ⟶ Y) :
+    (derivedModulePushforward B S hS f).CommShift ℤ :=
+  (inferInstance : (DCAG.Cohomology.DerivedPushforward.derivedPushforward
+    (X := smallEtaleRingedTopos B S hS X) (Y := smallEtaleRingedTopos B S hS Y)
+      (smallEtaleRingedToposHom B S hS f)).CommShift ℤ)
+
 /-- The adjunction `Lf^* ⊣ Rf_*` for a morphism of algebraic spaces. -/
 def smallEtaleDerivedAdjunction (f : X ⟶ Y) :
-    smallEtaleDerivedModulePullback B S hS f ⊣ smallEtaleDerivedModulePushforward B S hS f :=
+    smallEtaleDerivedModulePullback B S hS f ⊣ derivedModulePushforward B S hS f :=
   derivedAdjunction (X := smallEtaleRingedTopos B S hS X) (Y := smallEtaleRingedTopos B S hS Y)
     (smallEtaleRingedToposHom B S hS f)
 

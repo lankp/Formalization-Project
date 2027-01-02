@@ -97,7 +97,6 @@ lemma sectionScalar_unit_surjective (X : Scheme.{u})
   change f.val.app U (X.presheaf.map U.unop.leTop.op 1) =
     X.presheaf.map U.unop.leTop.op (f.val.app (.op ⊤) (1 : Γ(X, ⊤))) at h
   rw [map_one] at h
-  change X.presheaf.map U.unop.leTop.op (f.val.app (.op ⊤) (1 : Γ(X, ⊤))) * x = f.val.app U x
   exact (congrArg (fun r ↦ r * x) h.symm).trans
     ((mul_comm _ _).trans
       (((f.val.app U).hom.map_smul x (1 : X.presheaf.obj U)).symm.trans

@@ -42,7 +42,6 @@ namespace AlgebraicGeometry.RingedToposHom
 universe v v' u u' w w'
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy
 
 variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]

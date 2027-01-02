@@ -105,7 +105,6 @@ theorem comparisonFunctor_full : (comparisonFunctor B S hS X).Full := by
   have hα : yoneda.map g = α := yoneda.map_preimage α
   have htriangle : yoneda.map g ≫ V.1.hom = U.1.hom := by
     have hw := congrArg (fun q ↦ q.hom) f.hom.w
-    change α ≫ V.1.hom = U.1.hom at hw
     rwa [hα]
   exact ⟨ObjectProperty.homMk (CostructuredArrow.homMk g htriangle),
     ObjectProperty.hom_ext _ (Over.OverMorphism.ext (ObjectProperty.hom_ext _ hα))⟩
@@ -116,7 +115,6 @@ theorem comparisonFunctor_faithful : (comparisonFunctor B S hS X).Faithful := by
   intro U V f g h
   refine ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ ?_)
   have hh := congrArg (fun q ↦ q.hom.left.hom) h
-  change yoneda.map f.hom.left = yoneda.map g.hom.left at hh
   exact yoneda.map_injective hh
 
 /-! ### Cover density -/
@@ -186,7 +184,6 @@ private theorem exists_isCovering_presieve₀_le
         (fun i ↦ ⟨E.X i, F i⟩) hF (fun _ ↦ rfl), ?_⟩
       rw [Presieve.ofArrows_le_iff]
       rintro ⟨i, j⟩
-      change Q ((F i).f j ≫ E.f i)
       exact hFle i _ _ ⟨j⟩
 
 /-- The comparison functor is cocontinuous. -/

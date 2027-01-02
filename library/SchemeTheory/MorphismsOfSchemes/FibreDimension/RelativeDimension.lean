@@ -72,7 +72,6 @@ public theorem relativeDimensionLEAt_iff {X S : Scheme.{u}} (f : X ⟶ S)
   Iff.rfl
 
 /-- The definition of relative dimension `d`. -/
-@[simp]
 public theorem relativeDimension_iff {X S : Scheme.{u}} (f : X ⟶ S)
     [LocallyOfFiniteType f] (d : ℕ) :
     RelativeDimension f d ↔

@@ -47,7 +47,6 @@ namespace AlgebraicGeometry.Space
 attribute [local instance 10000] HasDerivedCategory.standard
 
 attribute [local instance] isGrothendieckAbelian_modules_ringUniverse
-  DCAG.SmallDerivedCategory.hasColimitsOfShape_discrete_derivedCategory
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
 
@@ -229,7 +228,7 @@ theorem isIso_app_of_forall_isIso_app_of_isAffineSpace (f : X ⟶ Y)
   let R : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ⥤
     DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) :=
     derivedModulePushforward B S hS f
-  let : R.CommShift ℤ := derivedModulePushforward_commShift B S hS f
+  let : R.CommShift ℤ := instCommShiftDerivedModulePushforward B S hS f
   let : R.IsTriangulated := derivedModulePushforward_isTriangulated B S hS f
   exact isIso_app_of_forall_iso_singleUnitComplex hY
     (G := smallEtaleDerivedModulePullback B S hS f ⋙ T₂ ⋙ R)

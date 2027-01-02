@@ -156,7 +156,6 @@ def baseChangeSection (σ : S ⟶ X) (hσ : σ ≫ B.inclusion.map f = 𝟙 S)
       exact Category.comp_id _)
 
 /-- `baseChangeSection` is a section of `X_T ⟶ T`. -/
-@[simp]
 theorem baseChangeSection_comp_snd (σ : S ⟶ X) (hσ : σ ≫ B.inclusion.map f = 𝟙 S)
     (T : BigFppfOver B S hS) :
     baseChangeSection B hX hS f σ hσ T ≫
@@ -167,7 +166,6 @@ theorem baseChangeSection_comp_snd (σ : S ⟶ X) (hσ : σ ≫ B.inclusion.map 
 variable (σ : S ⟶ X) (hσ : σ ≫ B.inclusion.map f = 𝟙 S)
 
 /-- The induced section followed by the projection `X_T ⟶ X` is `T ⟶ S ⟶ X`. -/
-@[simp]
 theorem baseChangeSection_comp_fst (T : BigFppfOver B S hS) :
     baseChangeSection B hX hS f σ hσ T ≫
         pullback.fst (B.inclusion.map f) (B.inclusion.map T.hom) =

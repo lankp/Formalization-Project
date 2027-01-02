@@ -30,8 +30,6 @@ functor on the `𝒪`-modules of `yoneda.obj U`. On the complex associated to a 
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 namespace AlgebraicGeometry.Space
 
 universe u

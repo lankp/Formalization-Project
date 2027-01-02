@@ -68,9 +68,6 @@ theorem coe_nonvanishingOpen_eval (X : Scheme.{u}) (M : X.Modules)
     (DCAG.SheafOfModules.nonvanishingOpen (X := X.toRingedSpace) M s : Set X)
       = DCAG.Ample.nonvanishingLocus M (s.eval (op ⊤)) := by
   rw [← coe_nonvanishingOpen_sectionsOfTop X M (s.eval (op ⊤))]
-  change DCAG.SheafOfModules.nonvanishingLocus M s
-      = DCAG.SheafOfModules.nonvanishingLocus M
-          (DCAG.SheafOfModules.sectionsOfTop M (s.eval (op ⊤)))
   exact (DCAG.SheafOfModules.nonvanishingLocus_sectionsOfTop_eval M s).symm
 
 end DCAG.AmplePredicateBridge

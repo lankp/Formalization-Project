@@ -76,19 +76,18 @@ lemma locallyOfFiniteType_diagonal_left {S : Scheme.{u}} {X Y : Over S} (f : X �
   rw [show F.map (pullback.diagonal f) = (F.map (pullback.diagonal f) ≫ e.hom) ≫ e.inv by simp]
   infer_instance
 
-/-- The source of the diagonal of a morphism of quasi-separated schemes is quasi-separated. -/
-lemma quasiSeparatedSpace_pullback_self {X Y : Scheme.{u}} (f : X ⟶ Y) [QuasiSeparatedSpace X]
-    [QuasiSeparatedSpace Y] : QuasiSeparatedSpace ↑(pullback f f) := by
+/-- The fibre product `X ×_Y X` is quasi-separated if `X` is. -/
+lemma quasiSeparatedSpace_pullback_self {X Y : Scheme.{u}} (f : X ⟶ Y) [QuasiSeparatedSpace X] :
+    QuasiSeparatedSpace ↑(pullback f f) := by
   have hterm : pullback.fst f f ≫ terminal.from X = terminal.from (pullback f f) :=
     terminal.hom_ext _ _
   rw [quasiSeparatedSpace_iff_quasiSeparated, ← hterm]
   infer_instance
 
-/-- The target of the diagonal of a morphism of quasi-compact quasi-separated schemes over a base is
-quasi-compact and quasi-separated. -/
+/-- The target of the diagonal of a morphism `X ⟶ Y` of quasi-separated schemes over a base is
+quasi-compact and quasi-separated, if `X` is quasi-compact. -/
 lemma compactSpace_and_quasiSeparatedSpace_diagonalObj_left {S : Scheme.{u}} {X Y : Over S}
-    (f : X ⟶ Y) [CompactSpace X.left] [QuasiSeparatedSpace X.left] [CompactSpace Y.left]
-    [QuasiSeparatedSpace Y.left] :
+    (f : X ⟶ Y) [CompactSpace X.left] [QuasiSeparatedSpace X.left] [QuasiSeparatedSpace Y.left] :
     CompactSpace (pullback.diagonalObj f).left ∧
       QuasiSeparatedSpace (pullback.diagonalObj f).left := by
   let F := Over.forget S
@@ -97,7 +96,6 @@ lemma compactSpace_and_quasiSeparatedSpace_diagonalObj_left {S : Scheme.{u}} {X 
     change CompactSpace ↑(pullback f.left f.left)
     infer_instance
   have hqs : QuasiSeparatedSpace ↑(pullback (F.map f) (F.map f)) := by
-    change QuasiSeparatedSpace ↑(pullback f.left f.left)
     exact quasiSeparatedSpace_pullback_self f.left
   exact ⟨e.hom.homeomorph.symm.compactSpace, (quasiSeparatedSpace_congr e.hom.homeomorph).mpr hqs⟩
 
@@ -123,10 +121,9 @@ theorem exists_isSeparated_baseChange_of_isLimit
     (X₀ Y₀ : Over (D.obj i₀)) (f₀ : X₀ ⟶ Y₀)
     [IsCofiltered I] [EssentiallySmall.{u} I]
     [∀ {i j : I} (g : i ⟶ j), IsAffineHom (D.map g)]
-    [CompactSpace (D.obj i₀)] [QuasiSeparatedSpace (D.obj i₀)]
+    [QuasiSeparatedSpace (D.obj i₀)]
     [CompactSpace X₀.left] [QuasiSeparatedSpace X₀.left]
-    [CompactSpace Y₀.left] [QuasiSeparatedSpace Y₀.left]
-    (hc : IsLimit c)
+    [QuasiSeparatedSpace Y₀.left] (hc : IsLimit c)
     [IsSeparated ((Over.pullback (c.π.app i₀)).map f₀).left] :
     ∃ (i : I) (g : i ⟶ i₀), IsSeparated ((Over.pullback (D.map g)).map f₀).left := by
   let d : X₀ ⟶ pullback.diagonalObj f₀ := pullback.diagonal f₀

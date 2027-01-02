@@ -63,7 +63,7 @@ def homologyPushIso {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsAffineH
       (modulePushforward B S hS f).obj
         ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS Y.1 Y.2) j).obj E) :=
   (DerivedCategory.homologyFunctor _ j).mapIso
-      ((smallEtaleDerivedModulePushforwardIso B S hS f).app E) ≪≫
+      ((derivedModulePushforwardIsoTotalRightDerived B S hS f).app E) ≪≫
     homologyDerivedModulePushforwardIsoOfIsAffineHom B S hS f hf
       (DCAG.DerivedFunctor.totalRightDerived (modulePushforward B S hS f))
       (DCAG.Homology.DerivedSquare.totalRightDerivedUnit (modulePushforward B S hS f)) E hE j

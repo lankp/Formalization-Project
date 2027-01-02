@@ -34,8 +34,6 @@ universe u
 
 namespace DCAG.Duality
 
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 local notation "Lp" => quasiCoherentDerivedPullback'
 local notation "Rp" => DerivedPushforward.qcqsRestrictedDerivedPushforward
 

@@ -320,8 +320,6 @@ variable {B S hS} {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
 
 section
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 /-- For `D` of a scheme in the locally small model, `Lε^*` followed by `Lf^*` is `Lg^*` followed by
 `Lε^*`. -/
 def representedDerivedPullbackSquareIso :

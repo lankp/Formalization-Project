@@ -235,10 +235,7 @@ theorem isPushforwardGradedAlgebra_pushforwardGradedAlgebra
       pushforwardTerminalIso f, (fun _ _ ↦ rfl), ?_, ?_⟩
     · intro U element
       exact (pushforwardUnitSection_eval f A U element).symm
-    · change (pushforwardUnitMap f A ≫
-        (pushedPieceUnderlyingIso f (A.piece 0)).inv) ≫
-        (pushedPieceUnderlyingIso f (A.piece 0)).hom = _
-      exact (Category.assoc _ _ _).trans
+    · exact (Category.assoc _ _ _).trans
         ((congrArg _ (Iso.inv_hom_id _)).trans (Category.comp_id _))
 
 /-! ### The direct image of graded algebras as a functor -/

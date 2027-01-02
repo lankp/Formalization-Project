@@ -89,8 +89,6 @@ variable {X Y S : Scheme.{u}} (a : X ⟶ S) (b : Y ⟶ S)
   (hv : Spec.map (ofHom (algebraMap R B)) ≫ w = v ≫ b)
   (F : X.Modules) (G : Y.Modules)
 
-attribute [local instance] Algebra.TensorProduct.rightAlgebra
-
 /-- The functor of global sections takes a component of a natural isomorphism to its map over `⊤`.
 -/
 theorem moduleSpecΓFunctor_mapIso_app_hom_apply {R : CommRingCat.{u}} {C : Type*} [Category C]

@@ -54,8 +54,6 @@ namespace DCAG.Cohomology.GlueingComplexes
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 /-! ### Two opens, for a ringed space -/
 
 section TwoOpensRingedSpace
@@ -568,7 +566,6 @@ theorem SolutionOver.nonempty_sup (hB : ∀ {W' W : X.Opens}, W' ≤ W → B W �
   refine ⟨{ F := G.F
             iso := fun W hWY hW => have := hφ W hWY hW; asIso (φ W hWY hW)
             compat := fun {W' W} h hWY hW hW' => ?_ }⟩
-  change φ W' (h.trans hWY) hW' = S.res G.F h hW hW' (φ W hWY hW)
   have hcov' : W' ≤ W' ⊓ Y ⊔ W' ⊓ V := (le_inf le_rfl (h.trans hWY)).trans (inf_sup_left _ _ _).le
   exact S.eq_of_res_eq G.F (inf_le_left : W' ⊓ Y ≤ W') (inf_le_left : W' ⊓ V ≤ W') hcov' hW'
     (hB inf_le_left hW') (hB inf_le_left hW') (hB (inf_le_left.trans inf_le_left) hW')

@@ -433,13 +433,10 @@ lemma numericalMat_map_atPrime (E : ℕ) (n : ℕ → ℕ)
   obtain ⟨x, hx, hxI⟩ := exists_nonZeroDivisor_mem_of_one_le_depth hone
   have hxmin : x ∈ DCAG.DeterminantalRank.minorIdeal (A k) := by rwa [← detIdeal_eq_minorIdeal]
   refine ⟨?_, ?_⟩
-  · change ((exteriorRank ((A k).map (algebraMap R (Localization.AtPrime p))) : ℤ)) = _
-    rw [exteriorRank_eq_rank, rank_map_algebraMap_atPrime_eq p _ hx hxmin,
+  · rw [exteriorRank_eq_rank, rank_map_algebraMap_atPrime_eq p _ hx hxmin,
       ← exteriorRank_eq_rank]
     exact hrk
-  · change ((k + 1 : ℕ) : ℕ∞) ≤ Module.depth (Localization.AtPrime p)
-      (detIdeal ((A k).map (algebraMap R (Localization.AtPrime p)))) _
-    rw [detIdeal_eq_minorIdeal, minorIdeal_map_algebraMap_atPrime p _ hx hxmin,
+  · rw [detIdeal_eq_minorIdeal, minorIdeal_map_algebraMap_atPrime p _ hx hxmin,
       ← detIdeal_eq_minorIdeal]
     exact le_depth_map_algebraMap_atPrime _ p hdep
 

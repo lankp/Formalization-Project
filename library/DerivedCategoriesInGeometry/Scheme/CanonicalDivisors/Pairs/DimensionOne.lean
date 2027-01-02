@@ -32,8 +32,6 @@ public section
 open CategoryTheory Order
 open DCAG.Duality
 
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 universe u
 
 namespace AlgebraicGeometry

@@ -44,8 +44,6 @@ namespace DCAG.AlgebraicSpace
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- An isomorphism of algebraic spaces is quasi-affine: it is the base change of `𝟙` along an

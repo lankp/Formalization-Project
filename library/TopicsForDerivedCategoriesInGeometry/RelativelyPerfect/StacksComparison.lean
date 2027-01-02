@@ -77,7 +77,6 @@ universe u
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] sheafTensor_additive_inverseImageRingedSite_over
   sheafTensor_obj_additive_inverseImageRingedSite_over
-  hasMapBifunctor_sheafTensor_inverseImageRingedSite_over
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {X Y : AlgebraicSpaces B S hS}

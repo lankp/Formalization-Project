@@ -37,7 +37,6 @@ every point `p` of `Proj S`.
 
 open CategoryTheory TopologicalSpace Opposite DirectSum
 open AlgebraicGeometry AlgebraicGeometry.ProjectiveSpectrum.Proj
-open DCAG.GradedLocalization
 open DCAG.AlgebraicGeometry.ProjSerreCorrespondence (exists_homogeneous_pos_degree_notMem)
 open DCAG.AlgebraicGeometry.ProjSheafFunctoriality
   (bijective_localizedModule_map_of_eventually_bijective)
@@ -45,8 +44,6 @@ open DCAG.AlgebraicGeometry.ProjSheafFunctoriality
 namespace DCAG.AlgebraicGeometry.ProjStalkGlobalSections
 
 universe u v w
-
-attribute [local instance] ProjectiveSpectrum.isPrime
 
 variable {S : Type u} {M N : Type v} {σ : Type w}
   [CommRing S] [AddCommGroup M] [Module S M] [AddCommGroup N] [Module S N]

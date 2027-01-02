@@ -61,8 +61,6 @@ open CategoryTheory.Limits Opposite
 
 variable (S : Scheme.{u}) (hS : B.Contains S)
 
-attribute [local instance 5000] enoughInjectives_modules
-
 /-- The ring of functions on an affine Noetherian scheme of the site is Noetherian. -/
 private theorem isNoetherianRing_chartRing_idEtaleChart (V : BigFppfOver B S hS)
     (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V))
@@ -187,8 +185,6 @@ abbrev idEtaleChartBaseRingHom :
 /-- The functions on the identity chart of `Spec A` are `A`. -/
 theorem bijective_baseChartRingHom_baseObject :
     Function.Bijective (idEtaleChartBaseRingHom (A := A) (hA := hA) (Over.mk (𝟙 (B.obj hA)))) := by
-  change Function.Bijective ((Scheme.ΓSpecIso (.of A)).inv ≫ Scheme.Γ.map (B.inclusion.map
-    (𝟙 (B.obj hA))).op).hom
   exact (ConcreteCategory.bijective_of_isIso (Scheme.Γ.map (B.inclusion.map
     (𝟙 (B.obj hA))).op)).comp (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso (.of A)).inv)
 

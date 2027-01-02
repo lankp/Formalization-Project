@@ -94,8 +94,6 @@ theorem isSheaf_structureRingPresheaf :
 def monoidalCategoryProj : MonoidalCategory (SheafOfModules.{u} (projStructureRing 𝒮)) :=
   DCAG.TensorSheafWorld.monoidalCategory (ProjectiveSpectrum.Proj.structureSheaf 𝒮)
 
-attribute [local instance] monoidalCategoryProj
-
 /-- The twist `𝒪(a)` on `Proj S`, as a sheaf of modules over `projStructureRing`. -/
 @[ega "II 2.5.10"]
 def twist (a : ℤ) : SheafOfModules.{u} (projStructureRing 𝒮) := twistingSheaf 𝒮 a

@@ -262,7 +262,6 @@ private lemma _root_.Algebra.PseudoCoherent.awayMap
     rintro x ⟨n, rfl⟩
     exact ⟨n, by simp⟩
   have hmap : (Localization.awayMap f r).comp (algebraMap R Rr) = (algebraMap S Sr).comp f := by
-    change (IsLocalization.map Sr f hy).comp (algebraMap R Rr) = _
     exact IsLocalization.map_comp (Q := Sr) hy
   have hfmap : algebraMap R S = f := algebraMap_toAlgebra f
   let : IsScalarTower R Rr Sr := IsScalarTower.of_algebraMap_eq' (by
@@ -298,11 +297,9 @@ private theorem awayMap_eq_comp_ringEquiv {R S : Type*} [CommRing R] [CommRing S
     ext x; exact eS.symm.commutes x
   have hcancomp : (Localization.awayMap f r).comp (algebraMap R Rr) =
       (algebraMap S Sr).comp f := by
-    change (IsLocalization.map Sr f hy).comp (algebraMap R Rr) = _
     exact IsLocalization.map_comp (Q := Sr) hy
   calc (IsLocalization.Away.map R' S' f r).comp (algebraMap R R')
       = (algebraMap S S').comp f := by
-        change (IsLocalization.map S' f hy).comp (algebraMap R R') = _
         exact IsLocalization.map_comp (Q := S') hy
     _ = eS.toRingEquiv.symm.toRingHom.comp
           ((Localization.awayMap f r).comp

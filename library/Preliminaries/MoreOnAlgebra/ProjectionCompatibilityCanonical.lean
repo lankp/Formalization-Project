@@ -35,9 +35,6 @@ universe uR uA uRp v uM
 
 namespace Dualizing
 
-attribute [local instance] Algebra.TensorProduct.rightAlgebra
-attribute [local instance] extendScalarsAdditiveOfRingHom
-
 /-- The canonical model of unbounded derived extension of scalars along `R → A`, with the module
 universe left free. -/
 noncomputable def canonicalExtensionModel (R : Type uR) (A : Type uA) [CommRing R] [CommRing A]

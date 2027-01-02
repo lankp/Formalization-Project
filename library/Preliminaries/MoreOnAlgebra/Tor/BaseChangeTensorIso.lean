@@ -173,8 +173,6 @@ private lemma rightComparison_naturality (a : K ⟶ K') (b : L ⟶ L') (hK : KFl
 
 end
 
-attribute [local instance] ModuleCat.liftedModuleMonoidalStruct ModuleCat.liftedModuleMonoidal
-  ModuleCat.liftedModuleMonoidalPreadditive in
 private instance (R : Type uR) [CommRing R] :
     (KFlatBifunctor.kFlatObjects (moduleTensorBifunctor.{uR, v} R)).IsClosedUnderIsomorphisms :=
   KFlatMonoidal.kFlatObjects_isClosedUnderIsomorphisms (ModuleCat.{max uR v} R)

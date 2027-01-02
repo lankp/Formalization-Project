@@ -44,8 +44,6 @@ open DCAG.AlgebraicSpace DCAG.Duality
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000]
-  DCAG.SheafOfModules.Small.isGrothendieckAbelian_sheafOfModules
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {W T : BigFppfOver B S hS}
 

@@ -65,10 +65,7 @@ universe u d
 namespace AlgebraicGeometry.RingedSite
 
 attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
-  SheafOfModules.symmetricCategorySheafTensor SheafOfModules.monoidalPreadditiveSheafTensor
-  SheafOfModules.monoidalClosedSheafTensor
-  SheafOfModules.preservesColimit_tensorRight_sheafTensor
-  CochainComplex.symmetricCategory
+  SheafOfModules.monoidalPreadditiveSheafTensor
 
 variable (X : RingedSite.{u, u, u})
 variable [∀ W : X.C, HasSheafify (X.J.over W) AddCommGrpCat.{u}]

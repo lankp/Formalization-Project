@@ -91,27 +91,19 @@ local instance perfGenOvWEqIterAll (X : RingedSite.{u, v, w})
 -- Exactness of restriction to a slice and of restriction along an arrow of the site.
 attribute [local instance] ovFunctorLimits ovFunctorColimits overMapLimits overMapColimits
 
-/-- Transport of sheaves of modules from an iterated slice `(C/V)/Z` down to `C/Z.left`
-preserves finite limits. This names the instance at the spelling of the arrow that the
-descent argument below produces, `W.hom` for `W` an object of the slice: synthesizing the
-sheafification hypotheses of
-`DCAG.SheafOfModules.sliceBackward_preservesFiniteLimits` against the iterated-slice
-hypotheses of this section is what costs, and here it is paid once. -/
+/-- Transport of sheaves of modules from an iterated slice `(C/V)/Z` down to `C/Z.left` preserves
+finite limits. -/
 private theorem perfGenSliceBackwardLimits (X : RingedSite.{u, v, w})
-    [∀ U : X.C, HasSheafify (X.J.over U) AddCommGrpCat.{w}]
-    [∀ U : X.C, (X.J.over U).WEqualsLocallyBijective AddCommGrpCat.{w}]
-    [∀ (U : X.C) (W : Over U), HasSheafify ((X.J.over U).over W) AddCommGrpCat.{w}]
-    [∀ (U : X.C) (W : Over U),
-      ((X.J.over U).over W).WEqualsLocallyBijective AddCommGrpCat.{w}]
     {V : X.C} (W : Over V) :
     PreservesFiniteLimits
       (DCAG.SheafOfModules.sliceBackward.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)
         W.hom) :=
   DCAG.SheafOfModules.sliceBackward_preservesFiniteLimits W.hom
 
-/-- Transport of sheaves of modules from an iterated slice `(C/V)/Z` down to `C/Z.left`
-preserves finite colimits, named at the same spelling and for the same reason as
-`perfGenSliceBackwardLimits`. -/
+/-- Transport of sheaves of modules from an iterated slice `(C/V)/Z` down to `C/Z.left` preserves
+finite colimits. The instance is named for the arrow `W.hom` of an object `W` of the slice, as the
+descent argument below needs it: to find its sheafification hypotheses among those of the iterated
+slices is slow, and it is done once here. -/
 private theorem perfGenSliceBackwardColimits (X : RingedSite.{u, v, w})
     [∀ U : X.C, HasSheafify (X.J.over U) AddCommGrpCat.{w}]
     [∀ U : X.C, (X.J.over U).WEqualsLocallyBijective AddCommGrpCat.{w}]
@@ -147,7 +139,7 @@ private theorem perfGenIsStrictlyPerfectSliceBackward (X : RingedSite.{u, v, w})
   SheafOfModules.isStrictlyPerfect_map _
     (DCAG.SheafOfModules.sliceBackwardUnitIso.{w} W.hom).symm hP
 
-attribute [local instance] locallyOverRingSheafHasDerivedCategory ovHasDerived
+attribute [local instance] ovHasDerived
 
 /-- A strictly perfect model over an iterated slice `(C/V)/Z` of a complex that represents `K|_V`
 gives a strictly perfect complex over `Z.left` that represents `K`. -/

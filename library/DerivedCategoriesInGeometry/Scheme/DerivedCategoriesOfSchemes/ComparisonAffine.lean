@@ -51,9 +51,7 @@ comparison functors. This reduces the statement to `Spec R`.
 
 @[expose] public noncomputable section
 
-attribute [local instance] ModuleCat.hasDerivedCategory
 attribute [local instance] SheafOfModules.hasDerivedCategory
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits CategoryTheory.ObjectProperty
 open DCAG.AlgebraicGeometry.QuasicoherentDerived

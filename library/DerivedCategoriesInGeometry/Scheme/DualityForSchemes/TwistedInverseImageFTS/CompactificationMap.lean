@@ -161,7 +161,7 @@ def quasiCoherentDerivedPullbackIdIsoOfComp (Z : Scheme.{u}) :
 /-- The twisted inverse image of the identity is the identity, through the monoidal identification
 `DCAG.Duality.quasiCoherentDerivedPullbackIdIsoOfComp` of `L(𝟙_Z)^*` with `𝟭` and uniqueness of
 right adjoints twice: `R(𝟙_Z)_* ≅ 𝟭`, then `a_{𝟙_Z} ≅ 𝟭`. -/
-def twistedInverseImageIdIsoOfComp (Z : Scheme.{u}) [CompactSpace Z] [QuasiSeparatedSpace Z] :
+def twistedInverseImageIdIsoOfComp (Z : Scheme.{u}) [CompactSpace Z] :
     twistedInverseImage (𝟙 Z) (isQuasicoherent_homology_derivedPushforward_of_qcqs _) ≅
       𝟭 (quasiCoherentDerivedCategory Z) :=
   Adjunction.rightAdjointUniq

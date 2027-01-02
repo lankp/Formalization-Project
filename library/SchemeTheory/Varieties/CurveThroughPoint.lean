@@ -117,7 +117,6 @@ theorem topologicalKrullDim_vanishingIdeal_closure_singleton {k : Type u} [Field
     topologicalKrullDimAt_eq_krullDimOfRing_stalk k I.subscheme (I.subschemeι ≫ p) w hw,
     krullDimOfRing_stalk_eq_add_one_of_isImmediateSpecialization k I.subscheme
       (I.subschemeι ≫ p) _ w himm (Or.inl inferInstance)]
-  change ringKrullDim I.subscheme.functionField + 1 = 1
   rw [ringKrullDim_eq_zero_of_field, zero_add]
 
 /-- Let `Y` be an integral scheme locally of finite type over a field, `T` a closed subset, not all

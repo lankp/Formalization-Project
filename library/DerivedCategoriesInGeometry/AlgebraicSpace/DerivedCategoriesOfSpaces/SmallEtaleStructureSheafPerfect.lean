@@ -53,8 +53,6 @@ slice of the small étale ringed site of the algebraic space `F`. -/
 instance smallEtaleRingedSite_hasSheafify_over_addCommGrpCat :
     ∀ V : (smallEtaleRingedSite B S hS F hF).C,
       HasSheafify ((smallEtaleRingedSite B S hS F hF).J.over V) AddCommGrpCat.{u} := by
-  change ∀ V : SmallEtale B S hS F,
-    HasSheafify ((SmallEtale.topology B S hS F).over V) AddCommGrpCat.{u}
   infer_instance
 
 end AlgebraicGeometry.Space

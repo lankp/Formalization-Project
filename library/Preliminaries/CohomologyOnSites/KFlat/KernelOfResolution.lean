@@ -46,8 +46,6 @@ universe v u w
 
 namespace DCAG.SheafOfModules.KFlatResolution
 
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [HasSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   (R : Sheaf J CommRingCat.{w})

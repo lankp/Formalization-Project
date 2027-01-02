@@ -68,7 +68,7 @@ theorem sheafEvaluation_additive (R : Sheaf J RingCat.{w}) (V : Cᵒᵖ) :
 attribute [local instance] sheafEvaluation_additive
 
 /-- The inclusions of `A` in the module `A^I`. -/
-noncomputable abbrev finFreeCofan (A : Type w) [Ring A] (I : Type w) [Fintype I]
+noncomputable abbrev finFreeCofan (A : Type w) [Ring A] (I : Type w)
     [DecidableEq I] : Cofan (fun _ : I ↦ ModuleCat.of A A) :=
   Cofan.mk (ModuleCat.of A (I → A))
     (fun i ↦ ModuleCat.ofHom (LinearMap.single A (fun _ : I ↦ A) i))
@@ -88,7 +88,6 @@ noncomputable def isColimitFinFreeCofan (A : Type w) [Ring A] (I : Type w) [Fint
     simpa only [smul_eq_mul, mul_one] using (map_smul (s.inj i).hom a (1 : A)).symm
   · intro s mm hm
     ext a
-    change mm a = ∑ i, a i • s.inj i 1
     calc
       mm a = mm (∑ i, Pi.single i (a i)) := congrArg mm.hom (Finset.univ_sum_single a).symm
       _ = ∑ i, mm (Pi.single i (a i)) := map_sum mm.hom _ _
@@ -140,8 +139,6 @@ theorem freeSectionsIso_hom_apply
     have h := ConcreteCategory.congr_hom
       ((isColimitFinFreeCofan (R.obj.obj V) I).comp_coconePointUniqueUpToIso_hom
         (isColimitFreeCofanEval (R := R) I V) ⟨i⟩) b
-    change (freeSectionsIso (R := R) I V).hom (Pi.single i b) =
-      (_root_.SheafOfModules.ιFree (R := R) (I := I) i).val.app V b at h
     refine h.trans ?_
     refine Eq.trans ?_ (map_smul
       ((_root_.SheafOfModules.ιFree (R := R) (I := I) i).val.app V).hom b

@@ -195,7 +195,6 @@ lemma compat_globalProj (i j : 𝒰.I₀) :
           (PreZeroHypercover.restrictBase 𝒰 U.1).f i)
           ((PreZeroHypercover.restrictBase 𝒰 U.1).f j) ≫
         (affineChart D hD U).proj i := (affineChart D hD U).compat i j
-  change srcMapRestrictBase 𝒰 D U.1 i j ≫ _ = srcMapRestrictBase 𝒰 D U.1 i j ≫ _
   refine (gluing_restrictBase_assoc 𝒰 D U.1 i j _).symm.trans ?_
   refine (_ ≫= targetMap_restrictBase_comp_snd_assoc 𝒰 D U.1 i j _).trans ?_
   refine (_ ≫= (_ ≫= fst_comp_globalProj h𝒰 D hD c hcres U j)).trans ?_

@@ -40,8 +40,6 @@ universe u
 
 namespace DCAG.Models.GenusZero
 
-attribute [local instance] MvPolynomial.gradedAlgebra
-
 variable {R : Type u} [CommRing R] (a : R)
 
 /-- The coordinate `T₀` is a nonzerodivisor modulo `T₁T₂ - aT₀²`, over every ring. -/

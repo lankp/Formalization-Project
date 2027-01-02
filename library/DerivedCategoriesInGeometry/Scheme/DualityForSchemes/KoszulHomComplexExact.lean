@@ -45,8 +45,6 @@ namespace DCAG.RegularSequence.KoszulChainData
 open DCAG.SheafOfModules DCAG.SheafOfModules.SheafHomStalk
   DCAG.AlgebraicGeometry.ReflexiveModules
 
-attribute [local instance] HasDerivedCategory.standard
-
 variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
   [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u}]
   [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -221,8 +219,6 @@ theorem stalkGermIdeal_eq_span (x : X) :
     (LinearMap.range_comp_of_range_eq_top _ (LinearEquiv.range _)).symm
 
 namespace KoszulChainData
-
-attribute [local instance] HasDerivedCategory.standard
 
 variable {A : SheafOfModules.TensorExteriorSymmetricAlgebras (Opens.grothendieckTopology ↥X)
     (koszulFreeSheaf Rc r)} (K : KoszulChainData.{u, u, u} A φ)

@@ -99,7 +99,6 @@ namespace AlgebraicGeometry
 /-- Isomorphisms of schemes are étale coverings. -/
 theorem Scheme.etalePrecoverage_hasIsos : Scheme.etalePrecoverage.{u}.HasIsos :=
   ⟨fun {_ T} f _ ↦ by
-    change Presieve.singleton f ∈ Scheme.etalePretopology T
     exact Scheme.etalePretopology.has_isos f⟩
 
 /-- Étale coverings of schemes are stable under composition. -/

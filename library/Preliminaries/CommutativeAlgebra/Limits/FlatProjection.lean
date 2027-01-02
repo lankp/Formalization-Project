@@ -113,7 +113,6 @@ theorem flat_of_isColimit {A : Type u} [CommRing A]
       simpa only [map_zero] using hsum)
   let : Module.Flat A (F.obj k) := hF k
   have hg' : ∑ i, f i • (F.map g).hom (y i) = 0 := by
-    change (F.map g).hom (∑ i, f i • y i) = (F.map g).hom 0 at hg
     simpa [map_sum] using hg
   obtain ⟨q, a, z, hza, ha⟩ := Module.Flat.isTrivialRelation_of_sum_smul_eq_zero hg'
   refine ⟨q, a, fun r ↦ c.ι.app k (z r), ?_, ha⟩

@@ -214,9 +214,6 @@ theorem modelMapE_ι_tmul (M : CochainComplex (ModuleCat.{u} A) ℤ) (p : ℤ)
           (ModuleCat.extendScalars (algebraMap A A')).obj (M.X p)) := by
   refine (congrArg (fun φ ↦ φ.hom ((b ⊗ₜ[A] x) ⊗ₜ[B₀] (b' ⊗ₜ[R₀] w)))
     (ι_modelMapE (R := R) (A := A) (R' := R') (A' := A') (R₀ := R₀) F ε M p h)).trans ?_
-  change (TensorProduct.congr (algebraRestrictLinearEquiv A A') (LinearEquiv.refl A (M.X p)))
-      (modelTermAdd (R := R) (A := A) (R' := R') (A' := A') (R₀ := R₀) (M.X p)
-        ((b ⊗ₜ[A] x) ⊗ₜ[B₀] (b' ⊗ₜ[R₀] augmentation F ε w))) = _
   exact congrArg (TensorProduct.congr (algebraRestrictLinearEquiv A A')
     (LinearEquiv.refl A (M.X p))) (modelTermAdd_tmul ..)
 

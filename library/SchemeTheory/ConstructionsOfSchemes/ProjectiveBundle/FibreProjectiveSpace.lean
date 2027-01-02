@@ -394,7 +394,6 @@ theorem exists_isPullback_projectiveBundle (y : X) :
   obtain ⟨U, hyU, ⟨e⟩⟩ := DCAG.ProjectiveBundle.exists_restrict_free E (n + 1) y
   let j : Spec (CommRingCat.of (X.residueField y)) ⟶ X := X.fromSpecResidueField y
   have hj : Set.range j ⊆ U := by
-    change Set.range (X.fromSpecResidueField y) ⊆ U
     rw [X.range_fromSpecResidueField]
     simpa using hyU
   obtain ⟨hF⟩ := nonempty_iso_pullback_of_restrict_free E _ U e j hj

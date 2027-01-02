@@ -160,7 +160,7 @@ private theorem isLeftAdjoint_of_compact_generator_of_hasCoproducts
     [HasZeroObject C] [HasZeroObject D] [Preadditive C] [Preadditive D]
     [HasShift C ℤ] [HasShift D ℤ]
     [∀ n : ℤ, (shiftFunctor C n).Additive] [∀ n : ℤ, (shiftFunctor D n).Additive]
-    [Pretriangulated C] [Pretriangulated D] [IsTriangulated C] [HasCoproducts.{u₃} C]
+    [Pretriangulated C] [Pretriangulated D] [HasCoproducts.{u₃} C]
     (F : C ⥤ D) [F.CommShift ℤ] [F.IsTriangulated]
     [∀ I : Type u₃, PreservesColimitsOfShape (Discrete I) F] (E : C) [IsCompactObject.{u₃} E]
     (hE : (ObjectProperty.singleton E).IsWeakTriangulatedGenerator) : F.IsLeftAdjoint := by

@@ -33,9 +33,6 @@ namespace DCAG.SheafOfModules.SectionPower
 open DCAG.SheafOfModules DCAG.SheafOfModules.TensorSheafification
 open DCAG.SheafOfModules.TwistAction
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-  DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
-
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (O : Cᵒᵖ ⥤ CommRingCat.{w})
   (hO : Presheaf.IsSheaf J (ringPresheaf O))
@@ -71,10 +68,6 @@ theorem tensorSectionHom_app (F N : SheafOfModules.{w} (structureSheaf O hO))
     refine (congrArg
       (fun y ↦ (DCAG.SheafOfModules.tensorLeftFunctorObjUnitIso O hO F).inv.val.app U y)
       hh).symm.trans ?_
-    change (((DCAG.SheafOfModules.tensorLeftFunctorObjUnitIso O hO F).hom ≫
-      (DCAG.SheafOfModules.tensorLeftFunctorObjUnitIso O hO F).inv).val.app U
-      (tensorSectionsAt O hO U F (SheafOfModules.unit (structureSheaf O hO)) x
-        (1 : O.obj U))) = _
     exact congrArg (fun morphism ↦ morphism.val.app U
       (tensorSectionsAt O hO U F (SheafOfModules.unit (structureSheaf O hO)) x
         (1 : O.obj U))) (DCAG.SheafOfModules.tensorLeftFunctorObjUnitIso O hO F).hom_inv_id

@@ -20,8 +20,8 @@ homomorphism. Then `A' ⊗[A] A^` is the completion of `A'`.
 
 * `IsLocalRing.isLocalization_atPrime_maximalIdeal`: a local ring is its own localization at the
   maximal ideal.
-* `IsLocalRing.unique_primesOver_maximalIdeal`: a local ring that is integral over a local ring has
-  one prime over the maximal ideal.
+* `IsLocalRing.instUniquePrimesOverMaximalIdeal`: a local ring that is integral over a local ring
+  has one prime over the maximal ideal.
 
 ## References
 
@@ -43,7 +43,7 @@ theorem isLocalization_atPrime_maximalIdeal (R : Type*) [CommRing R] [IsLocalRin
   IsLocalization.self fun _ hx ↦ notMem_maximalIdeal.mp hx
 
 /-- A local ring that is integral over a local ring has exactly one prime over the maximal ideal. -/
-noncomputable instance unique_primesOver_maximalIdeal (A A' : Type*) [CommRing A] [CommRing A']
+noncomputable instance instUniquePrimesOverMaximalIdeal (A A' : Type*) [CommRing A] [CommRing A']
     [IsLocalRing A] [IsLocalRing A'] [Algebra A A'] [IsLocalHom (algebraMap A A')]
     [Algebra.IsIntegral A A'] :
     Unique ((maximalIdeal A).primesOver A') where

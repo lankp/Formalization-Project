@@ -53,7 +53,6 @@ theorem epi_app_of_isAffineOpen {X : Scheme.{u}} {M N : X.Modules}
     inferInstance
   have hs₂ : Function.Surjective (φ₂.app ⊤) := by
     have h := (ModuleCat.epi_iff_surjective _).mp hEpiΓ
-    change Function.Surjective (φ₂.app ⊤) at h
     exact h
   have hnat : φ₂.app ⊤ ≫ (N.restrictAppIso f ⊤).hom =
       (M.restrictAppIso f ⊤).hom ≫ φ.app (f ''ᵁ ⊤) := by

@@ -37,9 +37,7 @@ universe u
 namespace DCAG.Cohomology.LeftDualPerfect
 
 attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
-  SheafOfModules.symmetricCategorySheafTensor SheafOfModules.monoidalPreadditiveSheafTensor
-  SheafOfModules.monoidalClosedSheafTensor
-  SheafOfModules.preservesColimit_tensorRight_sheafTensor
+  SheafOfModules.monoidalPreadditiveSheafTensor
 
 variable {T : TopCat.{u}} {R : Sheaf (Opens.grothendieckTopology T) CommRingCat.{u}}
 
@@ -74,7 +72,7 @@ instance isStableUnderCoproductsOfShape_monomorphisms (J : Type) :
 complex of flat modules is a degreewise monomorphism. -/
 private theorem mono_mapBifunctorMap_f_aux {C : Type u} [SmallCategory.{u} C]
     {J : GrothendieckTopology C} {R : Sheaf J CommRingCat.{u}} [HasSheafify J AddCommGrpCat.{u}]
-    [J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasFiniteBiproducts (Mod R)]
+    [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
     [∀ K : Type, (MorphismProperty.monomorphisms (Mod R)).IsStableUnderColimitsOfShape
       (Discrete K)]
     {K A B : CochainComplex (Mod R) ℤ} (j : K ⟶ A) [∀ p, Mono (j.f p)]

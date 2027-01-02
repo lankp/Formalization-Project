@@ -90,8 +90,6 @@ theorem exists_pow_smul_eq_zero_of_subsingleton {R : CommRingCat.{u}} (M : (Spec
     (Scheme.Modules.isIso_fromTildeΓ_of_isQuasicoherent M)
   have : Subsingleton Γ(tilde N, PrimeSpectrum.basicOpen f) := by
     let Z : (Spec R).Opens := PrimeSpectrum.basicOpen f
-    change Subsingleton Γ(tilde N, Z)
-    change Subsingleton Γ(M, Z) at h
     have hid : i.hom.app Z ≫ i.inv.app Z = 𝟙 _ := by
       rw [← Scheme.Modules.Hom.comp_app, i.hom_inv_id, Scheme.Modules.Hom.id_app]
     refine ⟨fun a b => ?_⟩
@@ -245,7 +243,6 @@ theorem isZero_of_isZero_pullback_fromSpecStalk (M : X.Modules) [M.IsFiniteType]
   let cp : Spec (X.presheaf.stalk e) := IsLocalRing.closedPoint (X.presheaf.stalk e)
   have hcp : cp ∈ SheafOfModules.supp ((Scheme.Modules.pullback (X.fromSpecStalk e)).obj M) := by
     rw [DCAG.Modules.supp_pullback, Set.mem_preimage]
-    change X.fromSpecStalk e (IsLocalRing.closedPoint (X.presheaf.stalk e)) ∈ _
     rw [Scheme.fromSpecStalk_closedPoint]
     exact hxe ▸ hx
   exact not_subsingleton_iff_nontrivial.2

@@ -677,18 +677,6 @@ private theorem homologyDerivedUnit_isDerived
     (Functor.whiskerRight (homologyDerivedUnit F i) G)
     (HomotopyCategory.Plus.quasiIso A) (homotopyHomologyPostIso F G i)
 
-/-- The cohomology of the total right derived functor of `F` is the right derived functor of
-`homotopyHomology F i`, with unit `homologyDerivedUnit F i`. -/
-private theorem homologyDerivedUnit_isDerived_self
-    {A B : Type*} [Category* A] [Category* B] [Abelian A] [Abelian B]
-    [HasDerivedCategory A] [HasDerivedCategory B] [EnoughInjectives A]
-    (F : A ⥤ B) [F.Additive] (i : ℤ) :
-    (F.rightDerivedFunctorPlus ⋙ DerivedCategory.Plus.homologyFunctor B i).IsRightDerivedFunctor
-      (homologyDerivedUnit F i) (HomotopyCategory.Plus.quasiIso A) := by
-  exact homologyDerivedUnit_isDerived F i (𝟭 B)
-
-attribute [local instance] homologyDerivedUnit_isDerived_self homologyDerivedUnit_isDerived
-
 /-- Exact postcomposition commutes with the derived-category cohomology of objects. -/
 @[no_expose] noncomputable def rightDerivedPlusPostcomposeIso
     {A B E : Type*} [Category* A] [Category* B] [Category* E]

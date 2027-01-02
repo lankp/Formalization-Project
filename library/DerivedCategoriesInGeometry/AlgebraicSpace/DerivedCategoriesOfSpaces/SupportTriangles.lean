@@ -99,9 +99,6 @@ theorem supportOfSheaf_subset_union_of_exact
   exact (hSc.map ((etaleSitePoint B S hS F p hF).sheafFiber (A := AddCommGrpCat.{u}))).isZero_X₂
     (h₁.eq_of_src _ _) (h₃.eq_of_tgt _ _)
 
-attribute [local instance] smallEtaleRingedSite_hasSheafify
-  smallEtaleRingedSite_wEqualsLocallyBijective
-
 /-- In an exact sequence of `𝒪_X`-modules, the support of the middle term lies in the union of the
 supports of the others. -/
 theorem supportOfSheaf_toSheaf_subset_union_of_exact

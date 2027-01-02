@@ -9,6 +9,7 @@ module
 
 public import Mathlib.Algebra.GradedMulAction
 public import Mathlib.RingTheory.GradedAlgebra.HomogeneousLocalization
+public import Preliminaries.CommutativeAlgebra.GradedAlgebra.DegreeAction
 public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
@@ -74,11 +75,6 @@ theorem exists_pow_smul_eq_zero_of_mk_eq_zero {f : S} {n : ℕ} {x : M}
   rwa [pow_add, mul_smul]
 
 end LocalizedModule
-
-/-- The grading action of a non-negative ring degree on an integer module degree: the degree of
-`a • x` is `deg a + deg x`. -/
-local instance instVAddNatIntGradedLocalizedModule : VAdd ℕ ℤ where
-  vadd n z := (n : ℤ) + z
 
 namespace DCAG.GradedLocalization
 

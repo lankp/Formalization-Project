@@ -55,8 +55,6 @@ theorem source_comp_objectsToInvariantSpectrum {S : Scheme.{u}} (G : GroupoidSch
   ext c
   simp only [Scheme.Hom.comp_appTop, objectsToInvariantSpectrum, Scheme.toSpecΓ_appTop,
     Scheme.ΓSpecIso_naturality]
-  change (sourceMap G) ((Scheme.ΓSpecIso (.of (invariantRing G))).hom c).val =
-    (targetMap G) ((Scheme.ΓSpecIso (.of (invariantRing G))).hom c).val
   exact ((Scheme.ΓSpecIso (.of (invariantRing G))).hom c).property
 
 private theorem identity_comp_arrowsToInvariantSpectrum {S : Scheme.{u}} (G : GroupoidScheme S) :
@@ -96,10 +94,6 @@ private def invariantBaseTarget :
 private theorem invariantBaseComposables_condition :
     (pullback.fst (invariantBaseSource G) (invariantBaseTarget G)).left ≫ G.source.left =
       (pullback.snd (invariantBaseSource G) (invariantBaseTarget G)).left ≫ G.target.left := by
-  change (pullback.fst (invariantBaseSource G) (invariantBaseTarget G) ≫
-      invariantBaseSource G).left =
-    (pullback.snd (invariantBaseSource G) (invariantBaseTarget G) ≫
-      invariantBaseTarget G).left
   exact congrArg Over.Hom.left (pullback.condition :
     pullback.fst (invariantBaseSource G) (invariantBaseTarget G) ≫ invariantBaseSource G =
       pullback.snd (invariantBaseSource G) (invariantBaseTarget G) ≫ invariantBaseTarget G)
@@ -168,7 +162,6 @@ private theorem invariantBaseCompatibleArrow_over {T : Over (Spec (.of (invarian
     (w : f ≫ invariantBaseSource G = g ≫ invariantBaseTarget G) :
     g.left ≫ G.arrows.hom = f.left ≫ G.arrows.hom := by
   have hw : f.left ≫ G.source.left = g.left ≫ G.target.left := by
-    change (f ≫ invariantBaseSource G).left = (g ≫ invariantBaseTarget G).left
     exact congrArg Over.Hom.left w
   simpa using (hw =≫ G.objects.hom).symm
 
@@ -377,7 +370,6 @@ private theorem isPullback_arrowSchemeBaseChange {S : Scheme.{u}} (G : GroupoidS
       (arrowsToInvariantSpectrum G) (invariantSpectrumMap G C') := by
   let := invariantRingAlgebraArrow G
   refine isPullback_spec_tensorProduct C' _ ?_
-  change G.source.left ≫ G.objects.left.toSpecΓ ≫ Spec.map _ = _
   exact (Scheme.toSpecΓ_naturality_assoc _ _).trans
     (congrArg (G.arrows.left.toSpecΓ ≫ ·) (Spec.map_comp _ _).symm)
 

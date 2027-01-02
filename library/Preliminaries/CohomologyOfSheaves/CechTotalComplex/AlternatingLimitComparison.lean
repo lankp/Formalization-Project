@@ -396,7 +396,6 @@ private lemma isZero_alternatingCechComplexFunctorInt_X {I : Type u} [Finite I]
     (U : I → Opens X) (P : (Opens X)ᵒᵖ ⥤ AddCommGrpCat.{u}) (p : ℤ)
     (hp : p < 0 ∨ (Nat.card I : ℤ) ≤ p) :
     IsZero (((alternatingCechComplexFunctorInt.{u, u, u} U).obj P).X p) := by
-  change IsZero (((alternatingCechComplex U P).extend embeddingUpNat).X p)
   by_cases hp0 : p < 0
   · refine HomologicalComplex.isZero_extend_X _ _ _ fun i hi ↦ ?_
     change (i : ℤ) = p at hi
@@ -462,8 +461,6 @@ private lemma quasiIsoAt_alternatingCechTotal_πTruncGE {I : Type u} [Finite I] 
   have h₃ : IsIso (f.f (n + 1)) :=
     isIso_alternatingCechTotal_πTruncGE_f X R U F a (n + 1) (by lia)
   rw [quasiIsoAt_iff_isIso_homologyMap]
-  change IsIso (ShortComplex.homologyMap
-    ((HomologicalComplex.shortComplexFunctor _ (up ℤ) n).map f))
   apply ShortComplex.isIso_homologyMap_of_epi_of_isIso_of_mono'
   · change Epi (f.f ((up ℤ).prev n))
     rw [CochainComplex.prev]

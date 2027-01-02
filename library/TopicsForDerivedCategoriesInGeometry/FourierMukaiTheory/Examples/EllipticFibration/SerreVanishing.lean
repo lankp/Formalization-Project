@@ -177,8 +177,6 @@ variable {X : AlgebraicSpaces B S hS} (x : Representative X) {W : BigFppfOver B 
 
 section RightAdjoint
 
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-
 /-- **`a(𝒪_{Spec k}) ≅ 𝒪_W[1]`** for the right adjoint `a` of `Rπ_*` on `D_QCoh` (Stacks 0E55) of a
 proper Gorenstein curve of genus one over a field-valued point: the cohomology sheaves of `a(𝒪)`
 are the pullbacks of those of `ω_W^•` (Stacks 0E6E, 071Q; AxiomMath's

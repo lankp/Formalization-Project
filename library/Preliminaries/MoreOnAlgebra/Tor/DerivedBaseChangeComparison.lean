@@ -79,7 +79,6 @@ private def underivedComparison
   let := h.toAlgebra
   have hone : τ.app M ((1 : R') ⊗ₜ[R,g] m) = (1 : A') ⊗ₜ[A,h] m := by
     have hh := congrArg (fun k ↦ k m) (unit_mateEquiv_symm ah ag β M)
-    change (1 : A') ⊗ₜ[A,h] m = τ.app M ((1 : R') ⊗ₜ[R,g] m) at hh
     exact hh.symm
   have hr : r' ⊗ₜ[R,g] m = r' • ((1 : R') ⊗ₜ[R,g] m) := by
     simp only [TensorProduct.smul_tmul', smul_eq_mul, mul_one]
@@ -232,8 +231,6 @@ theorem derivedBaseChangeComparison_fst_app_tmul
     [HasDerivedCategory (ModuleCat.{max v uR uA uRp uAp} R')]
     [HasDerivedCategory (ModuleCat.{max v uR uA uRp uAp} A')]
     (f : R →+* A) (g : R →+* R') (h : A →+* A') (i : R' →+* A')
-    [(ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp uAp} g).IsLeftAdjoint]
-    [(ModuleCat.extendScalars.{uA, uAp, max v uR uA uRp uAp} h).IsLeftAdjoint]
     (sq : h.comp f = i.comp g)
     (L_g : DerivedCategory (ModuleCat.{max v uR uA uRp uAp} R) ⥤
       DerivedCategory (ModuleCat.{max v uR uA uRp uAp} R'))

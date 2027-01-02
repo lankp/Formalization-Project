@@ -71,9 +71,6 @@ private lemma totalIso_trans_mapHomologicalComplex_naturality
   simp only [Iso.trans_hom, Iso.app_hom, Category.assoc]
   rw [← NatTrans.naturality, reassoc_of% (HomologicalComplex₂.TotalMap.totalIso_naturality G K φ)]
 
-attribute [local instance] ringSheafSectionsCommRing presheafOfModulesMonoidalCategory
-  curriedTensorPreservesZeroMorphisms curriedTensorObjPreservesZeroMorphisms
-
 variable (X : RingedSite.{u, u, u})
 
 /-- The double complex of the presheaf tensor products `A^p ⊗ B^q`. -/

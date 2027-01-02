@@ -87,7 +87,7 @@ instance isEquivalence_coherentToSerreSubcategory :
 
 /-- **The equivalence between `Coh(𝒪_X)` and the full subcategory of the coherent objects of
 `QCoh(𝒪_X)`.** -/
-def coherentToSerreSubcategoryEquivalence [IsLocallyNoetherian X] :
+def coherentToSerreSubcategoryEquivalence :
     SheafOfModules.CoherentModules X.ringCatSheaf ≌ (coherentInQuasicoherent X).FullSubcategory :=
   (coherentToSerreSubcategory X).asEquivalence
 
@@ -150,7 +150,7 @@ instance additive_coherentInQuasicoherentι [IsLocallyNoetherian X] :
 
 /-- **The functor `D⁻(Coh(𝒪_X)) ⥤ D(QCoh(𝒪_X))`** induced by the inclusion `Coh(𝒪_X) ⥤ QCoh(𝒪_X)`.
 See also [Stacks, Tag 0FDA]. -/
-def coherentDerivedMinusInclusion [IsLocallyNoetherian X] :
+def coherentDerivedMinusInclusion :
     DerivedCategory.Minus (SheafOfModules.CoherentModules X.ringCatSheaf) ⥤
       DerivedCategory (SheafOfModules.isQuasicoherent X.ringCatSheaf).FullSubcategory :=
   DerivedCategory.Minus.ι ⋙ (coherentToQuasicoherent X).mapDerivedCategory

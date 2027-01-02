@@ -47,11 +47,9 @@ namespace DCAG.Duality
 open ChartCompactification _root_.DCAG.Duality.ProjectiveSpace
   _root_.AlgebraicGeometry.ProjectiveSpace DCAG.AlgebraicGeometry.ProjPolyChart
 
-attribute [local instance] MvPolynomial.gradedAlgebra
-
 /-- Derived categories of modules over a ring are taken at the standard model, as
 `Dualizing.IsNormalizedDualizingComplex` requires; those of sheaves of modules are not affected. -/
-local instance (priority := 10000) (A : Type u) [CommRing A] :
+local instance (priority := 10000) instHasDerivedCategoryModuleCat (A : Type u) [CommRing A] :
     HasDerivedCategory (ModuleCat.{u} A) :=
   HasDerivedCategory.standard _
 

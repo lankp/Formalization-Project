@@ -59,7 +59,6 @@ lemma elements_hom_ext {G : Cᵒᵖ ⥤ Type a}
     (h : u.base = w.base) : u = w := by
   obtain ⟨ub, uf⟩ := u
   obtain ⟨wb, wf⟩ := w
-  change ub = wb at h
   subst h
   congr 1
   exact Discrete.hom_eq

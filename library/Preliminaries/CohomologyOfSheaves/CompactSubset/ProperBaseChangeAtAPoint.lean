@@ -84,7 +84,6 @@ attribute [local instance 2000]
 after applying it degreewise on the bounded below homotopy category. -/
 theorem isIso_mapPlus_app_of_components
     {A B : Type*} [Category* A] [Category* B] [Abelian A] [Abelian B]
-    [HasDerivedCategory A] [HasDerivedCategory B]
     (E H : A ⥤ B) [E.Additive] [H.Additive] (τ : E ⟶ H)
     {K : HomotopyCategory.Plus A}
     (hτ : ∀ n : ℤ, IsIso (τ.app (K.obj.as.X n))) :
@@ -131,7 +130,6 @@ theorem isIso_baseChangeDerived
     (τ : F ⋙ G ⟶ G' ⋙ F') (hτ : ∀ M : A, Injective M → IsIso (τ.app M))
     (e : G.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh ≅
       DerivedCategory.Plus.Qh ⋙ G.rightDerivedFunctorPlus)
-    [IsIso G'.rightDerivedFunctorPlusUnith]
     (hacyclic : ∀ M : A, Injective M → F'.rightAcyclic (G'.obj M)) :
     IsIso (DCAG.Cohomology.BaseChange.derived F F' G G' τ e) := by
   have hK (K : HomotopyCategory.Plus A) (hinj : ∀ n, Injective (K.obj.as.X n)) :

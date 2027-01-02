@@ -242,8 +242,6 @@ section Trivializations
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (𝒪 : Cᵒᵖ ⥤ CommRingCat.{max u v w}) (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-
 variable {L N : PresheafOfModulesOfCommRing.{max u v w} 𝒪}
 
 /-- The sectionwise trivialization. -/

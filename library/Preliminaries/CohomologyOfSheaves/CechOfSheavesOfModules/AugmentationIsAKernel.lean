@@ -54,7 +54,6 @@ open DCAG.Cohomology.Basis (res res_id res_res res_zero res_sub res_sum res_zsmu
 universe uX uR uM uI
 
 attribute [local instance] ModuleCat.hasLimitsOfSize
-attribute [local instance] AddCommGrpCat.hasLimitsOfSize
 
 namespace DCAG.Cohomology.CechSheaf
 

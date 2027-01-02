@@ -227,7 +227,6 @@ private theorem isIso_stalkMap_normalization_toNormalization
   intro hz
   let f := fromGenericPointResidueFields X
   have : IsReduced (X.normalizationScheme hX) := by
-    change IsReduced f.normalization
     infer_instance
   have hfield : IsField ((X.normalizationScheme hX).presheaf.stalk (f.toNormalization s)) :=
     isField_stalk_of_closure_mem_irreducibleComponents _ _ hz

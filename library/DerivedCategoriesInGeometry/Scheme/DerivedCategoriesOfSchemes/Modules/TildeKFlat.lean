@@ -135,16 +135,6 @@ def moduleSpecStructureStalkTildeStalk (M : ModuleCat.{u} A) :
 
 attribute [local instance] moduleSpecStructureStalkTildeStalk
 
-/-- The value of the stalk functor at `M̃` is a module over the stalk of the structure sheaf in
-`RingCat`. -/
-@[instance_reducible]
-def moduleSpecStructureStalkStalkObj (M : ModuleCat.{u} A) :
-    Module (↑(specStructureStalk x) : Type u)
-      (((specStalkFunctor x).obj (tildeMod M)) : Type u) :=
-  ((specStalkFunctor x).obj (tildeMod M)).isModule
-
-attribute [local instance] moduleSpecStructureStalkStalkObj
-
 /-- The stalk of the structure sheaf in `CommRingCat` is an `A`-algebra. -/
 @[instance_reducible]
 def algebraCommStructureStalk : Algebra (A : Type u)

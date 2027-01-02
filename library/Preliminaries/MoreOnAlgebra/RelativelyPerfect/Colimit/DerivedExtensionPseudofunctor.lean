@@ -51,8 +51,6 @@ attribute [local instance] HasDerivedCategory.standard
 
 section StageHomColimit
 
-attribute [local instance] CochainComplex.HomComplex.Cochain.isScalarTower
-
 /-- `exists_bounded_homComplex_representatives` over the lift of `A₀` to a larger universe. -/
 private theorem exists_bounded_homComplex_representatives_ulift
     {R₀ : Type uR} [CommRing R₀] {A₀ : Type uA} [CommRing A₀] [Algebra R₀ A₀] [Module.Flat R₀ A₀]
@@ -291,7 +289,6 @@ private def extendScalarsAlgebraMapEquiv {A : Type uA} {B : Type uB}
   exact { e.toAddEquiv with
     map_smul' := by
       intro b x
-      change e (b • x) = b • e x
       induction x using TensorProduct.inductionOn with
       | tmul c m => exact (TensorProduct.smul_tmul' b (eB c) m).symm
       | add x y hx hy =>
@@ -329,7 +326,6 @@ private lemma flat_extendScalars_of_isPushout {R : Type uR} {A : Type uA} {S : T
     { e.toAddEquiv with
       map_smul' := by
         intro s x
-        change e ((algebraMap S B s) • x) = s • e x
         exact (map_smul e _ x).trans (IsScalarTower.algebraMap_smul B s (e x)) }
   exact Module.Flat.of_linearEquiv
     (e'.trans (Algebra.IsPushout.cancelBaseChange R S A B M))

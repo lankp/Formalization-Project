@@ -375,7 +375,6 @@ namespace AlgebraicGeometry.Space
 open CategoryTheory.PushforwardMayerVietoris
 
 attribute [local instance] etaleModulePullback_additive
-  preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
 
 section LowerShriek
 

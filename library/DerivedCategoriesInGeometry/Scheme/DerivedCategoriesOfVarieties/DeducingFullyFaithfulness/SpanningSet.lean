@@ -49,10 +49,11 @@ public import Preliminaries.DerivedCategories.Elementary
 /-!
 # Full faithfulness from a spanning set
 
-Let `F` be an exact functor between pretriangulated categories that has a left and a right adjoint,
-and `S` a set of objects of its source such that an object without nonzero morphisms from, or
-without nonzero morphisms to, all shifts of the members of `S` is zero. If `F` is bijective on
-`Hom(E, E'⟦i⟧)` for all `E`, `E'` in `S` and all `i`, then it is fully faithful.
+Let `F` be a functor from a pretriangulated category to a category with shifts that commutes with
+the shifts and has a left and a right adjoint, and `S` a set of objects of its source such that an
+object without nonzero morphisms from, or without nonzero morphisms to, all shifts of the members of
+`S` is zero. If `F` is bijective on `Hom(E, E'⟦i⟧)` for all `E`, `E'` in `S` and all `i`, then it is
+fully faithful.
 
 ## Main results
 
@@ -145,7 +146,6 @@ private lemma bijective_postcomp_of_shift
         (fun g : A ⟶ X⟦-n⟧ ↦ g ≫ f⟦-n⟧') ∘
         (fun g : A⟦n⟧ ⟶ X ↦ E1 g) := by
     funext g
-    change g ≫ f = E2.symm (E1 g ≫ f⟦-n⟧')
     exact E2.eq_symm_apply.mpr (adj.homEquiv_naturality_right g f)
   rw [key]
   exact E2.symm.bijective.comp (h.comp E1.bijective)
@@ -165,7 +165,6 @@ private lemma bijective_precomp_shift
       (fun g : Y ⟶ A⟦-n⟧ ↦ E2.symm (f ≫ g)) ∘
         (fun g : Y⟦n⟧ ⟶ A ↦ E1 g) := by
     funext g
-    change f⟦n⟧' ≫ g = E2.symm (f ≫ E1 g)
     exact E2.eq_symm_apply.mpr (adj.homEquiv_naturality_left f g)
   rw [key]
   exact E2.symm.bijective.comp (h.comp E1.bijective)
@@ -228,11 +227,9 @@ private lemma bijective_precomp_leftCounit
     simp only [Function.comp_apply]
     calc
       E1 (adjL.counit.app K ≫ f) = F.map f := by
-        change adjL.homEquiv (F.obj K) A (adjL.counit.app K ≫ f) = F.map f
         rw [Adjunction.homEquiv_unit]
         simp [Functor.map_comp]
       _ = E2.symm (f ≫ adjR.unit.app A) := by
-        change F.map f = (adjR.homEquiv K (F.obj A)).symm (f ≫ adjR.unit.app A)
         rw [Adjunction.homEquiv_counit]
         simp [Functor.map_comp, Category.assoc]
       _ = E1 (E1.symm (E2.symm (f ≫ adjR.unit.app A))) := (E1.apply_symm_apply _).symm
@@ -307,19 +304,17 @@ private lemma isIso_leftCounit_app_of_isIso_unit
   exact (T.isZero₃_iff_isIso₁ hT).mp
     (h_to Z fun E hE i ↦ subsingleton_of_forall_eq 0 (hzero E hE i))
 
-/-- **[Stacks, Tag 0G24].** Let `F : C ⥤ D` be an exact functor of pretriangulated categories with a
-left and a right adjoint. If a set `S` of objects detects zero objects by morphisms from and to all
-shifts of its members, and `F` is bijective on all shifted Hom groups between members of `S`, then
-`F` is fully faithful. -/
+/-- **[Stacks, Tag 0G24].** Let `F : C ⥤ D` be a functor from a pretriangulated category to a
+category with shifts that commutes with the shifts and has a left and a right adjoint. If a set `S`
+of objects detects zero objects by morphisms from and to all shifts of its members, and `F` is
+bijective on all shifted Hom groups between members of `S`, then `F` is fully faithful. -/
 @[stacks 0G24]
 theorem fullyFaithful_of_bijective_on_spanning_set
     {C : Type u} {D : Type u'} [Category.{v} C] [Category.{v'} D]
     [HasZeroObject C] [HasShift C ℤ] [Preadditive C]
     [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
-    [HasZeroObject D] [HasShift D ℤ] [Preadditive D]
-    [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
-    (F : C ⥤ D) [F.CommShift ℤ] [F.IsTriangulated]
-    [F.IsLeftAdjoint] [F.IsRightAdjoint] (S : Set C)
+    [HasShift D ℤ]
+    (F : C ⥤ D) [F.CommShift ℤ] [F.IsLeftAdjoint] [F.IsRightAdjoint] (S : Set C)
     (h_from : ∀ K : C,
       (∀ E : C, E ∈ S → ∀ i : ℤ, Subsingleton (E ⟶ K⟦i⟧)) → IsZero K)
     (h_to : ∀ K : C,

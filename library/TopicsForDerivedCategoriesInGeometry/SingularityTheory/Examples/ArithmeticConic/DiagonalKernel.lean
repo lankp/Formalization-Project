@@ -56,8 +56,6 @@ universe u
 
 namespace DCAG.Examples.ArithmeticConic
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable (B : BigFppfSite.{u})
 
 /-- `Spec ℤ[√-3]` lies in every big fppf site. -/

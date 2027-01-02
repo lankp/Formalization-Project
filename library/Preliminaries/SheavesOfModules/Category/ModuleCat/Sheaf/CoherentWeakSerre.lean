@@ -93,7 +93,6 @@ lemma epi_kernelMap_of_epi {Y Z W : A} (p : Y ⟶ Z) [Epi p] (f : Z ⟶ W) :
     simpa only [hDelta] using hExact
   have hEpi' : Epi (s.map' 1 2) :=
     ((CategoryTheory.Abelian.tfae_epi (s.map' 1 2) (s.obj' 3)).out 3 1).mp hExact'
-  change Epi (kernel.map (p ≫ f) f p (𝟙 _) (by simp))
   convert hEpi' using 1 <;> rfl
 
 /-- If `kernel.ι ψ` factors through a monomorphism `ι` then the kernel of `ι ≫ ψ` is the kernel

@@ -31,8 +31,8 @@ duality that these kernels use; each must report only `propext`, `Classical.choi
 #print axioms AlgebraicGeometry.Scheme.Modules.smul_restrict_eq
 #print axioms AlgebraicGeometry.Scheme.Modules.supp_eq_univ_of_isInvertible
 -- The structure sheaf of a closed subscheme as a complex
-#print axioms DCAG.Duality.boundedCoherentDerived_dpush_derivedUnitObject
-#print axioms DCAG.Duality.derivedSupp_dpush_derivedUnitObject
+#print axioms DCAG.Duality.boundedCoherentDerived_derivedPushforward_derivedUnitObject
+#print axioms DCAG.Duality.derivedSupp_derivedPushforward_derivedUnitObject
 -- The support of a derived pullback
 #print axioms AlgebraicGeometry.Scheme.Modules.derivedSupp_derivedPullback_of_boundedCoherentDerived
 #print axioms AlgebraicGeometry.Scheme.Modules.derivedSupp_derivedPullback_of_isPseudoCoherent
@@ -90,11 +90,11 @@ duality that these kernels use; each must report only `propext`, `Classical.choi
 #print axioms AlgebraicGeometry.Scheme.Modules.fiberRank_genericPoint_ne_zero
 #print axioms AlgebraicGeometry.Scheme.Modules.invertibleCurveDegree_eq_zero_of_tensor_iso
 #print axioms AlgebraicGeometry.Scheme.Modules.nonempty_derivedPullback_single_iso_of_isInvertible
-#print axioms AlgebraicGeometry.Scheme.Modules.nonempty_dpull_unit_shift_iso
-#print axioms AlgebraicGeometry.Scheme.Modules.nonempty_dtenR_iso_of_shift
-#print axioms AlgebraicGeometry.Scheme.Modules.nonempty_dtenR_shift_iso
-#print axioms AlgebraicGeometry.Scheme.Modules.nonempty_dtenR_unit_shift_iso
-#print axioms AlgebraicGeometry.Scheme.Modules.nonempty_homology_tensor_iso_of_dtenR_iso
+#print axioms AlgebraicGeometry.Scheme.Modules.nonempty_derivedPullback_unit_shift_iso
+#print axioms AlgebraicGeometry.Scheme.Modules.nonempty_derivedTensor_iso_of_shift
+#print axioms AlgebraicGeometry.Scheme.Modules.nonempty_derivedTensor_shift_iso
+#print axioms AlgebraicGeometry.Scheme.Modules.nonempty_derivedTensor_unit_shift_iso
+#print axioms AlgebraicGeometry.Scheme.Modules.nonempty_homology_tensor_iso_of_derivedTensor_iso
 #print axioms AlgebraicGeometry.Scheme.Modules.nonempty_iso_pullback_of_derivedPullback_iso
 #print axioms AlgebraicGeometry.Scheme.Modules.nonempty_pullback_tensor_iso
 #print axioms AlgebraicGeometry.Scheme.Modules.nonempty_tensor_iso_congr
@@ -110,7 +110,7 @@ duality that these kernels use; each must report only `propext`, `Classical.choi
 #print axioms DCAG.Duality.nonempty_derivedPushforward_pullback_iso
 #print axioms DCAG.Duality.nonempty_derivedPushforward_single_iso
 -- Derived tensor products of morphisms on schemes
-#print axioms AlgebraicGeometry.dpullTensorIso_commSq
+#print axioms AlgebraicGeometry.derivedPullbackTensorIso_commSq
 #print axioms AlgebraicGeometry.dtenAssocIso_commSq
 #print axioms AlgebraicGeometry.dtenBraidIso_commSq
 #print axioms AlgebraicGeometry.dtenMap_commSq_left

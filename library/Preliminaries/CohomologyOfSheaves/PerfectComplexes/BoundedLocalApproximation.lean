@@ -64,9 +64,6 @@ section FlatOpcyclesRestated
 
 variable [HasDerivedCategory.{d} (OXMod.{u, u} X)]
 
--- `Modules X` and `OXMod X` agree only by unfolding.
-attribute [local instance] _root_.DCAG.Cohomology.TorAmplitude.hasDerivedCategoryModules
-
 /-- Let `P` be a complex of flat modules in degrees `≤ b` whose truncation in degrees `≥ a`
 has Tor amplitude in `[a, b]`. Then the opcycles of `P` in degree `a` are flat. -/
 theorem isFlat_opcycles_of_isZero_X (P : CochainComplex (Modules X) ℤ) (a b : ℤ)
@@ -86,10 +83,6 @@ variable [HasDerivedCategory.{d} (OXMod.{u, u} X)]
 variable [∀ U : Opens X.carrier,
   HasDerivedCategory.{d} (OXMod.{u, u} (X.restrict U.isOpenEmbedding))]
 
-
-attribute [local instance]
-  AlgebraicGeometry.RingedSpace.restrictModules_preservesFiniteColimits
-  AlgebraicGeometry.RingedSpace.restrictModules_preservesFiniteLimits
 
 omit [HasDerivedCategory (OXMod X)] in
 open DCAG.Cohomology.OpcyclesFiniteFreeSummand

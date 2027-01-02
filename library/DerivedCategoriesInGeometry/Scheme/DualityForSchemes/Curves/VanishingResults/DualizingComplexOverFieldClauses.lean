@@ -33,7 +33,6 @@ Let `f : X ⟶ Spec k` be a proper scheme of dimension at most one over a field,
 
 @[expose] public noncomputable section
 
-attribute [local instance] ModuleCat.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits

@@ -152,7 +152,6 @@ private lemma annihilator_le_ext_annihilator
       ext m
       simp [LinearMap.lsmul_apply]
     rw [hcat, Functor.map_smul, CategoryTheory.Functor.map_id]
-  change a • (x : S ⟶ K⟦i⟧) = 0
   calc
     a • x = (a • 𝟙 S) ≫ x := by simp
     _ = (DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).map
@@ -181,8 +180,6 @@ lemma _root_.Module.supportDim_le_of_support_subset
     [AddCommGroup N] [Module A N]
     (h : Module.support A M ⊆ Module.support A N) :
     Module.supportDim A M ≤ Module.supportDim A N := by
-  change Order.krullDim (Module.support A M) ≤
-    Order.krullDim (Module.support A N)
   exact Order.krullDim_le_of_strictMono
     (fun p : Module.support A M ↦ ⟨p.1, h p.2⟩) fun _ _ ↦ id
 

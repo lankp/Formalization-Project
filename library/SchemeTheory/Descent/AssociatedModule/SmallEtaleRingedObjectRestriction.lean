@@ -220,18 +220,6 @@ theorem comparisonComp_objStarIso :
         (objSliceStructureMap B S hS U) := by
   ext : 2
   funext V
-  change (structureMap B S hS).hom.app V ≫
-      (structureSheaf B S hS).obj.map
-        (prod.snd : U ⨯ (opensToSmallEtale B S hS).obj V.unop ⟶
-          (opensToSmallEtale B S hS).obj V.unop).op ≫
-      (structureSheaf B S hS).obj.map
-        ((((objStarIso B S hS U).hom.app V.unop).left :
-          ((objToSmallEtaleOver B S hS U).obj
-            ((Opens.map (objHom B S hS U).base).obj V.unop)).left ⟶
-            U ⨯ (opensToSmallEtale B S hS).obj V.unop)).op =
-    ((objHom B S hS U).toRingCatSheafHom).hom.app V ≫
-      (objSliceStructureMap B S hS U).hom.app
-        (Opposite.op ((Opens.map (objHom B S hS U).base).obj V.unop))
   refine Eq.trans (congrArg (fun k ↦ (structureMap B S hS).hom.app V ≫ k)
     (structureSheaf_map_snd_comp_map_objStarIso B S hS U V.unop)) ?_
   let r := homOfRangeLe B S hS V.unop (range_le_of_le_preimage B S hS U V.unop _ le_rfl)
@@ -239,12 +227,6 @@ theorem comparisonComp_objStarIso :
     r.hom.left.hom
     ((BigEtaleOver.hom_hom_eq B S hS r.hom).symm.trans
       (objToSmallEtaleOver_obj_left_obj_hom_hom B S hS U _))
-  change (forget₂ CommRingCat RingCat.{u}).map (Scheme.Opens.topIso (X := S) V.unop).inv ≫
-      (forget₂ CommRingCat RingCat.{u}).map r.hom.left.hom.appTop =
-    (forget₂ CommRingCat RingCat.{u}).map ((objHom B S hS U).app V.unop) ≫
-      (forget₂ CommRingCat RingCat.{u}).map
-        (Scheme.Opens.topIso (X := objScheme B S hS U)
-          ((Opens.map (objHom B S hS U).base).obj V.unop)).inv
   exact ((forget₂ CommRingCat RingCat.{u}).map_comp _ _).symm.trans
     ((congrArg (forget₂ CommRingCat RingCat.{u}).map key).trans
       ((forget₂ CommRingCat RingCat.{u}).map_comp _ _))

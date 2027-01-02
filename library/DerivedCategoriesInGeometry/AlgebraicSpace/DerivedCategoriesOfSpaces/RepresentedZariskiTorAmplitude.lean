@@ -69,8 +69,6 @@ same Tor amplitude over these rings.
 
 @[expose] public noncomputable section
 
-attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
-
 open CategoryTheory CategoryTheory.Limits Opposite DCAG.TorAmplitude
 
 universe u

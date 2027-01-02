@@ -31,8 +31,6 @@ universe u
 
 namespace AlgebraicGeometry.Space.BottomRankStratum
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The left derived functor `Lf^*` of the pullback of modules exists for every morphism `f` of

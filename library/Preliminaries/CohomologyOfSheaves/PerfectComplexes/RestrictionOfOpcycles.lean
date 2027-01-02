@@ -51,9 +51,6 @@ universe u
 
 variable {X : RingedSpace.{u, u}}
 
-attribute [local instance]
-  AlgebraicGeometry.RingedSpace.restrictModules_preservesFiniteLimits
-
 /-- The opcycles of the restriction of a complex to `U` are the restriction of the opcycles. -/
 def restrictOpcyclesIso (P : CochainComplex (OXMod.{u, u} X) ℤ) (U : Opens X.carrier) (k : ℤ) :
     HomologicalComplex.opcycles (RingedSpace.restrictComplex P U) k ≅

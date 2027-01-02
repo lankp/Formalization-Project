@@ -229,8 +229,6 @@ public theorem pushforwardStructureSheafPseudoCoherentOver_basicOpen (M : ℕ) (
     (PseudoCoherence.isModuleRelativelyPseudoCoherent_localizationAway a
       (AffineSpace.isModuleRelativelyPseudoCoherent_appTop M S halgX))
 
-attribute [local instance] MvPolynomial.algebraMvPolynomial
-
 /-! ### Relative pseudo-coherence on a standard open covering -/
 
 /-- Let `i : X ⟶ Y` be a closed immersion of affine schemes over `S` with `i_* E`
@@ -408,7 +406,7 @@ space over `S` is `m`-pseudo-coherent if and only if this holds for the restrict
 of these basic opens. -/
 @[stacks 09VE]
 public theorem isPseudoCoherentFrom_some_iff_forall_standardCover {X S : Scheme.{u}}
-    [IsAffine X] [IsAffine S] (f : X ⟶ S) [LocallyOfFiniteType f] [QuasiCompact f]
+    [IsAffine X] [IsAffine S] (f : X ⟶ S) [LocallyOfFiniteType f]
     (E : DerivedCategory X.Modules) (m : ℤ) {n : ℕ} (g : Fin n → Γ(X, ⊤))
     (hg : PrimeSpectrum.IsStandardOpenCoverOfSpectrum g) :
     (∀ j : Fin n, ∃ (k : ℕ) (i : (X.basicOpen (g j)).toScheme ⟶

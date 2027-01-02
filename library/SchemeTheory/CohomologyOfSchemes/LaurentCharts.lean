@@ -154,7 +154,6 @@ def laurentMonomialsEmptyEquiv (n : ℕ) {d : ℤ} (hd : 0 ≤ d) :
   invFun m :=
     ⟨fun i => ((m.1 i : ℕ) : ℤ), by
       refine ⟨?_, fun i _ => Int.natCast_nonneg _⟩
-      change (∑ i, ((m.1 i : ℕ) : ℤ)) = d
       rw [← Nat.cast_sum]
       have hm' : m.1.degree = d.toNat := m.2
       rw [Finsupp.degree_eq_sum] at hm'
@@ -163,7 +162,6 @@ def laurentMonomialsEmptyEquiv (n : ℕ) {d : ℤ} (hd : 0 ≤ d) :
     Subtype.ext (funext fun i =>
       Int.toNat_of_nonneg ((mem_laurentMonomials.1 e.2).2 i (by simp)))
   right_inv m := Subtype.ext (Finsupp.ext fun i => by
-    change (((m.1 i : ℕ) : ℤ)).toNat = m.1 i
     simp)
 
 /-- For `0 ≤ d`, the module for the empty set is the module of homogeneous polynomials of degree `d`

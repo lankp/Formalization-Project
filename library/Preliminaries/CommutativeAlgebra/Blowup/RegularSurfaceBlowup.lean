@@ -153,8 +153,6 @@ private theorem isLocalization_atPrime_comap_of_forall_exists_mul_pow {R : Type 
     have hXb : algebraMap R B (a * x ^ k) = b * algebraMap R B x ^ (n + k) := by
       rw [map_mul, map_pow, ← hb, pow_add]
       ring
-    change z * algebraMap R (Localization.AtPrime q) (c * x ^ n) =
-      algebraMap R (Localization.AtPrime q) (a * x ^ k)
     rw [halg, halg, hXu, hXb, map_mul, map_mul, map_pow, map_pow, ← hbu]
     ring
   · rw [hinj (IsLocalization.injective (Localization.AtPrime q) hqnzd h)]

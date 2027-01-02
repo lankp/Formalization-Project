@@ -97,7 +97,7 @@ comparison `κ` over `A → D` is. -/
 theorem bijective_pushout_comparison (e : A ⊗[R] B ≃ₗ[R] D)
     (he : ∀ (a : A) (b : B), e (a ⊗ₜ b) = algebraMap A D a * algebraMap B D b)
     {M : Type*} [AddCommGroup M] [Module A M] [Module R M] [IsScalarTower R A M]
-    {N : Type*} [AddCommGroup N] [Module D N] [Module R N] [IsScalarTower R D N]
+    {N : Type*} [AddCommGroup N] [Module D N] [Module R N]
     (κ : D ⊗[A] M →ₗ[D] N) (hκ : Function.Bijective κ)
     (ξ : B ⊗[R] M →ₗ[R] N)
     (hξ : ∀ (b : B) (x : M), ξ (b ⊗ₜ x) = algebraMap B D b • κ (1 ⊗ₜ x)) :

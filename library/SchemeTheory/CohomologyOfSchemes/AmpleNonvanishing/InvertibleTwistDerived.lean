@@ -45,13 +45,6 @@ complex, and the total complex of `K ⊗ L[0]` is the complex `p ↦ K^p ⊗ L`.
 
 @[expose] public noncomputable section
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for sheaves of modules on a small site.
--- `D(𝒪_X)` for a scheme.
-attribute [local instance] SheafOfModules.hasDerivedCategory
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 open DCAG.Ample
 

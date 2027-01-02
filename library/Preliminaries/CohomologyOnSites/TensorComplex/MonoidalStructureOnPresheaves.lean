@@ -73,7 +73,6 @@ local instance curriedTensorAdditive :
     funext C
     ext U : 1
     refine ModuleCat.MonoidalCategory.tensor_ext fun a c ↦ ?_
-    change (f.app U a + g.app U a) ⊗ₜ[(DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj U] c = _
     exact TensorProduct.add_tmul _ _ _
 
 /-- The tensor product of presheaves of modules is additive in the second variable. -/
@@ -85,7 +84,6 @@ local instance curriedTensorObjAdditive
   map_add {B C f g} := by
     ext U : 1
     refine ModuleCat.MonoidalCategory.tensor_ext fun a b ↦ ?_
-    change a ⊗ₜ[(DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj U] (f.app U b + g.app U b) = _
     exact TensorProduct.tmul_add _ _ _
 
 /-- The tensor product of presheaves of modules preserves zero morphisms in the first variable. -/

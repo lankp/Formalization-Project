@@ -46,7 +46,6 @@ universe u
 namespace DCAG.AlgebraicGeometry.PerfectProperDirectImage
 
 attribute [local instance 2000] HasDerivedCategory.standard
-attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
 
 variable {X S : Scheme.{u}} (f : X ⟶ S)
 
@@ -73,7 +72,6 @@ theorem isPseudoCoherent_derivedPushforward_of_isPerfect [IsNoetherian S]
       ((derivedPushforwardModules f).obj E) := by
   obtain ⟨hcoh, a, b, hGE, hLE⟩ := isCoherent_homology_and_bounds_of_isPerfect f E hE
   have hproper : ∀ T : Closeds X, IsProperOver f T := fun T ↦ by
-    change IsProper ((Scheme.IdealSheafData.vanishingIdeal T).subschemeι ≫ f)
     infer_instance
   exact isPseudoCoherent_derivedPushforward_of_isProperOver_supp f E hcoh
     (fun _ ↦ hproper _) a b hGE hLE

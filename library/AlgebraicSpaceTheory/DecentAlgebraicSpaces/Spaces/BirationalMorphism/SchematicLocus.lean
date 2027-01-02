@@ -104,7 +104,6 @@ theorem isOpenImmersion_schematicChart
   let G := schematicLocus B S hS F
   let : G.toFunctor.IsRepresentable :=
     (isOpenSubspace_and_isRepresentable_schematicLocus_of_isAlgebraicSpace B S hS hF).2
-  change IsOpenImmersion B S hS (G.toFunctor.reprW.hom ≫ G.ι)
   exact MorphismProperty.RespectsIso.precomp _ G.toFunctor.reprW.hom G.ι
     ((isOpenSubspace_and_isRepresentable_schematicLocus_of_isAlgebraicSpace B S hS hF).1).2
 

@@ -192,7 +192,6 @@ def largestOpenZeroLocus (F : Sheaf (SmallEtale.topology B S hS X) AddCommGrpCat
   ⟨zeroImages B S hS X F U σ, isOpen_zeroImages B S hS X F U σ⟩
 
 /-- The largest open zero locus of a section is the set `zeroImages`. -/
-@[simp]
 theorem coe_largestOpenZeroLocus
     (F : Sheaf (SmallEtale.topology B S hS X) AddCommGrpCat.{v})
     (U : SmallEtale B S hS X) (σ : F.obj.obj (op U)) :
@@ -230,7 +229,6 @@ abbrev supportOfSection (F : Sheaf (SmallEtale.topology B S hS X) AddCommGrpCat.
 
 /-- A point lies in the support of a section exactly when it is not in the largest open zero locus.
 -/
-@[simp]
 theorem mem_supportOfSection_iff
     (F : Sheaf (SmallEtale.topology B S hS X) AddCommGrpCat.{v})
     (U : SmallEtale B S hS X) (σ : F.obj.obj (op U))

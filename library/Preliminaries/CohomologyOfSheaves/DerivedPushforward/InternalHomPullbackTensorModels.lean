@@ -45,8 +45,6 @@ noncomputable section
 
 variable (Z : RingedSpace.{u, u})
 
-attribute [local instance] kFlatQPair_isLocalization
-
 /-- At a pair of K-flat objects of the homotopy category, the isomorphism `tensorBridge` is
 `tensorBridgeModels`. -/
 theorem tensorBridge_hom_app_kFlatQPair

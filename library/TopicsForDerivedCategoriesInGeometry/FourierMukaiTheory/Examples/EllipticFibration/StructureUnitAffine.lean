@@ -60,8 +60,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 6000] hasInjectiveResolutions_modules
-attribute [local instance] abelianRepresentedStructureRingSheafAlong
-  enoughInjectives_representedModules
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

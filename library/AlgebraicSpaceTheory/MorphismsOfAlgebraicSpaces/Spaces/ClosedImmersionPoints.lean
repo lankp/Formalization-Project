@@ -103,7 +103,6 @@ theorem isClosedImmersion_of_isClosed_range_pointsMap (i : Z ⟶ X)
       ((BigFppfOver.toScheme B S hS).map (hi.rep.snd g)) := hi.property_snd g
   have hcl := (isClosed_preimage_range_pointsMap_iff B S hS hi.rep g).mp
     (hclosed.preimage (continuous_pointsMap B S hS g))
-  change _root_.AlgebraicGeometry.IsClosedImmersion _
   exact _root_.AlgebraicGeometry.IsClosedImmersion.of_isPreimmersion _ hcl
 
 /-- **Stacks 04CD.** An immersion of algebraic spaces is a closed immersion if and only if its image

@@ -158,7 +158,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : Algeb
 
 section
 
-attribute [-instance] modules_abelian
+attribute [-instance] instAbelianModules
 
 section Mates
 
@@ -452,8 +452,7 @@ theorem lem_sites_comparison_equivalence_truncations (n : ℤ) :
 theorem lem_sites_comparison_equivalence_cohomology_groups
     (E : DerivedCategory ((toScheme B S hS).obj T).Modules)
     (hE : DCAG.Duality.derivedQuasiCoherent ((toScheme B S hS).obj T) E) (i : ℤ) :
-    letI : Linear Γ((toScheme B S hS).obj T, ⊤)
-        (Scheme.Modules.Sheaves ((toScheme B S hS).obj T)) :=
+    letI : Linear Γ((toScheme B S hS).obj T, ⊤) ((toScheme B S hS).obj T).Modules :=
       modulesLinear _ (Over.mk ((toScheme B S hS).map (𝟙 T) ≫ ((toScheme B S hS).obj T).toSpecΓ))
     letI := modulesLinearOver Γ((toScheme B S hS).obj T, ⊤) ((toScheme B S hS).obj T).toSpecΓ
       (schemeSpaceMap (𝟙 T))

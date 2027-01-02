@@ -22,7 +22,9 @@ of itself.
 
 @[expose] public section
 
-open AlgebraicGeometry CategoryTheory Limits DCAG.Duality
+open AlgebraicGeometry.Scheme.Modules (derivedPushforward)
+open AlgebraicGeometry CategoryTheory Limits
+open DCAG.Duality hiding derivedPushforward
 open DCAG.CategoricalPreliminaries DCAG.IntegralTransform
 open DCAG.CompleteIntersection
 
@@ -37,13 +39,13 @@ variable {S Y : Scheme.{u}} (f : Y ⟶ S) [IsSeparated f]
 /-- **The structure sheaf of the diagonal is the kernel of an equivalence.** -/
 theorem isPartnerKernel_diagonal [AlgebraicGeometry.IsNoetherian Y]
     [AlgebraicGeometry.IsNoetherian (pullback f f)] :
-    IsPartnerKernel f f ((dpush (pullback.diagonal f)).obj (derivedUnitObject Y)) := by
+    IsPartnerKernel f f ((derivedPushforward (pullback.diagonal f)).obj (derivedUnitObject Y)) := by
   let e := fourierMukaiDiagonalKernelIso f
   have hE := mem_boundedCoherentDerived_derivedPushforward (pullback.diagonal f)
     (derivedUnitObject Y) (boundedCoherentDerived_single inferInstance)
   have hQ (M : DerivedCategory Y.Modules) (hM : derivedQuasiCoherent Y M) :
       derivedQuasiCoherent Y ((fourierMukai f f
-        ((dpush (pullback.diagonal f)).obj (derivedUnitObject Y))).obj M) :=
+        ((derivedPushforward (pullback.diagonal f)).obj (derivedUnitObject Y))).obj M) :=
     (derivedQuasiCoherent Y).prop_of_iso (e.symm.app M) hM
   refine ⟨hE, hQ, Functor.isEquivalence_of_iso (F := 𝟭 _) ?_⟩
   exact ((derivedQuasiCoherent Y).fullyFaithfulι.whiskeringRight _).preimageIso

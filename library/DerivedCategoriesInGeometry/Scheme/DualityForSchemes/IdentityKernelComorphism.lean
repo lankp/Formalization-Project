@@ -57,8 +57,6 @@ universe u
 
 namespace DCAG.Duality
 
-attribute [local instance 100000] HasDerivedCategory.standard
-
 /-- **On a one-point space every element of a stalk is the germ of a section over any
 neighbourhood of the point.** -/
 theorem exists_germ_eq_of_subsingleton {Z : TopCat.{u}} [Subsingleton Z]

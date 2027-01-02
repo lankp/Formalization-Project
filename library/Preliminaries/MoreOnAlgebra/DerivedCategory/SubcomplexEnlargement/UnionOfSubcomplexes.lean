@@ -238,7 +238,7 @@ lemma toRangeFamily_isIso
     (ModuleCat.epi_iff_surjective _).mpr (φ.f i).hom.surjective_rangeRestrict)
   exact isIso_of_mono_of_epi _
 
-attribute [local instance] toRangeFamily_isIso complexOfSubmodulesι_mono
+attribute [local instance] toRangeFamily_isIso
 
 /-- A term of the image has at most the size of the corresponding term of the source. -/
 lemma mk_rangeFamily_term_le
@@ -376,7 +376,7 @@ lemma rangeFamily_compatible
     {M M₁ : CochainComplex (ModuleCat.{w} A) ℤ}
     {N N₁ : CochainComplex (ModuleCat.{w} B) ℤ}
     (E : CochainComplex (ModuleCat.{w} A) ℤ ⥤ CochainComplex (ModuleCat.{w} B) ℤ)
-    (m : M₁ ⟶ M) (n : N₁ ⟶ N) [Mono m] [Mono n]
+    (m : M₁ ⟶ M) (n : N₁ ⟶ N) [Mono m]
     (b : E.obj M ⟶ N) (b₁ : E.obj M₁ ⟶ N₁) (hb : E.map m ≫ b = b₁ ≫ n) :
     ∃ b' : E.obj (rangeFamily m).toComplex ⟶ (rangeFamily n).toComplex,
       E.map (rangeFamily m).ι ≫ b = b' ≫ (rangeFamily n).ι := by

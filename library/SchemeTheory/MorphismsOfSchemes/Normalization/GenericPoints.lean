@@ -108,7 +108,6 @@ noncomputable def genericPointsInOpenEquiv (X : Scheme.{u}) (U : X.Opens) :
   invFun η := ⟨⟨η.1.1, by exact coe_mem_genericPoints η⟩, η.1.2⟩
 
 /-- The generic point of `U` given by a generic point `η` of `X` in `U` is `η`. -/
-@[simp]
 theorem genericPointsInOpenEquiv_val (X : Scheme.{u}) (U : X.Opens)
     (η : {η : genericPoints X // η.1 ∈ U}) :
     ((genericPointsInOpenEquiv X U) η).1.1 = η.1.1 := rfl

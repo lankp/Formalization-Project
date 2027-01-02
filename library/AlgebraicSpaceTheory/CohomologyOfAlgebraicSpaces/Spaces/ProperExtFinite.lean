@@ -75,8 +75,6 @@ variable (A : Type u) [CommRing A] (B : BigFppfSite.{u}) (hA : B.Contains (Spec 
 def modulesLinear : Linear A (Modules.{u, u} B (Spec (.of A)) hA X hX) :=
   DCAG.SheafOfModules.linearOver _ (baseRingHom A B hA X hX)
 
-attribute [local instance] modulesLinear
-
 /-- There are enough injective modules. -/
 local instance (priority := 5000) enoughInjectives_modules_ext
     (S : Scheme.{u}) (hS : B.Contains S)

@@ -71,7 +71,6 @@ noncomputable def schemePointsHomeomorph (U : BigFppfOver B S hS) :
     fun W ↦ (isOpen_pointTopology_yoneda_iff_isOpen_image B S hS U W).1
 
 /-- The homeomorphism `schemePointsHomeomorph` is the map `pointsToScheme`. -/
-@[simp]
 theorem schemePointsHomeomorph_apply (U : BigFppfOver B S hS)
     (x : points B S hS (yoneda.obj U)) :
     schemePointsHomeomorph B S hS U x = pointsToScheme B S hS U x := rfl

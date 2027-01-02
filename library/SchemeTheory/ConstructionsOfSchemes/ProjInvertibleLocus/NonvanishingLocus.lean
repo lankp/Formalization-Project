@@ -77,7 +77,6 @@ of `f`: `X_s ∩ W_d = D₊(f) ∩ W_d` ([Stacks, Tag 01MV]).
 open CategoryTheory TopologicalSpace Opposite DirectSum
 open AlgebraicGeometry
 open AlgebraicGeometry.ProjectiveSpectrum.Proj
-open DCAG.GradedLocalization
 open DCAG.AlgebraicGeometry.ProjStalkGlobalSections
 open DCAG.AlgebraicGeometry.ProjTwistSections
 open DCAG.SheafOfModules
@@ -87,7 +86,6 @@ namespace DCAG.AlgebraicGeometry.ProjInvertibleLocus
 
 universe u w
 
-attribute [local instance] ProjectiveSpectrum.isPrime
 attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
   DCAG.SheafOfModules.TensorSheafification.structureSheaf
@@ -319,7 +317,6 @@ theorem mk_eq_degreeSectionRatio_smul_ratioFiber (hp : p ∈ 𝒮 (e + d)) (hq :
   have hppow : (1 : x.asHomogeneousIdeal.toIdeal.primeCompl).1 * p ^ n ∈
       x.asHomogeneousIdeal.toIdeal.primeCompl := by
     simpa using x.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem ha n
-  change _ = HomogeneousLocalization.val (degreeSectionRatio 𝒮 hp hq f hx) • ratioFiber 𝒮 n hx
   rw [degreeSectionRatio, HomogeneousLocalization.val_mk]
   simpa using mk_eq_mk_smul_ratioFiber 𝒮 n hx (f : S) 1 hppow
 

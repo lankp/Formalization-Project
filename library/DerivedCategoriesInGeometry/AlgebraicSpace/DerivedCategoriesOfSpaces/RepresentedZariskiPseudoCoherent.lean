@@ -63,8 +63,6 @@ public import SchemeTheory.MorphismsOfSchemes.QuasiProjectiveCompactification.Am
 
 @[expose] public noncomputable section
 
-attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
-
 open CategoryTheory CategoryTheory.Limits
 
 universe u

@@ -43,9 +43,6 @@ open DCAG.AlgebraicSpace
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section BaseChange
@@ -94,7 +91,3 @@ theorem preservesColimit_comp_of_preservesColimit {C D E : Type*} [Category C] [
   DCAG.SheafOfModules.FlatShortExact.presComp' K F H inferInstance inferInstance
 
 end DCAG.Duality
-
-#print axioms DCAG.Duality.pushQcPullQcIso
-#print axioms DCAG.Duality.pushQcUpperTimesIso
-#print axioms DCAG.Duality.preservesColimit_comp_of_preservesColimit

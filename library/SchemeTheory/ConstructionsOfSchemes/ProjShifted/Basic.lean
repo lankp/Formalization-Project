@@ -36,7 +36,6 @@ an integer `a` there is a canonical map `M̃ ⊗ 𝒪(a) → M(a)~` on `Proj(S)`
 open CategoryTheory TopologicalSpace Opposite DirectSum
 open AlgebraicGeometry
 open AlgebraicGeometry.ProjectiveSpectrum.Proj
-open DCAG.GradedLocalization
 open scoped TensorProduct
 
 namespace DCAG.AlgebraicGeometry.ProjShifted

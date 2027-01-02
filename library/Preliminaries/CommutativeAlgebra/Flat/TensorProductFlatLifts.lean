@@ -30,8 +30,6 @@ namespace RingHom.Flat
 
 universe u v
 
-attribute [local instance] Algebra.TensorProduct.rightAlgebra
-
 /-- Ring maps out of a tensor product agree when they agree on pure tensors. -/
 private theorem ringHom_tensorProduct_ext {R M N S : Type*} [CommRing R] [CommRing M]
     [CommRing N] [CommRing S] [Algebra R M] [Algebra R N] {f g : (M ⊗[R] N) →+* S}

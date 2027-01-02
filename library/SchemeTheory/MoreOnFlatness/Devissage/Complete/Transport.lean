@@ -87,7 +87,6 @@ lemma freeMap_finCast_eq_eqToHom {Y : AlgebraicGeometry.Scheme.{u}} {m n : ℕ} 
         (fun i : ULift.{u} (Fin m) => ULift.up (Fin.cast hmn i.down)) =
       eqToHom (congrArg (fun k => free (R := Y.ringCatSheaf) (ULift.{u} (Fin k))) hmn) := by
   subst hmn
-  change freeMap (R := Y.ringCatSheaf) id = 𝟙 _
   exact (freeFunctor_map (𝟙 (ULift.{u} (Fin m)))).symm.trans (freeFunctor.map_id _)
 
 /-- The map of free modules given by `m = m` is the identity. -/
@@ -186,11 +185,10 @@ lemma surjective_fiberMapOfIsPullback (hsq : IsPullback pY g' g h) (s' : S') :
       (isPullback_fiberToSpecResidueField_of_isPullback hsq s').flip hres
   exact (fiberMapOfIsPullback hsq s').surjective
 
-/-- If the fibres are geometrically irreducible, then the morphism between the fibres of a cartesian
-square maps the generic point to the generic point. -/
+/-- The morphism between two irreducible fibres of a cartesian square maps the generic point to the
+generic point. -/
 lemma fiberMapOfIsPullback_genericPoint (hsq : IsPullback pY g' g h) {s : S} {s' : S'}
-    (hs : h s' = s) [GeometricallyIrreducible g] [GeometricallyIrreducible g']
-    {η : g'.fiber s'} (hη : IsGenericPoint η Set.univ) {ξ : g.fiber s}
+    (hs : h s' = s) {η : g'.fiber s'} (hη : IsGenericPoint η Set.univ) {ξ : g.fiber s}
     (hξ : IsGenericPoint ξ Set.univ) :
     fiberMapOfIsPullback hsq s' η = (fiberIsoOfEq g hs).inv ξ :=
   IsGenericPoint.map_eq_of_surjective (fiberMapOfIsPullback hsq s').continuous
@@ -328,7 +326,7 @@ def OneStepDevissage.sourceIsoModuleIso (e : X' ≅ X)
   have hsq : IsPullback (𝟙 D.Z) (D.i ≫ e.inv) D.i e.hom := .of_horiz_isIso ⟨by simp⟩
   haveI : IsIso ((AffinePushforward.baseChangeNatTrans hsq.w).app D.G) :=
     AffineBaseChangeIso.isIso_baseChangeNatTrans_of_isAffineHom hsq D.G
-  eF.symm ≪≫ (Scheme.Modules.pullback e.hom).mapIso D.module_iso ≪≫
+  eF.symm ≪≫ (Scheme.Modules.pullback e.hom).mapIso D.moduleIso ≪≫
     asIso ((AffinePushforward.baseChangeNatTrans hsq.w).app D.G) ≪≫
     (Scheme.Modules.pushforward (D.i ≫ e.inv)).mapIso ((Scheme.Modules.pullbackId D.Z).app D.G)
 
@@ -358,7 +356,7 @@ def OneStepDevissage.ofSourceIso (e : X' ≅ X) (he : e.hom ≫ f = f')
       affine_Y := D.affine_Y
       closed_immersion := inferInstance
       finite_presentation := ⟨inferInstance, inferInstance, inferInstance⟩
-      module_iso := D.sourceIsoModuleIso e eF
+      moduleIso := D.sourceIsoModuleIso e eF
       finite := D.finite
       smooth := D.smooth
       geometrically_irreducible := D.geometrically_irreducible
@@ -546,7 +544,7 @@ def OneStepDevissageAt.ofModuleIso {x : X} (D : OneStepDevissageAt f F x) (e : F
   { D with
     toOneStepDevissage :=
       { D.toOneStepDevissage with
-        module_iso := e ≪≫ D.toOneStepDevissage.module_iso
+        moduleIso := e ≪≫ D.toOneStepDevissage.moduleIso
         fiber_dimension := fun t => (D.toOneStepDevissage.fiber_dimension t).trans
           (congrArg (fun T : Set (f.fiber (f x)) => topologicalKrullDim T) hsupp).symm }
     mem_fiber_support := hsupp.ge D.mem_fiber_support
@@ -565,7 +563,7 @@ def OneStepDevissageAt.ofClosedModuleIso {x : X} (D : OneStepDevissageAt f F x)
         G := G
         quasi_coherent_G := hq
         finite_type_G := ht
-        module_iso := D.toOneStepDevissage.module_iso ≪≫
+        moduleIso := D.toOneStepDevissage.moduleIso ≪≫
           (Scheme.Modules.pushforward D.toOneStepDevissage.i).mapIso e.symm } }
 
 /-- The module on `Z` of `D.ofClosedModuleIso 𝒢` is `𝒢`. -/
@@ -579,7 +577,7 @@ lemma OneStepDevissageAt.ofClosedModuleIso_G {x : X} (D : OneStepDevissageAt f F
 def OneStepDevissage.ofModuleIso {s : S} (D : OneStepDevissage f F s) (e : F' ≅ F) :
     OneStepDevissage f F' s :=
   { D with
-    module_iso := e ≪≫ D.module_iso
+    moduleIso := e ≪≫ D.moduleIso
     fiber_dimension := fun t => (D.fiber_dimension t).trans
       (congrArg (fun T : Set (f.fiber s) => topologicalKrullDim T)
         (SheafOfModules.supp_eq_of_iso

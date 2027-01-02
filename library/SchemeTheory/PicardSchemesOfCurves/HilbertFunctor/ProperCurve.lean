@@ -32,8 +32,8 @@ of dimension $d$.
 
 ## Main results
 
-* `AlgebraicGeometry.hasAffineFinitePointsInFibres_of_isCurve`: finitely many points of a proper
-  curve lie in an affine open.
+* `AlgebraicGeometry.hasAffineFinitePointsInFibres_of_isCurve`: finitely many points of a curve lie
+  in an affine open.
 * `DCAG.Hilbert.nonempty_representsHilbertFunctorOfRank_of_isCurve`: representability.
 * `DCAG.Hilbert.smoothOfRelativeDimension_and_isProper_of_isCurve`: smoothness and properness.
 * `DCAG.Hilbert.isVariety_and_topologicalKrullDim_of_isCurve`: the case of a geometrically
@@ -55,8 +55,8 @@ namespace AlgebraicGeometry
 
 variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
 
-/-- **Finitely many points of a proper curve over a field lie in an affine open.** -/
-theorem hasAffineFinitePointsInFibres_of_isCurve [IsProper f] [IsCurve k f] :
+/-- **Finitely many points of a curve over a field lie in an affine open.** -/
+theorem hasAffineFinitePointsInFibres_of_isCurve [IsCurve k f] :
     HasAffineFinitePointsInFibres f := by
   have : IsNoetherian X :=
     AlgebraicGeometry.isNoetherian_of_locallyOfFiniteType f
@@ -72,9 +72,9 @@ end AlgebraicGeometry
 
 namespace DCAG.Hilbert
 
-/-- **The Hilbert functors of a proper curve over a field are representable** [Stacks, Tag 0B9I]. -/
+/-- **The Hilbert functors of a curve over a field are representable** [Stacks, Tag 0B9I]. -/
 theorem nonempty_representsHilbertFunctorOfRank_of_isCurve (k : Type u) [Field k] {X : Scheme.{u}}
-    (f : X ⟶ Spec (.of k)) [IsProper f] [IsCurve k f] (d : ℕ) :
+    (f : X ⟶ Spec (.of k)) [IsCurve k f] (d : ℕ) :
     Nonempty (Σ H : Over (Spec (.of k)), RepresentsHilbertFunctorOfRank (Over.mk f) H d) :=
   have : IsSeparated (Over.mk f).hom := inferInstanceAs (IsSeparated f)
   exists_representsHilbertFunctorOfRank_of_affineFibres (Over.mk f) d fun s x hx ↦ by
@@ -155,9 +155,8 @@ theorem irreducibleSpace_of_iso {Y Y' : Scheme.{u}} (e : Y ≅ Y') [IrreducibleS
     IrreducibleSpace Y' :=
   e.hom.surjective.irreducibleSpace e.hom.continuous
 
-/-- The Hilbert schemes of a geometrically irreducible smooth proper curve over a field are
-irreducible. -/
-theorem irreducibleSpace_of_isCurve [IsProper f] [IsCurve k f] [Smooth f]
+/-- The Hilbert schemes of a geometrically irreducible smooth curve over a field are irreducible. -/
+theorem irreducibleSpace_of_isCurve [IsCurve k f] [Smooth f]
     [GeometricallyIrreducible f] (d : ℕ) (H : Over (Spec (.of k)))
     (hH : RepresentsHilbertFunctorOfRank (Over.mk f) H d) : IrreducibleSpace H.left := by
   have : SmoothOfRelativeDimension 1 (Over.mk f).hom :=

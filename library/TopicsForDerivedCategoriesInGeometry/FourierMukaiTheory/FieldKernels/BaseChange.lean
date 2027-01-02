@@ -55,8 +55,6 @@ open DCAG.CategoricalPreliminaries DCAG.RelativelyPerfect
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000]
-  DCAG.SheafOfModules.Small.isGrothendieckAbelian_sheafOfModules
 
 namespace DCAG.FieldKernels
 

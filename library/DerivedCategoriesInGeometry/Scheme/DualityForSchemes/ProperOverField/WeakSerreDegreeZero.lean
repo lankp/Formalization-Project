@@ -24,10 +24,6 @@ public import SchemeTheory.MorphismsOfSchemes.UniversalHomeomorphism.Defs.Integr
 
 @[expose] public noncomputable section
 
--- The locally small models of the derived categories.
-attribute [local instance] ModuleCat.hasDerivedCategory
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 
 universe v w u

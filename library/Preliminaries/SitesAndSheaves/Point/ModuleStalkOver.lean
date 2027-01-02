@@ -96,8 +96,6 @@ lemma ringStalkOverEquiv_toPresheafFiber (W : Over V) (y : (Φ.over q).fiber.obj
   have h := ConcreteCategory.congr_hom
     (GrothendieckTopology.Point.toPresheafFiber_comp_presheafFiberOverIso_hom_app Φ q
       CommRingCat.{w} O.obj W y) s
-  change ((GrothendieckTopology.Point.presheafFiberOverIso Φ q CommRingCat.{w}).app
-    O.obj).inv _ = _
   rw [← h]
   exact ConcreteCategory.congr_hom
     ((GrothendieckTopology.Point.presheafFiberOverIso Φ q CommRingCat.{w}).app O.obj).hom_inv_id
@@ -166,10 +164,6 @@ lemma moduleStalkOverAddEquiv_moduleStalkGerm
         (moduleStalkGerm (Φ.over q) (O.over V)
           ((SheafOfModules.overFunctor (commRingSheafToRingSheaf O) V).obj M) W y m) =
       moduleStalkGerm Φ O M W.left y.val m := by
-  change ((GrothendieckTopology.Point.presheafFiberOverIso Φ q AddCommGrpCat.{w}).app
-      M.val.presheaf).hom
-      ((Φ.over q).toPresheafFiber W y ((Over.forget V).op ⋙ M.val.presheaf) m) =
-    Φ.toPresheafFiber W.left y.val M.val.presheaf m
   exact ConcreteCategory.congr_hom
     (GrothendieckTopology.Point.toPresheafFiber_comp_presheafFiberOverIso_hom_app Φ q
       AddCommGrpCat.{w} M.val.presheaf W y) m
@@ -255,12 +249,6 @@ def sheafModuleFiberOverIso :
     ext n
     obtain ⟨W, y, m, rfl⟩ := toPresheafModuleFiber_jointly_surjective (Φ.over q)
       ((SheafOfModules.overFunctor (commRingSheafToRingSheaf O) V).obj M).val n
-    change (moduleStalkOverIso Φ q O N).hom
-        ((sheafModuleFiberOfCommRing (Φ.over q) (O.over V)).map
-          ((SheafOfModules.overFunctor (commRingSheafToRingSheaf O) V).map f)
-          (moduleStalkGerm (Φ.over q) (O.over V) _ W y m)) =
-      (sheafModuleFiberOfCommRing Φ O).map f ((moduleStalkOverIso Φ q O M).hom
-        (moduleStalkGerm (Φ.over q) (O.over V) _ W y m))
     have h := moduleStalkGerm_naturality (Φ.over q) (O.over V)
       ((SheafOfModules.overFunctor (commRingSheafToRingSheaf O) V).map f) W y m
     exact (congrArg (moduleStalkOverIso Φ q O N).hom h).trans

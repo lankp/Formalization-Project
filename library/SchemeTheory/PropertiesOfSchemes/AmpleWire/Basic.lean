@@ -82,7 +82,6 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 section Unit
 
 attribute [local instance] DCAG.SheafInternalHom.monoidalCategory
-  DCAG.SheafInternalHom.braidedCategory
 
 /-- A sheaf of modules isomorphic to the structure sheaf is invertible. -/
 theorem isInvertible_of_iso_unit (L : _root_.SheafOfModules.{w} (structureSheaf 𝒪 h𝒪))
@@ -177,7 +176,6 @@ theorem IsAmple.compactSpace (h : IsAmple X L) : CompactSpace X := h.1
 section Monoidal
 
 attribute [local instance] DCAG.SheafInternalHom.monoidalCategory
-  DCAG.SheafInternalHom.braidedCategory
 
 /-- The structure sheaf is the unit of the tensor product. -/
 noncomputable def unitModuleIsoTensorUnit (Y : Scheme.{u}) :

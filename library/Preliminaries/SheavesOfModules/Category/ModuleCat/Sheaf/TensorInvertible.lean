@@ -118,7 +118,7 @@ noncomputable def lift (a : TensorLeftUniversal O hO L F)
   (a.bijective M N).surjective f |>.choose
 
 /-- The universal map followed by the lift of `f` is `f`. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 theorem ι_lift (a : TensorLeftUniversal O hO L F)
     (M N : SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO))
     (f : (SheafOfModules.forget (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO) ⋙
@@ -134,10 +134,6 @@ noncomputable def comparison (a : TensorLeftUniversal O hO L F)
   app M := a.lift M (G.obj M) (b.ι.app M)
   naturality {M N} f := by
     apply (a.bijective M (G.obj N)).injective
-    change a.ι.app M ≫ (SheafOfModules.forget _).map
-        (F.map f ≫ a.lift N (G.obj N) (b.ι.app N)) =
-      a.ι.app M ≫ (SheafOfModules.forget _).map
-        (a.lift M (G.obj M) (b.ι.app M) ≫ G.map f)
     simp only [Functor.map_comp, ← Category.assoc]
     have ha := a.ι.naturality f
     dsimp only [Functor.comp_map] at ha

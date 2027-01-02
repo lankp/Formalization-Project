@@ -47,7 +47,6 @@ open DCAG.AlgebraicGeometry.ProjTwistSections DCAG.AlgebraicGeometry.ProjTwistCo
 namespace DCAG.AlgebraicGeometry.ProjTwistTheta
 
 attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
-attribute [local instance] ProjectiveSpectrum.isPrime
 attribute [local instance_reducible] ProjectiveSpectrum.top
 
 universe u w w'

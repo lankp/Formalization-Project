@@ -11,9 +11,10 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Boun
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.BoundedLocallyFreeComplexes.PerfectTriangulated
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedCategoryOverField.Decomposition
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Morphisms.Support.ZeroDimensionalTestModules
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.DiagonalKernel
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PushforwardTExactness
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.DiagonalKernel
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.QuasiCoherent
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukaiPushforwardTriangulated
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.BoxTransform
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.ScalarTwist
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.GorensteinSchemes.GlobalInvertible
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ProjectionFormulaClosedEmbeddingUnconditional
@@ -24,10 +25,10 @@ public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorTransportEquivalence
 public import SchemeTheory.ConstructionsOfSchemes.IdealSheafStalk
 
 /-!
-# Exact functors given by a tensor product, and finite sums of shifts
+# Pullback followed by a tensor product, and finite sums of shifts
 
-The functors `N ↦ R pr_{2,*}(L pr_1^*M ⊗^𝐋 N)` and `V ↦ L f^*V ⊗^𝐋 B` are exact. The second takes a
-finite sum of shifts of `𝒪_{Spec k}` to a finite sum of shifts of `B`.
+The functor `V ↦ L f^*V ⊗^𝐋 B` is exact, and takes a finite sum of shifts of `𝒪_{Spec k}` to a
+finite sum of shifts of `B`.
 
 ## Main definitions
 
@@ -50,6 +51,7 @@ finite sum of shifts of `𝒪_{Spec k}` to a finite sum of shifts of `B`.
 
 @[expose] public noncomputable section
 
+open AlgebraicGeometry.Scheme.Modules (derivedPullback derivedTensor)
 open CategoryTheory CategoryTheory.Limits CategoryTheory.ObjectProperty
 open DCAG.DerivedTensor.RingedSite
 open DCAG.Cohomology.PerfectComplexes (IsPerfect)
@@ -61,74 +63,16 @@ namespace AlgebraicGeometry
 
 attribute [local instance 100000] HasDerivedCategory.standard
 
-/-! ### The two exact functors -/
-
-section Functors
-
-variable {S X Y : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S)
-
-attribute [local instance] AlgebraicGeometry.commShift_pushforward
-  AlgebraicGeometry.isTriangulated_pushforward
-
-/-- `L pr_1^*M ⊗^𝐋 -` on `D(𝒪_{X ×_S Y})`, the first factor of the integral transform. -/
-abbrev kernelTensorFactor (M : DerivedCategory X.Modules) :
-    DerivedCategory (pullback f g).Modules ⥤ DerivedCategory (pullback f g).Modules :=
-  (derivedTensorProductFunctor (pullback f g).toRingedSpace.sheaf).obj
-    ((fourierMukaiPullback f g).obj M)
-
-/-- `L pr_1^*M ⊗^𝐋 -` commutes with the shift. -/
-instance commShift_kernelTensorFactor (M : DerivedCategory X.Modules) :
-    (kernelTensorFactor f g M).CommShift ℤ :=
-  (canonicalDerivedTensorProduct (pullback f g).toRingedSpace.sheaf).commShiftRight _
-
-/-- `L pr_1^*M ⊗^𝐋 -` is exact. -/
-instance isTriangulated_kernelTensorFactor (M : DerivedCategory X.Modules) :
-    (kernelTensorFactor f g M).IsTriangulated :=
-  (canonicalDerivedTensorProduct (pullback f g).toRingedSpace.sheaf).exact_right _
-
-/-- The integral transform with a fixed argument commutes with the shift in the kernel. -/
-instance commShift_kernelIntegralTransform (M : DerivedCategory X.Modules) :
-    (kernelIntegralTransform f g M).CommShift ℤ :=
-  inferInstanceAs ((kernelTensorFactor f g M ⋙ fourierMukaiPushforward f g).CommShift ℤ)
-
-/-- The integral transform with a fixed argument is exact in the kernel. -/
-instance isTriangulated_kernelIntegralTransform (M : DerivedCategory X.Modules) :
-    (kernelIntegralTransform f g M).IsTriangulated :=
-  inferInstanceAs ((kernelTensorFactor f g M ⋙ fourierMukaiPushforward f g).IsTriangulated)
-
-end Functors
+/-! ### The exact functor -/
 
 section Twist
 
 variable {X S : Scheme.{u}} (f : X ⟶ S)
 
-/-- `- ⊗^𝐋 B` on `D(𝒪_X)`. -/
-abbrev twistTensorFactor (B : DerivedCategory X.Modules) :
-    DerivedCategory X.Modules ⥤ DerivedCategory X.Modules :=
-  (derivedTensorProductFunctor X.toRingedSpace.sheaf).flip.obj B
-
-/-- `- ⊗^𝐋 B` commutes with the shift. -/
-instance commShift_twistTensorFactor (B : DerivedCategory X.Modules) :
-    (twistTensorFactor B).CommShift ℤ :=
-  (canonicalDerivedTensorProduct X.toRingedSpace.sheaf).commShiftLeft B
-
-/-- `- ⊗^𝐋 B` is exact. -/
-instance isTriangulated_twistTensorFactor (B : DerivedCategory X.Modules) :
-    (twistTensorFactor B).IsTriangulated :=
-  (canonicalDerivedTensorProduct X.toRingedSpace.sheaf).exact_left B
-
-/-- The derived pullback `L f^*` commutes with the shift. -/
-instance commShift_dpull : (dpull f).CommShift ℤ :=
-  DCAG.Cohomology.KFlatDerivedPullback.derivedPullback_commShift (f := f.toLRSHom.toShHom)
-
-/-- The derived pullback `L f^*` is exact. -/
-instance isTriangulated_dpull : (dpull f).IsTriangulated :=
-  DCAG.Cohomology.KFlatDerivedPullback.derivedPullback_isTriangulated (f := f.toLRSHom.toShHom)
-
 /-- `V ↦ L f^*V ⊗^𝐋 B`, from `D(𝒪_S)` to `D(𝒪_X)`. -/
 abbrev pullbackTwist (B : DerivedCategory X.Modules) :
     DerivedCategory S.Modules ⥤ DerivedCategory X.Modules :=
-  dpull f ⋙ twistTensorFactor B
+  derivedPullback f ⋙ (derivedTensor X).flip.obj B
 
 /-- `L f^*𝒪_S[0] ⊗^𝐋 B ≅ B`. -/
 def pullbackTwistUnitIso (B : DerivedCategory X.Modules) :

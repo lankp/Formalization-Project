@@ -212,7 +212,7 @@ private lemma exists_comp_directLimitOf {c : Cocone F} (hc : IsColimit c) {E : M
   exact ⟨(hc.desc t).hom, fun i y ↦ congr($(hc.fac t i) y)⟩
 
 /-- Over a `w`-small ring the comparison map from the direct limit to the colimit is injective. -/
-private lemma injective_directLimitDesc [Small.{w} R] [IsDirectedOrder J] {c : Cocone F}
+private lemma injective_directLimitDesc [Small.{w} R] {c : Cocone F}
     (hc : IsColimit c) : Function.Injective (directLimitDesc c) := by
   rw [injective_iff_map_eq_zero]
   intro x hx

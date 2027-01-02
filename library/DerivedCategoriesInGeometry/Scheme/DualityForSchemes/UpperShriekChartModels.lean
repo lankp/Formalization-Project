@@ -108,7 +108,7 @@ end TildeModel
 /-- For affine opens `V` of `Y` and `U ⊆ f⁻¹(V)` of `X`, and every complex `ω` that gives `K` on
 `V`, the upper shriek of `ω` along `Γ(Y, V) → Γ(X, U)`, computed with some polynomial presentation,
 gives `L` on `U`. -/
-def HasUpperShriekCharts {X Y : Scheme.{u}} [IsLocallyNoetherian X] [IsLocallyNoetherian Y]
+def HasUpperShriekCharts {X Y : Scheme.{u}}
     (f : X ⟶ Y) [HasDerivedCategory.{w} X.Modules] [HasDerivedCategory.{w'} Y.Modules]
     (K : DerivedCategory Y.Modules) (L : DerivedCategory X.Modules) : Prop :=
   ∀ (U : X.Opens) (hU : IsAffineOpen U) (V : Y.Opens) (hV : IsAffineOpen V)

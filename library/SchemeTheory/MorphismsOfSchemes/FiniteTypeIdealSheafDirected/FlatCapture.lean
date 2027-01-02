@@ -86,9 +86,9 @@ theorem comap_iInf_of_flat (q : T ⟶ Y) [Flat q] {ι : Type*} [Finite ι]
 
 /-! ### Base change of direct images -/
 
-/-- Let `Z` be the closed subscheme of an ideal sheaf `𝒜` on `W` and `g : W ⟶ Y` quasi-compact. The
+/-- Let `Z` be the closed subscheme of an ideal sheaf `𝒜` on `W` and `g : W ⟶ Y` a morphism. The
 direct image of `𝒜` is the kernel of `Z ⟶ Y`. -/
-theorem map_eq_ker_subschemeι_comp (A : W.IdealSheafData) (g : W ⟶ Y) [QuasiCompact g] :
+theorem map_eq_ker_subschemeι_comp (A : W.IdealSheafData) (g : W ⟶ Y) :
     A.map g = (A.subschemeι ≫ g).ker := by
   rw [← map_ker, ker_subschemeι]
 

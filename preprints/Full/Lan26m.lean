@@ -864,7 +864,7 @@ end
 
 section
 
-attribute [-instance] modules_abelian
+attribute [-instance] instAbelianModules
 
 /-- **Reminder 6.2** (`remind:ascent-truncation`), flat representatives: an object of `D^{≤ m}(X)`
 is represented by a complex of flat `𝒪_X`-modules concentrated in degrees at most `m`.
@@ -1922,8 +1922,7 @@ $$H^i(X_{\textrm{Zar}}, E) \cong H^i(X, \mathbf{L}\varepsilon_X^\ast E).$$" -/
 theorem lem_sites_comparison_equivalence_cohomology_groups
     (E : DerivedCategory ((toScheme B S hS).obj T).Modules)
     (hE : DCAG.Duality.derivedQuasiCoherent ((toScheme B S hS).obj T) E) (i : ℤ) :
-    letI : Linear Γ((toScheme B S hS).obj T, ⊤)
-        (Scheme.Modules.Sheaves ((toScheme B S hS).obj T)) :=
+    letI : Linear Γ((toScheme B S hS).obj T, ⊤) ((toScheme B S hS).obj T).Modules :=
       modulesLinear _ (Over.mk ((toScheme B S hS).map (𝟙 T) ≫ ((toScheme B S hS).obj T).toSpecΓ))
     letI := modulesLinearOver Γ((toScheme B S hS).obj T, ⊤) ((toScheme B S hS).obj T).toSpecΓ
       (schemeSpaceMap (𝟙 T))

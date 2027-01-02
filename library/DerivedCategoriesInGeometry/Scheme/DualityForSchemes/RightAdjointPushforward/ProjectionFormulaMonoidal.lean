@@ -98,7 +98,6 @@ def swapIso (Z : Scheme.{u}) :
         quasiCoherentDerivedTensor_obj_map_hom]
       rfl
     rw [e]
-    change (p.hom ⊗ₘ q.hom) ≫ (β_ P'.obj Q'.obj).hom = (β_ P.obj Q.obj).hom ≫ _
     exact (BraidedCategory.braiding_naturality p.hom q.hom).trans
       (congrArg ((β_ P.obj Q.obj).hom ≫ ·) (MonoidalCategory.tensorHom_def q.hom p.hom)))
 
@@ -270,8 +269,6 @@ def tensorModelIso (Z : Scheme.{u}) :
             (DCAG.DerivedTensor.RingedSite.Modules Z.sheaf)) _ _ _).obj
               ((modelFunctor Z).obj P')).map ((modelFunctor Z).map q) :=
       MonoidalCategory.tensorHom_def _ _
-    change ((modelFunctor Z).map p ⊗ₘ (modelFunctor Z).map q) ≫ _ =
-      _ ≫ (modelFunctor Z).map (_ ≫ _)
     refine (congrArg (· ≫ _) hL).trans (h.trans ?_)
     exact congrArg (_ ≫ ·) ((modelFunctor Z).map_comp _ _).symm)
 

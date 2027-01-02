@@ -132,10 +132,10 @@ lemma ShrinkingPlan.exists_sections {S X : Scheme.{u}} {s : S} {f : X ⟶ S} {F 
       x ∈ X' ∧ X' ≤ f ⁻¹ᵁ S' := by
   cases P with
   | last x D hz p =>
-    exact ⟨A.val.base_section, A.val.source_section, A.val.base_standard, A.val.source_standard,
+    exact ⟨A.val.baseSection, A.val.sourceSection, A.val.base_standard, A.val.source_standard,
       A.val.mem_base, A.val.mem_source, A.val.source_over_base⟩
   | more x D hqC htC hlY tail p pt =>
-    exact ⟨A.1.base_section, A.1.source_section, A.1.base_standard, A.1.source_standard,
+    exact ⟨A.1.baseSection, A.1.sourceSection, A.1.base_standard, A.1.source_standard,
       A.1.mem_base, A.1.mem_source, A.1.source_over_base⟩
 
 /-- The intersection of the opens of a plan with the inverse images of a smaller principal open of
@@ -250,11 +250,11 @@ theorem NonemptyCompleteDevissageAt.exists_standardShrinking_of_shrinkingPlan {X
     Subtype.ext (Scheme.Hom.coe_resLE_apply f hXS ⟨x, hx⟩)
   generalize (⟨f x, hs⟩ : S'.toScheme) = t at chain' P' h hpt
   subst hpt
-  exact ⟨{ S' := S', X' := X', base_section := b, source_section := c, base_standard := hb
+  exact ⟨{ S' := S', X' := X', baseSection := b, sourceSection := c, base_standard := hb
            source_standard := hc, mem_base := hs, mem_source := hx, source_over_base := hXS
-           restricted_morphism := f.resLE S' X' hXS, restricted_morphism_eq := rfl
+           restrictedMorphism := f.resLE S' X' hXS, restrictedMorphism_eq := rfl
            locally_finite_type := hlf, quasi_coherent := inferInstance, finite_type := hft
-           restricted_devissage := ⟨⟨chain'⟩, P'⟩, restricted_stages := h }, rfl, rfl⟩
+           restrictedDevissage := ⟨⟨chain'⟩, P'⟩, restricted_stages := h }, rfl, rfl⟩
 
 end AlgebraicGeometry
 

@@ -220,7 +220,6 @@ private lemma nonempty_isLimit_of_isColimit_Γ {J : Type u} [Preorder J] [Nonemp
   apply isLimitOfCoconeLeftOpOfCone
   exact Functor.Final.isColimitWhiskerEquiv (opOpEquivalence J).inverse _ (h k).some
 
-attribute [local instance] IsCofiltered.isConnected in
 /-- A directed limit of schemes affine and scheme-theoretically dominant over a base is the limit of
 its restriction along a monotone map from a `u`-small nonempty directed preorder. -/
 lemma exists_small_isLimit_whisker_of_isSchemeTheoreticallyDominant
@@ -287,7 +286,6 @@ private lemma exists_small_isLimit_whisker_tail
     {I : Type v} [Preorder I] [Nonempty I] [IsDirected I (· ≤ ·)]
     (D : Iᵒᵖ ⥤ Scheme.{u}) (c : Cone D) (hc : IsLimit c)
     [∀ {i j : Iᵒᵖ} (g : i ⟶ j), IsAffineHom (D.map g)]
-    [∀ i, CompactSpace (D.obj i)]
     [∀ i, IsSchemeTheoreticallyDominant (c.π.app i)] (i₀ : I) :
     ∃ (J : Type u) (_ : Preorder J) (_ : Nonempty J) (_ : IsDirected J (· ≤ ·))
       (e : J →o I), (∀ j, i₀ ≤ e j) ∧ Nonempty (IsLimit (c.whisker e.monotone.functor.op)) := by
@@ -314,7 +312,6 @@ private lemma exists_small_isLimit_whisker_tail
     ⟨fun j ↦ (e j).val, fun _ _ h ↦ e.monotone h⟩, fun j ↦ (e j).property,
     ⟨isLimitOfPreserves (Over.forget (D.obj (op i₀))) he⟩⟩
 
-attribute [local instance] IsCofiltered.isConnected in
 /-- If the projections from the limit are scheme-theoretically dominant, a morphism from the limit
 to a scheme locally of finite presentation over the base factors through some stage (compare
 [Stacks, Tag 01ZC]). -/
@@ -342,7 +339,6 @@ theorem Scheme.exists_π_app_comp_eq_of_locallyOfFinitePresentation_of_dominant
       f (c.whisker F) hlim a (by ext x; exact NatTrans.congr_app ha (F.obj x))
   exact ⟨F.obj j, g, hg₁, hg₂⟩
 
-attribute [local instance] IsCofiltered.isConnected in
 /-- If the projections from the limit are scheme-theoretically dominant, two morphisms from a stage
 to a scheme locally of finite type over the base which agree on the limit agree at some later stage
 (compare [Stacks, Tag 01ZC]). -/
@@ -371,11 +367,9 @@ theorem Scheme.exists_hom_comp_eq_comp_of_locallyOfFiniteType_of_dominant
       ({ app x := τ.app (F.obj x), naturality := fun x y g ↦ τ.naturality (F.map g) })
       f (c.whisker F) hlim
       (i := j₀) (D.map d ≫ a) (by
-        change τ.app (F.obj j₀) = _
         rw [Category.assoc, ← ha]
         exact (τ.naturality d).symm)
       (j := j₀) (D.map d ≫ b) (by
-        change τ.app (F.obj j₀) = _
         rw [Category.assoc, ← hb]
         exact (τ.naturality d).symm)
       (by
@@ -387,11 +381,10 @@ theorem Scheme.exists_hom_comp_eq_comp_of_locallyOfFiniteType_of_dominant
   rw [← Category.assoc, ← Category.assoc, ← D.map_comp] at hk
   rwa [show (homOfLE (he (unop k))).op = F.map hik ≫ d from Subsingleton.elim _ _]
 
-attribute [local instance] IsCofiltered.isConnected in
 /-- `AlgebraicGeometry.Scheme.exists_π_app_comp_eq_of_locallyOfFinitePresentation_of_dominant` for a
 system indexed by the slice of the opposite preorder over `op i₀`. -/
 theorem Scheme.exists_π_app_comp_eq_of_locallyOfFinitePresentation_of_dominant_slice
-    {I : Type v} [Preorder I] [Nonempty I] [IsDirected I (· ≤ ·)] {i₀ : I}
+    {I : Type v} [Preorder I] [IsDirected I (· ≤ ·)] {i₀ : I}
     {S X : Scheme.{u}} (A : Over (op i₀) ⥤ Scheme.{u})
     (τ : A ⟶ (Functor.const (Over (op i₀))).obj S) (f : X ⟶ S)
     (c : Cone A) (hc : IsLimit c)
@@ -419,7 +412,6 @@ theorem Scheme.exists_π_app_comp_eq_of_locallyOfFinitePresentation_of_dominant_
       (by ext y; exact NatTrans.congr_app ha (E.obj y))
   exact ⟨E.obj x, g, h₁, h₂⟩
 
-attribute [local instance] IsCofiltered.isConnected in
 /-- If the projections from the limit are scheme-theoretically dominant, two morphisms from two
 stages of a system indexed by the slice over `op i₀`, which agree on the limit, agree at some later
 stage. -/

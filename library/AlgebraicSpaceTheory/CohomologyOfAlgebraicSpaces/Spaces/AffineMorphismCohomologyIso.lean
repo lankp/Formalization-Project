@@ -89,7 +89,7 @@ theorem isZero_rightDerived_modulePushforward_of_isAffineHom_of_isQuasicoherentO
 
 /-! ### Cohomology of an affine scheme -/
 
-attribute [local instance] hasInjectiveResolutions_modules enoughInjectives_modules in
+attribute [local instance] hasInjectiveResolutions_modules in
 /-- A quasi-coherent module on an affine scheme `T` has no higher cohomology on the small étale
 site: `H^n(T, M) = 0` for `n > 0`. -/
 theorem isZero_rightDerived_globalSectionsFunctor_of_isAffine (T : BigFppfOver B S hS)

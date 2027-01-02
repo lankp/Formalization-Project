@@ -20,6 +20,7 @@ public import SchemeTheory.AlgebraicAndFormalGeometry.Completion.AdicQuotientSys
 public import SchemeTheory.CohomologyOfSchemes.CoherentExtension.ArtinReesSeparation
 public import SchemeTheory.CohomologyOfSchemes.InjectiveQcoh.Basic
 public import SchemeTheory.CohomologyOfSchemes.InjectiveQcoh.IdealPowerQuasicoherent
+public import SchemeTheory.CohomologyOfSchemes.ResolutionsAndBounds.ProductIdealSheaf
 public import SchemeTheory.Divisors.TorsionQuasicoherent.Basic
 public import SchemeTheory.LocalCohomology.LowDegree
 public import SchemeTheory.LocalCohomology.UniformCohomologyBound
@@ -302,8 +303,8 @@ theorem exists_separatedSubsheaf_of_section [IsNoetherian X] (F : X.Modules)
   set T : G.Submodule := vanishingOnOpen U G
   obtain ⟨m, hinf⟩ := exists_idealPowSmul_inf_vanishingOnOpen_eq_bot G U
   have hIunit : ∀ W : X.affineOpens, W.1 ≤ U → I.ideal W = ⊤ := fun W hW ↦
-    ideal_eq_top_of_le_compl_support I W (by rwa [hIdef, coe_support_openComplementIdeal,
-      compl_compl])
+    ideal_eq_top_of_le_compl_support I W (by
+      rwa [hIdef, Scheme.IdealSheafData.coe_support_complementIdeal, compl_compl])
   have htop : (idealPowSmul I m G).toSubmodule.obj (op U) = ⊤ :=
     DCAG.AlgebraicGeometry.IdealPowerSmul.localSections_idealPowFamily_eq_top I m G hIunit
   refine ⟨(idealPowSmul I m G).toSheafOfModules,

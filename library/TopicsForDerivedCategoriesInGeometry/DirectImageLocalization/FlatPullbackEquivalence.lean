@@ -63,8 +63,6 @@ open DCAG.AlgebraicSpace DCAG.CategoricalPreliminaries DCAG.Equivalence
   DCAG.Examples.Elliptic DCAG.IntegralTransform
   DCAG.IntegralTransform.Elliptic
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {Y Y' Z : AlgebraicSpaces B S hS} {q : Y' ⟶ Y} {i : Z ⟶ Y} {i' : Z ⟶ Y'}
 

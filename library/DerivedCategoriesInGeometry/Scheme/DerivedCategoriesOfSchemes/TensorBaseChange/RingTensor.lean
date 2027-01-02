@@ -67,8 +67,6 @@ variable {R A R' A' R₀ : Type u}
   [IsScalarTower R A A'] [IsScalarTower R R' A']
   [Algebra R R₀] [Algebra R₀ R'] [IsScalarTower R R₀ R']
 
-attribute [local instance] Algebra.TensorProduct.rightAlgebra
-
 local notation "B₀" => A ⊗[R] R₀
 
 end TensorModel
@@ -76,8 +74,6 @@ end TensorModel
 end RingTheory.TorIndependence
 
 namespace RingTheory.TorIndependence
-
-attribute [local instance] HasDerivedCategory.standard Algebra.TensorProduct.rightAlgebra
 
 section TensorCriterion
 

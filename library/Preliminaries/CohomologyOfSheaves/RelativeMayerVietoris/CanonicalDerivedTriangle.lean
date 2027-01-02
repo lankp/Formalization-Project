@@ -97,8 +97,6 @@ end Canonical
 
 section Triangle
 
-attribute [local instance 2000] CategoryTheory.Abelian.hasBinaryBiproducts
-
 variable {X Y U V W : RingedSpace.{u, u}} (f : X ⟶ Y)
   (iU : U ⟶ X) (iV : V ⟶ X) (iW : W ⟶ X)
   [SheafedSpace.IsOpenImmersion iU] [SheafedSpace.IsOpenImmersion iV]

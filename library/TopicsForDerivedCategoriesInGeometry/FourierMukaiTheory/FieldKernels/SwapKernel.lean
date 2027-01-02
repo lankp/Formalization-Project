@@ -33,6 +33,8 @@ natural in $A$ and $B$.
 
 @[expose] public noncomputable section
 
+open AlgebraicGeometry.Scheme.Modules
+  (derivedPullback derivedPullbackTensorIso derivedPushforward derivedTensor)
 open AlgebraicGeometry CategoryTheory Limits
 
 universe u
@@ -85,24 +87,28 @@ end Chain
 /-- The isomorphism `spanPullbackIso` is an instance of `spanChainIso`. -/
 private theorem spanPullbackIso_eq (hp : e ≫ p = p') (hq : e ≫ q = q')
     (A : DerivedCategory W.Modules) :
-    spanPullbackIso e hp hq A = spanChainIso (dpull p) (dpull p') (dpull e) (dpush e) (dpush q)
-      (dpush q') (dtenR W A) (dtenR W' ((dpull e).obj A))
-      (Scheme.Modules.derivedPullbackFactorIso e p p' hp) (dpullTensorIso e A)
+    spanPullbackIso e hp hq A =
+      spanChainIso (derivedPullback p) (derivedPullback p') (derivedPullback e)
+        (derivedPushforward e) (derivedPushforward q)
+      (derivedPushforward q') ((derivedTensor W).flip.obj A)
+        ((derivedTensor W').flip.obj ((derivedPullback e).obj A))
+      (Scheme.Modules.derivedPullbackFactorIso e p p' hp) (derivedPullbackTensorIso e A)
       (Scheme.Modules.derivedPushforwardFactorIso e q q' hq) (Scheme.Modules.derivedUnitIso e) :=
   rfl
 
 /-- The isomorphism `spanPullbackIso` is natural in the complex and in the kernel. -/
 theorem spanPullbackIso_commSq (hp : e ≫ p = p') (hq : e ≫ q = q')
     {M N : DerivedCategory X.Modules} (m : M ⟶ N) {A B : DerivedCategory W.Modules} (u : A ⟶ B) :
-    CommSq ((dpush q').map (dtenMap ((dpull p').map m) ((dpull e).map u)))
+    CommSq ((derivedPushforward q').map
+      (dtenMap ((derivedPullback p').map m) ((derivedPullback e).map u)))
       ((spanPullbackIso e hp hq A).hom.app M) ((spanPullbackIso e hp hq B).hom.app N)
-      ((dpush q).map (dtenMap ((dpull p).map m) u)) := by
+      ((derivedPushforward q).map (dtenMap ((derivedPullback p).map m) u)) := by
   have h₁ := dtenMap_commSq_left
-    ((Scheme.Modules.derivedPullbackFactorIso e p p' hp).inv.commSq m) ((dpull e).map u)
-  have h₂ := (dpullTensorIso_commSq e ((dpull p).map m) u).vert_inv
+    ((Scheme.Modules.derivedPullbackFactorIso e p p' hp).inv.commSq m) ((derivedPullback e).map u)
+  have h₂ := (derivedPullbackTensorIso_commSq e ((derivedPullback p).map m) u).vert_inv
   refine (congrArg₂ (fun i i' ↦ IsoSq i i' M N
-    ((dpush q').map (dtenMap ((dpull p').map m) ((dpull e).map u)))
-    ((dpush q).map (dtenMap ((dpull p).map m) u)))
+    ((derivedPushforward q').map (dtenMap ((derivedPullback p').map m) ((derivedPullback e).map u)))
+    ((derivedPushforward q).map (dtenMap ((derivedPullback p).map m) u)))
       (spanPullbackIso_eq e hp hq A) (spanPullbackIso_eq e hp hq B)).mpr ?_
   apply spanChainIso_commSq
   · exact h₁
@@ -118,8 +124,9 @@ theorem fourierMukaiSwapKernelIso_hom_app (A : DerivedCategory (pullback f₁ f�
     (fourierMukaiSwapKernelIso f₁ f₂ A).hom.app M =
       (spanPullbackIso (pullbackSymmetry f₂ f₁).hom (pullbackSymmetry_hom_comp_snd f₂ f₁)
         (pullbackSymmetry_hom_comp_fst f₂ f₁) A).hom.app M :=
-  congrArg (fun i : fourierMukai f₂ f₁ (swapKernel f₁ f₂ A) ≅ dpull (pullback.snd f₁ f₂) ⋙
-      dtenR (pullback f₁ f₂) A ⋙ dpush (pullback.fst f₁ f₂) ↦ i.hom.app M)
+  congrArg (fun i : fourierMukai f₂ f₁ (swapKernel f₁ f₂ A) ≅ derivedPullback (pullback.snd f₁ f₂) ⋙
+      (derivedTensor (pullback f₁ f₂)).flip.obj A ⋙ derivedPushforward (pullback.fst f₁ f₂) ↦
+        i.hom.app M)
     (show fourierMukaiSwapKernelIso f₁ f₂ A = spanPullbackIso (pullbackSymmetry f₂ f₁).hom
       (pullbackSymmetry_hom_comp_snd f₂ f₁) (pullbackSymmetry_hom_comp_fst f₂ f₁) A from rfl)
 
@@ -128,10 +135,11 @@ $\Phi_{\mathbf Ls^*A}(B) \cong \mathbf R(p_1)_*(\mathbf Lp_2^*B \otimes^{\mathbf
 natural in $A$ and $B$. -/
 theorem fourierMukaiSwapKernelIso_commSq {M N : DerivedCategory Y₂.Modules} (m : M ⟶ N)
     {A B : DerivedCategory (pullback f₁ f₂).Modules} (u : A ⟶ B) :
-    CommSq (fourierMukaiMap f₂ f₁ m ((dpull (pullbackSymmetry f₂ f₁).hom).map u))
+    CommSq (fourierMukaiMap f₂ f₁ m ((derivedPullback (pullbackSymmetry f₂ f₁).hom).map u))
       ((fourierMukaiSwapKernelIso f₁ f₂ A).hom.app M)
       ((fourierMukaiSwapKernelIso f₁ f₂ B).hom.app N)
-      ((dpush (pullback.fst f₁ f₂)).map (dtenMap ((dpull (pullback.snd f₁ f₂)).map m) u)) :=
+      ((derivedPushforward (pullback.fst f₁ f₂)).map
+        (dtenMap ((derivedPullback (pullback.snd f₁ f₂)).map m) u)) :=
   have h := spanPullbackIso_commSq (pullbackSymmetry f₂ f₁).hom
     (pullbackSymmetry_hom_comp_snd f₂ f₁) (pullbackSymmetry_hom_comp_fst f₂ f₁) m u
   ⟨(congrArg (_ ≫ ·) (fourierMukaiSwapKernelIso_hom_app f₁ f₂ B N)).trans
@@ -163,7 +171,7 @@ def fourierMukaiSwapKernelNatIso :
     (fun M A ↦ ObjectProperty.isoMk _ ((fourierMukaiSwapKernelIso f₁ f₂ A.obj).app M.obj))
     (fun m A ↦ ObjectProperty.hom_ext _ <|
       (congrArg (fun t ↦ fourierMukaiMap f₂ f₁ m.hom t ≫ _)
-        ((dpull (pullbackSymmetry f₂ f₁).hom).map_id A.obj).symm).trans
+        ((derivedPullback (pullbackSymmetry f₂ f₁).hom).map_id A.obj).symm).trans
           (fourierMukaiSwapKernelIso_commSq f₁ f₂ m.hom (𝟙 A.obj)).w)
     (fun M _ _ u ↦ ObjectProperty.hom_ext _
       (fourierMukaiSwapKernelIso_commSq f₁ f₂ (𝟙 M.obj) u.hom).w)

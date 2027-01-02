@@ -260,10 +260,6 @@ theorem representedAffine_map_smul_tensor (r : Γ((BigFppfOver.toScheme B S hS).
       representedAffineUnitTensorNatTrans B S hS U ≫ representedAffineAssociatedSmul B S hS U r from
     congrArg (fun φ ↦ φ.app N) h
   refine DCAG.EilenbergWatts.natTrans_ext_of_app_unit ?_
-  change ((representedAffineTensor B S hS U).map ((representedAffineAssociated B S hS U).map
-        (r • 𝟙 _))).app _ ≫ (representedAffineUnitTensorIso B S hS U _).hom =
-    (representedAffineUnitTensorIso B S hS U _).hom ≫
-      (representedAffineAssociated B S hS U).map (r • 𝟙 _)
   exact DCAG.SheafOfModules.Tensor.sheafTensorMap_app_comp_sheafTensorUnitIsoLeft_of_iso _
     (representedAffineAssociatedUnitIso B S hS U) _
 
@@ -480,8 +476,6 @@ def representedAffineAssociatedTensorIso :
 /-! ### Flatness -/
 
 section Flat
-
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
 
 omit N in
 /-- The associated module of a projective $R$-module is flat. -/

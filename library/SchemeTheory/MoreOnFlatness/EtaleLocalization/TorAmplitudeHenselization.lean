@@ -503,7 +503,6 @@ private lemma flat_ulift_restrictScalars_iff
     exact Module.Flat.ulift_left_iff
   have hB : Module.Flat (ULift.{max u uh z, uh} B) N ↔ Module.Flat B N := by
     let : Module (ULift.{max u uh z, uh} B) N := Module.compHom N (RingHom.id _)
-    change Module.Flat (ULift.{max u uh z, uh} B) N ↔ Module.Flat B N
     exact Module.Flat.ulift_left_iff
   exact hA.trans ((hflat N).trans hB.symm)
 

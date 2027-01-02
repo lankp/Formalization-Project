@@ -49,8 +49,6 @@ namespace DCAG.AlgebraicSpace
 
 open DCAG.Perfectness
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {V W : AlgebraicSpaces B S hS}
 
 /-- **Lemma 8.13** (`lem:spaces-pullback-regular`): for a morphism `a : V ⟶ W` of Noetherian

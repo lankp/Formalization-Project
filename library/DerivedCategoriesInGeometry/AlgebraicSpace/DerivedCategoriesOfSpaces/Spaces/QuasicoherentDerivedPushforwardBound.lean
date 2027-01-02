@@ -68,11 +68,7 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [local instance] etaleModulePullback_additive
-  preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
-
-attribute [local instance] hasProductsOfShape_nat_modules_ringUniverse
-  enoughInjectives_modules_ringUniverse isGrothendieckAbelian_modules_ringUniverse
+attribute [local instance] etaleModulePullback_additive preservesFiniteColimits_etaleModulePullback
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
@@ -225,9 +221,6 @@ theorem exists_isPullback_inter_of_isPullback {C : Type*} [Category C]
   exact ⟨m, T₁.paste_vert S₁⟩
 
 section BaseChange
-
-attribute [local instance] smallEtaleRingedSite_hasSheafify_addCommGrpCat
-  smallEtaleRingedSite_wEqualsLocallyBijective_addCommGrpCat
 
 variable {W A : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
   {Uo : Subfunctor W.1} {fV : V ⟶ W.1}

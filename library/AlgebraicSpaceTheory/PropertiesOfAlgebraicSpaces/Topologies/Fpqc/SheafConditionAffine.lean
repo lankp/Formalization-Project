@@ -175,8 +175,7 @@ theorem isSheaf_fpqc_of_isSheafFor_of_isAffine (hF : IsAlgebraicSpace B S hS F)
       (CategoryTheory.sieve₁'_toPreOneHypercover_eq_top E₀ i j) ▸
         GrothendieckTopology.top_mem _ _)
   refine E.isSheafFor_of_pullback hFsheaf (fun i ↦ ?_) (fun i j k ↦ ?_)
-  · change Presieve.IsSheafFor F (Sieve.pullback (u i) (Sieve.generate R)).arrows
-    rw [← Sieve.pullbackArrows_comm, ← Presieve.isSheafFor_iff_generate]
+  · rw [← Sieve.pullbackArrows_comm, ← Presieve.isSheafFor_iff_generate]
     exact h _ (hZaff i) (Precoverage.pullbackArrows_mem _ hR)
   · exact isSeparatedFor_pullback_generate hF hR _
 

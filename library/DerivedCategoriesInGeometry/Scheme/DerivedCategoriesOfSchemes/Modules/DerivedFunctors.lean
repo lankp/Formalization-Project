@@ -6,6 +6,8 @@ Authors: Pat Lank
 module
 
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Mates.ShiftLemmas
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Modules.DerivedFunctors.Defs
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Modules.DerivedFunctors.PullbackTensor
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.AlongAnIsomorphism
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.CompositionUnitCoherence
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.PullbackTensorComparisonCommShift
@@ -26,13 +28,9 @@ AxiomMath, each compatible with the shifts.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Scheme.Modules.derivedPullback`,
-  `AlgebraicGeometry.Scheme.Modules.derivedPushforward`,
-  `AlgebraicGeometry.Scheme.Modules.derivedTensor`: the functors.
 * `AlgebraicGeometry.Scheme.Modules.derivedPullbackFactorIso`,
   `AlgebraicGeometry.Scheme.Modules.derivedPushforwardFactorIso`: the isomorphisms for a
   factorization `f ≫ g = h`.
-* `AlgebraicGeometry.Scheme.Modules.derivedPullbackTensorIso`: the pullback of a tensor product.
 * `AlgebraicGeometry.Scheme.Modules.derivedUnitIso`,
   `AlgebraicGeometry.Scheme.Modules.derivedCounitIso`: the unit and the counit of
   $\mathbf Lf^* \dashv \mathbf Rf_*$ for an isomorphism `f`.
@@ -59,56 +57,13 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {X Y Z : Scheme.{u}}
 
-/-! ### The functors -/
+/-! ### The modules -/
 
 /-- The modules on a scheme, spelled as in AxiomMath's files on ringed spaces; this is Mathlib's
 `AlgebraicGeometry.Scheme.Modules`.  An abbreviation, so that both spellings are found by
 unification. -/
 abbrev Sheaves (X : Scheme.{u}) : Type (u + 1) :=
   SheafOfModules.{u} (structureSheafRing X.toRingedSpace)
-
-/-- The derived pullback $\mathbf Lf^*$ on the derived categories of modules (AxiomMath,
-`DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback`, Stacks 079W). An abbreviation,
-so that AxiomMath's results on it apply. -/
-abbrev derivedPullback (f : X ⟶ Y) : DerivedCategory (Sheaves Y) ⥤ DerivedCategory (Sheaves X) :=
-  DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f.toLRSHom.toShHom
-
-/-- The derived direct image $\mathbf Rf_*$ on the derived categories of modules (AxiomMath,
-`DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforward`, Stacks 079W). An
-abbreviation, so that AxiomMath's results on it apply. -/
-abbrev derivedPushforward (f : X ⟶ Y) : DerivedCategory (Sheaves X) ⥤ DerivedCategory (Sheaves Y) :=
-  DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforward f.toLRSHom.toShHom
-
-/-- The derived tensor product on the derived category of modules (AxiomMath,
-`DCAG.Cohomology.TorAmplitude.derTensor`, Stacks 06YU). An abbreviation, so that AxiomMath's
-results on it apply. -/
-abbrev derivedTensor (X : Scheme.{u}) :
-    DerivedCategory (Sheaves X) ⥤ DerivedCategory (Sheaves X) ⥤ DerivedCategory (Sheaves X) :=
-  (DCAG.Cohomology.TorAmplitude.derTensor X.toRingedSpace).tensor
-
-/-- The derived pullback commutes with the shifts, as a left derived functor. -/
-instance instCommShiftDerivedPullback (f : X ⟶ Y) : (derivedPullback f).CommShift ℤ :=
-  DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullbackLeftDerivedCommShift
-    f.toLRSHom.toShHom
-
-/-- The derived direct image commutes with the shifts, as a right derived functor. -/
-instance instCommShiftDerivedPushforward (f : X ⟶ Y) : (derivedPushforward f).CommShift ℤ :=
-  Functor.IsRightDerivedFunctor.commShift
-    (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforward f.toLRSHom.toShHom)
-    (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforwardUnit
-      f.toLRSHom.toShHom)
-    (HomotopyCategory.quasiIso (SheafOfModules.{u}
-      (structureSheafRing X.toRingedSpace))
-      (ComplexShape.up ℤ)) ℤ
-
-/-- The derived tensor product commutes with the shifts in both variables. -/
-instance instCommShift₂DerivedTensor (X : Scheme.{u}) : (derivedTensor X).CommShift₂Int :=
-  (DCAG.Cohomology.TorAmplitude.derTensor X.toRingedSpace).commShift₂
-
-/-- The derived tensor product with a fixed second factor commutes with the shifts. -/
-instance instCommShiftDerivedTensorFlipObj (L : DerivedCategory (Sheaves X)) :
-    ((derivedTensor X).flip.obj L).CommShift ℤ :=
-  (instCommShift₂DerivedTensor X).commShiftFlipObj L
 
 /-! ### The adjunction -/
 
@@ -162,61 +117,6 @@ instance instCommShiftDerivedPushforwardFactorIsoHom (f : X ⟶ Y) (g : Y ⟶ Z)
     (w : f ≫ g = h) : NatTrans.CommShift (derivedPushforwardFactorIso f g h w).hom ℤ :=
   DCAG.Mates.commShift_conjugateEquiv _ _ (derivedPullbackFactorIso f g h w).inv
 
-/-! ### The pullback of a tensor product -/
-
-/-- The isomorphism $\mathbf Lf^*(K \otimes^{\mathbf L} L) \cong \mathbf Lf^*K \otimes^{\mathbf L}
-\mathbf Lf^*L$, natural in `K` (AxiomMath, Stacks 079U). -/
-def derivedPullbackTensorIso (f : X ⟶ Y) (L : DerivedCategory (Sheaves Y)) :
-    (derivedTensor Y).flip.obj L ⋙ derivedPullback f ≅
-      derivedPullback f ⋙ (derivedTensor X).flip.obj ((derivedPullback f).obj L) :=
-  NatIso.ofComponents (fun K ↦ (DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackTensorIso
-      f.toLRSHom.toShHom).app (K, L))
-    fun u ↦ (Functor.bifunctorComparisonFlip
-      (DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackTensorIso
-        f.toLRSHom.toShHom).hom L).naturality u
-
-open DCAG.Cohomology.DerivedPullbackTensor in
-/-- The compatibility of `derivedPullbackTensorIso` with the shifts, for shift structures on the
-tensor products that are equal to `canonicalTensorCommShift₂Int`. -/
-private lemma commShift_derivedPullbackTensorIso_hom (f : X ⟶ Y) (L : DerivedCategory (Sheaves Y))
-    (dY : (derivedTensor Y).CommShift₂Int) (dX : (derivedTensor X).CommShift₂Int)
-    (hY : dY = DCAG.SheafOfModules.DerivedMonoidal.canonicalTensorCommShift₂Int
-      Y.toRingedSpace.sheaf)
-    (hX : dX = DCAG.SheafOfModules.DerivedMonoidal.canonicalTensorCommShift₂Int
-      X.toRingedSpace.sheaf) :
-    letI := dY.commShiftFlipObj L
-    letI := dX.commShiftFlipObj ((derivedPullback f).obj L)
-    NatTrans.CommShift (derivedPullbackTensorIso f L).hom ℤ := by
-  subst hY hX
-  exact derivedPullbackTensorIso_bifunctorComparisonFlip_commShift f.toLRSHom.toShHom L
-
-instance instCommShiftDerivedPullbackTensorIsoHom (f : X ⟶ Y)
-    (L : DerivedCategory (Sheaves Y)) :
-    NatTrans.CommShift (derivedPullbackTensorIso f L).hom ℤ :=
-  commShift_derivedPullbackTensorIso_hom f L _ _
-    (DCAG.SheafOfModules.DerivedMonoidal.canonicalDerivedTensorProduct_commShift₂_eq
-      Y.toRingedSpace.sheaf)
-    (DCAG.SheafOfModules.DerivedMonoidal.canonicalDerivedTensorProduct_commShift₂_eq
-      X.toRingedSpace.sheaf)
-
-/-- A comparison of bifunctors is natural in the second variable. -/
-private lemma naturality_right_of_uncurry {C D : Type*} [Category* C] [Category* D]
-    {T : C ⥤ C ⥤ C} {T' : D ⥤ D ⥤ D} {F : C ⥤ D}
-    (δ : Functor.uncurry.obj T ⋙ F ⟶ F.prod F ⋙ Functor.uncurry.obj T') (K : C) {L L' : C}
-    (v : L ⟶ L') :
-    F.map ((T.obj K).map v) ≫ δ.app (K, L') = δ.app (K, L) ≫ (T'.obj (F.obj K)).map (F.map v) := by
-  simpa using δ.naturality (𝟙 K ×ₘ v)
-
-/-- The isomorphism `derivedPullbackTensorIso` is natural in the second factor. -/
-lemma derivedPullbackTensorIso_naturality (f : X ⟶ Y) {L L' : DerivedCategory (Sheaves Y)}
-    (v : L ⟶ L') (K : DerivedCategory (Sheaves Y)) :
-    (derivedPullback f).map (((derivedTensor Y).obj K).map v) ≫
-        (derivedPullbackTensorIso f L').hom.app K =
-      (derivedPullbackTensorIso f L).hom.app K ≫
-        ((derivedTensor X).obj ((derivedPullback f).obj K)).map ((derivedPullback f).map v) :=
-  naturality_right_of_uncurry (DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackTensorIso
-    f.toLRSHom.toShHom).hom K v
-
 /-! ### Isomorphisms of schemes -/
 
 instance instIsEquivalenceDerivedPullback (e : X ⟶ Y) [IsIso e] :
@@ -227,7 +127,7 @@ instance instIsEquivalenceDerivedPullback (e : X ⟶ Y) [IsIso e] :
 
 /-- For an isomorphism `e`, the unit $K \cong \mathbf Re_*\mathbf Le^*K$. -/
 def derivedUnitIso (e : X ⟶ Y) [IsIso e] :
-    𝟭 (DerivedCategory (Sheaves Y)) ≅ derivedPullback e ⋙ derivedPushforward e :=
+    𝟭 (DerivedCategory Y.Modules) ≅ derivedPullback e ⋙ derivedPushforward e :=
   asIso (derivedPullbackPushforwardAdjunction e).unit
 
 instance instCommShiftDerivedUnitIsoHom (e : X ⟶ Y) [IsIso e] :
@@ -236,7 +136,7 @@ instance instCommShiftDerivedUnitIsoHom (e : X ⟶ Y) [IsIso e] :
 
 /-- For an isomorphism `e`, the counit $\mathbf Le^*\mathbf Re_*K \cong K$. -/
 def derivedCounitIso (e : X ⟶ Y) [IsIso e] :
-    derivedPushforward e ⋙ derivedPullback e ≅ 𝟭 (DerivedCategory (Sheaves X)) :=
+    derivedPushforward e ⋙ derivedPullback e ≅ 𝟭 (DerivedCategory X.Modules) :=
   have := (derivedPullbackPushforwardAdjunction e).isEquivalence_right_of_isEquivalence_left
   asIso (derivedPullbackPushforwardAdjunction e).counit
 

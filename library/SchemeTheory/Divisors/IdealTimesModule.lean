@@ -85,7 +85,8 @@ local instance : (Opens.grothendieckTopology X).WEqualsLocallyBijective
   GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall _
 
 /-- The category of sheaves of `𝒪_X`-modules is abelian. -/
-local instance : Abelian (_root_.SheafOfModules.{u} X.ringCatSheaf) := inferInstance
+local instance instAbelianSheafOfModulesRingCatSheaf :
+    Abelian (_root_.SheafOfModules.{u} X.ringCatSheaf) := inferInstance
 
 open Scheme.Modules in
 /-- The kernel of a morphism of quasi-coherent modules is quasi-coherent. -/
@@ -310,13 +311,9 @@ local instance stalkFunctor_preservesZeroMorphisms (x : X) :
   map_zero A B := by
     ext z
     obtain ⟨U, hxU, a, rfl⟩ := TopCat.Presheaf.exists_germ_eq A.val.presheaf z
-    change ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map
-      ((PresheafOfModules.toPresheaf X.ringCatSheaf.obj).map (0 : A ⟶ B).val)).hom
-        (TopCat.Presheaf.germ A.val.presheaf U x hxU a) = 0
     exact (TopCat.Presheaf.stalkFunctor_map_germ_apply U x hxU
       ((PresheafOfModules.toPresheaf X.ringCatSheaf.obj).map (0 : A ⟶ B).val) a).trans
         (by
-          change (TopCat.Presheaf.germ B.val.presheaf U x hxU).hom 0 = 0
           exact map_zero _)
 
 private theorem stalk_mono {A B : _root_.SheafOfModules.{u} X.ringCatSheaf} (f : A ⟶ B)

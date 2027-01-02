@@ -51,9 +51,7 @@ namespace DCAG.Algebraization
 
 universe u
 
-attribute [local instance] DCAG.Algebraization.sectionsModuleΓSheaf
-  DCAG.Algebraization.sectionsModuleΓ
-  AlgebraicGeometry.Scheme.Modules.submoduleCompleteLattice
+attribute [local instance] DCAG.Algebraization.sectionsModuleΓ
 
 /-- The product of a local section of `ℐ · 𝒪_X` with a local section of a module `M` lies in `ℐ ·
 M`. -/

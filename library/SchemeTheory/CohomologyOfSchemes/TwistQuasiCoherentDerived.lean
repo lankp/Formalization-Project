@@ -25,13 +25,6 @@ public import SchemeTheory.CohomologyOfSchemes.CoefficientScalars
 
 @[expose] public noncomputable section
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for `R`-modules.
--- `D(𝒪_X)` for a scheme.
-attribute [local instance] ModuleCat.hasDerivedCategory
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite
 open DCAG.AlgebraicGeometry.ProjPolyChart (projToSpecCoeff)
 open DCAG.ProjectiveCohomology (polyGrading isQuasicoherent_twistingSheaf)

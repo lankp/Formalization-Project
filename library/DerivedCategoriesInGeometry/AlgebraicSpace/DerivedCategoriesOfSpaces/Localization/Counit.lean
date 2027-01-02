@@ -47,8 +47,6 @@ namespace DCAG.AlgebraicSpace
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The morphism of schemes underlying `stalkObjectHom T p` is the canonical one. -/

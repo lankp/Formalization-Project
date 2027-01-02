@@ -29,10 +29,6 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 -/
 @[expose] public noncomputable section
 
-attribute [local instance] AlgebraicGeometry.Space.sheafTensor_additive_inverseImageRingedSite_over
-  AlgebraicGeometry.Space.sheafTensor_obj_additive_inverseImageRingedSite_over
-  AlgebraicGeometry.Space.hasMapBifunctor_sheafTensor_inverseImageRingedSite_over
-
 open CategoryTheory CategoryTheory.Limits
 
 universe u
@@ -40,8 +36,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
-
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {T T' : BigFppfOver B S hS}
   (g : T ⟶ T')

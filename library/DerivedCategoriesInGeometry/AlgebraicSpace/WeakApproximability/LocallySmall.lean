@@ -77,15 +77,8 @@ instance locallySmall_D (X : AlgebraicSpaces B S hS) : LocallySmall.{u}
 end D
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
-attribute [local instance] pointTopology
 
 attribute [local instance] isTriangulated_qcohDerived
-
-attribute [local instance] isTriangulated_qcohDerived_represented
-  isTriangulated_support_represented
 
 attribute [instance] DCAG.WeakApproximability.locallySmall_dqcZ
 

@@ -50,8 +50,6 @@ namespace DCAG.AlgebraicGeometry.RelativeProjQcohSheaf
 
 open DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.LaurentPullback
 
-attribute [local instance] isInvertible_piece
-
 /-- Two multiplicative families of isomorphisms from one grading differ by a multiplicative family,
 in an arbitrary monoidal category. -/
 private theorem conj_mul_square_id {C : Type*} [Category C] [MonoidalCategory C]

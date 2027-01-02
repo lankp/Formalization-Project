@@ -167,7 +167,6 @@ noncomputable def pushforwardModulesMapOfNatIso
         (sectionsFunctor_map_hom_fSharpRing F H e he V r))
 
 /-- The morphism `pushforwardModulesMapOfNatIso` is `e` on sheaves of sets. -/
-@[simp]
 theorem moduleSheafFunctor_map_pushforwardModulesMapOfNatIso
     (e : F.toToposHom.pushforward ≅ H.toToposHom.pushforward)
     (he : F.structureRingMap ≫

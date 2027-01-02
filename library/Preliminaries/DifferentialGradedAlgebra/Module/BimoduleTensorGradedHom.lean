@@ -96,15 +96,9 @@ def gradedCurryComponent (N N' : Bimodule A B) (M : DifferentialGradedModule.{u,
     ((((homPresentation N (tensorObj N' M)).homogeneousEquiv (p + 0)).symm
       (gradedPairHom N N' M s x)) : (homPresentation N (tensorObj N' M)).module.M)
   map_add' x x' := by
-    change ((((homPresentation N (tensorObj N' M)).homogeneousEquiv (p + 0)).symm
-      (gradedPairHom N N' M s (x + x'))) :
-        (homPresentation N (tensorObj N' M)).module.M) = _
     rw [gradedPairHom_add]
     exact congrArg Subtype.val (map_add _ _ _)
   map_smul' r x := by
-    change ((((homPresentation N (tensorObj N' M)).homogeneousEquiv (p + 0)).symm
-      (gradedPairHom N N' M s (r • x))) :
-        (homPresentation N (tensorObj N' M)).module.M) = _
     rw [gradedPairHom_smul]
     exact congrArg Subtype.val (map_smul _ r _)
 

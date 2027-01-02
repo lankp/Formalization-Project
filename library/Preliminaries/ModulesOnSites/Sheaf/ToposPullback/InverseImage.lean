@@ -59,12 +59,9 @@ noncomputable def pullbackRingPresheaf : Cᵒᵖ ⥤ RingCat.{ww} where
     RingCat.ofHom (ringObjHom O (whiskerLeft Φ (sectionsRestrict g)))
   map_id X := by
     refine RingCat.hom_ext (RingHom.ext fun x ↦ ?_)
-    change (Φ.obj (ringSheaf O)).obj.map (𝟙 X) x = x
     exact (Φ.obj (ringSheaf O)).obj.map_id_apply X x
   map_comp {X Y Z} g h := by
     refine RingCat.hom_ext (RingHom.ext fun x ↦ ?_)
-    change (Φ.obj (ringSheaf O)).obj.map (g ≫ h) x =
-      (Φ.obj (ringSheaf O)).obj.map h ((Φ.obj (ringSheaf O)).obj.map g x)
     exact (Φ.obj (ringSheaf O)).obj.map_comp_apply g h x
 
 /-- The inverse image of a sheaf of rings along a finite-product-preserving functor between
@@ -106,12 +103,9 @@ noncomputable def pullbackModuleAb (G : SheafOfModules.{ww'} O) : Cᵒᵖ ⥤ Ad
       AddCommGrpCat.ofHom (moduleObjHom O G (whiskerLeft Φ (sectionsRestrict g)))
     map_id := fun X ↦ by
       refine AddCommGrpCat.hom_ext (AddMonoidHom.ext fun x ↦ ?_)
-      change (Φ.obj (moduleSheaf O G)).obj.map (𝟙 X) x = x
       exact (Φ.obj (moduleSheaf O G)).obj.map_id_apply X x
     map_comp := fun {X Y Z} g h ↦ by
       refine AddCommGrpCat.hom_ext (AddMonoidHom.ext fun x ↦ ?_)
-      change (Φ.obj (moduleSheaf O G)).obj.map (g ≫ h) x =
-        (Φ.obj (moduleSheaf O G)).obj.map h ((Φ.obj (moduleSheaf O G)).obj.map g x)
       exact (Φ.obj (moduleSheaf O G)).obj.map_comp_apply g h x }
 
 /-- The inverse image of a sheaf of modules, as a presheaf of modules over the inverse-image
@@ -322,8 +316,6 @@ lemma ringNeg_map_aux :
     Φ.map (ringNegHom O) =
       𝟙 (Φ.obj (ringSheaf O)) ≫ ringNegHom (pullbackRingSheaf J Φ O) ≫ 𝟙 _ := by
   refine hom_ext_sections (fun X p ↦ ?_)
-  change (Φ ⋙ sectionsFunctor J X).map (ringNegHom O) p =
-    (sectionsFunctor J X).map (ringNegHom (pullbackRingSheaf J Φ O)) p
   exact (sectionsFunctor_map_ringNegHom (pullbackRingSheaf J Φ O) X p).symm
 
 omit [J.HasSheafCompose (forget AddCommGrpCat.{ww})]
@@ -391,9 +383,6 @@ lemma moduleNeg_map_aux :
     Φ.map (moduleNegHom O G) =
       moduleNegHom (pullbackRingSheaf J Φ O) (pullbackModuleObj J Φ O G) := by
   refine hom_ext_sections (fun X p ↦ ?_)
-  change (Φ ⋙ sectionsFunctor J X).map (moduleNegHom O G) p =
-    (sectionsFunctor J X).map
-      (moduleNegHom (pullbackRingSheaf J Φ O) (pullbackModuleObj J Φ O G)) p
   exact (sectionsFunctor_map_moduleNegHom (pullbackRingSheaf J Φ O)
     (pullbackModuleObj J Φ O G) X p).symm
 

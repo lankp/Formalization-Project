@@ -68,14 +68,13 @@ noncomputable def hilbertSamuelChi {R : Type*} [CommRing R]
     (I : Ideal R) (M : Type*) [AddCommGroup M] [Module R M] (n : ℕ) : ℕ∞ :=
   Module.length R (M ⧸ (I ^ (n + 1) • (⊤ : Submodule R M)))
 
-/-- Let `(R, m)` be a Noetherian local ring, let `I, I'` be two ideals of definition
-of `R`, and let `M` be a finite `R`-module. Then there exists a positive integer
-`a` such that
-  `χ_{I,M}(n) ≤ χ_{I',M}(a·n)` for all `n ≥ 1`. -/
+/-- Let `(R, m)` be a Noetherian local ring, let `I, I'` be two ideals of definition of `R`, and let
+`M` be an `R`-module. Then there exists a positive integer `a` such that
+`χ_{I,M}(n) ≤ χ_{I',M}(a·n)` for all `n ≥ 1`. -/
 @[stacks 00K7]
 theorem chi_change_ideal_of_definition
     {R : Type*} [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
-    (M : Type*) [AddCommGroup M] [Module R M] [Module.Finite R M]
+    (M : Type*) [AddCommGroup M] [Module R M]
     (I I' : Ideal R) (hI : IsIdealOfDefinition' I) (hI' : IsIdealOfDefinition' I') :
     ∃ a : ℕ, 0 < a ∧ ∀ n : ℕ, 1 ≤ n → hilbertSamuelChi I M n ≤ hilbertSamuelChi I' M (a * n) := by
   have hrad : I' ≤ I.radical := Ideal.le_radical.trans (hI'.trans hI.symm).le

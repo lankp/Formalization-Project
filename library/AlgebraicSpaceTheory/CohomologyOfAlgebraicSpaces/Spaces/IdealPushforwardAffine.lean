@@ -43,8 +43,6 @@ open CategoryTheory Opposite
 
 universe m u
 
-attribute [local instance] AlgebraicGeometry.Space.isContinuous_smallBaseChange
-
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)

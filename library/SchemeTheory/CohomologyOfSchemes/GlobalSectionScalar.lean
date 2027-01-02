@@ -42,8 +42,6 @@ universe u
 
 namespace AlgebraicGeometry
 
-attribute [local instance] HasDerivedCategory.standard
-
 variable {X : Scheme.{u}}
 
 /-- The restriction of a global function to an open. -/

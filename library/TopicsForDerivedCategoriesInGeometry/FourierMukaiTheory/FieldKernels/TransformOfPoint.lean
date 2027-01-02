@@ -42,9 +42,10 @@ isomorphism if $k$ is algebraically closed.
 
 @[expose] public section
 
+open AlgebraicGeometry.Scheme.Modules (derivedPullback derivedPushforward)
 open AlgebraicGeometry CategoryTheory Limits
 open DCAG.EtaleFrobenius (derivedStructureSheaf)
-open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces
+open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces hiding derivedPullback derivedPushforward
 
 universe u
 
@@ -92,15 +93,15 @@ $\Phi_E(Ri_*\mathcal{O}_Z) \cong R(p_2 \circ i')_*L(i')^*E$: base change along t
 $p_1$ and the projection formula for the closed immersion $i'$ ([Stacks, Tags 0E23, 0B55]). -/
 def integralTransformPushforwardUnitIso [Flat b] [IsClosedImmersion i]
     (E : DerivedCategory (pullback a b).Modules) :
-    (fourierMukai a b E).obj ((dpush i).obj (derivedStructureSheaf Z)) ≅
-      (dpush (baseChangeInclusion a b i ≫ pullback.snd a b)).obj
-        ((dpull (baseChangeInclusion a b i)).obj E) :=
+    (fourierMukai a b E).obj ((derivedPushforward i).obj (derivedStructureSheaf Z)) ≅
+      (derivedPushforward (baseChangeInclusion a b i ≫ pullback.snd a b)).obj
+        ((derivedPullback (baseChangeInclusion a b i)).obj E) :=
   (fourierMukaiPushforward a b).mapIso
       ((fourierMukaiTensor a b E).mapIso
           ((DCAG.Cohomology.ClosedImmersionBaseChange.derivedBaseChangeSquareIso
               (isPullback_baseChangeInclusion a b i)
               (torIndependent_of_flat_right _ _)).app _ ≪≫
-            (dpush (baseChangeInclusion a b i)).mapIso
+            (derivedPushforward (baseChangeInclusion a b i)).mapIso
               (DCAG.Cohomology.DerivedProjectionFormula.derivedPullbackUnitIso
                 (pullback.fst (i ≫ a) b).toLRSHom.toShHom)) ≪≫
         structPushforwardTensorIso (baseChangeInclusion a b i) E) ≪≫
@@ -162,8 +163,9 @@ R(p_2 \circ \iota_z')_*L(\iota_z')^*E$. -/
 def integralTransformSkyscraperIso {z : X} (hz : IsClosed ({z} : Set X))
     (E : DerivedCategory (pullback a b).Modules) :
     (fourierMukai a b E).obj (CompleteIntersection.skyscraperObj X z) ≅
-      (dpush (baseChangeInclusion a b (X.fromSpecResidueField z) ≫ pullback.snd a b)).obj
-        ((dpull (baseChangeInclusion a b (X.fromSpecResidueField z))).obj E) :=
+      (derivedPushforward (baseChangeInclusion a b (X.fromSpecResidueField z) ≫
+        pullback.snd a b)).obj
+        ((derivedPullback (baseChangeInclusion a b (X.fromSpecResidueField z))).obj E) :=
   have := isClosed_singleton_iff_isClosedImmersion.1 hz
   integralTransformPushforwardUnitIso a b (X.fromSpecResidueField z) E
 
@@ -213,13 +215,14 @@ $\Phi_E(R(\iota_z)_*\mathcal{O}_{\operatorname{Spec}(\kappa(z))}) \cong L(\iota_
 @[paper Lan26n "lem:fibers" "(1, first claim)"]
 def integralTransformSkyscraperIsoFibre (E : DerivedCategory (pullback a b).Modules) :
     (fourierMukai a b E).obj (CompleteIntersection.skyscraperObj X z) ≅
-      (dpull (fibreInclusion a b hz)).obj E :=
+      (derivedPullback (fibreInclusion a b hz)).obj E :=
   let q := baseChangeInclusion a b (X.fromSpecResidueField z) ≫ pullback.snd a b
   have := isIso_baseChangeInclusion_snd a b hz
   integralTransformSkyscraperIso a b hz E ≪≫
-    (dpush q).mapIso ((Scheme.Modules.derivedPullbackFactorIso q (fibreInclusion a b hz) _
+    (derivedPushforward q).mapIso
+      ((Scheme.Modules.derivedPullbackFactorIso q (fibreInclusion a b hz) _
       (baseChangeInclusion_snd_fibreInclusion a b hz)).app E).symm ≪≫
-    ((Scheme.Modules.derivedUnitIso q).app ((dpull (fibreInclusion a b hz)).obj E)).symm
+    ((Scheme.Modules.derivedUnitIso q).app ((derivedPullback (fibreInclusion a b hz)).obj E)).symm
 
 end AlgClosed
 

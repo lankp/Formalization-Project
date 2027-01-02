@@ -55,9 +55,7 @@ namespace AlgebraicGeometry.RingedSite
 universe u
 
 attribute [local instance] ringSheafSectionsCommRing presheafOfModulesMonoidalCategory
-  SheafOfModules.monoidalCategorySheafTensor SheafOfModules.symmetricCategorySheafTensor
-  SheafOfModules.monoidalPreadditiveSheafTensor SheafOfModules.monoidalClosedSheafTensor
-  SheafOfModules.preservesColimit_tensorRight_sheafTensor
+  SheafOfModules.monoidalCategorySheafTensor SheafOfModules.monoidalPreadditiveSheafTensor
   DCAG.Cohomology.MonoidalComplexesOfModules.cochainComplexMonoidalCategory
 
 /-- Two composites that agree have the same values on sections. -/

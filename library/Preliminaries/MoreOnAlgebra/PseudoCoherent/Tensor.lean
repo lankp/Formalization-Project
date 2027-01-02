@@ -100,9 +100,6 @@ private lemma finite_coproduct_of_isZero {ι : Type} (F : ι → ModuleCat.{max 
 
 section LargeUniverse
 
-attribute [local instance] ModuleCat.liftedModuleMonoidalStruct
-  ModuleCat.liftedModuleMonoidal ModuleCat.liftedModuleMonoidalPreadditive
-
 /-- The terms of the tensor product of bounded finite free complexes are finite free. -/
 private theorem tensorObj_X_finite_free {P Q : CochainComplex (ModuleCat.{max u v} R) ℤ}
     (hP : IsBoundedAboveFiniteFree P) (hQ : IsBoundedAboveFiniteFree Q) {i : ℤ} (a b : ℤ)
@@ -120,7 +117,6 @@ private theorem tensorObj_X_finite_free {P Q : CochainComplex (ModuleCat.{max u 
     have := (hQ.finiteFree j.1.2).2
     change Module.Free R (TensorProduct R (P.X j.1.1) (Q.X j.1.2))
     infer_instance
-  change Module.Finite R (∐ F : ModuleCat R) ∧ Module.Free R (∐ F : ModuleCat R)
   refine ⟨?_, Module.Free.of_equiv (ModuleCat.coprodIsoDirectSum F).symm.toLinearEquiv⟩
   let s : Finset {pq : ℤ × ℤ // pq.1 + pq.2 = i} :=
     (Finset.Icc (i - b) a).map

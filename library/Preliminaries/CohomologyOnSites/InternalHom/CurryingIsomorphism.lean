@@ -45,8 +45,7 @@ namespace AlgebraicGeometry.RingedSite
 
 universe u
 
-attribute [local instance] ringSheafSectionsCommRing presheafOfModulesMonoidalCategory
-  ringSheafOverSectionsCommRing
+attribute [local instance] ringSheafSectionsCommRing
 
 /-- The signs of the two Leibniz rules agree. -/
 private lemma negOnePow_leibniz_algebra {A : Type*} [AddCommGroup A] (t n : ℤ) (D c₂ c₃ : A) :
@@ -147,7 +146,7 @@ lemma curryCochain_delta :
       curryCochain (((sheafHomComplex X K (sheafHomComplex X L M).obj).obj.d n (n + 1)).val.app
         (op U) α) := by
   refine Cochain.ext _ _ fun c p hcp ↦ ?_
-  refine tensorComplexOverSection_hom_ext fun t r htr W g k l ↦ ?_
+  refine tensorComplexOverSection_hom_ext.{u} fun t r htr W g k l ↦ ?_
   rw [delta_val_app_apply X U n (n + 1) rfl (curryCochain α) c p (p - 1) hcp rfl,
     curryCochain_v_section α c (p - 1) (by lia) t r htr g k l,
     tensorComplexOverSection_d X U t r c (c + 1) htr rfl g k l]
@@ -281,9 +280,6 @@ def uncurryInnerPresheafMap (t q : ℤ) (htq : t + n = q) {W : X.C} (g : W ⟶ U
     intro Z Z' f
     ext l
     have hw : Z'.unop.hom = f.unop.left ≫ Z.unop.hom := (Over.w f.unop).symm
-    change uncurryValue X U β t g k r d (by lia) Z'.unop.hom
-        (restrictSection X f.unop.left l) =
-      restrictSection X f.unop.left (uncurryValue X U β t g k r d (by lia) Z.unop.hom l)
     rw [hw]
     exact uncurryValue_restrict X U β t g k r d (by lia) Z.unop.hom f.unop.left l
 
@@ -364,8 +360,6 @@ def uncurryComponentPresheafMap (t q : ℤ) (htq : t + n = q) :
     intro V V' f
     ext k
     have hw : V'.unop.hom = f.unop.left ≫ V.unop.hom := (Over.w f.unop).symm
-    change uncurrySection X U β t q htq V'.unop.hom (restrictSection X f.unop.left k) =
-      restrictSection X f.unop.left (uncurrySection X U β t q htq V.unop.hom k)
     rw [hw]
     exact uncurrySection_restrict X U β t q htq V.unop.hom f.unop.left k
 
@@ -488,7 +482,7 @@ lemma homSection_tensor_ext
   refine ((sheafHomComplex X (((tensorComplex X.O).obj K).obj L)
     M).sectionsEquiv
     U n).injective (Cochain.ext _ _ fun c d hcd ↦ ?_)
-  exact tensorComplexOverSection_hom_ext fun t r htr W g k l ↦ h c d hcd t r htr W g k l
+  exact tensorComplexOverSection_hom_ext.{u} fun t r htr W g k l ↦ h c d hcd t r htr W g k l
 
 /-- Uncurrying after currying is the identity. -/
 lemma uncurryFun_curryFun : uncurryFun X U (curryFun X U α) = α := by

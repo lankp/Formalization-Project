@@ -190,10 +190,8 @@ noncomputable def targetNeighborhood (N : SmallEtaleNeighborhood x) (W : SmallEt
   chart := W
   point := N.point ≫ g
   point_comp := by
-    change W.obj.hom.app _ (N.point ≫ g) = f.app _ x.val.value
     have hc := congrArg
       (fun k : yoneda.obj N.chart.obj.left ⟶ Y ↦ k.app _ N.point) hcomm
-    change f.app _ (N.chart.obj.hom.app _ N.point) = W.obj.hom.app _ (N.point ≫ g) at hc
     exact hc.symm.trans (congrArg (f.app _) N.point_comp)
 
 end Diagram

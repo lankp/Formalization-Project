@@ -321,7 +321,6 @@ section Exact
 
 /-- Every complex is resolved by a complex: itself. -/
 theorem hasResolutions_top (Z : RingedTopos.{w, w, w})
-    [Z.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [HasSheafify Z.J AddCommGrpCat.{w}]
     [Z.J.WEqualsLocallyBijective AddCommGrpCat.{w}] :
     ∀ M : HomotopyCategory (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf Z.O))
@@ -345,7 +344,8 @@ theorem pullbackInvertsQuasiIso_top : PullbackInvertsQuasiIso f ⊤ :=
   fun s hs _ _ ↦ Localization.inverts DerivedCategory.Qh (HomotopyCategory.quasiIso _ _) _
     (f.pullbackTopos.quasiIso_mapHomotopyCategory_map (.up ℤ) s hs)
 
-omit [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
+omit [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
+  [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
 /-- If `f^*` is exact, then `Lf^*` exists. -/
 theorem pullbackOnHomotopy_hasLeftDerivedFunctor_of_exact :
     (pullbackOnHomotopy f).HasLeftDerivedFunctor

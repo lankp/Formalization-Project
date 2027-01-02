@@ -330,7 +330,6 @@ private theorem exists_isUnit_germ_mul_of_isUnit {V : X.Opens} {p : X} (hpV : p 
       map_add' := fun x y ↦ by
         rw [map_add]
         exact map_add (X.presheaf.germ V p hpV).hom _ _ }
-  change IsUnit (F t) at h
   induction t using TensorProduct.inductionOn with
   | tmul a b => exact ⟨a, b, h⟩
   | add x y hx hy =>
@@ -356,7 +355,6 @@ private theorem exists_isUnit_germ_mul (p : X) :
   refine ⟨V, hpV, exists_isUnit_germ_mul_of_isUnit hpV t ?_⟩
   have h1 : (PresheafOfModules.Hom.app μ (op V) t : Γ(X, V)) = (1 : Γ(X, V)) :=
     ht.trans (map_one (X.presheaf.map g.op).hom)
-  change IsUnit ((X.presheaf.germ V p hpV).hom (PresheafOfModules.Hom.app μ (op V) t : Γ(X, V)))
   rw [h1, map_one]
   exact isUnit_one
 

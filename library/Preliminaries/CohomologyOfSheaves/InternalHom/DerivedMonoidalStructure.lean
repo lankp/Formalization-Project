@@ -115,7 +115,7 @@ variable (A : Type u) [Category.{v} A] [Abelian A] [MonoidalCategory A]
   [∀ X₁ X₂ X₃ : GradedObject ℤ A, GradedObject.HasGoodTensor₁₂Tensor X₁ X₂ X₃]
   [∀ X₁ X₂ X₃ : GradedObject ℤ A, GradedObject.HasGoodTensorTensor₂₃ X₁ X₂ X₃]
 
-attribute [local instance] homotopyMonoidal homotopyBraided homotopySymmetric
+attribute [local instance] homotopyMonoidal homotopyBraided
 
 /-! ### The K-flat complexes are a full monoidal subcategory of `Comp(A)` -/
 
@@ -184,7 +184,7 @@ localization. -/
       (Category.comp_id _)))
 
 /-- The unit constraint of `toKFlatObjects` is the identity. -/
-@[simp] lemma epsilon_toKFlatObjects_hom :
+lemma epsilon_toKFlatObjects_hom :
     (Functor.LaxMonoidal.ε (toKFlatObjects A)).hom = 𝟙 _ := by
   have h1 : (Functor.LaxMonoidal.ε (toKFlatObjects A)).hom =
       Functor.LaxMonoidal.ε ((kFlatComplexes (curriedTensor A)).ι ⋙
@@ -426,11 +426,7 @@ namespace DCAG.Cohomology.MonoidalDerived
 
 open DCAG.SheafOfModules.DerivedMonoidal
 
-attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
-  SheafOfModules.symmetricCategorySheafTensor SheafOfModules.monoidalPreadditiveSheafTensor
-  SheafOfModules.monoidalClosedSheafTensor
-  SheafOfModules.preservesColimit_tensorRight_sheafTensor
-  CochainComplex.symmetricCategory
+attribute [local instance] CochainComplex.symmetricCategory
 
 variable {C : Type u} [SmallCategory.{u} C] {J : GrothendieckTopology C}
   (R : Sheaf J CommRingCat.{u})
@@ -441,7 +437,6 @@ variable [HasDerivedCategory.{d} (Mod R)]
 attribute [local instance] DCAG.SheafOfModules.DerivedMonoidal.monoidalCategoryMod
   DCAG.SheafOfModules.DerivedMonoidal.symmetricCategoryMod
   DCAG.SheafOfModules.DerivedMonoidal.monoidalPreadditiveMod
-  DCAG.SheafOfModules.DerivedMonoidal.monoidalClosedMod
   DCAG.SheafOfModules.DerivedMonoidal.monoidalComplexes
 
 /-! ### The two constraint clauses -/

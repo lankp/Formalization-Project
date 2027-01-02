@@ -410,8 +410,6 @@ theorem symmetricAlgebraGen_comp_baseChangeCongrHom_app_one :
           (Scheme.Modules.symmetricAlgebraGen Y F) := by
   have hgen := DCAG.SymmetricAlgebra.pullbackSheafifiedPieceIsoOfIso_generator r F F' e
   have hI := isIso_symmetricPullbackSituationHom_app r F F' e 1
-  change Scheme.Modules.symmetricAlgebraGen Y' F' ≫
-      (@inv _ _ _ _ ((symmetricPullbackSituationHom r F F' e).app 1) hI ≫ 𝟙 _) = _
   refine (congrArg (_ ≫ ·) (Category.comp_id _)).trans ?_
   exact @DCAG.RelativeSpecFunctorOfPoints.comp_inv_eq_of_comp_eq _ _ _ _ _ _ _ hI _
     ((Category.assoc _ _ _).trans ((congrArg (e.hom ≫ ·) hgen).trans (e.hom_inv_id_assoc _)))

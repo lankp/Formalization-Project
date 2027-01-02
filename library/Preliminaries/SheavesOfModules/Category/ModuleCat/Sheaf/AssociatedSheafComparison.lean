@@ -141,7 +141,6 @@ def constantModuleHomEquiv {R : Type u} [CommRing R] (M : ModuleCat.{v} R)
             rw [f.hom.map_add]
             exact (N.map _).hom.map_add _ _
           map_smul' r m := by
-            change N.map _ (f (r • m)) = r • N.map _ (f m)
             rw [f.hom.map_smul, N.map_smul]
             rfl }
       naturality _ := by
@@ -209,7 +208,6 @@ variable (X : RingedSpace.{u, u}) {R : Type u} [CommRing R] (α : R →+* X.pres
 theorem globalSectionsMap_app_top_apply (r : R) :
     ((globalSectionsMap X α).app (op ⊤)).hom r = α r := by
   rw [globalSectionsMap_app]
-  change (X.presheaf.map (homOfLE le_top).op).hom (α r) = α r
   rw [Subsingleton.elim (homOfLE (show (op (⊤ : Opens X.carrier)).unop ≤ ⊤ from le_top)).op
     (𝟙 (op (⊤ : Opens X.carrier))), X.presheaf.map_id]
   rfl

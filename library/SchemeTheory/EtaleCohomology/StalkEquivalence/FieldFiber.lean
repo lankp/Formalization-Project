@@ -20,7 +20,6 @@ import SchemeTheory.EtaleCohomology.GaloisActionStalks.Basic
 open CategoryTheory CategoryTheory.Limits Opposite
 universe u
 namespace AlgebraicGeometry
-attribute [local instance] GeometricPoint.residueFieldAlgebra
 
 /-- For a field `K`, the morphism from the spectrum of the residue field at the point of `Spec K` to
 `Spec K` is an isomorphism. -/

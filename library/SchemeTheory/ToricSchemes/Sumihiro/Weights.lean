@@ -268,11 +268,8 @@ theorem IsChartForm.mem_preimage_basicOpen_iff {W : X.Opens} {A G : MvPolynomial
       (Proj.awayι 𝒜 A hA.mem one_pos ⁻¹ᵁ Proj.basicOpen 𝒜 G)) ↔
       y ∈ X.basicOpen (hA.chartHom (Away.isLocalizationElem hA.mem hG)) := by
     rw [Proj.awayι_preimage_basicOpen 𝒜 hA.mem one_pos hG one_pos]
-    change (⟨y, hy⟩ : W) ∈ W.toSpecΓ ⁻¹ᵁ PrimeSpectrum.basicOpen
-      (hA.chartHom (Away.isLocalizationElem hA.mem hG)) ↔ _
     exact iff_of_eq (congrArg ((⟨y, hy⟩ : W) ∈ ·) (Scheme.Opens.toSpecΓ_preimage_basicOpen ..))
   refine Iff.trans ?_ e
-  change φ y ∈ Proj.basicOpen 𝒜 G ↔ _
   exact iff_of_eq (congrArg (· ∈ Proj.basicOpen 𝒜 G) (hchart.trans
     (congrArg (fun g : W.toScheme ⟶ Proj 𝒜 ↦ g ⟨y, hy⟩) hA.toProj_eq)))
 

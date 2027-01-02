@@ -84,7 +84,7 @@ theorem forall_derivedCategoryBBounded_tensor_pullback_iff {E : DerivedCategory 
   let P : DerivedCategory X.Modules ⥤ DerivedCategory Y.Modules :=
     DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f.toLRSHom.toShHom
   let : P.CommShift ℤ :=
-    DCAG.Cohomology.KFlatDerivedPullback.derivedPullback_commShift f.toLRSHom.toShHom
+    DCAG.Cohomology.KFlatDerivedPullback.instCommShiftDerivedPullback f.toLRSHom.toShHom
   have : P.IsTriangulated :=
     DCAG.Cohomology.KFlatDerivedPullback.derivedPullback_isTriangulated f.toLRSHom.toShHom
   let G : DerivedCategory Y.Modules ⥤ DerivedCategory Y.Modules := T.tensor.obj E

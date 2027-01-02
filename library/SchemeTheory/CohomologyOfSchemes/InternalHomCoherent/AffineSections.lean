@@ -43,10 +43,6 @@ universe u
 
 namespace DCAG.Algebraization
 
-attribute [local instance] sectionsModuleΓ sectionsModuleΓSheaf sectionsSMulCommClassΓ
-  Scheme.Modules.mono_submodule_ι sectionsModuleΓPresheaf sectionsModuleΓSheafPresheaf
-    sectionsModuleΓSheafVal
-
 /-! ### Global sections of a module on an affine scheme -/
 
 /-- On `Spec R` the homomorphisms from a quasi-coherent module `F` to a module `G` are the

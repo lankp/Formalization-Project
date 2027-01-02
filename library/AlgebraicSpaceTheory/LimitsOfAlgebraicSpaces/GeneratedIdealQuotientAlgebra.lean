@@ -70,12 +70,9 @@ noncomputable def presheaf : (SmallEtale B S hS F)ᵒᵖ ⥤ CommRingCat.{u} whe
     (Ideal.quotientMap _ (ℬ.right.obj.map f).hom (map_mem_sectionIdeal n f))
   map_id U := by
     refine CommRingCat.hom_ext (Ideal.Quotient.ringHom_ext (RingHom.ext fun a ↦ ?_))
-    change Ideal.Quotient.mk _ ((ℬ.right.obj.map (𝟙 U)).hom a) = Ideal.Quotient.mk _ a
     exact congrArg (Ideal.Quotient.mk _) (ConcreteCategory.congr_hom (ℬ.right.obj.map_id U) a)
   map_comp f g := by
     refine CommRingCat.hom_ext (Ideal.Quotient.ringHom_ext (RingHom.ext fun a ↦ ?_))
-    change Ideal.Quotient.mk _ ((ℬ.right.obj.map (f ≫ g)).hom a) =
-      Ideal.Quotient.mk _ ((ℬ.right.obj.map g).hom ((ℬ.right.obj.map f).hom a))
     exact congrArg (Ideal.Quotient.mk _)
       (ConcreteCategory.congr_hom (ℬ.right.obj.map_comp f g) a)
 
@@ -241,8 +238,6 @@ noncomputable def presheafMap (β : ℬ ⟶ ℬ')
   app U := CommRingCat.ofHom (Ideal.quotientMap _ (β.right.hom.app U).hom (hβ U))
   naturality {U V} f := by
     refine CommRingCat.hom_ext (Ideal.Quotient.ringHom_ext (RingHom.ext fun a ↦ ?_))
-    change mk n' V ((β.right.hom.app V) ((ℬ.right.obj.map f) a)) =
-      mk n' V ((ℬ'.right.obj.map f) ((β.right.hom.app U) a))
     exact congrArg (mk n' V) (ConcreteCategory.congr_hom (β.right.hom.naturality f) a)
 
 /-- The induced presheaf map is compatible with the structure maps from `𝒪`. -/

@@ -62,7 +62,7 @@ namespace AlgebraicGeometry.Space
 -- global `HasDerivedCategory` instances in scope here (`Homology/DerivedCategory/LocallySmall` and
 -- others) compete with the standard model in which the derived functors used here are stated
 attribute [-instance] AlgebraicGeometry.RingedSpace.hasDerivedCategoryOXMod
-  AlgebraicGeometry.SmallEtale.hasDerivedCategory_smallEtaleRingedSite
+  AlgebraicGeometry.SmallEtale.instHasDerivedCategorySmallEtaleRingedSite
   DCAG.DerivedQCoh.hasDerivedCategoryQuasicoherent
 attribute [local instance] HasDerivedCategory.standard
 

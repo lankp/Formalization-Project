@@ -24,8 +24,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] enoughInjectives_modules
-
 /-- The standard derived category of the modules on an algebraic space. -/
 local instance degreewiseBaseChangeHasDerivedCategory (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F) :

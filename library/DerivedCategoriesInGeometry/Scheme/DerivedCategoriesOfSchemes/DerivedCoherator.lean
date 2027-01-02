@@ -32,10 +32,6 @@ derived functor `RQ_X : D(𝒪_X) ⥤ D(QCoh(𝒪_X))`.
 * [Stacks Project, Tag 077P](https://stacks.math.columbia.edu/tag/077P)
 -/
 
--- The locally small model of `D(R)` for sheaves of modules on a small site, which is not a global
--- instance.
-attribute [local instance] SheafOfModules.hasDerivedCategory
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry

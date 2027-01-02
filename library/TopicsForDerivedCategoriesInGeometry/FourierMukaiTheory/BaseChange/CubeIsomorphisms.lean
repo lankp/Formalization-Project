@@ -60,8 +60,6 @@ namespace DCAG.BaseChange
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- **Stacks 08IR, flat base change with the pulled morphism flat**: for a cartesian
@@ -178,10 +176,3 @@ theorem isIso_beta_app_of_qcqs (C : FMCube (AlgebraicSpaces B S hS))
   isIso_beta_app_of_isFlat C hfl ht₁qc ht₁qs hqc hqs hK
 
 end DCAG.BaseChange
-
-#print axioms DCAG.BaseChange.isIso_alpha_app_of_isFlat
-#print axioms DCAG.BaseChange.isIso_beta_app_of_flatBaseChangeLeftQc
-#print axioms DCAG.BaseChange.flatBaseChangePulled
-#print axioms DCAG.BaseChange.flatBaseChangeLeftQc_of_isFlat
-#print axioms DCAG.BaseChange.isIso_beta_app_of_isFlat
-#print axioms DCAG.BaseChange.isIso_beta_app_of_qcqs

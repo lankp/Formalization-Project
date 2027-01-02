@@ -172,10 +172,8 @@ private lemma finitePresentation_of_presentation {R : CommRingCat.{u}}
   constructor
   intro i
   exact ⟨⟨by
-      change Finite p.generators.I
       exact (inferInstance : p.IsFinite).isFiniteType_generators.finite⟩,
     ⟨by
-      change Finite p.relations.I
       exact (inferInstance : p.IsFinite).isFiniteType_relations.finite⟩⟩
 
 /-- The sheaf associated to `M` on `Spec R` is of finite presentation if and only if `M` is finitely

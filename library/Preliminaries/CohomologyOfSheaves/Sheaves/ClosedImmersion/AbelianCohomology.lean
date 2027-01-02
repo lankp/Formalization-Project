@@ -411,10 +411,6 @@ private lemma isCompatible_functorObj (K : Sheaf (Opens.grothendieckTopology X) 
   let R := hi.isInducing.functor
   have e := closedExt_inf i hi (U a) (U b)
   have h' := congrArg (K.obj.map (eqToHom e.symm).op) (hs a b)
-  change K.obj.map (eqToHom e.symm).op
-      (K.obj.map (R.map (Opens.infLELeft (U a) (U b))).op (s a)) =
-    K.obj.map (eqToHom e.symm).op
-      (K.obj.map (R.map (Opens.infLERight (U a) (U b))).op (s b)) at h'
   exact (K.obj.map_comp_apply (R.map (Opens.infLELeft (U a) (U b))).op
     (eqToHom e.symm).op (s a)).trans (h'.trans
       (K.obj.map_comp_apply (R.map (Opens.infLERight (U a) (U b))).op
@@ -553,12 +549,11 @@ private lemma fullyFaithful_homEquiv_apply {A E : Type*} [Category A] [Category 
     {S : A ⥤ E} (hS : S.FullyFaithful) {a b : A} (f : a ⟶ b) :
     hS.homEquiv f = S.map f := rfl
 
-private lemma isIso_of_precomp_fullyFaithful
-    {A E : Type*} [Category A] [Category E] (S : A ⥤ E) [S.Full] [S.Faithful]
+private lemma isIso_of_precomp_full
+    {A E : Type*} [Category A] [Category E] (S : A ⥤ E) [S.Full]
     {a b : A} {k : E} (d : k ⟶ S.obj a) (e : k ≅ S.obj b)
     (h : ∀ y : A, Function.Bijective (fun f : a ⟶ y ↦ d ≫ S.map f)) : IsIso d := by
   obtain ⟨g, hg⟩ := (h b).surjective e.hom
-  change d ≫ S.map g = e.hom at hg
   let r := S.map g ≫ e.inv
   have hdr : d ≫ r = 𝟙 k := by simp [r, reassoc_of% hg]
   have hrd : r ≫ d = 𝟙 (S.obj a) := by
@@ -581,7 +576,7 @@ private lemma comparison_derived_adjunct_isIso
   let SD := DerivedCategory.singleFunctor D 0
   let da := derivedAdj adj
   let d := (da.homEquiv _ _).symm (SC.map c ≫ (G.mapDerivedCategorySingleFunctor 0).inv.app A)
-  apply isIso_of_precomp_fullyFaithful SD d ((F.mapDerivedCategorySingleFunctor 0).app B)
+  apply isIso_of_precomp_full SD d ((F.mapDerivedCategorySingleFunctor 0).app B)
   intro Y
   let e : (B ⟶ G.obj Y) ≃ (F.mapDerivedCategory.obj (SC.obj B) ⟶ SD.obj Y) :=
     (Functor.FullyFaithful.ofFullyFaithful SC).homEquiv.trans
@@ -594,9 +589,6 @@ private lemma comparison_derived_adjunct_isIso
     rw [Equiv.apply_symm_apply]
     simp only [Iso.homCongr, Iso.refl_inv, Category.id_comp, fullyFaithful_homEquiv_apply,
       SC.map_comp, Equiv.coe_fn_mk, Category.assoc]
-    change SC.map c ≫ (G.mapDerivedCategorySingleFunctor 0).inv.app A ≫
-      G.mapDerivedCategory.map (SD.map f) =
-      SC.map c ≫ SC.map (G.map f) ≫ (G.mapDerivedCategorySingleFunctor 0).inv.app Y
     exact congrArg (SC.map c ≫ ·) ((G.mapDerivedCategorySingleFunctor 0).inv.naturality f).symm
   rw [show (fun f : A ⟶ Y ↦ d ≫ SD.map f) = e ∘ (fun f ↦ c ≫ G.map f) from funext he]
   exact e.bijective.comp (hzero Y)
@@ -630,8 +622,6 @@ private lemma extComparison_bijective
     simp only [Category.comp_id]
     rw [da.homEquiv_naturality_right]
     simp only [d, Equiv.apply_symm_apply]
-    change 𝟙 _ ≫ ((SC.map c ≫ (G.mapDerivedCategorySingleFunctor 0).inv.app A) ≫
-      G.mapDerivedCategory.map x.hom) ≫ t.hom = _
     change _ = ((Abelian.Ext.mk₀ c).comp (x.mapExactFunctor G) (zero_add p)).hom
     rw [Abelian.Ext.comp_hom, Abelian.Ext.mk₀_hom, ShiftedHom.mk₀_comp,
       Abelian.Ext.mapExactFunctor_hom]

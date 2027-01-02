@@ -107,6 +107,3 @@ theorem exists_kill_of_locallySmall
 end LocallySmall
 
 end DCAG.Duality
-
-#print axioms DCAG.Duality.exists_kill
-#print axioms DCAG.Duality.exists_kill_of_locallySmall

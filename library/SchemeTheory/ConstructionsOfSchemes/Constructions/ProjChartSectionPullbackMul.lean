@@ -68,13 +68,7 @@ private theorem cancel_front {E : Type w} [Category.{v} E] {A B C D : E} (p : A 
     (hpq : p ≫ q = 𝟙 A) (g : A ⟶ C) (h : C ⟶ D) : p ≫ (q ≫ g) ≫ h = g ≫ h := by
   rw [Category.assoc, ← Category.assoc p, hpq, Category.id_comp]
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-  DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
-  DCAG.SheafInternalHom.isMonoidal_localIso
-  DCAG.SheafInternalHom.isLocalization_sheafify DCAG.SheafInternalHom.monoidalCategory
-  DCAG.SheafInternalHom.sheafifyMonoidal DCAG.SheafInternalHom.braidedCategory
-  DCAG.SheafInternalHom.schemeMonoidalCategory
-  DCAG.SectionRingGeometric.schemeBraidedCategory
+attribute [local instance] DCAG.SheafInternalHom.schemeMonoidalCategory
 
 attribute [local implicit_reducible] tensorPow
 

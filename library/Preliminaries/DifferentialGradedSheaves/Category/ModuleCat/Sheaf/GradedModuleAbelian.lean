@@ -229,7 +229,6 @@ noncomputable def transfer : GradedModule.{t, a, m} A where
 theorem transfer_piece : (P.transfer S α).piece = S := rfl
 
 /-- The action of the transported graded module is `transferBil`. -/
-@[simp]
 theorem transfer_smul (n i : ℤ) (U : Cᵒᵖ) (x : (S n).val.obj U)
     (y : (A.piece i).val.obj U) :
     (P.transfer S α).smul n i U x y = (P.transferBil S α n i).app U x y := rfl
@@ -976,8 +975,6 @@ theorem directSumPresheafMap_lof {U V : Cᵒᵖ} (f : U ⟶ V) (i : ι) (x : (X 
     (directSumPresheafMap X f (DirectSum.lof (R.obj.obj U) ι (fun j ↦ (X j).obj U) i x) :
         DirectSum ι fun j ↦ (X j).obj V)
       = DirectSum.lof (R.obj.obj V) ι (fun j ↦ (X j).obj V) i (DCAG.restr (X i) f x) := by
-  change DirectSum.toModule (R.obj.obj U) ι _ _
-      (DirectSum.lof (R.obj.obj U) ι (fun j ↦ (X j).obj U) i x) = _
   exact DirectSum.toModule_lof (R.obj.obj U) (M := fun j ↦ (X j).obj U) i x
 
 /-- The sectionwise direct sum of a family of presheaves of modules. -/
@@ -1056,8 +1053,6 @@ noncomputable def directSumPresheafDesc (φ : ∀ i, X i ⟶ T) : directSumPresh
 theorem directSumPresheafDesc_app_of (φ : ∀ i, X i ⟶ T) (i : ι) (U : Cᵒᵖ)
     (x : (X i).obj U) : (directSumPresheafDesc X φ).app U
       (DirectSum.of (fun j ↦ (X j).obj U) i x) = (φ i).app U x := by
-  change DirectSum.toModule (R.obj.obj U) ι (T.obj U) (fun k ↦ ((φ k).app U).hom)
-      (DirectSum.lof (R.obj.obj U) ι (fun j ↦ (X j).obj U) i x) = _
   exact DirectSum.toModule_lof (R.obj.obj U) (M := fun j ↦ (X j).obj U) i x
 
 /-- The morphism out of the direct sum restricts to the given morphisms on the summands. -/
@@ -1302,7 +1297,6 @@ noncomputable def toSheafifyDirectSum (n : ℤ) (U : Cᵒᵖ) :
     (fun x y ↦ map_add (ConcreteCategory.hom ((toDirectSumPiece M n).app U)) x y)
 
 /-- On the `k`-th summand `toSheafifyDirectSum` is the inclusion `directSumι M k`. -/
-@[simp]
 theorem toSheafifyDirectSum_of (n : ℤ) (U : Cᵒᵖ) (k : ι) (x : ((M k).piece n).val.obj U) :
     toSheafifyDirectSum M n U (DirectSum.of (fun l ↦ ((M l).piece n).val.obj U) k x)
       = ((directSumι M k).app n).val.app U x := rfl

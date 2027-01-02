@@ -287,7 +287,6 @@ theorem preimage_eq_range_yoneda_map_of_le {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ T
     have hw := congrArg (fun m ↦ m.app A ((k : A.unop ⟶ c.pullback (r.fst φ)) ≫
       c.snd (r.fst φ))) (r.isPullback φ).w
     simp only [NatTrans.comp_app_apply] at hw
-    change (φ.app A ((yoneda.map (c.snd (r.fst φ) ≫ r.snd φ)).app A k)) ∈ T.obj A
     have hk' : U.ι.app A ((r.fst φ).app A ((k : A.unop ⟶ c.pullback (r.fst φ)) ≫
         c.snd (r.fst φ))) ∈ T.obj A := hk
     rw [hw] at hk'
@@ -362,7 +361,6 @@ private theorem isClosedSubspace_and_isFinitePresentation_preimage
     refine subschemePoints_injective B S hS (isImmersion_arrow_mk _) inferInstance ?_
     rw [subschemePoints_mk_eq_range, range_yoneda_snd_eq_preimage B S hS e.inv hc.2.rep,
       ← Subfunctor.preimage_comp, e.inv_hom_id, Subfunctor.preimage_id]
-  change ((F.map (hc.2.rep.snd e.inv)).ker.ideal A).FG
   rw [(Scheme.Hom.ker_eq_of_mk_eq hmk).trans J.ker_subschemeι]
   exact hJ A
 

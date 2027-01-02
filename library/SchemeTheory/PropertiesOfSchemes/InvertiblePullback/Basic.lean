@@ -46,8 +46,6 @@ namespace DCAG.InvertiblePullback
 
 section RingedSpace
 
-attribute [local instance] modulePushforward_isRightAdjoint
-
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 
 /-- The pullback of an invertible sheaf of modules along a morphism of ringed spaces is invertible.

@@ -84,7 +84,6 @@ private lemma mono_cokernel_map_of_exact
 cokernel of `S.g` preserves monomorphisms. -/
 lemma preservesMonomorphisms_tensor_cokernel
     (T : C ⥤ C ⥤ C) [T.Additive] [∀ M, (T.obj M).Additive]
-    [∀ M, (T.flip.obj M).Additive]
     [∀ M, PreservesFiniteColimits (T.obj M)]
     [∀ M, PreservesFiniteColimits (T.flip.obj M)]
     (S : ShortComplex C)

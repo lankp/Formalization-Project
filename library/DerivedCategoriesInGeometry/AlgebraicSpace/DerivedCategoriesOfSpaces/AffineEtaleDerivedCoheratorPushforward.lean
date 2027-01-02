@@ -48,7 +48,7 @@ composed with the coherator of `V`.
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [-instance] DCAG.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory
+attribute [-instance] DCAG.ModulesOnACategory.ChaoticComparison.instHasDerivedCategorySheafOfModules
   DCAG.ModulesOnACategory.ChaoticComparison.sheafOfModules_isGrothendieckAbelian
 
 universe u
@@ -56,7 +56,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] HasDerivedCategory.standard etaleModulePullback_additive
-  preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
+  preservesFiniteColimits_etaleModulePullback
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X V : AlgebraicSpaces B S hS} (j : V ⟶ X) (hj : IsEtale B S hS j.hom)

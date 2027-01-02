@@ -28,7 +28,7 @@ ring and the module carrier in three independent universes.
 
 * `DCAG.PseudoCoherence.extendScalarsDerived`: the total left derived functor of
   extension of scalars, together with its counit `extendScalarsDerivedCounit` and its
-  commutation with the shift `commShift_extendScalarsDerived`.
+  commutation with the shift `instCommShiftExtendScalarsDerived`.
 * `DCAG.PseudoCoherence.leftDerivedCommShift`: a total left derived functor commutes with
   the shift, and `DCAG.PseudoCoherence.leftDerivedCommShift_compatibility`: its counit is
   compatible with that commutation.
@@ -258,7 +258,7 @@ public instance isLeftDerivedFunctor_extendScalarsDerivedCounit (f : A →+* B) 
 
 /-- The total left derived functor of extension of scalars commutes with the shift: this is
 `leftDerivedCommShift` applied to its counit. -/
-public noncomputable instance commShift_extendScalarsDerived (f : A →+* B) :
+public noncomputable instance instCommShiftExtendScalarsDerived (f : A →+* B) :
     (extendScalarsDerived f).CommShift ℤ :=
   leftDerivedCommShift (extendScalarsDerived f) (extendScalarsDerivedCounit f)
     (HomologicalComplex.quasiIso (ModuleCat.{u} A) (ComplexShape.up ℤ)) ℤ

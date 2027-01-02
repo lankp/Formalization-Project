@@ -35,19 +35,9 @@ namespace DifferentialGraded
 
 open DifferentialGradedAlgebra DifferentialGradedModule
 
-attribute [local instance] DifferentialGradedModule.degreeZeroOppositeModule
-  DifferentialGradedModule.degreeZeroOppositeModule_isScalarTower
-  DifferentialGradedModule.degreeZeroComponentModule
-  DifferentialGradedModule.degreeZeroComponent_smulCommClass
-  DifferentialGradedModule.degreeZeroComponent_isScalarTower
-  DifferentialGradedModule.absModRightModule DifferentialGradedModule.absModRightScalarTower
-  DifferentialGradedModule.absModDecomposition
-  DifferentialGradedModule.absModOppositeModule DifferentialGradedModule.absModGradingModule
-  DifferentialGradedModule.absModSummandModule
-  DifferentialGradedModule.absModSummand_isScalarTower
+attribute [local instance] DifferentialGradedModule.degreeZeroComponentModule
 
-attribute [local instance 10000] ModuleCat.liftedModuleMonoidalStruct
-  ModuleCat.liftedModuleMonoidal
+attribute [local instance 10000] ModuleCat.liftedModuleMonoidal
 
 variable {R A : Type u} [CommRing R] [CommRing A]
 
@@ -138,7 +128,6 @@ theorem absExtForward_naturality (f : R →+* A) :
   intro N A₁ L L' φ n
   apply HomologicalComplex.mapBifunctor.hom_ext
   intro p q hpq
-  change p + q = n at hpq
   rw [HomologicalComplex.ι_mapBifunctorMap_assoc _ _ _ _ p q n hpq, HomologicalComplex.id_f,
     CategoryTheory.Functor.map_id, Category.id_comp, absExtForward_ι_comp,
     curriedTensor_extendScalarsLarge_map f N φ p q, ← Category.assoc,

@@ -171,9 +171,6 @@ def toPrefixProductTower (A : InvSystemAb.{u}) :
   naturality {m n} f := by
     ext x
     funext i
-    change (A.map (homOfLE (Nat.le_of_lt_succ i.property)).op) (A.map f x) =
-      A.map (homOfLE (Nat.le_of_lt_succ
-        (lt_of_lt_of_le i.property (Nat.add_le_add_right (leOfHom f.unop) 1)))).op x
     exact (ConcreteCategory.congr_hom (A.map_comp f (homOfLE _).op) x).symm
 
 /-- The components of `toPrefixProductTower A` are the transition maps. -/
@@ -273,8 +270,6 @@ private theorem prefixDifference_kernel_lifts (A : InvSystemAb.{u}) (n : ℕᵒ�
       exact (congrArg (fun g ↦ A.map g a) h).trans (ConcreteCategory.congr_hom (A.map_id n) a)
     · intro i ih
       have hc := congrFun hx ⟨i.val, i.isLt⟩
-      change x ⟨i.val, _⟩ -
-        A.map (homOfLE (Nat.le_succ i.val)).op (x ⟨i.val + 1, _⟩) = 0 at hc
       have hf : (homOfLE (Nat.le_of_lt_succ i.castSucc.isLt)).op =
           (homOfLE (Nat.le_of_lt_succ i.succ.isLt)).op ≫
             (homOfLE (Nat.le_succ i.val)).op := Subsingleton.elim _ _
@@ -492,7 +487,6 @@ private theorem isMittagLeffler_of_isZero (A : InvSystemAb.{u}) (hA : IsZero A) 
   intro i j f
   have hsub : Subsingleton (A.obj j) := AddCommGrpCat.subsingleton_of_isZero
     (((evaluation ℕᵒᵖ Ab.{u}).obj j).map_isZero hA)
-  change Function.Surjective (A.map f)
   exact fun y ↦ ⟨0, hsub.elim _ _⟩
 
 /-- The terms of `prefixResolution A` satisfy the Mittag-Leffler condition. -/

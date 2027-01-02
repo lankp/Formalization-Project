@@ -90,8 +90,7 @@ def sheafHomOverIso (X : Scheme.{u}) (U : X.Opens) (F H : X.Modules) :
 
 section MonoidalClosed
 
-attribute [local instance] _root_.SheafOfModules.monoidalCategory
-  _root_.SheafOfModules.symmetricCategory SheafOfModules.monoidalClosed
+attribute [local instance] _root_.SheafOfModules.monoidalCategory SheafOfModules.monoidalClosed
 
 /-- The restriction of `H` to the slice site over `U`, as a module over its structure sheaf. It is
 an abbreviation that only changes the ring sheaf in the type, which instance search needs. -/

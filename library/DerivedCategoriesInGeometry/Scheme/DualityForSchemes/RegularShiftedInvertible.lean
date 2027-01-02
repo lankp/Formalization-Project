@@ -159,8 +159,6 @@ theorem IsDualizingComplex.exists_isInvertible_iso_shift_restrict [HasDerivedCat
 
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
-attribute [local instance] MvPolynomial.gradedAlgebra
-
 /-- **Lemma 8.10** (`lem:unit-generic-dualizing`), second claim: let `S` be a Noetherian scheme with
 a dualizing complex `K`, let `g : Z ⟶ S` be a proper morphism with `Z` regular, and let `Z₀` be the
 connected component of `z ∈ Z`.  Then there are an invertible `𝒪_{Z₀}`-module `L` and an integer `m`

@@ -241,7 +241,6 @@ theorem genericPullback_genericPullback {A B C : Scheme.{u}} (q : A ⟶ B) (g : 
     q.genericPullback hq (g.genericPullback hg v) = r.genericPullback hr v := by
   subst h
   funext ζ
-  change _ = (q ≫ g).stalkMap ζ.1 _
   exact (ConcreteCategory.congr_hom (Scheme.Hom.stalkMap_comp q g ζ.1) _).symm
 
 /-- The pullback of units of the rational functions along a composition. -/
@@ -669,7 +668,6 @@ private theorem germ_mul_germ_eq_one_of_section
   have hμw : (torusProductMap f Δ[M]) (u y) ∈ W := by rwa [← Scheme.Hom.comp_apply]
   have hr' : y ∈ (u ≫ (pullback.fst f (torusMap k (M × M)))) ⁻¹ᵁ V := by rw [hur]; exact hyV
   have hrw : (pullback.fst f (torusMap k (M × M))) (u y) ∈ V := by
-    change y ∈ (u ≫ (pullback.fst f (torusMap k (M × M)))) ⁻¹ᵁ V
     exact hr'
   have hy' := congrArg (u.stalkMap y) (germ_mul_germ_eq_germ_mul f Φ hΦf φ hμ hα hπ
     hrmax ham W g η hηW hgη V a₀ zX hV ha₀ (u y) hμw huα huπ hrw)

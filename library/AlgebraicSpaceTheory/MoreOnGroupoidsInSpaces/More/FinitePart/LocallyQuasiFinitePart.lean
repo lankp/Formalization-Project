@@ -254,7 +254,6 @@ private theorem isIso_finiteOpenSubspaceMap_of_forall_le {X Y : AlgebraicSpaces 
       let s' := (P'.sections T.unop).symm p
       refine ⟨s', ?_⟩
       have hspec := (finiteOpenSubspaceMap B S hS j (j ≫ f) f rfl U.2.2).2.2 T.unop s'
-      change (P'.sections T.unop s').toBase = _ ∧ _ at hspec
       have hps : P'.sections T.unop s' = p := (P'.sections T.unop).apply_symm_apply p
       rw [hps] at hspec
       obtain ⟨hbase, k, hk, hkfst, hksnd⟩ := hspec

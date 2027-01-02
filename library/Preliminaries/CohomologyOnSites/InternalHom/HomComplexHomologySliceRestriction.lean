@@ -65,10 +65,6 @@ variable (X : RingedSite.{u, u, u}) (U : X.C)
   [HasSheafify (X.J.over U) AddCommGrpCat.{u}]
   [(X.J.over U).WEqualsLocallyBijective AddCommGrpCat.{u}]
 
--- Restriction to a slice site is exact.
-attribute [local instance] DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteLimits
-  DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits
-
 /-- **The cohomology sheaves of an internal Hom complex commute with restriction to a slice
 site.** For complexes `K`, `M` of `O`-modules and an integer `n`, restricting the cohomology
 sheaf `Hⁿ(SheafHom(K, M))` to the site over `U` gives the cohomology sheaf

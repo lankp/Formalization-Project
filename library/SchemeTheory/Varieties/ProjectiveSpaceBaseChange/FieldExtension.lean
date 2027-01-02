@@ -50,8 +50,6 @@ open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace AlgebraicGeo
 open DCAG.Cohomology.CechSheaf (SectionRing cechComplex)
 open DCAG.AlgebraicGeometry.SectionsBaseChange (le_preimage_top)
 
-attribute [local instance] MvPolynomial.gradedAlgebra
-
 universe u
 
 namespace DCAG.ProjectiveCohomology

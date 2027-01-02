@@ -196,7 +196,6 @@ theorem val_homRestrict_app (I : X.IdealSheafData) {n : ℕ} {G F : X.Modules}
     (φ : idealPowSmul I n G ⟶ F) (V : (Over U)ᵒᵖ) (g : Γ(G, V.unop.left)) :
     ((homRestrict I hU φ).val.app V).hom g
       = φ.app V.unop.left ⟨g, mem_idealPowerMultiple_of_le I n G hU (leOfHom V.unop.hom) g⟩ := by
-  change φ.app V.unop.left (((idealPowSmulOverIso I n G hU).inv.val.app V).hom g) = _
   exact congrArg (φ.app V.unop.left)
     (Subtype.ext (coe_idealPowSmulOverIso_inv_val_app I hU V g))
 

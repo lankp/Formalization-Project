@@ -299,8 +299,7 @@ theorem quasiIso_koszulAugmentation
         · change 𝟙 _ ≫ koszulDifferential ℰ φ 0 = (koszulChainComplex ℰ φ).d 1 0 ≫ 𝟙 _
           rw [Category.comp_id, Category.id_comp]
           exact (koszulChainComplex_d ℰ φ 0).symm
-        · change 𝟙 _ ≫ ε = (koszulAugmentation ε hε).f 0 ≫ _
-          exact ((congrArg (fun k ↦ k ≫ _) hf).trans ((Category.assoc _ _ _).trans
+        · exact ((congrArg (fun k ↦ k ≫ _) hf).trans ((Category.assoc _ _ _).trans
             ((congrArg (fun k ↦ ε ≫ k) (Iso.inv_hom_id _)).trans (Category.comp_id ε)))).symm
       · change Epi ((koszulAugmentation ε hε).f 0)
         exact hf ▸ epi_comp ε _
@@ -361,7 +360,6 @@ theorem exact_unitToPushforwardUnit
   refine (AlgebraicGeometry.SheafOfModules.exact_iff_stalkShortComplex_exact Y.ringCatSheaf
     (ShortComplex.mk φ ε hφ)).2 fun x ↦ ?_
   rw [ShortComplex.ab_exact_iff_function_exact]
-  change Function.Exact (PresheafOfModules.stalkMapL x φ.val) (PresheafOfModules.stalkMapL x ε.val)
   intro y
   obtain ⟨U, hx, a, rfl⟩ :=
     TopCat.Presheaf.exists_germ_eq (SheafOfModules.unit Y.ringCatSheaf).val.presheaf y

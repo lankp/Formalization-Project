@@ -135,8 +135,6 @@ theorem isPerfectComplex_structureSheafComplex :
 
 section Derived
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable [HasDerivedCategory.{d} (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))]
 
 /-- **The structure sheaf in degree zero is a perfect object of `D(O)`.** It is represented by the

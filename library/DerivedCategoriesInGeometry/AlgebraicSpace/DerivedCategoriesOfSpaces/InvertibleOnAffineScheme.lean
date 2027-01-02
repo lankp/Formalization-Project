@@ -113,7 +113,7 @@ theorem isInvertible_tilde_obj_iff (R : CommRingCat.{u}) (N : DerivedCategory (M
     (isQuasicoherent_homology_of_isInvertible _ L hL)
 
 attribute [local instance] preservesFiniteLimits_modulesPullback_of_flat
-  preservesFiniteColimits_modulesPullback Scheme.Modules.instAdditivePullback
+  preservesFiniteColimits_modulesPullback
 
 /-- For an isomorphism `f` of schemes with inverse `g`, `f^*g^*M ≅ M`. -/
 theorem nonempty_pullback_mapDerivedCategory_obj_iso {V W : Scheme.{u}} (f : V ≅ W)
@@ -168,11 +168,8 @@ theorem isInvertible_representedAffineDerivedAssociated_obj_iff (T : BigFppfOver
       (isPerfect_of_isInvertible ⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩ L hL))
   exact ⟨_, ⟨asIso ((representedAffineDerivedAdjunction B S hS T).counit.app L)⟩⟩
 
-attribute [local instance]
-  _root_.AlgebraicGeometry.SmallEtale.preservesFiniteLimits_associatedModule
-  AlgebraicGeometry.preservesFiniteLimits_modulesPullback_of_flat
+attribute [local instance] AlgebraicGeometry.preservesFiniteLimits_modulesPullback_of_flat
   AlgebraicGeometry.preservesFiniteColimits_modulesPullback
-    AlgebraicGeometry.Scheme.Modules.instAdditivePullback
 
 /-- Let `V` be the affine scheme underlying `T`, with ring of functions `A`. If `N` in `D(A)`
 corresponds to `M` in `D(𝒪_V)`, the object of `D(𝒪_{h_T})` associated with `N` is the pullback of

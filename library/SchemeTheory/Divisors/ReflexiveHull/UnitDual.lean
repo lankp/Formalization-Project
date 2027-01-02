@@ -133,8 +133,6 @@ public noncomputable def unitToDual : unitModule X ⟶ dualSheaf (unitModule X) 
         have hle : V.unop ≤ U.unop := leOfHom i.unop
         have hi : i = (homOfLE hle).op := Subsingleton.elim _ _
         subst hi
-        change mulFunctional X ((X.presheaf.map (homOfLE hle).op).hom a) =
-          (dualSheaf (unitModule X)).presheaf.map (homOfLE hle).op (mulFunctional X a)
         exact (map_mulFunctional X hle a).symm }
 
 /-- The morphism `𝒪_X ⟶ 𝒪_X^∨`, read off on sections. -/

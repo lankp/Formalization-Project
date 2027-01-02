@@ -6,7 +6,7 @@ Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import SchemeTheory.ConstructionsOfSchemes.GradedLocalization.ModuleMaps
+public import Preliminaries.CommutativeAlgebra.GradedAlgebra.DegreeAction
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.Charts.ComapOpens
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.ModuleSheaf.Fibre
 
@@ -34,7 +34,6 @@ vanish to those of `N~` over its inverse image is bijective.
 open CategoryTheory AlgebraicGeometry TopologicalSpace Opposite HomogeneousIdeal
 open AlgebraicGeometry.ProjectiveSpectrum.Proj
 open DCAG.GradedLocalization
-open scoped DCAG.GradedLocalization
 
 universe u
 
@@ -60,7 +59,6 @@ private theorem pow_smul_mem_grading (hg : g ∈ 𝒜 0) (j : ℕ) {x : M} {i : 
   have hgj : g ^ j ∈ 𝒜 0 := by simpa using SetLike.pow_mem_graded j hg
   have hmem : g ^ j • x ∈ ℳ ((0 : ℕ) +ᵥ i) := SetLike.GradedSMul.smul_mem hgj hx
   have hvadd : ((0 : ℕ) +ᵥ i) = i := by
-    change ((0 : ℕ) : ℤ) + i = i
     simp
   rwa [hvadd] at hmem
 

@@ -53,7 +53,6 @@ instance extendScalars_preservesZeroMorphisms
     (ModuleCat.extendScalars.{u, v, w} f).PreservesZeroMorphisms :=
   ⟨fun X Y ↦ by
     ext m
-    change (1 : S) ⊗ₜ[R,f] ((0 : X →ₗ[R] Y) m) = 0
     simp⟩
 
 /-- Extension of scalars along a flat map preserves the kernel of a map. -/
@@ -89,7 +88,6 @@ private theorem preservesLimit_extendScalars_of_flat {R : Type u} {S : Type v} [
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro y
-    change (ModuleCat.Hom.hom (F.map ι)) (e.symm y) = y.val
     exact congrArg Subtype.val (e.apply_symm_apply y)
   have w0 : ι ≫ g = ι ≫ 0 := by rwa [Limits.comp_zero]
   have key2 : Limits.IsLimit (F.mapCone (Limits.Fork.ofι ι w0)) := by
@@ -151,8 +149,6 @@ theorem preservesCokernel_extendScalars
   have hcomp0 : g ≫ π = 0 := Limits.CokernelCofork.condition (ModuleCat.cokernelCocone g)
   have hex : Function.Exact ⇑(ModuleCat.Hom.hom g) ⇑(ModuleCat.Hom.hom π) := by
     apply LinearMap.exact_iff.mpr
-    change ((ModuleCat.Hom.hom g).range).mkQ.ker =
-      (ModuleCat.Hom.hom g).range
     exact Submodule.ker_mkQ _
   have hsurj : Function.Surjective ⇑(ModuleCat.Hom.hom π) :=
     Submodule.mkQ_surjective _
@@ -530,9 +526,5 @@ theorem isPseudoCoherentFrom_and_isPseudoCoherent_of_faithfullyFlat_baseChange
   ⟨isPseudoCoherentFrom_of_faithfullyFlat_baseChange f hf K m,
     pseudoCoherent_of_pseudoCoherentFrom_descent f K
       (isPseudoCoherentFrom_of_faithfullyFlat_baseChange f hf K)⟩
-
-attribute [local instance] localizationAwayCommShift
-
-attribute [local instance] localizationAway_isTriangulated
 
 end DCAG.PseudoCoherence

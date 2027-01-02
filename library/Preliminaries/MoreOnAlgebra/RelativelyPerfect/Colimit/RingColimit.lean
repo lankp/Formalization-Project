@@ -80,7 +80,6 @@ private theorem exists_comp_algebraMap_eq {R : Type*} [CommRing R] {J : Type*} [
     ∃ a : R →+* s.pt, ∀ j, (s.ι.app j).hom.comp (algebraMap R (F.obj j)) = a := by
   refine constant_of_preserves_morphisms' _ fun i j f ↦ ?_
   ext r
-  change (s.ι.app i).hom (algebraMap R (F.obj i) r) = (s.ι.app j).hom (algebraMap R (F.obj j) r)
   have hw := congrArg (fun q ↦ q.hom (algebraMap R (F.obj i) r)) (s.w f)
   simpa using hw.symm
 
@@ -214,7 +213,6 @@ theorem directedSystem_commAlgCat {R₀ : Type*} [CommRing R₀] {K : Type*} [Pr
     (F : K ⥤ CommAlgCat.{uR} R₀) :
     DirectedSystem (fun k ↦ F.obj k) fun _ _ h ↦ ⇑(F.map (homOfLE h)).hom where
   map_self k x := by
-    change (F.map (𝟙 k)).hom x = x
     simp
   map_map _ _ _ h h' x := by
     rw [← CommAlgCat.comp_apply, ← F.map_comp, homOfLE_comp]

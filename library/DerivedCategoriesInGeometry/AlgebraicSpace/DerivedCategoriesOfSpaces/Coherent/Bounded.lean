@@ -72,10 +72,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 namespace DCAG.Duality
 
-attribute [local instance 20000] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-attribute [local instance 100] HasDerivedCategory.standard
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-
 /-- `coh X` (quasi-coherent and coherent on the small étale site) is AxiomMath's `IsCoherent`. -/
 theorem coh_iff_isCoherent (X : AlgebraicSpaces B S hS)
     (M : AlgebraicGeometry.Space.Modules.{u, u} B S hS X.1 X.2) :
@@ -150,9 +146,6 @@ section
 open DerivedCategoryB DCAG.AlgebraicSpace DCAG.Perfectness
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
-attribute [local instance] isGrothendieckAbelian_modules
-attribute [local instance 5000] modulePushforward_additive
 
 /-- **`Rf_*` preserves `D^b_Coh` along a proper morphism to a Noetherian space** (Stacks 08GK,
 with 08IK on both sides): for `f : Y ⟶ X` proper, `X` Noetherian and `M ∈ D^b_qc(Y)`
@@ -175,7 +168,7 @@ theorem dbCoh_push_of_isProper
       ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS Y.1 Y.2) i).obj M)
     exact Space.hasProperSupport_toSheaf_of_isProper B S hS Y.2 X.2 f.hom hf.2.1.1 hf _
   have hD := (dbCoh_iff_of_isNoetherian hX _).2 hR
-  have e := ((smallEtaleDerivedModulePushforwardIso B S hS f).app M).symm
+  have e := ((derivedModulePushforwardIsoTotalRightDerived B S hS f).app M).symm
   exact ⟨Perfectness.dbqc_of_iso e hD.1, isPseudoCoherent_of_iso e hD.2⟩
 
 end
@@ -185,8 +178,6 @@ end DCAG.BaseChange
 namespace DCAG.DirectImageLocalization
 
 open CategoryTheory.Pretriangulated _root_.DerivedCategory DCAG.AlgebraicSpace
-
-attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {X Y : AlgebraicSpaces B S hS}
 

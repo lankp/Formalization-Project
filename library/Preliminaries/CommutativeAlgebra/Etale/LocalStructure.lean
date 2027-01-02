@@ -814,7 +814,6 @@ theorem _root_.Algebra.exists_etale_completeOrthogonalIdempotents_finite_isPurel
           IsPurelyInseparable p'.ResidueField (r i).ResidueField) ∧
       ∀ (q : Ideal (R' ⊗[R] S)) [q.IsPrime], q.LiesOver p' → e (Fin.last n) ∉ q →
         ¬ Algebra.QuasiFiniteAt R' q := by
-  change Conclusion R S p
   obtain ⟨R₁, _, _, _, p₁, _, _, H⟩ := exists_etale_purelyInseparableFibre (S := S) p
   exact conclusion_of_baseChange p R₁ p₁ (conclusion_of_purelyInseparableFibre p₁ H)
 

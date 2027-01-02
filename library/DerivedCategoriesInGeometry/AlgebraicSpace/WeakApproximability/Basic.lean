@@ -107,12 +107,8 @@ namespace DCAG.WeakApproximability
 
 universe u
 
--- overrides AxiomMath's global `ChaoticComparison.sheafOfModules_hasDerivedCategory`
+-- overrides AxiomMath's global `ChaoticComparison.instHasDerivedCategorySheafOfModules`
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
-attribute [local instance] pointTopology
 
 open DCAG.AlgebraicSpace
 
@@ -163,9 +159,6 @@ theorem standardTStructure_le_iff_ιZ (X : AlgebraicSpaces B S hS)
       ((DerivedCategory.TStructure.t.le_iff_isLE _ n).symm))
 
 section Bounds
-
-attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
-  preservesFiniteColimits_etaleModulePullback
 
 variable {U X : AlgebraicSpaces B S hS}
   (j : U ⟶ X) (W : Set (points B S hS X.1))
@@ -243,11 +236,6 @@ theorem isClosed_and_isCompact_compl_inter_compl_range {U X : AlgebraicSpaces B 
   exact hWc.union (isCompact_range (continuous_pointsMap B S hS j.hom))
 
 section Proposition
-
-attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
-  preservesFiniteColimits_etaleModulePullback
-
-attribute [local instance] locallySmall_dqcZ
 
 /-- For an elementary distinguished square `(U ⊆ X, f : V ⟶ X)`, W.A. for `V` gives the weak
 approximability of the complexes on `X` supported on a closed subset off `U`. -/

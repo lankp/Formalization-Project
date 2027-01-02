@@ -66,7 +66,6 @@ variable {X S : Scheme.{u}}
 
 section Biprod
 
-attribute [local instance 2000] CategoryTheory.Abelian.hasBinaryBiproducts
 attribute [local instance] preservesBinaryBiproducts_of_preservesBinaryProducts
 
 /-- Let `G` and `H` be functors with values in the modules on `S`.  If `G M` and `H M` are
@@ -86,8 +85,6 @@ end Biprod
 /-! ### Reading the higher direct image off the Mayer-Vietoris sequence -/
 
 section Sequence
-
-attribute [local instance 2000] CategoryTheory.Abelian.hasBinaryBiproducts
 
 /-- A term of the Mayer–Vietoris sequence of a covering by two opens is quasi-coherent if its four
 neighbours are. -/
@@ -124,8 +121,6 @@ theorem isQuasicoherent_nested {Y Z : Scheme.{u}} (f : X ⟶ S) (j : Y ⟶ X) (i
       ((Scheme.Modules.pullbackComp i j).app F).symm) h
 
 section Step
-
-attribute [local instance 2000] CategoryTheory.Abelian.hasBinaryBiproducts
 
 /-- Let `A` and `B` be opens which cover `Y`.  If the higher direct images of the restrictions of
 `j^* F` to `A`, `B` and `A ⊓ B` are quasi-coherent in all degrees, then so is `Rᵐ⁺¹ (j ≫ f)_* (j^*

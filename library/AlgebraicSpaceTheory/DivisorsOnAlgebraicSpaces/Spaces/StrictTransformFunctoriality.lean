@@ -155,8 +155,7 @@ theorem exists_strictTransformSpace_map {A A' X X₁ : AlgebraicSpaces B S hS}
       strictTransformPullbackMap B S hS c f b := hg
   refine ⟨g, hg', ?_, ?_⟩
   · rw [← Category.assoc, hg', Category.assoc, strictTransformPullbackMap_toSource]
-  · change g ≫ strictTransformSpaceι B S hS f b _ ≫ strictTransformPullbackToBlowUp B S hS f b = _
-    rw [← Category.assoc, hg', Category.assoc, strictTransformPullbackMap_toBlowUp]
+  · rw [← Category.assoc, hg', Category.assoc, strictTransformPullbackMap_toBlowUp]
 
 /-- The square of `X₁ ×_A A' ⟶ X ×_A A'` over `c : X₁ ⟶ X` is a cartesian square of presheaves. -/
 private theorem isPullback_hom_strictTransformPullbackMap {A A' X X₁ : AlgebraicSpaces B S hS}

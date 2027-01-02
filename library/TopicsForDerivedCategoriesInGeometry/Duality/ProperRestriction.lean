@@ -83,8 +83,6 @@ open DCAG.IntegralTransform DCAG.WeakApproximability
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -386,7 +384,6 @@ private theorem isZero_pull_of_distinguished_unit (hv : IsOpenImmersion B S hS v
     (openAdj v hv hvqc).isTriangulated_leftAdjoint
   have hT' := (quasicoherentDerivedModulePullback v).map_distinguished _ hT
   refine (Triangle.isZero₁_iff_isIso₂ _ hT').2 ?_
-  change IsIso ((quasicoherentDerivedModulePullback v).map (adjV.unit.app E))
   have : IsIso (adjV.counit.app ((quasicoherentDerivedModulePullback v).obj E)) :=
     @NatIso.isIso_app_of_isIso _ _ _ _ _ _ _ (isIso_openAdj_counit v hv hvqc) _
   exact isIso_of_comp_hom_eq_id _ (adjV.left_triangle_components E)
@@ -491,9 +488,3 @@ theorem isIso_upperTimesBaseChange_app_of_isOpenImmersion (sq : IsPullback u f g
 end Locality
 
 end DCAG.Duality
-
-#print axioms DCAG.Duality.isZero_pull_of_forall_exists_comp_eq_zero
-#print axioms DCAG.Duality.exists_comp_eq_zero_upperTimes
-#print axioms DCAG.Duality.isZero_pull_upperTimes_of_isProper
-#print axioms DCAG.Duality.isIso_upperTimesBaseChange_app_of_isZero
-#print axioms DCAG.Duality.isIso_upperTimesBaseChange_app_of_isOpenImmersion

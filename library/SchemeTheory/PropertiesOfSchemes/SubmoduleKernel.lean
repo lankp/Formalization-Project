@@ -61,7 +61,6 @@ lemma isIso_of_isIso_val_app {f : M ⟶ N} (h : ∀ U, IsIso (f.val.app U)) : Is
 /-- The inclusion of `kernelSubmodule f`, followed by `f`, is zero. -/
 lemma kernelSubmodule_ι_comp (f : M ⟶ N) : (kernelSubmodule f).ι ≫ f = 0 := by
   ext U s
-  change (f.val.app U).hom (((kernelSubmodule f).ι.val.app U).hom s) = 0
   exact LinearMap.mem_ker.mp s.property
 
 /-- The map from `kernelSubmodule f` to the kernel of `f` is an isomorphism. -/

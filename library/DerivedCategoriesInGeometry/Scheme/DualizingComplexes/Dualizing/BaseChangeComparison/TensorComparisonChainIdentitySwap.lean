@@ -36,13 +36,10 @@ open CategoryTheory CategoryTheory.Functor CategoryTheory.Limits DCAG.DerivedHom
 open CochainComplex.DerivedExtensionScalars CochainComplex.DerivedTensor
 open scoped ChangeOfRings
 
-attribute [local instance] HasDerivedCategory.standard
-
 namespace Dualizing
 
 universe uR uA uRp v
 
-attribute [local instance] Algebra.TensorProduct.rightAlgebra
 attribute [local instance] extendScalarsAdditiveOfRingHom
 
 variable {R : Type uR} {A : Type uA} {R' : Type uRp} [CommRing R] [CommRing A] [CommRing R']

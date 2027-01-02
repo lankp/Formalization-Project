@@ -172,7 +172,7 @@ instance : Zero (DualSection O P U) where
         rw [map_zero] }
 
 /-- The linear forms of the zero dual section vanish. -/
-@[simp] theorem zero_app (W : C) (g : W ⟶ U.unop) (m : P.obj (op W)) :
+theorem zero_app (W : C) (g : W ⟶ U.unop) (m : P.obj (op W)) :
     (0 : DualSection O P U).app W g m = 0 := rfl
 
 /-- The sum of two dual sections, formed linear form by linear form. -/
@@ -185,7 +185,7 @@ instance : Add (DualSection O P U) where
         rw [map_add, φ.naturality, ψ.naturality] }
 
 /-- The linear forms of a sum of dual sections are the sums of the linear forms. -/
-@[simp] theorem add_app (φ ψ : DualSection O P U) (W : C) (g : W ⟶ U.unop) (m : P.obj (op W)) :
+theorem add_app (φ ψ : DualSection O P U) (W : C) (g : W ⟶ U.unop) (m : P.obj (op W)) :
     (φ + ψ).app W g m = φ.app W g m + ψ.app W g m := rfl
 
 /-- The negative of a dual section, formed linear form by linear form. -/
@@ -198,7 +198,7 @@ instance : Neg (DualSection O P U) where
         rw [map_neg, φ.naturality] }
 
 /-- The linear forms of the negative of a dual section are the negated linear forms. -/
-@[simp] theorem neg_app (φ : DualSection O P U) (W : C) (g : W ⟶ U.unop) (m : P.obj (op W)) :
+theorem neg_app (φ : DualSection O P U) (W : C) (g : W ⟶ U.unop) (m : P.obj (op W)) :
     (-φ).app W g m = -φ.app W g m := rfl
 
 /-- The dual sections over `U` form an additive commutative group. -/
@@ -223,7 +223,7 @@ instance : SMul ((ringPresheaf O).obj U : Type max u v w) (DualSection O P U) wh
         rw [smul_eq_mul, smul_eq_mul, map_mul, ringMap_comp_apply, φ.naturality] }
 
 /-- The linear forms of `r • φ` are those of `φ` multiplied by the restrictions of `r`. -/
-@[simp] theorem smul_app (r : (ringPresheaf O).obj U) (φ : DualSection O P U)
+theorem smul_app (r : (ringPresheaf O).obj U) (φ : DualSection O P U)
     (W : C) (g : W ⟶ U.unop) (m : P.obj (op W)) :
     (r • φ).app W g m = (ringPresheaf O).map g.op r • φ.app W g m := rfl
 
@@ -263,7 +263,7 @@ def restrict (φ : DualSection O P U) {U' : Cᵒᵖ} (f : U ⟶ U') : DualSectio
     exact φ.naturality (h ≫ f.unop) h' m
 
 /-- The restriction of `φ` along `f` evaluates over `g` as `φ` evaluates over `g ≫ f.unop`. -/
-@[simp] theorem restrict_app (φ : DualSection O P U) {U' : Cᵒᵖ} (f : U ⟶ U')
+theorem restrict_app (φ : DualSection O P U) {U' : Cᵒᵖ} (f : U ⟶ U')
     (W : C) (g : W ⟶ U'.unop) (m : P.obj (op W)) :
     (φ.restrict f).app W g m = φ.app W (g ≫ f.unop) m := rfl
 
@@ -331,7 +331,7 @@ def dualSection : DualSection O P (op U) where
   naturality := t.θ_naturality
 
 /-- The linear forms of the dual section of a trivialization are its isomorphisms. -/
-@[simp] theorem dualSection_app (W : C) (h : W ⟶ U) (m : P.obj (op W)) :
+theorem dualSection_app (W : C) (h : W ⟶ U) (m : P.obj (op W)) :
     t.dualSection.app W h m = t.θ W h m := rfl
 
 /-- The local basis element: the section of `P` over `U` sent to `1` by the trivialization. -/

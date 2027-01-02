@@ -50,8 +50,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u m v w t
 
-attribute [local instance] FinallySmall.preservesColimitsOfShape_of_isFiltered
-
 namespace DCAG
 
 variable {C : Type t} [Category.{v} C] [LocallySmall.{w} C]
@@ -229,9 +227,6 @@ theorem liftedPresheafFiberEquiv_toPresheafFiber (U : C) (x : p.fiber.obj U)
     liftedPresheafFiberEquiv p O F ψ
         (p.toPresheafFiber U x (M₀.presheaf ⋙ AddCommGrpCat.uliftFunctor.{w}) (ULift.up s)) =
       p.toPresheafFiber U x (liftedSectionPresheaf.{m} O F) (ULift.up (ψ.app (op U) s)) := by
-  change ((p.presheafFiber (A := AddCommGrpCat.{max w m})).map
-      (Functor.whiskerRight ψ AddCommGrpCat.uliftFunctor.{w}))
-      (p.toPresheafFiber U x (M₀.presheaf ⋙ AddCommGrpCat.uliftFunctor.{w}) (ULift.up s)) = _
   exact ConcreteCategory.congr_hom
     (p.toPresheafFiber_naturality (Functor.whiskerRight ψ AddCommGrpCat.uliftFunctor.{w}) U x)
     (ULift.up s)

@@ -33,8 +33,9 @@ a finite locally free module on `Y`. Then `R pr_{2,*}(K ⊗^𝐋 (ℰ ⊠ 𝒢))
 
 @[expose] public noncomputable section
 
+open AlgebraicGeometry.Scheme.Modules (derivedPullback derivedPushforward derivedTensor)
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
-open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces
+open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces hiding derivedPullback derivedPushforward
 open DCAG.DerivedTensor.RingedSite
 
 universe u
@@ -48,7 +49,8 @@ attribute [local instance 100000] HasDerivedCategory.standard
 /-- `A ⊗^𝐋 (B ⊗^𝐋 C) ≅ (B ⊗^𝐋 A) ⊗^𝐋 C` on `D(𝒪_W)`, by associativity and commutativity
 [Stacks, Tag 0FPB]. -/
 def dtenRearrangeIso (W : Scheme.{u}) (A B C : DerivedCategory W.Modules) :
-    (dtenLeft W A).obj ((dtenLeft W B).obj C) ≅ (dtenLeft W ((dtenR W A).obj B)).obj C :=
+    (dtenLeft W A).obj ((dtenLeft W B).obj C) ≅
+      (dtenLeft W (((derivedTensor W).flip.obj A).obj B)).obj C :=
   letI : MonoidalCategory (DerivedCategory W.Modules) :=
     DCAG.SheafOfModules.DerivedMonoidal.canonicalDerivedMonoidal W.toRingedSpace.sheaf
   letI : SymmetricCategory (DerivedCategory W.Modules) :=
@@ -61,17 +63,17 @@ variable (k : Type u) [Field k] {X Y : Scheme.{u}}
   (f : X ⟶ Spec (.of k)) (g : Y ⟶ Spec (.of k))
 
 /-- `K ⊗^𝐋 (ℰ ⊠ 𝒢)[0] ≅ (L pr_1^*ℰ[0] ⊗^𝐋 K) ⊗^𝐋 L pr_2^*𝒢[0]` for a kernel `K` on `X ×_k Y`, a
-module `ℰ` on `X` and a quasi-coherent module `𝒢` on `Y`. -/
+module `ℰ` on `X` and a module `𝒢` on `Y`. -/
 def kernelTensorBoxSingleIso (K : DerivedCategory (Limits.pullback f g).Modules)
-    (E : X.Modules) (G : Y.Modules) [G.IsQuasicoherent] :
+    (E : X.Modules) (G : Y.Modules) :
     (dtenLeft (Limits.pullback f g) K).obj
         ((DerivedCategory.singleFunctor (Limits.pullback f g).Modules 0).obj
           (externalTensorProduct f g E G)) ≅
       (dtenLeft (Limits.pullback f g)
-          ((dtenR (Limits.pullback f g) K).obj
-            ((dpull (Limits.pullback.fst f g)).obj
+          (((derivedTensor (Limits.pullback f g)).flip.obj K).obj
+            ((derivedPullback (Limits.pullback.fst f g)).obj
               ((DerivedCategory.singleFunctor X.Modules 0).obj E)))).obj
-        ((dpull (Limits.pullback.snd f g)).obj
+        ((derivedPullback (Limits.pullback.snd f g)).obj
           ((DerivedCategory.singleFunctor Y.Modules 0).obj G)) :=
   (dtenLeft (Limits.pullback f g) K).mapIso
       (derivedExternalTensorSingleIso k f g E G).symm ≪≫
@@ -79,20 +81,20 @@ def kernelTensorBoxSingleIso (K : DerivedCategory (Limits.pullback f g).Modules)
 
 /-! ### The Fourier-Mukai functor of the kernel -/
 
-/-- `R pr_{2,*}(K ⊗^𝐋 (ℰ ⊠ 𝒢)[0]) ≅ Φ_K(ℰ[0]) ⊗^𝐋 𝒢[0]` for a quasi-coherent module `𝒢` that is
-perfect in degree zero [Stacks, Tag 0G0E]. -/
+/-- `R pr_{2,*}(K ⊗^𝐋 (ℰ ⊠ 𝒢)[0]) ≅ Φ_K(ℰ[0]) ⊗^𝐋 𝒢[0]` for a module `𝒢` that is perfect in degree
+zero [Stacks, Tag 0G0E]. -/
 def fourierMukaiDisplayIsoOfIsPerfect (K : DerivedCategory (Limits.pullback f g).Modules)
-    (E : X.Modules) (G : Y.Modules) [G.IsQuasicoherent]
+    (E : X.Modules) (G : Y.Modules)
     (hG : DCAG.Cohomology.PerfectComplexes.IsPerfect (X := Y.toRingedSpace)
       ((DerivedCategory.singleFunctor Y.Modules 0).obj G)) :
-    (dpush (Limits.pullback.snd f g)).obj
+    (derivedPushforward (Limits.pullback.snd f g)).obj
         ((dtenLeft (Limits.pullback f g) K).obj
           ((DerivedCategory.singleFunctor (Limits.pullback f g).Modules 0).obj
             (externalTensorProduct f g E G))) ≅
       (dtenLeft Y ((fourierMukai f g K).obj
             ((DerivedCategory.singleFunctor X.Modules 0).obj E))).obj
         ((DerivedCategory.singleFunctor Y.Modules 0).obj G) :=
-  (dpush (Limits.pullback.snd f g)).mapIso (kernelTensorBoxSingleIso k f g K E G) ≪≫
+  (derivedPushforward (Limits.pullback.snd f g)).mapIso (kernelTensorBoxSingleIso k f g K E G) ≪≫
     (fourierMukaiTensorSingleIsoOfIsPerfect f g K E G hG).symm
 
 /-- `R pr_{2,*}(K ⊗^𝐋 (ℰ ⊠ 𝒢)[0]) ≅ Φ_K(ℰ[0]) ⊗^𝐋 𝒢[0]` for a finite locally free module `𝒢`
@@ -100,7 +102,7 @@ def fourierMukaiDisplayIsoOfIsPerfect (K : DerivedCategory (Limits.pullback f g)
 def fourierMukaiDisplayIso (K : DerivedCategory (Limits.pullback f g).Modules)
     (E : X.Modules) (G : Y.Modules)
     (hG : SheafOfModules.IsFiniteLocallyFree.{u, u, u} (R := Y.ringCatSheaf) G) :
-    (dpush (Limits.pullback.snd f g)).obj
+    (derivedPushforward (Limits.pullback.snd f g)).obj
         ((dtenLeft (Limits.pullback f g) K).obj
           ((DerivedCategory.singleFunctor (Limits.pullback f g).Modules 0).obj
             (externalTensorProduct f g E G))) ≅

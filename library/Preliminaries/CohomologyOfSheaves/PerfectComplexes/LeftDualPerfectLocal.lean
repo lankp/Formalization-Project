@@ -139,8 +139,6 @@ open DCAG.Cohomology.MonoidalDerived DCAG.Cohomology.MonoidalComplexes in
 an open neighbourhood over which `M` is perfect. -/
 theorem exists_isPerfect_restrict_of_isLE [HasDerivedCategory.{d} (Mod X.sheaf)]
     [instR : ∀ W : Opens X, HasDerivedCategory.{d'} (Mod (X.restrict W.isOpenEmbedding).sheaf)]
-    [∀ (W : Opens X) (V : Opens (X.restrict W.isOpenEmbedding)),
-      HasDerivedCategory.{d''} (OXMod ((X.restrict W.isOpenEmbedding).restrict V.isOpenEmbedding))]
     (M N : DerivedModules X.sheaf)
     (pair : letI := derivedCategoryMonoidalCategory X; ExactPairing M N) (b : ℤ) (hb : M.IsLE b)
     (x : X) :

@@ -121,8 +121,6 @@ def dualEvalHom (L : X.Modules) (s : Γ(L, (⊤ : X.Opens))) :
             L.presheaf.map (homOfLE (le_top : V.unop ≤ ⊤)).op s := by
           rw [← L.presheaf.map_comp_apply]
           congr 1
-        change evalAt L (V := V.unop) ((dualSheaf L).presheaf.map (homOfLE hle).op t)
-            (L.presheaf.map (homOfLE le_top).op s) = _
         rw [← h3]
         exact evalAt_map L hle t _ }
 
@@ -416,8 +414,6 @@ theorem dualEvalHom_comp_subschemeStructureHom :
     dualEvalShHom L s ≫ DCAG.Divisors.subschemeStructureHom (zeroScheme X L s) = 0 := by
   refine SheafOfModules.Hom.ext (PresheafOfModules.hom_ext fun U =>
     ModuleCat.hom_ext (LinearMap.ext fun t => ?_))
-  change (DCAG.Divisors.subschemeStructureHom (zeroScheme X L s)).val.app U
-      (Scheme.Modules.Hom.app (dualEvalHom L s) U.unop t) = 0
   obtain ⟨y, hy⟩ := exists_idealSheafSection_evalAt L s U.unop t
   exact (congrArg (fun r : Γ(X, U.unop) =>
       (DCAG.Divisors.subschemeStructureHom (zeroScheme X L s)).val.app U r) hy).symm.trans

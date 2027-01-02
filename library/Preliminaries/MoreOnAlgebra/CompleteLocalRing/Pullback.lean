@@ -149,7 +149,7 @@ end Pullback
 Noetherian complete local ring. -/
 @[stacks 09Q8, ega "IV 19.3.2.1" "(iii)"]
 theorem isNoetherianCompleteLocalRing_pullback {R S S' : Type*}
-    [CommRing R] [IsLocalRing R] [IsNoetherianRing R] [IsAdicComplete (maximalIdeal R) R]
+    [CommRing R] [IsLocalRing R] [IsAdicComplete (maximalIdeal R) R]
     [CommRing S] [IsLocalRing S] [IsNoetherianRing S] [IsAdicComplete (maximalIdeal S) S]
     [CommRing S'] [IsLocalRing S'] [IsNoetherianRing S'] [IsAdicComplete (maximalIdeal S') S']
     (f : S →+* R) (f' : S' →+* R) (hf : Function.Surjective f) (hf' : Function.Surjective f') :

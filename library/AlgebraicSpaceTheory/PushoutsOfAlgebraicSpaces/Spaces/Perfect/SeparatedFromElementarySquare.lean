@@ -118,7 +118,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {F G U V X Y P₁ P₂ V₁ V₂ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
 attribute [local instance] MorphismProperty.relative_isStableUnderBaseChange
-  MorphismProperty.relative_isMultiplicative
 
 /-! ### Immersions between fibre products -/
 

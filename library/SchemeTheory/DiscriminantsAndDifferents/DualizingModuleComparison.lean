@@ -25,8 +25,8 @@ two relative dualizing modules are isomorphic.
 
 ## Main results
 
-* `DCAG.Discriminant.commonSubalgebra_finite`: over a Noetherian base the common subalgebra of two
-  finite-open factorizations is again finite.
+* `DCAG.Discriminant.commonSubalgebra_finite`: the common subalgebra of two finite-open
+  factorizations is again finite.
 
 ## References
 
@@ -50,11 +50,9 @@ def commonSubalgebra
   (IsScalarTower.toAlgHom A F.middle B).range ⊔
     (IsScalarTower.toAlgHom A G.middle B).range
 
-/-- Over a Noetherian base the common subalgebra of two finite-open factorizations is again
-finite. -/
+/-- The common subalgebra of two finite-open factorizations is again finite. -/
 theorem commonSubalgebra_finite
     {A : Type u} {B : Type v} [CommRing A] [CommRing B] [Algebra A B]
-    [IsNoetherianRing A]
     (F : FiniteOpenFactorization.{u, v, w} A B)
     (G : FiniteOpenFactorization.{u, v, x} A B) :
     Module.Finite A (commonSubalgebra F G) := by

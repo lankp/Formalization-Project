@@ -61,8 +61,6 @@ namespace AlgebraicGeometry
 universe u
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance]
-  DCAG.Cohomology.UnboundedHigherDirectImage.isGrothendieckAbelian_moduleSheaves
 
 variable {X Y : Scheme.{u}}
 

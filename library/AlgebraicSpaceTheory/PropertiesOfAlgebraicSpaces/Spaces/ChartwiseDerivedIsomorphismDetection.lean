@@ -49,14 +49,10 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] enoughInjectives_modules
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The standard derived category of the `𝒪`-modules of an algebraic space. -/
 @[instance_reducible] alias chartwiseLocalityHasDerivedCategory := instModulesHasDerivedCategory
-
-attribute [local instance] chartwiseLocalityHasDerivedCategory
 
 /-- Additivity of the inverse image of `𝒪`-modules along the structure morphism of an étale
 chart. -/

@@ -82,12 +82,13 @@ namespace CategoryTheory.Functor
 
 variable {C C' D D' : Type*} [Category C] [Category C'] [Category D] [Category D']
 
-/-- Let `Φ : C ⥤ C'` be an equivalence, `Θ : D ⥤ D'` fully faithful, `R ⋙ Θ ≅ Φ ⋙ R'` and
-`Φ(O) ≅ O'`. Suppose that for every `a' : R'(O') ⟶ R'(Φ(H))` there are an object `I'` with the
-property `P'` and morphisms `b' : I' ⟶ O'` and `c' : I' ⟶ Φ(H)` such that `R'(b')` is an isomorphism
-and `R'(b') ≫ a' = R'(c')`. Let `P'` be invariant under isomorphism and let `P'(Φ(I))` imply `P(I)`.
-Then the same holds for morphisms `R(O) ⟶ R(H)` and the property `P`. -/
-theorem exists_map_comp_eq_map_of_equivalence (Φ : C ⥤ C') [Φ.Full] [Φ.Faithful] [Φ.EssSurj]
+/-- Let `Φ : C ⥤ C'` be full and essentially surjective, `Θ : D ⥤ D'` fully faithful,
+`R ⋙ Θ ≅ Φ ⋙ R'` and `Φ(O) ≅ O'`. Suppose that for every `a' : R'(O') ⟶ R'(Φ(H))` there are an
+object `I'` with the property `P'` and morphisms `b' : I' ⟶ O'` and `c' : I' ⟶ Φ(H)` such that
+`R'(b')` is an isomorphism and `R'(b') ≫ a' = R'(c')`. Let `P'` be invariant under isomorphism and
+let `P'(Φ(I))` imply `P(I)`. Then the same holds for morphisms `R(O) ⟶ R(H)` and the property `P`.
+-/
+theorem exists_map_comp_eq_map_of_full_of_essSurj (Φ : C ⥤ C') [Φ.Full] [Φ.EssSurj]
     (R : C ⥤ D) (R' : C' ⥤ D') (Θ : D ⥤ D') [Θ.Full] [Θ.Faithful] (κ : R ⋙ Θ ≅ Φ ⋙ R')
     (O : C) (O' : C') (ω : Φ.obj O ≅ O') (P : C → Prop) (P' : C' → Prop)
     (hP : ∀ I, P' (Φ.obj I) → P I) (hP' : ∀ {I J : C'}, (I ≅ J) → P' I → P' J) (H : C)
@@ -123,8 +124,6 @@ open DCAG.DerivedQCoh.OpenLift
 open DCAG.Duality.OpenImmersion (derivedRestrict)
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] Scheme.Modules.restrictFunctor_preservesFiniteLimits
-attribute [local instance] comp_preservesFiniteLimits comp_preservesFiniteColimits
 
 /-- The equivalence of derived categories that an isomorphism of schemes defines by restriction. -/
 def derivedRestrictEquivalence {A B : Scheme.{u}} (e : A ≅ B) :
@@ -209,9 +208,8 @@ theorem exists_isPerfect_lift_of_structureSheaf_of_isAffine (X : Scheme.{u}) [Is
     (derivedRestrictComp j.inv U.ι).symm ≪≫ derivedRestrictEq hj.symm ≪≫
       derivedRestrictComp U'.ι e.inv
   have hU' : IsCompact (U' : Set (Spec Γ(X, ⊤))) := by
-    change IsCompact (e.hom.base '' (U : Set X))
     exact hU.image e.hom.base.hom.continuous
-  exact Functor.exists_map_comp_eq_map_of_equivalence Φ (derivedRestrict U.ι)
+  exact Functor.exists_map_comp_eq_map_of_full_of_essSurj Φ (derivedRestrict U.ι)
     (derivedRestrict U'.ι) Θ κ _ _ (derivedRestrictStructureSheafIso e.inv)
     (fun I ↦ DCAG.Cohomology.PerfectComplexes.IsPerfect.{u, u, u + 1} (X := X.toRingedSpace) I)
     (fun I ↦ DCAG.Cohomology.PerfectComplexes.IsPerfect.{u, u, u + 1}
@@ -265,16 +263,7 @@ open CategoryTheory.MonoidalCategory DCAG.SheafOfModules DCAG.DerivedQCoh
 open DCAG.DerivedTensor.ExtensionByZero (restriction)
 open DCAG.Duality.OpenImmersion (derivedRestrict)
 
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
-  SheafOfModules.symmetricCategorySheafTensor SheafOfModules.monoidalPreadditiveSheafTensor
-  SheafOfModules.monoidalClosedSheafTensor
-  SheafOfModules.preservesColimit_tensorRight_sheafTensor
-  CochainComplex.symmetricCategory
-attribute [local instance] DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorAdditive
-  DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorObjAdditive
-  DCAG.Topology.SheafTensorAdditiveOnOpens.hasMapBifunctorSheafTensor
 
 /-- Let `X` be an affine scheme, `E` a perfect object of `D(𝒪_X)` and `E'` an object with
 quasi-coherent cohomology. Then `E' ⊗ E^∨` has quasi-coherent cohomology. -/

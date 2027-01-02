@@ -46,8 +46,6 @@ universe u
 
 namespace DCAG.Cohomology.TwistedGradedModule
 
-attribute [local instance] DCAG.SheafOfModules.sectionDegreeVAdd
-
 attribute [local implicit_reducible] _root_.SheafOfModules.forget
   PresheafOfModules.restrictScalars TensorSheafification.structureSheaf
 
@@ -99,8 +97,6 @@ end Functoriality
 variable (X : Scheme.{u})
   (L : SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
   [IsInvertible (sectionSiteRing X) (sectionSiteSheaf X) L]
-
-attribute [local instance] DCAG.SheafOfModules.tensorRightEquiv
 
 /-- The functor `Hᵖ(U, -)` is additive. -/
 theorem additive_Hfunctor (U : X.Opens) (p : ℕ) :

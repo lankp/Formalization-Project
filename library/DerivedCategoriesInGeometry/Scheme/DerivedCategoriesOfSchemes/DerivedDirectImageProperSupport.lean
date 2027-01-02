@@ -40,7 +40,6 @@ universe u
 namespace DCAG.AlgebraicGeometry.ProperSupportCoherent
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
 
 /-- Let `S` be a Noetherian scheme, let `f : X ⟶ S` be locally of finite type and let `E` be a
 bounded object of `D(𝒪_X)` whose cohomology sheaves are coherent with support proper over `S`.

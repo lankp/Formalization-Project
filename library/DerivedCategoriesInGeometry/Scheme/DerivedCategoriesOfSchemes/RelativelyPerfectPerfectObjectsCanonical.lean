@@ -74,7 +74,7 @@ local instance (priority := 10000) preservesFiniteColimits_restrictScalars_0DI4
     PreservesFiniteColimits (ModuleCat.restrictScalars.{u} φ) :=
   DCAG.PseudoCoherence.restrictScalars_preservesFiniteColimits φ
 
-attribute [local instance] commRing_stalk_structure_at
+attribute [local instance] instCommRingStalkStructureSheaf
 
 /-- For `f` flat, if the derived stalk of `E` at `y` has Tor amplitude in `[a, b]` over the stalk
 ring of `𝒪_X`, then its restriction of scalars along `𝒪_{S, f y} ⟶ 𝒪_{X, y}` has Tor amplitude in

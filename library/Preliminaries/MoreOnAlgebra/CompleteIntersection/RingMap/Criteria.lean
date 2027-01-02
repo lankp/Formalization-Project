@@ -61,7 +61,6 @@ private theorem finiteType_of_localization_away
     (hlocal : ∀ j, ((algebraMap S (Localization.Away (g j))).comp f).FiniteType) :
     f.FiniteType := by
   let := f.toAlgebra
-  change Algebra.FiniteType R S
   apply Algebra.FiniteType.of_span_eq_top_target (Set.range g) hspan
   rintro _ ⟨j, rfl⟩
   exact (RingHom.finiteType_algebraMap).mp (hlocal j)
@@ -70,7 +69,7 @@ private theorem finiteType_of_localization_away
 coefficient `c i` survives in `K`. -/
 private theorem exists_coeff_notMem_of_derivation
     {R A K : Type*} [CommRing R] [CommRing A] [CommRing K]
-    [Algebra R A] [Algebra R K] [Algebra A K] [IsScalarTower R A K]
+    [Algebra R A] [Algebra R K] [Algebra A K]
     {ι : Type*} [Fintype ι] (D : Derivation R A K)
     (f c : ι → A) (t : A) (ht : t = ∑ i, c i * f i)
     (hf : ∀ i, algebraMap A K (f i) = 0) (hD : D t ≠ 0) :
@@ -254,7 +253,7 @@ after localizing at a suitable element, be moved to the front of a Koszul-regula
 sequence. -/
 private theorem exists_koszulRegular_append_localization_of_derivation
     {R A K : Type u} [CommRing R] [CommRing A] [CommRing K]
-    [Algebra R A] [Algebra R K] [Algebra A K] [IsScalarTower R A K]
+    [Algebra R A] [Algebra R K] [Algebra A K]
     {n : ℕ} (f : Fin n → A) (hf : Koszul.IsKoszulRegular f) (t : A)
     (ht : t ∈ Ideal.span (Set.range f)) (D : Derivation R A K)
     (hzero : ∀ i, algebraMap A K (f i) = 0) (hDt : D t ≠ 0) :
@@ -530,7 +529,6 @@ private theorem C_notMem_of_comap_eq {P : Type u} [CommRing P] {q : PrimeSpectru
   intro hmem
   apply hh
   rw [← hq'c]
-  change algebraMap P Ph h ∈ q'
   have hmem' : α (C h) ∈ q' := hmem
   rwa [MvPolynomial.aeval_C] at hmem'
 
@@ -800,7 +798,7 @@ private lemma isRegular_quotient_map_under_of_ringKrullDim_le
 /-- A prime containing the relation ideal gives a point in the corresponding fibre. -/
 private lemma nontrivial_fiber_of_prime_over_relations
     {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
-    {ι : Type*} [_root_.Finite ι] {c : ℕ}
+    {ι : Type*} {c : ℕ}
     (P : Algebra.Presentation R S ι (Fin c))
     (q : Ideal (MvPolynomial ι R)) [q.IsPrime]
     (hq : Ideal.span (Set.range P.relation) ≤ q) :
@@ -817,13 +815,11 @@ private lemma nontrivial_fiber_of_prime_over_relations
       inferInstance inferInstance inferInstance inferInstance f
       P.toExtension.algebraMap_surjective q ‹q.IsPrime› hker
   have hcomap : m.comap f = q := by
-    change (q.map f).comap f = q
     calc
       (q.map f).comap f = q ⊔ RingHom.ker f :=
         Ideal.comap_map_of_surjective' f P.toExtension.algebraMap_surjective q
       _ = q := sup_eq_left.mpr hker
   have hunder : Ideal.under R m = Ideal.under R q := by
-    change m.comap (algebraMap R S) = q.comap (algebraMap R P.Ring)
     calc
       m.comap (algebraMap R S) =
           (m.comap f).comap (algebraMap R P.Ring) := by
@@ -1004,7 +1000,6 @@ private lemma isKoszulRegular_of_isUnit {A : Type*} [CommRing A] {c : ℕ}
   change Koszul.contraction (Koszul.seqDual f)
     ((↑u⁻¹ : A) • (ExteriorAlgebra.ι A v * (x : ExteriorAlgebra A (Fin c → A)))) = x
   rw [map_smul, CliffordAlgebra.contractLeft_ι_mul, hcycle, mul_zero, sub_zero]
-  change (↑u⁻¹ : A) • (Koszul.seqDual f v • (x : ExteriorAlgebra A (Fin c → A))) = x
   simp [v, Koszul.seqDual_single, smul_smul, ← hu]
 
 /-- The relations in a polynomial presentation of a relative global complete intersection form a
@@ -1264,11 +1259,8 @@ private theorem exists_isH1Regular_generators_away_baseChange {R B K : Type*} [C
   have hj : j.comp (algebraMap B A) = (algebraMap T L).comp inc := by
     apply RingHom.ext
     intro x
-    change (IsLocalization.Away.tensorProductEquivTMulRight R K g A)
-      (1 ⊗ₜ[R] algebraMap B A x) = algebraMap T L (1 ⊗ₜ[R] x)
     exact IsLocalization.Away.tensorProductEquivTMulRight_tmul
       (R := R) (S := K) (g := g) (B := A) (x := 1) (a := x)
-  change Ideal.map (algebraMap T L) (Ideal.map inc I) = _
   rw [Ideal.map_map, ← hj, ← Ideal.map_map, hspan, Ideal.map_span]
   exact congrArg Ideal.span (Set.range_comp _ _).symm
 
@@ -1323,7 +1315,6 @@ private theorem isLocalCompleteIntersection_baseChange_field
     congr 1
     apply RingHom.ext
     intro x
-    change e.symm (MvPolynomial.map (algebraMap R k) x) = 1 ⊗ₜ[R] x
     apply e.injective
     simp [e]
   apply isLocalCompleteIntersection_of_isH1RegularIdeal (P.baseChange k)

@@ -85,10 +85,10 @@ section
 
 variable (A B : Type u) [CommRing A] [CommRing B] [Algebra A B]
 
-/-- A flat formally smooth map of Noetherian rings is a regular ring map. -/
+/-- A flat formally smooth map to a Noetherian ring is a regular ring map. -/
 @[ega "IV 17.5.2" "special case"]
 theorem isRegularRingHom_of_formallySmooth_of_flat
-    [IsNoetherianRing A] [IsNoetherianRing B] [Algebra.FormallySmooth A B] [Module.Flat A B] :
+    [IsNoetherianRing B] [Algebra.FormallySmooth A B] [Module.Flat A B] :
     RingHom.IsRegular (algebraMap A B) := by
   rw [RingHom.isRegular_algebraMap_iff]
   refine ⟨RingHom.flat_algebraMap_iff.mpr inferInstance, fun q hq ↦ ?_⟩

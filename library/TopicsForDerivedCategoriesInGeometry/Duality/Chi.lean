@@ -71,8 +71,6 @@ open DCAG.AlgebraicSpace
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 variable {B S hS}
@@ -127,7 +125,3 @@ theorem isIso_chi_of_perf_of_isNoethSepFpHom {Y X : AlgebraicSpaces B S hS} (f :
   isIso_chi_of_perf f hf.isQcqsHom E G hE
 
 end DCAG.Duality
-
-#print axioms DCAG.Duality.chi_naturality
-#print axioms DCAG.Duality.isIso_chi_of_perf
-#print axioms DCAG.Duality.isIso_chi_of_perf_of_isNoethSepFpHom

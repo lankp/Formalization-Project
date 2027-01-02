@@ -366,7 +366,6 @@ theorem isDivisorEmbedding_ι (D : X.CartierDivisor) : IsDivisorEmbedding D.ι D
   refine ⟨V, hx, ⟨_, hl⟩, v, hv, v.inv_mul, fun W h m ↦ ?_⟩
   obtain ⟨a, ha⟩ := (Scheme.CartierDivisor.mem_submodule_iff h hv m.1).1 m.2
   refine ⟨a, Subtype.ext ?_⟩
-  change (m.1 : 𝒦(X, W)) = toK W a * resK h ((v⁻¹ : 𝒦(X, V)ˣ) : 𝒦(X, V))
   have h₁ : resK h (v : 𝒦(X, V)) * resK h ((v⁻¹ : 𝒦(X, V)ˣ) : 𝒦(X, V)) = 1 :=
     map_mul_eq_one (resK h) v.mul_inv
   have h₂ (t : 𝒦(X, W)) : t = t * resK h (v : 𝒦(X, V)) * resK h ((v⁻¹ : 𝒦(X, V)ˣ) : 𝒦(X, V)) := by

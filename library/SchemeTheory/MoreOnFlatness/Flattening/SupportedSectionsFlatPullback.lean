@@ -65,7 +65,6 @@ def submoduleHom {F G : X.Modules} (f : F ⟶ G) (N : F.Submodule) (P : G.Submod
         intro U V i
         ext s
         refine Subtype.ext ?_
-        change f.app (unop V) ((F.val.map i) s.1) = (G.val.map i) (f.app (unop U) s.1)
         exact congrArg (fun t ↦ t s.1) (f.val.naturality i) }
 
 /-- An isomorphism of modules under which the submodules `N` and `P` correspond restricts to an
@@ -80,12 +79,10 @@ def submoduleIso {F G : X.Modules} (e : F ≅ G) (N : F.Submodule) (P : G.Submod
   · refine Scheme.Modules.hom_ext _ _ fun U ↦ ?_
     ext s
     refine Subtype.ext ?_
-    change e.inv.app U (e.hom.app U s.1) = s.1
     exact congrArg (fun k : F ⟶ F ↦ k.app U s.1) e.hom_inv_id
   · refine Scheme.Modules.hom_ext _ _ fun U ↦ ?_
     ext s
     refine Subtype.ext ?_
-    change e.hom.app U (e.inv.app U s.1) = s.1
     exact congrArg (fun k : G ⟶ G ↦ k.app U s.1) e.inv_hom_id
 
 /-- Isomorphic modules have isomorphic submodules of sections with support in `Z`. -/

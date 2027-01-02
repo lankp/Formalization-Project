@@ -41,8 +41,9 @@ $s \colon Y_2 \times_S Y_1 \to Y_1 \times_S Y_2$ be the isomorphism which exchan
 
 @[expose] public section
 
+open AlgebraicGeometry.Scheme.Modules (derivedPullback derivedPullbackTensorIso)
 open AlgebraicGeometry CategoryTheory Limits
-open DCAG.Duality
+open DCAG.Duality hiding derivedPullback
 open DCAG.CategoricalPreliminaries DCAG.IntegralTransform
 
 universe u
@@ -60,17 +61,18 @@ variable {W' W X Y : Scheme.{u}} (e : W' ⟶ W) [IsIso e] {p : W ⟶ X} {q : W �
 
 /-- Relative perfectness is invariant under isomorphisms. -/
 theorem isRelativelyPerfectOver_of_iso_derivedPullback (hp : e ≫ p = p')
-    {A : DerivedCategory W.Modules} {A' : DerivedCategory W'.Modules} (i : (dpull e).obj A ≅ A')
+    {A : DerivedCategory W.Modules} {A' : DerivedCategory W'.Modules} (i :
+      (derivedPullback e).obj A ≅ A')
     (hA : IsRelativelyPerfectOver p A) : IsRelativelyPerfectOver p' A' := by
   refine ⟨fun j ↦ (SheafOfModules.isQuasicoherent W'.ringCatSheaf).prop_of_iso
-    ((DerivedCategory.homologyFunctor W'.Modules j).mapIso i) (isQCohAll_dpull e hA.1 j),
+    ((DerivedCategory.homologyFunctor W'.Modules j).mapIso i) (isQCohAll_derivedPullback e hA.1 j),
     fun K hK ↦ ?_⟩
-  let t := (dpullTensorIso e ((dpull p).obj K)).app A ≪≫
+  let t := (derivedPullbackTensorIso e ((derivedPullback p).obj K)).app A ≪≫
     ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor
-      W'.toRingedSpace.sheaf).obj ((dpull e).obj A)).mapIso
+      W'.toRingedSpace.sheaf).obj ((derivedPullback e).obj A)).mapIso
         ((Scheme.Modules.derivedPullbackFactorIso e p p' hp).app K) ≪≫
     ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor
-      W'.toRingedSpace.sheaf).mapIso i).app ((dpull p').obj K)
+      W'.toRingedSpace.sheaf).mapIso i).app ((derivedPullback p').obj K)
   have : (DerivedCategoryB.derivedCategoryBBounded (A := W'.Modules)
       (SheafOfModules.isQuasicoherent W'.ringCatSheaf)).IsClosedUnderIsomorphisms :=
     DerivedCategoryB.derivedCategoryBBounded_isClosedUnderIsomorphisms _
@@ -78,12 +80,12 @@ theorem isRelativelyPerfectOver_of_iso_derivedPullback (hp : e ≫ p = p')
   obtain ⟨⟨⟨a, ha⟩, b, hb⟩, hq⟩ := hA.2 K hK
   have hz (j : ℤ) {M : DerivedCategory W.Modules}
       (h : IsZero ((DerivedCategory.homologyFunctor W.Modules j).obj M)) :
-      IsZero ((DerivedCategory.homologyFunctor W'.Modules j).obj ((dpull e).obj M)) :=
+      IsZero ((DerivedCategory.homologyFunctor W'.Modules j).obj ((derivedPullback e).obj M)) :=
     ((Scheme.Modules.pullback e).map_isZero h).of_iso
       ((Scheme.Modules.homologyDerivedPullbackIso e j).app M)
   exact (DerivedCategoryB.derivedCategoryBBounded (A := W'.Modules)
     (SheafOfModules.isQuasicoherent W'.ringCatSheaf)).prop_of_iso t
-    ⟨⟨⟨a, fun j hj ↦ hz j (ha j hj)⟩, b, fun j hj ↦ hz j (hb j hj)⟩, isQCohAll_dpull e hq⟩
+    ⟨⟨⟨a, fun j hj ↦ hz j (ha j hj)⟩, b, fun j hj ↦ hz j (hb j hj)⟩, isQCohAll_derivedPullback e hq⟩
 
 end Isomorphism
 
@@ -96,10 +98,10 @@ cohomology. -/
 def quasiCoherentFourierMukaiSwapKernelIso [QuasiCompact f₂] [QuasiSeparated f₂]
     {A : DerivedCategory (pullback f₁ f₂).Modules} (hA : derivedQuasiCoherent (pullback f₁ f₂) A) :
     quasiCoherentFourierMukai f₂ f₁ (swapKernel f₁ f₂ A)
-        (isQCohAll_dpull (pullbackSymmetry f₂ f₁).hom hA) ≅
+        (isQCohAll_derivedPullback (pullbackSymmetry f₂ f₁).hom hA) ≅
       spanQc (pullback.snd f₁ f₂) (pullback.fst f₁ f₂) A hA :=
   let i : quasiCoherentFourierMukai f₂ f₁ (swapKernel f₁ f₂ A)
-        (isQCohAll_dpull (pullbackSymmetry f₂ f₁).hom hA) ⋙ (derivedQuasiCoherent Y₁).ι ≅
+        (isQCohAll_derivedPullback (pullbackSymmetry f₂ f₁).hom hA) ⋙ (derivedQuasiCoherent Y₁).ι ≅
       spanQc (pullback.snd f₁ f₂) (pullback.fst f₁ f₂) A hA ⋙ (derivedQuasiCoherent Y₁).ι :=
     Functor.isoWhiskerLeft (derivedQuasiCoherent Y₂).ι (fourierMukaiSwapKernelIso f₁ f₂ A)
   ((derivedQuasiCoherent Y₁).fullyFaithfulι.whiskeringRight _).preimageIso i
@@ -187,7 +189,7 @@ $\Phi_{\mathbf{L}s^*E^r}$. -/
 theorem nonempty_adjunction_rightKernel :
     Nonempty (quasiCoherentFourierMukai f₁ f₂ E hE.isQCohAll ⊣
       quasiCoherentFourierMukai f₂ f₁ (swapKernel f₁ f₂ (rightKernel f₁ f₂ E))
-        (isQCohAll_dpull _ (boundedCoherentDerived_le_isQuasicoherent _ _
+        (isQCohAll_derivedPullback _ (boundedCoherentDerived_le_isQuasicoherent _ _
           hE.boundedCoherentDerived_rightKernel))) := by
   obtain ⟨_, _, _⟩ := isNoetherian_of_isProper f₁ f₂
   obtain ⟨a⟩ := (nonempty_adjunction_relativeDual_snd f₁ f₂ E hE.mem_boundedCoherentDerived
@@ -205,7 +207,7 @@ $\Phi_{\mathbf{L}s^*E^\ell}$. -/
 @[paper Lan26n "prop:kernels" "(2, left adjoint)"]
 theorem nonempty_adjunction_leftKernel :
     Nonempty (quasiCoherentFourierMukai f₂ f₁ (swapKernel f₁ f₂ (leftKernel f₁ f₂ E))
-        (isQCohAll_dpull _ (boundedCoherentDerived_le_isQuasicoherent _ _
+        (isQCohAll_derivedPullback _ (boundedCoherentDerived_le_isQuasicoherent _ _
           hE.boundedCoherentDerived_leftKernel)) ⊣
       quasiCoherentFourierMukai f₁ f₂ E hE.isQCohAll) := by
   obtain ⟨_, _, _⟩ := isNoetherian_of_isProper f₁ f₂
@@ -342,8 +344,8 @@ theorem isRelativelyPerfectOver_of_swapKernel {A : DerivedCategory (pullback f�
   have : AlgebraicGeometry.IsNoetherian (pullback f₂ f₁) :=
     isNoetherian_of_locallyOfFiniteType (pullback.snd f₂ f₁)
   let s := pullbackSymmetry f₂ f₁
-  let i : (dpull s.inv).obj (swapKernel f₁ f₂ A) ≅ A :=
-    (dpullCompIsoIdOfCompEqId s.inv s.hom s.inv_hom_id).app A
+  let i : (derivedPullback s.inv).obj (swapKernel f₁ f₂ A) ≅ A :=
+    (derivedPullbackCompIsoIdOfCompEqId s.inv s.hom s.inv_hom_id).app A
   obtain ⟨h₂, h₁⟩ := hA.isRelativelyPerfectOver
   exact ⟨isRelativelyPerfectOver_of_iso_derivedPullback s.inv
       (pullbackSymmetry_inv_comp_snd f₂ f₁) i h₁,

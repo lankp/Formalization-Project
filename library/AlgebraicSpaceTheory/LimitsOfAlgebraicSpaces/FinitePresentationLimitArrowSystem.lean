@@ -169,7 +169,6 @@ def arrowPullbackProj (i : I) : X ⟶ (arrowPullbackSystem f c e).obj i :=
   pullback.lift (arrowLimitIn f c e ≫ (c.π.app i).left) f (by
     have h₁ : (c.π.app i).left ≫ (D.obj i).hom =
         (c.pt.hom : c.pt.left ⟶ c.pt.right) ≫ (c.π.app i).right := Arrow.w (c.π.app i)
-    change (arrowLimitIn f c e ≫ (c.π.app i).left) ≫ (D.obj i).hom = f ≫ arrowBaseMap f c e i
     rw [arrowBaseMap_eq, Category.assoc, h₁, ← Category.assoc, arrowLimitIn_comp_pt_hom,
       Category.assoc])
 

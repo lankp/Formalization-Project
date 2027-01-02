@@ -316,11 +316,6 @@ theorem exists_finite_subset_span_alpha (V V' : U.affineOpens)
       hspan.ge Submodule.mem_top
     obtain ⟨k, c, y, hy⟩ := Submodule.mem_span_set'.mp hmem
     refine ⟨Set.range fun i : Fin k ↦ (y i).2.choose, Set.finite_range _, fun ht' hs' ↦ ?_⟩
-    change α.app W.1
-        (pullbackSectionHom t F V.1 W.1 ht n) ∈
-      Submodule.span Γ(R, W.1)
-        (pullbackSectionHom s F V'.1 W.1 hs ''
-          Set.range fun i : Fin k ↦ (y i).2.choose)
     rw [← hy]
     refine Submodule.sum_mem _ fun i _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ?_)
     exact ⟨(y i).2.choose, Set.mem_range_self i, (y i).2.choose_spec⟩

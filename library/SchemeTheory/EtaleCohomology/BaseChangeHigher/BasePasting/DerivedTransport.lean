@@ -36,7 +36,6 @@ open CategoryTheory CategoryTheory.Limits
 namespace DCAG.Cohomology.BaseChange
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
 
 section Diagram
 

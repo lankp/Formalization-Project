@@ -56,8 +56,6 @@ theorem isZero_presheaf_of_forall_subsingleton_sections {C : Type u} [Category.{
   ext U x
   exact (h U).elim _ _
 
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {ι : Type t}
   {factor : ι → Sheaf J CommRingCat.{max u v}} {R : Sheaf J CommRingCat.{max u v}}
   (hp : ProductPresentation R factor)

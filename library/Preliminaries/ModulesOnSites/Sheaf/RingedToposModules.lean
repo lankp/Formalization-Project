@@ -134,7 +134,6 @@ noncomputable def ofSheafHom (s : Sheaf.moduleSheaf R M ⟶ Sheaf.moduleSheaf R 
         exact (natTrans_app_map_apply (Sheaf.sectionsRestrict g) s x).symm } hsmul
 
 /-- The morphism of sheaves of sets of `ofSheafHom s` is `s`. -/
-@[simp]
 lemma moduleSheafFunctor_map_ofSheafHom
     (s : Sheaf.moduleSheaf R M ⟶ Sheaf.moduleSheaf R N) (hadd) (hsmul) :
     (Sheaf.moduleSheafFunctor R).map (ofSheafHom s hadd hsmul) = s := rfl
@@ -307,7 +306,6 @@ noncomputable def homEquivSubtype :
   right_inv _ := Subtype.ext rfl
 
 /-- The morphism of sheaves of sets of `homEquivSubtype.symm s` is `s`. -/
-@[simp]
 lemma moduleSheafFunctor_map_homEquivSubtype_symm
     (s : {s : Sheaf.moduleSheaf R M ⟶ Sheaf.moduleSheaf R N //
       Sheaf.moduleAddHom R M ≫ s = prod.map s s ≫ Sheaf.moduleAddHom R N ∧
@@ -479,7 +477,6 @@ noncomputable def toposModulesHomEquiv (G : SheafOfModules.{w'} O)
 
 /-- On sheaves of sets, `toposModulesHomEquiv` is the bijection of the adjunction for sheaves of
 sets. -/
-@[simp]
 lemma moduleSheafFunctor_map_toposModulesHomEquiv
     (α : (inverseImageModules f O).obj G ⟶ F) :
     (Sheaf.moduleSheafFunctor O).map (toposModulesHomEquiv f O G F α) =
@@ -489,7 +486,6 @@ lemma moduleSheafFunctor_map_toposModulesHomEquiv
 
 /-- On sheaves of sets, the inverse of `toposModulesHomEquiv` is the inverse bijection of the
 adjunction for sheaves of sets. -/
-@[simp]
 lemma moduleSheafFunctor_map_toposModulesHomEquiv_symm
     (β : G ⟶ (directImageModules f O).obj F) :
     (Sheaf.moduleSheafFunctor (inverseImageRingSheaf f O)).map
@@ -563,6 +559,7 @@ noncomputable def extendScalars :
     PresheafOfModules.sheafification (R := commRingSheaf J A₂ h₂) (𝟙 _)
 
 /-- Extension of scalars is left adjoint to restriction of scalars. -/
+@[stacks 03CZ]
 noncomputable def extendRestrictScalarsAdjunction :
     extendScalars J θ h₁ h₂ ⊣ SheafOfModules.restrictScalars (commRingSheafMap J θ h₁ h₂) :=
   Adjunction.restrictFullyFaithful
@@ -696,12 +693,9 @@ noncomputable def inverseImageCommRingPresheaf : Cᵒᵖ ⥤ CommRingCat.{w} whe
       (Sheaf.ringObjHom O (Functor.whiskerLeft Φ (Sheaf.sectionsRestrict g)))
   map_id X := by
     refine CommRingCat.hom_ext (RingHom.ext fun x ↦ ?_)
-    change (Φ.obj (Sheaf.ringSheaf O)).obj.map (𝟙 X) x = x
     exact (Φ.obj (Sheaf.ringSheaf O)).obj.map_id_apply X x
   map_comp {X Y Z} g h := by
     refine CommRingCat.hom_ext (RingHom.ext fun x ↦ ?_)
-    change (Φ.obj (Sheaf.ringSheaf O)).obj.map (g ≫ h) x =
-      (Φ.obj (Sheaf.ringSheaf O)).obj.map h ((Φ.obj (Sheaf.ringSheaf O)).obj.map g x)
     exact (Φ.obj (Sheaf.ringSheaf O)).obj.map_comp_apply g h x
 
 end InverseImageCommRing

@@ -64,15 +64,6 @@ object `E` of `D(𝒪_S)` is `m`-pseudo-coherent if and only if `ε^*E` is.
 * [Stacks Project, Tag 08HD](https://stacks.math.columbia.edu/tag/08HD)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for `R`-modules.
--- `D(R)` for sheaves of modules on a small site.
--- `D(𝒪_X)` for a scheme.
-attribute [local instance] ModuleCat.hasDerivedCategory
-attribute [local instance] SheafOfModules.hasDerivedCategory
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated TopologicalSpace
@@ -522,7 +513,7 @@ variable [HasDerivedCategory.{d} (SheafOfModules.{u} S.ringCatSheaf)]
 
 /-- A derived category of `𝒪_S`-modules, as one of modules on the small Zariski ringed site of `S`.
 -/
-local instance hasDerivedCategory_zariskiRingedSite :
+local instance instHasDerivedCategoryZariskiRingedSite :
     HasDerivedCategory.{d}
       (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf S.zariskiRingedSite.O)) :=
   inferInstanceAs (HasDerivedCategory.{d} (SheafOfModules.{u} S.ringCatSheaf))

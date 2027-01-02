@@ -86,7 +86,6 @@ private lemma primeIdealOf_mem_minimalPrimes {X : Scheme.{u}} (U : X.Opens)
     intro q
     rw [← hU.fromSpec.isOpenEmbedding.isInducing.specializes_iff, hpη]
     exact hη.specializes_iff_mem
-  change p.asIdeal ∈ minimalPrimes Γ(X, U)
   rw [← PrimeSpectrum.vanishingIdeal_singleton p,
     PrimeSpectrum.vanishingIdeal_mem_minimalPrimes]
   change closure ({p} : Set (Spec Γ(X, U))) ∈ irreducibleComponents (Spec Γ(X, U))

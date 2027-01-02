@@ -88,7 +88,7 @@ namespace DCAG.SheafOfModules
 
 attribute [local implicit_reducible] TensorSheafification.structureSheaf Tensor.sheafTensor
 
-attribute [local instance] monoidalCategoryPresheafOfModules symmetricCategoryPresheafOfModules
+attribute [local instance] monoidalCategoryPresheafOfModules
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [HasTerminal C]
@@ -600,7 +600,6 @@ private theorem tensorSheaf_hom_ext
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro x
-  change F.val.obj U ⊗[O.obj U] G.val.obj U at x
   induction x using TensorProduct.inductionOn with
   | tmul s t => exact h U s t
   | add x y hx hy =>
@@ -676,13 +675,6 @@ theorem twistActionHom_pure
         (tensorSectionsAt O hO U _ _ x y) =
       tensorSectionsAt O hO U _ _ x
         (tensorPowerMulSectionAt O hO U L n j (s.val.app U (1 : O.obj U)) y) := by
-  change (Invertible.tensorProductIso O hO (Iso.refl F)
-      (TensorPower.tensorPowerReindex O hO L (Int.add_comm j n))).hom.val.app U
-    ((Invertible.tensorProductIso O hO (Iso.refl F)
-      (TensorPower.coherentMulIso O hO L j n)).hom.val.app U
-    ((Invertible.tensorProductAssociator O hO F _ _).hom.val.app U
-    ((Invertible.tensorProductBraiding O hO _ _).hom.val.app U
-    ((tensorInsertHom O hO _ _ s).val.app U (tensorSectionsAt O hO U _ _ x y))))) = _
   let s₁ := s.val.app U (1 : O.obj U)
   let μ := Invertible.tensorProductIso O hO (Iso.refl F) (TensorPower.coherentMulIso O hO L j n)
   let ρ := Invertible.tensorProductIso O hO (Iso.refl F)
@@ -724,8 +716,6 @@ theorem tensorPowerMulHom_apply
     (tensorPowerMulHom O hO L n m s t).val.app U (1 : O.obj U) =
       tensorPowerMulSectionAt O hO U L n m
         (s.val.app U (1 : O.obj U)) (t.val.app U (1 : O.obj U)) := by
-  change (TensorPower.coherentMulIso O hO L n m).hom.val.app U
-    ((tensorInsertHom O hO _ _ s).val.app U (t.val.app U (1 : O.obj U))) = _
   exact congrArg ((TensorPower.coherentMulIso O hO L n m).hom.val.app U)
     (tensorInsertHom_apply ..)
 
@@ -771,16 +761,10 @@ private theorem twistActionHom_one
   apply tensorSheaf_hom_ext O hO
   intro U x y
   rw [twistActionHom_pure, tensorSections_tensorProductIsoAt]
-  change tensorSectionsAt O hO U _ _ x
-    (tensorPowerMulSectionAt O hO U L 0 j (1 : O.obj U) y) =
-      tensorSectionsAt O hO U _ _ x
-        ((TensorPower.tensorPowerReindex O hO L (Int.zero_add j).symm).hom.val.app U y)
   congr 1
   have h := congrArg (fun e ↦ e.hom.val.app U
     (tensorSectionsAt O hO U _ _ (1 : O.obj U) y))
     (TensorPower.coherentMulIso_zero_left O hO L j)
-  change (TensorPower.tensorPowerReindex O hO L (Int.zero_add j)).hom.val.app U
-    (tensorPowerMulSectionAt O hO U L 0 j (1 : O.obj U) y) = _ at h
   replace h : (TensorPower.tensorPowerReindex O hO L (Int.zero_add j)).hom.val.app U
       (tensorPowerMulSectionAt O hO U L 0 j (1 : O.obj U) y) = y :=
     h.trans (tensorSections_leftUnitorAt O hO U (TensorPower.tensorPower O hO L j) y)
@@ -835,8 +819,6 @@ theorem sectionRingGradedOne_eq
     eq_of_heq (Sigma.mk.inj h).2
   rw [(chosenRingStructure O hO L).mul_eq] at hh
   have hu := sectionRingMul_one_right O hO L 0 (GradedMonoid.GOne.one (A := A))
-  change sectionRingMul O hO L 0 0 (GradedMonoid.GOne.one (A := A))
-      (1 : O.obj (op (⊤_ C))) = GradedMonoid.GOne.one (A := A) at hu
   exact hu.symm.trans hh
 
 end DCAG.SheafOfModules

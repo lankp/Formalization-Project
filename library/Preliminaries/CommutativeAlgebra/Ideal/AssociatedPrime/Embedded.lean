@@ -20,8 +20,8 @@ public import Preliminaries.Tags.EgaSgaAttribute
 
 ## Main results
 
-* `hasNoEmbeddedAssociatedPrimes_quotient_annihilator`: if a finite module `M` over a Noetherian
-  ring `R` has no embedded associated primes, then neither has the ring `R ⧸ Ann(M)`.
+* `hasNoEmbeddedAssociatedPrimes_quotient_annihilator`: if a finite module `M` over a ring `R` has
+  no embedded associated primes, then neither has the ring `R ⧸ Ann(M)`.
 
 ## References
 
@@ -86,11 +86,11 @@ theorem ker_toSpanSingleton_eq_annihilator {R M : Type*} [CommRing R] [AddCommGr
   | add x y _ _ hx hy => rw [smul_add, hx, hy, add_zero]
   | smul a x _ hx => rw [smul_comm, hx, smul_zero]
 
-/-- If a finite module `M` over a Noetherian ring `R` has no embedded associated primes, then
-neither has the ring `R ⧸ Ann(M)`. -/
+/-- If a finite module `M` over a ring `R` has no embedded associated primes, then neither has the
+ring `R ⧸ Ann(M)`. -/
 @[stacks 02M8]
 theorem hasNoEmbeddedAssociatedPrimes_quotient_annihilator
-    (R M : Type*) [CommRing R] [IsNoetherianRing R]
+    (R M : Type*) [CommRing R]
     [AddCommGroup M] [Module R M] [Module.Finite R M]
     (hM : HasNoEmbeddedAssociatedPrimes R M) :
     HasNoEmbeddedAssociatedPrimes (R ⧸ Module.annihilator R M) (R ⧸ Module.annihilator R M) := by

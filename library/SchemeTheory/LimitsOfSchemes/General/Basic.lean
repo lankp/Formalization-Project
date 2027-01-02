@@ -45,7 +45,6 @@ theorem baseChange_closed_of_lfp_closed {X S : Scheme.{u}} (f : X ⟶ S)
     MorphismProperty.IsStableUnderBaseChange.of_isPullback (IsPullback.of_hasPullback f g) ‹_›
   refine (isClosedMap_iff_specializingMap _).2 fun x y hxy ↦ ?_
   by_contra hno
-  change ¬ ∃ x' : ↑(pullback f g), x ⤳ x' ∧ pullback.snd f g x' = y at hno
   let I := Scheme.IdealSheafData.vanishingIdeal ⟨closure ({x} : Set ↑(pullback f g)),
     isClosed_closure⟩
   have hI : (I.support : Set ↑(pullback f g)) = closure {x} :=

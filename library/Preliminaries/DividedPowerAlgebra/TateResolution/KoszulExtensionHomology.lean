@@ -50,8 +50,6 @@ open scoped ExteriorAlgebra TensorProduct
 
 universe u v w
 
-attribute [local instance] isDifferentialGradedAlgebra_exteriorGrade_zero
-
 namespace StrictCommDGAlgebra
 
 variable {Q : Type u} [CommRing Q] {S : Type w} [CommRing S] [Algebra Q S]

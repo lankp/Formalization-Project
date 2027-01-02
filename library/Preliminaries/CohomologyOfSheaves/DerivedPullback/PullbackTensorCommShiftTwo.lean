@@ -92,7 +92,7 @@ def curriedPullbackOfTensor :
 /-- The bifunctor `Lf^*(- ⊗^L -)` commutes with the shifts in both variables. -/
 @[instance_reducible]
 def curriedPullbackOfTensorCommShift₂Int : (curriedPullbackOfTensor f).CommShift₂Int :=
-  haveI := DCAG.Cohomology.KFlatDerivedPullback.derivedPullback_commShift f
+  haveI := DCAG.Cohomology.KFlatDerivedPullback.instCommShiftDerivedPullback f
   haveI := derivedPullbackAdditive f
   haveI := derivedTensorCommShift₂Int Y
   Functor.CommShift₂.postcompInt
@@ -120,7 +120,7 @@ def curriedTensorOfPullbacks :
 /-- The bifunctor `Lf^*(-) ⊗^L Lf^*(-)` commutes with the shifts in both variables. -/
 @[instance_reducible]
 def curriedTensorOfPullbacksCommShift₂Int : (curriedTensorOfPullbacks f).CommShift₂Int :=
-  haveI := DCAG.Cohomology.KFlatDerivedPullback.derivedPullback_commShift f
+  haveI := DCAG.Cohomology.KFlatDerivedPullback.instCommShiftDerivedPullback f
   haveI := derivedPullbackAdditive f
   haveI := derivedTensorCommShift₂Int X
   Functor.CommShift₂.precomp₁

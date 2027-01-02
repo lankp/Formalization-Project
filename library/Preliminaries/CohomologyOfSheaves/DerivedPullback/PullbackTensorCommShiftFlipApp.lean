@@ -45,12 +45,11 @@ open AlgebraicGeometry.RingedSpace.KFlatDerivedPullback (Modules)
 attribute [local implicit_reducible] structureSheafRing
   DCAG.KFlat.modulePullback
 
-attribute [local instance] derivedTensorCommShift₂Int
-  curriedComplexesDerivedTensorCommShift₂Int curriedComplexesTotalCommShift₂Int
-  curryComplexesDerivedTensorCommShift₂Int curryComplexesTotalCommShift₂Int
+attribute [local instance] curriedComplexesDerivedTensorCommShift₂Int
+  curriedComplexesTotalCommShift₂Int curryComplexesDerivedTensorCommShift₂Int
+  curryComplexesTotalCommShift₂Int
 
 attribute [local instance] kFlatQOn_isLocalization kFlatQLeftOn_isLocalization
-attribute [local instance] kFlatToLeftOnCommShift
 
 /-- A composite of four morphisms and a composite of two, with the identities given by a lift to a
 full subcategory, reduce to a composite of two. -/

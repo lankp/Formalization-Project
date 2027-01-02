@@ -79,7 +79,7 @@ instance ihom_additive (X : A) : (ihom X).Additive :=
   (ihom.adjunction X).right_adjoint_additive
 
 /-- Precomposition with the zero morphism is zero. -/
-@[reassoc (attr := simp)]
+@[simp, reassoc]
 lemma pre_app_zero {X Y : A} (M : A) : (pre (0 : X ⟶ Y)).app M = 0 :=
   uncurry_injective (by
     rw [uncurry_pre, MonoidalPreadditive.zero_whiskerRight, zero_comp, uncurry_eq,

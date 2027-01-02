@@ -124,7 +124,7 @@ end RingTheory.TorIndependence
 
 namespace RingTheory.TorIndependence
 
-attribute [local instance] HasDerivedCategory.standard Algebra.TensorProduct.rightAlgebra
+attribute [local instance] HasDerivedCategory.standard
 
 variable {R A R' A' R₀ : Type u}
   [CommRing R] [CommRing A] [CommRing R'] [CommRing A'] [CommRing R₀]

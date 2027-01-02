@@ -17,7 +17,7 @@ prime `rB` is the generic point of the fibre of `Spec B → Spec R` over `r`.
 
 ## Main results
 
-* `Ideal.comap_map_eq_self_of_smooth_of_geometricallyIrreducible`: `rB` lies over `r`.
+* `Ideal.comap_map_eq_self_of_geometricallyIrreducible`: `rB` lies over `r`.
 * `Ideal.eq_map_of_mem_fiber_of_fiber_le`: a point of the fibre that is contained in all others is
   `rB`.
 
@@ -53,9 +53,9 @@ theorem comap_map_eq_self_of_exists_comap_eq (r : Ideal R)
     _ = r := hq
 
 variable (R B) in
-/-- The extension `rB` contracts to `r`, for `R → B` smooth with geometrically irreducible fibres:
-such a morphism of spectra is surjective, so the fibre over `r` is nonempty. -/
-theorem comap_map_eq_self_of_smooth_of_geometricallyIrreducible [Algebra.Smooth R B]
+/-- The extension `rB` contracts to `r`, for `R → B` with geometrically irreducible fibres: such a
+morphism of spectra is surjective, so the fibre over `r` is nonempty. -/
+theorem comap_map_eq_self_of_geometricallyIrreducible
     [GeometricallyIrreducible (Spec.map (CommRingCat.ofHom (algebraMap R B)))] (r : Ideal R)
     [r.IsPrime] : (r.map (algebraMap R B)).comap (algebraMap R B) = r := by
   have hs : Surjective (Spec.map (CommRingCat.ofHom (algebraMap R B))) := inferInstance
@@ -71,7 +71,7 @@ theorem comap_mk_map_eq [Algebra.Smooth R B]
     PrimeSpectrum.comap (algebraMap R B)
         ⟨r.map (algebraMap R B), isPrime_map_of_smooth_of_geometricallyIrreducible R B r⟩ =
       ⟨r, ‹_›⟩ :=
-  PrimeSpectrum.ext (comap_map_eq_self_of_smooth_of_geometricallyIrreducible R B r)
+  PrimeSpectrum.ext (comap_map_eq_self_of_geometricallyIrreducible R B r)
 
 variable (R B) in
 /-- In particular the generic point of the fibre, which exists because the fibre is irreducible, is

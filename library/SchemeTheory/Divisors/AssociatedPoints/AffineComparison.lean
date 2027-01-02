@@ -128,7 +128,6 @@ theorem isAssociatedPrime_sections_of_isAssociatedPoint_of_fg {X : Scheme.{u}} (
   let : IsLocalization.AtPrime (X.presheaf.stalk x) p := hU.isLocalization_stalk ⟨x, hx⟩
   let : IsLocalRing (X.presheaf.stalk x) := IsLocalization.AtPrime.isLocalRing _ p
   let : Module Γ(X, U) (F.presheaf.stalk x) := sectionsStalkModule F hx
-  change IsStrictlyAssociatedPrime Γ(X, U) Γ(F, U) p
   exact isAssociatedPrimeStacks_of_isLocalizedModule_of_fg
     (tower := IsScalarTower.of_algebraMap_smul (fun _ _ ↦ rfl)) p (germₗ F hx)
     (loc := isLocalizedModule_germₗ F hU hx) hfg h

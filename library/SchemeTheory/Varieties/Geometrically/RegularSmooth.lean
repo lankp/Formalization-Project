@@ -90,12 +90,12 @@ private lemma exists_comp_eq_of_formallySmoothNAdic {k A B' B : Type u} [Field k
   refine ⟨⟨g, RingHom.congr_fun hgk⟩, AlgHom.ext fun z ↦ ?_⟩
   exact (congrArg e (RingHom.congr_fun hg z)).trans (e.apply_symm_apply (a z))
 
-/-- A Noetherian local algebra essentially of finite type over a field is formally smooth if it is
-so for the topology defined by its maximal ideal. -/
+/-- A local algebra essentially of finite type over a field is formally smooth if it is so for the
+topology defined by its maximal ideal. -/
 @[ega "0 22.6.7" "(i), b)⇒a), case k = k₀"]
 private lemma formallySmooth_of_formallySmoothNAdic_of_essFiniteType
     (k : Type u) (A : Type u) [Field k] [CommRing A] [Algebra k A]
-    [IsNoetherianRing A] [IsLocalRing A] [Algebra.EssFiniteType k A]
+    [IsLocalRing A] [Algebra.EssFiniteType k A]
     (h : RingHom.FormallySmoothNAdic.{u} (algebraMap k A)
       (IsLocalRing.maximalIdeal A)) : Algebra.FormallySmooth k A := by
   apply InfinitesimalLifting.formallySmooth_of_algLifts_essFiniteType k A

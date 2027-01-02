@@ -42,7 +42,9 @@ base change gives $p_2^\times\mathcal{O}_{Y_2} \cong
 
 @[expose] public noncomputable section
 
-open AlgebraicGeometry CategoryTheory DCAG.Duality
+open AlgebraicGeometry.Scheme.Modules (derivedPullback)
+open AlgebraicGeometry CategoryTheory
+open DCAG.Duality hiding derivedPullback
 
 universe u
 
@@ -54,8 +56,6 @@ variable {k : Type u} [Field k] {X Y : Scheme.{u}} (g : X ⟶ Y) {h : X ⟶ Spec
   [AlgebraicGeometry.IsNoetherian X] [AlgebraicGeometry.IsNoetherian Y]
 
 section SmallModel
-
-attribute [local instance] Scheme.Modules.hasDerivedCategory
 
 /-- The isomorphism $g^\times f^!\mathcal{O}_{\operatorname{Spec}(k)} \cong
 h^!\mathcal{O}_{\operatorname{Spec}(k)}$ for $h = f \circ g$, in the locally small model of the
@@ -73,8 +73,6 @@ def twistedInverseImageShriekIso (w : g ≫ f = h) :
       (Iso.refl _) (Iso.refl _))
 
 end SmallModel
-
-attribute [local instance 10000] HasDerivedCategory.standard
 
 /-- **The dualizing complex and proper morphisms**: for a proper morphism $g \colon X \to Y$ of
 separated schemes of finite type over a field with structure morphisms $h$ and $f$, the complex
@@ -133,9 +131,9 @@ theorem nonempty_twistedStructureSheaf_iso_dualizingComplex {k : Type u} [Field 
     have := isNoetherian_of_locallyOfFiniteType f₂
     have := isNoetherian_of_locallyOfFiniteType (Limits.pullback.fst f₁ f₂)
     Nonempty ((Limits.pullback.snd f₁ f₂).twistedStructureSheaf.obj ≅
-      (dpull (Limits.pullback.fst f₁ f₂)).obj (dualizingComplex f₁)) ∧
+      (derivedPullback (Limits.pullback.fst f₁ f₂)).obj (dualizingComplex f₁)) ∧
     Nonempty ((Limits.pullback.fst f₁ f₂).twistedStructureSheaf.obj ≅
-      (dpull (Limits.pullback.snd f₁ f₂)).obj (dualizingComplex f₂)) := by
+      (derivedPullback (Limits.pullback.snd f₁ f₂)).obj (dualizingComplex f₂)) := by
   have := isNoetherian_of_locallyOfFiniteType f₁
   have := isNoetherian_of_locallyOfFiniteType f₂
   have := isNoetherian_of_locallyOfFiniteType (Limits.pullback.fst f₁ f₂)
@@ -145,6 +143,6 @@ theorem nonempty_twistedStructureSheaf_iso_dualizingComplex {k : Type u} [Field 
   obtain ⟨b⟩ := nonempty_dualizingComplex_iso_twistedStructureSheaf f₂
   obtain ⟨i⟩ := IntegralTransform.nonempty_twistedStructureSheaf_snd_iso f₁ f₂
   obtain ⟨j⟩ := IntegralTransform.nonempty_twistedStructureSheaf_fst_iso f₁ f₂
-  exact ⟨⟨i ≪≫ (dpull _).mapIso a.symm⟩, ⟨j ≪≫ (dpull _).mapIso b.symm⟩⟩
+  exact ⟨⟨i ≪≫ (derivedPullback _).mapIso a.symm⟩, ⟨j ≪≫ (derivedPullback _).mapIso b.symm⟩⟩
 
 end DCAG.FieldKernels

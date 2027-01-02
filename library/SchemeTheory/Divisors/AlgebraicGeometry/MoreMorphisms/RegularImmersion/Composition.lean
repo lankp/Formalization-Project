@@ -141,7 +141,6 @@ theorem exists_open_isPullback_liftCoborder {Y X : Scheme.{u}} (j : Y ⟶ X) [Is
   have hj' : j' ≫ W'.ι = V.ι ≫ j := IsOpenImmersion.lift_fac _ _ _
   have hcomm : V.ι ≫ j₀ = j' ≫ b := by
     refine (cancel_mono U.ι).mp ?_
-    change (V.ι ≫ j.liftCoborder) ≫ U.ι = (j' ≫ X.homOfLE hWU) ≫ U.ι
     rw [Category.assoc, j.liftCoborder_ι, Category.assoc, X.homOfLE_ι hWU, hj']
   have H : IsPullback j' V.ι b j₀ := by
     refine IsOpenImmersion.isPullback j' V.ι b j₀ hcomm ?_

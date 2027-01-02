@@ -79,14 +79,14 @@ noncomputable abbrev kernelPairDiagram : J ⥤ C where
 
 /-- The transition morphisms of the system of kernel pairs commute with the first projections
 `pullback.fst`. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 theorem kernelPairDiagram_map_fst {j k : J} (φ : j ⟶ k) :
     (c.kernelPairDiagram f).map φ ≫ pullback.fst _ _ = pullback.fst _ _ := by
   simp [kernelPairDiagram]
 
 /-- The transition morphisms of the system of kernel pairs commute with the second projections
 `pullback.snd`. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 theorem kernelPairDiagram_map_snd {j k : J} (φ : j ⟶ k) :
     (c.kernelPairDiagram f).map φ ≫ pullback.snd _ _ = pullback.snd _ _ := by
   simp [kernelPairDiagram]

@@ -57,25 +57,18 @@ local instance (priority := 2000) inverseImageRingedSite_wEqualsLocallyBijective
   smallEtaleRingedSite_wEqualsLocallyBijective_over B S hS Z.1 Z.2 U
 
 /-- The derived category of the modules over the inverse image of the structure sheaf. -/
-local instance inverseImageRingedSite_hasDerivedCategory {Z W : AlgebraicSpaces B S hS}
+local instance instHasDerivedCategoryInverseImageRingedSite {Z W : AlgebraicSpaces B S hS}
     (f : Z ⟶ W) :
     HasDerivedCategory.{u + 1} (RingedSite.Modules.{u + 1, u, u}
       (inverseImageRingedSite B S hS f)) :=
   HasDerivedCategory.standard _
 
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-  RingedSite.sliceRestrictionPreservesFiniteLimits
-  RingedSite.sliceRestrictionPreservesFiniteColimits
-
 /-- The derived categories of the modules on the slices of the inverse image ringed site. -/
-local instance inverseImageRingedSite_slice_hasDerivedCategory {Z W : AlgebraicSpaces B S hS}
+local instance instHasDerivedCategoryInverseImageRingedSiteOver {Z W : AlgebraicSpaces B S hS}
     (f : Z ⟶ W) (U : (inverseImageRingedSite B S hS f).C) :
     HasDerivedCategory.{u + 1} (RingedSite.Modules.{u + 1, u, u}
       ((inverseImageRingedSite B S hS f).over U)) :=
   HasDerivedCategory.standard _
-
-attribute [local instance] RingedSite.sliceHasDerivedCategory
-  DCAG.SheafOfModules.DerivedTensorProduct.sliceDerived
 
 /-- The tensor bifunctor of a slice of the inverse image ringed site is additive. -/
 local instance inverseImageRingedSite_slice_sheafTensor_additive {Z W : AlgebraicSpaces B S hS}
@@ -102,10 +95,6 @@ local instance inverseImageRingedSite_slice_hasMapBifunctor {Z W : AlgebraicSpac
       (DCAG.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
         ((inverseImageRingedSite B S hS f).over U).O) (ComplexShape.up ℤ) :=
   DCAG.SheafOfModules.KFlatResolution.hasTotal _ _
-
-attribute [local instance] DCAG.SheafOfModules.DerivedTensorProduct.sliceTensorAdditive
-  DCAG.SheafOfModules.DerivedTensorProduct.sliceTensorObjAdditive
-  DCAG.SheafOfModules.DerivedTensorProduct.sliceHasMapBifunctor
 
 /-- The derived category of the modules on an algebraic space, the one of
 `AlgebraicGeometry.Space.derivedModules`. -/

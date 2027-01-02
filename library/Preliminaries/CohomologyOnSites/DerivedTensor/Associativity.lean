@@ -57,12 +57,6 @@ variable [HasSheafify J AddCommGrpCat.{u}]
   [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 variable [HasDerivedCategory.{d} (Mod R)]
 
-attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
-  SheafOfModules.symmetricCategorySheafTensor SheafOfModules.monoidalPreadditiveSheafTensor
-  SheafOfModules.monoidalClosedSheafTensor
-  SheafOfModules.preservesColimit_tensorRight_sheafTensor
-  CochainComplex.symmetricCategory
-
 variable (T : DCAG.DerivedTensor.RingedSite.DerivedTensorProduct R)
 
 /-- The tensor product of the monoidal structure

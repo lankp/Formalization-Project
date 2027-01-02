@@ -93,9 +93,6 @@ private lemma totalQuotientDenominators_eq_nonZeroDivisors (X : Scheme.{u})
     totalQuotientDenominators X U = nonZeroDivisors Γ(X, U) := by
   classical
   ext s
-  change s ∈ (X.presheaf.submonoidPresheafOfStalk
-    (fun x ↦ (X.presheaf.stalk x)⁰)).obj (Opposite.op U) ↔
-      s ∈ nonZeroDivisors Γ(X, U)
   simp only [TopCat.Presheaf.submonoidPresheafOfStalk_obj,
     Submonoid.mem_iInf, Submonoid.mem_comap, mem_nonZeroDivisors_iff_ne_zero]
   constructor

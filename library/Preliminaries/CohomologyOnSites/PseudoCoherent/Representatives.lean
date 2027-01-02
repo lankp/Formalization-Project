@@ -65,8 +65,7 @@ variable (X : RingedSite.{u, v, w})
   [∀ U : X.C, HasSheafify (X.J.over U) AddCommGrpCat.{w}]
   [∀ U : X.C, (X.J.over U).WEqualsLocallyBijective AddCommGrpCat.{w}]
 
-attribute [local instance] ovFunctorLimits ovFunctorColimits overMapLimits overMapColimits
-  iterHasSheafify iterWEq iterHasSheafifyAll iterWEqAll
+attribute [local instance] ovFunctorColimits overMapLimits overMapColimits
 
 /-! ### Complexes -/
 

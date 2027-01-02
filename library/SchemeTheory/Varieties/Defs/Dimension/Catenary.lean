@@ -88,7 +88,6 @@ private lemma isCohenMacaulay_self_of_field (k : Type u) [Field k] :
     support_eq_univ_of_smul_eq_zero_imp (1 : M) fun r h ↦ by simpa [M, smul_eq_mul] using h
   have : Subsingleton (PrimeSpectrum A) := (PrimeSpectrum.localization_comap_injective A
     p.asIdeal.primeCompl).subsingleton
-  change Module.depth A (IsLocalRing.maximalIdeal A) M = Module.supportDim A M
   rw [hm, Module.depth_bot_eq_zero, Module.supportDim, hs]
   exact Order.krullDim_eq_zero.symm
 

@@ -56,8 +56,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy
 
 attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
-  SheafOfModules.symmetricCategorySheafTensor SheafOfModules.monoidalPreadditiveSheafTensor
-  CochainComplex.symmetricCategory
+  SheafOfModules.monoidalPreadditiveSheafTensor
 
 section Composite
 

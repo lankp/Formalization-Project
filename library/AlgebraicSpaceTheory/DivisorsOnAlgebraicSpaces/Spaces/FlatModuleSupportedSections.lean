@@ -61,8 +61,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] pointTopology
-
 /-! ### Ideal-power torsion of a module at a principal ideal -/
 
 /-- Let `h : V₀ ⟶ U₀` be a morphism to an affine scheme, `a` a nonzerodivisor on `U₀`, and `M` a

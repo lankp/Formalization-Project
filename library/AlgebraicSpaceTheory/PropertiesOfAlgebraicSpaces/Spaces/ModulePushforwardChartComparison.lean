@@ -145,11 +145,6 @@ noncomputable def chartBaseChangeArrowMap (f : X ⟶ Y)
         StructuredArrow (op (chartBaseChange B S hS f V₂))
           (comparisonFunctor B S hS X).op) :=
   StructuredArrow.homMk ((smallBaseChange B S hS f hf).map k).op (by
-    change (smallBaseChangeComparisonIso B S hS f hf V₂).hom.op ≫
-        ((comparisonFunctor B S hS X).map ((smallBaseChange B S hS f hf).map k)).op =
-      ((spacesBaseChange B S hS f).functor.map
-          ((comparisonFunctor B S hS Y).map k)).op ≫
-        (smallBaseChangeComparisonIso B S hS f hf V₁).hom.op
     exact Quiver.Hom.unop_inj ((smallBaseChangeComparison B S hS f hf).hom.naturality k))
 
 /-! ### Sheaves of sets -/

@@ -59,10 +59,9 @@ private theorem isIso_stalk_map_of_mono_of_vanishesOn_cokernel
     IsIso ((stk y).map f) :=
   isIso_stalk_map_of_vanishesOn f (vanishesOn_of_isZero (isZero_kernel_of_mono f) U) hc hy
 
-/-- Let `X` be locally Noetherian with coherent structure sheaf and `A` coherent on `W ∋ y` with
-`A_y` projective. Then there is an open `U ∋ y` on which `𝓔xt^{q+1}(A, G)` vanishes for every `q`.
--/
-private theorem exists_vanishesOn_homology_of_projective [IsLocallyNoetherian X]
+/-- Let `X` have a coherent structure sheaf and let `A` be coherent on `W ∋ y` with `A_y`
+projective. Then there is an open `U ∋ y` on which `𝓔xt^{q+1}(A, G)` vanishes for every `q`. -/
+private theorem exists_vanishesOn_homology_of_projective
     [SheafOfModules.IsCoherent
       (SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf))]
     {G : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf)}

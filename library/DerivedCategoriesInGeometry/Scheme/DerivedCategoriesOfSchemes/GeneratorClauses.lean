@@ -209,7 +209,7 @@ theorem exists_compactSpace_opens_range_subset {X Y : Scheme.{u}} (f : X ⟶ Y) 
 /-- Condition (3) of [Stacks, Tag 0BQT] for `f_W : X ⟶ W`, where `f = f_W ≫ i` is affine or an
 open immersion and `i` is an open immersion: `f_W` is a base change of `f`. -/
 private theorem isWeakTriangulatedGenerator_quasiCoherentDerivedPullback_of_fac
-    {X Y W : Scheme.{u}} [CompactSpace X] [QuasiSeparatedSpace X] [CompactSpace W]
+    {X Y W : Scheme.{u}} [CompactSpace X] [CompactSpace W]
     [QuasiSeparatedSpace W]
     (f : X ⟶ Y) (hf : IsAffineHom f ∨ IsOpenImmersion f) (i : W ⟶ Y) [IsOpenImmersion i]
     (fW : X ⟶ W) (hfac : fW ≫ i = f) (E : DCAG.Duality.quasiCoherentDerivedCategory W)
@@ -293,7 +293,6 @@ private theorem exists_opens_factorization_of_isOpenImmersion {X Y Z W : Scheme.
   have hRangeVG : Set.range (V.ι ≫ g) ⊆ Set.range i := by
     rintro z ⟨v, rfl⟩
     refine ⟨i.isoOpensRange.inv ⟨g v.1, hVU v.2⟩, ?_⟩
-    change i (i.isoOpensRange.inv ⟨g v.1, hVU v.2⟩) = O.ι ⟨g v.1, hVU v.2⟩
     exact congrArg (fun q => q ⟨g v.1, hVU v.2⟩) i.isoOpensRange_inv_comp
   let gV : V.toScheme ⟶ W := IsOpenImmersion.lift i (V.ι ≫ g) hRangeVG
   have hgfac : V.ι ≫ g = gV ≫ i := (IsOpenImmersion.lift_fac i (V.ι ≫ g) hRangeVG).symm

@@ -348,7 +348,6 @@ noncomputable def descendHomEquivToFun
     have key : N.map (S.opensAdjunction.counit.app V'.unop).op (N.map g x) =
         (S.pushPresheaf.obj N).map (S.opensFunctor.map g.unop).op
           (N.map (S.opensAdjunction.counit.app V.unop).op x) := by
-      change _ = N.map ((opensMap S.i).map (S.opensFunctor.map g.unop)).op _
       exact pmMap_comp_eq N _ _ _ _ x
     change f.app (op (S.opensFunctor.obj V'.unop))
       (N.map (S.opensAdjunction.counit.app V'.unop).op (N.map g x)) = _

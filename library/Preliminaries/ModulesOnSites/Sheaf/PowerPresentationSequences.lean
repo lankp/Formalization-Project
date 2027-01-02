@@ -94,7 +94,6 @@ theorem tensorSheafificationHomEquiv_app_apply
   rfl
 
 /-- The descended morphism `tensorSheafDesc φ` agrees with `φ` on the image of a pure tensor. -/
-@[simp]
 theorem tensorSheafDesc_unit (φ : tensorObj F.val G.val ⟶ Q.val) (U : Cᵒᵖ) (x : F.val.obj U)
     (y : G.val.obj U) :
     (tensorSheafDesc φ).val.app U ((tensorSheafUnit F G).app U (x ⊗ₜ y)) = Hom.app φ U (x ⊗ₜ y) :=
@@ -147,10 +146,8 @@ theorem IsExteriorAlgebra.comp_iso {κ : N ⟶ B.piece 1} (hB : IsExteriorAlgebr
   refine ⟨squareZero_comp c hB.1, fun D lam hlam => ?_⟩
   obtain ⟨g, hg, hu⟩ := hB.2 D (inv c ≫ lam) (squareZero_comp (inv c) hlam)
   refine ⟨g, ?_, fun h hh => hu h ?_⟩
-  · change (c ≫ κ) ≫ g.app 1 = lam
-    simp [hg]
-  · change κ ≫ h.app 1 = inv c ≫ lam
-    simp [← show (c ≫ κ) ≫ h.app 1 = lam from hh]
+  · simp [hg]
+  · simp [← show (c ≫ κ) ≫ h.app 1 = lam from hh]
 
 end Generators
 
@@ -204,7 +201,6 @@ noncomputable def generatorMulPresheaf (ι : M ⟶ A.piece 1) (k : ℤ) :
       exact (A.mul 1 k).naturality f (ι.val.app U s) y)
 
 /-- `generatorMulPresheaf ι k` sends `s ⊗ y` to `ι s · y`. -/
-@[simp]
 theorem generatorMulPresheaf_tmul (ι : M ⟶ A.piece 1) (k : ℤ) (U : Cᵒᵖ) (s : M.val.obj U)
     (y : (A.piece k).val.obj U) :
     PresheafOfModules.Hom.app (generatorMulPresheaf ι k) U (s ⊗ₜ y) =
@@ -220,7 +216,6 @@ noncomputable def generatorMul (ι : M ⟶ A.piece 1) (k : ℤ) :
   tensorSheafDesc (generatorMulPresheaf ι k)
 
 /-- `generatorMul ι k` sends the image of `s ⊗ y` to `ι s · y`. -/
-@[simp]
 theorem generatorMul_unit (ι : M ⟶ A.piece 1) (k : ℤ) (U : Cᵒᵖ) (s : M.val.obj U)
     (y : (A.piece k).val.obj U) :
     (generatorMul ι k).val.app U ((tensorSheafUnit M (A.piece k)).app U (s ⊗ₜ y)) =

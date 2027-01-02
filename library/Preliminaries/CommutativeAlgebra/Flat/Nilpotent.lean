@@ -81,7 +81,6 @@ private lemma mem_ideal_smul_top_of_forall_mem (I : Ideal R) {l : ι →₀ R} (
     l ∈ I • (⊤ : Submodule R (ι →₀ R)) := by
   classical
   rw [← Finsupp.sum_single l]
-  change (∑ i ∈ l.support, Finsupp.single i (l i)) ∈ I • (⊤ : Submodule R (ι →₀ R))
   refine Submodule.sum_mem _ fun i _ ↦ ?_
   rw [← Finsupp.smul_single_one i (l i)]
   exact Submodule.smul_mem_smul (h i) Submodule.mem_top
@@ -234,7 +233,6 @@ theorem bijective_quotientMap_of_le_of_bijective {A : Type*} {B : Type*}
     obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective x
     obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
     rfl
-  change Function.Bijective (Ideal.quotientMap IB fI Ideal.le_comap_map)
   exact bijective_of_equiv_comp_eq eA.toEquiv eB'.toEquiv hJ hcomm
 
 /-- For a flat algebra, an isomorphism modulo an ideal induces isomorphisms modulo

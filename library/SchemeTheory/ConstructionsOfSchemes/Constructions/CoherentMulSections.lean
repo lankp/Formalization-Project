@@ -82,7 +82,6 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
 
 attribute [local instance] DCAG.SheafInternalHom.monoidalCategory
-  DCAG.SheafInternalHom.braidedCategory
 
 attribute [local implicit_reducible] tensorPow
 
@@ -227,13 +226,7 @@ open DCAG.SheafOfModules.TensorPower (tensorPower)
 open DCAG.AlgebraicGeometry.ProjChartFromRatios (secOf mulSections)
 open DCAG.SectionProduct (globalSection)
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-  DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
-  DCAG.SheafInternalHom.isMonoidal_localIso
-  DCAG.SheafInternalHom.isLocalization_sheafify DCAG.SheafInternalHom.monoidalCategory
-  DCAG.SheafInternalHom.sheafifyMonoidal DCAG.SheafInternalHom.braidedCategory
-  DCAG.SheafInternalHom.schemeMonoidalCategory
-  DCAG.SectionRingGeometric.schemeBraidedCategory
+attribute [local instance] DCAG.SheafInternalHom.schemeMonoidalCategory
 
 variable {Y : Scheme.{u}} (L : Y.Modules) [DCAG.Ample.IsInvertibleModule Y L]
 

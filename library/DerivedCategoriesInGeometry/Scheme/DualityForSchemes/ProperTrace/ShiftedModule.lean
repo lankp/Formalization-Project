@@ -41,7 +41,6 @@ open DCAG.AlgebraicGeometry.ProjPolyChart DCAG.AlgebraicGeometry.TopDegreeBaseCh
 
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 attribute [local instance] ModuleCat.hasDerivedCategory
-attribute [local instance] MvPolynomial.gradedAlgebra
 
 universe u
 

@@ -33,7 +33,7 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-attribute [local instance] schemeModulesMonoidal schemeModulesSymmetric
+attribute [local instance] schemeModulesMonoidal
 
 variable {X : Scheme.{u}}
 

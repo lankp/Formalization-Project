@@ -101,7 +101,6 @@ namespace Scheme.Modules
 
 attribute [local instance] AlgebraicGeometry.preservesFiniteLimits_modulesPullback_of_flat
   AlgebraicGeometry.preservesFiniteColimits_modulesPullback
-  AlgebraicGeometry.Scheme.Modules.instAdditivePullback
 
 /-- For a commutative square `i ≫ f = g ≫ j` with open immersions `i` and `j`, the restriction
 along `i` of a pullback along `f` is the pullback along `g` of the restriction along `j`. -/
@@ -139,7 +138,7 @@ def derivedPullbackIsoMapDerivedCategory {X Y : Scheme.{u}} (f : X ⟶ Y) [Flat 
 
 /-- For affine opens `U` of `Y` and `V ≤ f⁻¹(U)` of `X`, the pullback to `V` of the sheaf on `U` of
 a module `M` is the sheaf of `Γ(X, V) ⊗ M` ([Stacks, Tag 01I9]). -/
-def affineModelPullbackIso {X Y : Scheme.{u}} (f : X ⟶ Y) [Flat f]
+def affineModelPullbackIso {X Y : Scheme.{u}} (f : X ⟶ Y)
     {U : Y.Opens} (hU : IsAffineOpen U) {V : X.Opens} (hV : IsAffineOpen V)
     (hVU : V ≤ f ⁻¹ᵁ U) :
     (tilde.functor Γ(Y, U) ⋙ Scheme.Modules.restrictFunctor hU.isoSpec.hom) ⋙
@@ -297,10 +296,10 @@ private theorem exists_affineOpens_le_preimage (f : X ⟶ Y) (x : X) :
       (show x ∈ f ⁻¹ᵁ U from hyU) (U.isOpen.preimage f.continuous)
   exact ⟨⟨U, hU⟩, ⟨V, hV⟩, hVU, hxV, hyU⟩
 
-/-- For `f` flat, surjective and locally of finite presentation, every point of `X` has an affine
-neighbourhood `V` that `f` maps onto an affine open `U` of `Y`. -/
+/-- For `f` flat and locally of finite presentation, every point of `X` has an affine neighbourhood
+`V` that `f` maps onto an affine open `U` of `Y`. -/
 theorem exists_affineOpens_surjective_resLE (f : X ⟶ Y) [Flat f]
-    [LocallyOfFinitePresentation f] [Surjective f] (x : X) :
+    [LocallyOfFinitePresentation f] (x : X) :
     ∃ (U : Y.affineOpens) (V : X.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1),
       x ∈ V.1 ∧ f x ∈ U.1 ∧ Function.Surjective (f.resLE U.1 V.1 hVU).base := by
   classical

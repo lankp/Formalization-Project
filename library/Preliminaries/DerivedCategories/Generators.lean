@@ -417,7 +417,6 @@ theorem shiftCat_subset_gen₁ (E : D) : shiftCat E ⊆ gen₁ E :=
 theorem shift_mem_gen (E : D) (n : ℤ) :
     (shiftFunctor D n).obj E ∈ gen E := by
   refine Set.mem_iUnion.2 ⟨0, ?_⟩
-  change (shiftFunctor D n).obj E ∈ gen₁ E
   exact shiftCat_subset_gen₁ E (shift_mem_shiftCat E n)
 
 /-- Let `E` and `K` be objects of a triangulated category. Then `Hom(E, K⟦i⟧) = 0` for all `i` if

@@ -89,8 +89,6 @@ open DCAG.AlgebraicGeometry.ProjTwistChain DCAG.AlgebraicGeometry.RelativeProj
 
 namespace DCAG.AlgebraicGeometry.TwistBaseChange
 
-attribute [local instance] ProjectiveSpectrum.isPrime
-
 universe u w w'
 
 section Pointwise

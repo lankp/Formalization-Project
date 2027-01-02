@@ -221,7 +221,6 @@ theorem classify_surjective {W : Scheme.{u}} (hW : CompactSpace W) :
 def qcClassifying : Scheme.QcClassifying (F.functor A) X where
   hom _ hW ξ := R.classify hW ξ
   hom_map W W' hW hW' h x := by
-    change R.classify hW' (F.pullback h x) = h ≫ R.classify hW x
     obtain ⟨f, q⟩ := x
     induction q using Quot.ind with
     | _ y =>

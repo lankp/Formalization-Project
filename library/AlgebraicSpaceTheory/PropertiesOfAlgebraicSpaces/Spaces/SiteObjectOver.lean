@@ -47,14 +47,12 @@ def siteMapOver (U : BigFppfOver B S hS) {Z : Scheme.{u}} (hZ : B.Contains Z)
   Over.homMk (⟨φ⟩ : B.obj hZ ⟶ U.left) (by ext; rfl)
 
 /-- The scheme of `siteObjectOver` is the given scheme. -/
-@[simp]
 theorem toScheme_obj_siteObjectOver (U : BigFppfOver B S hS) {Z : Scheme.{u}}
     (hZ : B.Contains Z) (φ : Z ⟶ (toScheme B S hS).obj U) :
     (toScheme B S hS).obj (siteObjectOver B S hS U hZ φ) = Z :=
   rfl
 
 /-- The morphism of schemes of `siteMapOver` is the given morphism. -/
-@[simp]
 theorem toScheme_map_siteMapOver (U : BigFppfOver B S hS) {Z : Scheme.{u}}
     (hZ : B.Contains Z) (φ : Z ⟶ (toScheme B S hS).obj U) :
     (toScheme B S hS).map (siteMapOver B S hS U hZ φ) = φ :=

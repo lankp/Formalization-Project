@@ -52,8 +52,6 @@ universe u
 
 namespace DCAG.Algebraization
 
-attribute [local instance] sectionsModuleΓ sectionsModuleΓSheaf sectionsModuleΓPresheaf
-
 /-- A submodule that is zero as a sheaf has no sections but zero. -/
 theorem submodule_obj_eq_bot_of_isZero {X : Scheme.{u}} {F : X.Modules}
     (N : F.Submodule) (hN : IsZero N.toSheafOfModules) (V : X.Opens) :

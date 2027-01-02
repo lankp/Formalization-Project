@@ -57,7 +57,6 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS) (A : SmallEtale B S hS X.1)
 
 attribute [local instance 5000] enoughInjectives_sheaf_smallEtale SmallEtale.instHasSheafify
-  SmallEtale.instWEqualsLocallyBijective
 
 /-- Abelian sheaves on the small étale site have `Ext` groups in the universe of the morphisms of
 the site. -/

@@ -51,8 +51,6 @@ open AlgebraicGeometry.SheafOfModules.Submodule (asModules)
 
 universe u
 
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.submoduleCompleteLattice
-
 namespace DCAG.Coherent
 
 /-- The homomorphism `A ⟶ Γ(X, U)` of a morphism `X ⟶ Spec A`. -/

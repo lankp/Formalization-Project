@@ -30,7 +30,6 @@ universe u u' v v' w w' x x'
 /-- A global section of a sheaf of modules, as a morphism from the terminal sheaf of sets. -/
 noncomputable def moduleSectionSheafMap
     {X : RingedTopos.{v, u, w}}
-    [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
     (M : SheafOfModules ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O))
     (s : M.sections) :
@@ -39,7 +38,6 @@ noncomputable def moduleSectionSheafMap
   · exact ↾fun _ ↦ s.eval U
   · intro U V g
     ext z
-    change s.eval V = M.val.map g (s.eval U)
     exact (PresheafOfModules.sections_property s g).symm
 
 /-- The constant sheaf on a point is the terminal sheaf of sets. -/
@@ -51,7 +49,6 @@ noncomputable def terminalPUnitIso {X : RingedTopos.{v, u, w}} :
 /-- The global section of a morphism from the terminal sheaf of sets. -/
 noncomputable def sectionOfUnderlyingMap
     {X : RingedTopos.{v, u, w}}
-    [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
     (M : SheafOfModules ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O))
     (s : (⊤_ (Sheaf X.J (Type w))) ⟶
@@ -74,7 +71,6 @@ noncomputable def sectionOfUnderlyingMap
 /-- `sectionOfUnderlyingMap` is a right inverse of `moduleSectionSheafMap`. -/
 lemma moduleSectionSheafMap_sectionOfUnderlyingMap
     {X : RingedTopos.{v, u, w}}
-    [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
     (M : SheafOfModules ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O))
     (s : (⊤_ (Sheaf X.J (Type w))) ⟶

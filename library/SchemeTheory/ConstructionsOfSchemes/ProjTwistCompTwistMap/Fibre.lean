@@ -37,7 +37,6 @@ open DCAG.AlgebraicGeometry.TwistBaseChange
 
 namespace DCAG.AlgebraicGeometry.ProjTwistCompTwistMap
 
-attribute [local instance] ProjectiveSpectrum.isPrime
 attribute [local instance_reducible] ProjectiveSpectrum.top
 
 universe u w w' w''

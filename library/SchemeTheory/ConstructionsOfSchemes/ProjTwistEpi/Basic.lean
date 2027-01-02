@@ -59,7 +59,6 @@ open DCAG.AlgebraicGeometry.ProjTwistCompare
 namespace DCAG.AlgebraicGeometry.ProjTwistEpi
 
 attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
-attribute [local instance] ProjectiveSpectrum.isPrime
 attribute [local instance_reducible] ProjectiveSpectrum.top
 
 universe u w w'

@@ -454,10 +454,6 @@ noncomputable def moduleLanHomEquiv (N : PresheafOfModules.{a} R) :
   left_inv g := by
     apply (PresheafOfModules.toPresheaf _).map_injective
     apply (abLan F R M).hom_ext_of_isLeftKanExtension (abLanUnit F R M)
-    change (abLanUnit F R M) ≫ Functor.whiskerLeft F.op
-      ((abLan F R M).descOfIsLeftKanExtension (abLanUnit F R M) N.presheaf
-        ((abLanUnit F R M) ≫ Functor.whiskerLeft F.op
-          ((PresheafOfModules.toPresheaf _).map g))) = _
     exact (abLan F R M).descOfIsLeftKanExtension_fac _ _ _
   right_inv α :=
     (PresheafOfModules.toPresheaf _).map_injective

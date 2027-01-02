@@ -73,7 +73,6 @@ theorem Scheme.Modules.presheafStalk_preservesFiniteLimitsAndColimits
   have : A.Additive := by
     refine ⟨?_⟩
     intro F G a b
-    change (TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map (a + b).mapPresheaf = _
     change (TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map
       (a.mapPresheaf + b.mapPresheaf) = _
     exact Functor.map_add _
@@ -264,7 +263,6 @@ private theorem injective_extendScalars_map_of_universallyInjective
     @injective_baseChange_of_universallyInjective R A R' _ _ _ _ _ (M : Type u) (N : Type u)
       _ _ _ _ iM iN hM hN b.hom hb
   let inst : Algebra A (A ⊗[R] R') := (algebraMap A (A ⊗[R] R')).toAlgebra
-  change Function.Injective (b.hom.baseChange (A ⊗[R] R'))
   refine injective_baseChange_of_algebra_eq (i := inst) ?_ _ key
   exact Algebra.algebra_ext _ _ fun _ => rfl
 

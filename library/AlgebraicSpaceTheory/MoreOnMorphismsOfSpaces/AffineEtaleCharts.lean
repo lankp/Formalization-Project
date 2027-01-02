@@ -42,8 +42,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-attribute [local instance] pointTopology
-
 /-- A quasi-compact algebraic space has a surjective étale chart by an affine scheme. -/
 @[stacks 0GUY "the existence of the affine surjective étale chart of the situation"]
 theorem exists_affine_isSurjective_isEtale_of_isQuasiCompactSpace (X : AlgebraicSpaces B S hS)

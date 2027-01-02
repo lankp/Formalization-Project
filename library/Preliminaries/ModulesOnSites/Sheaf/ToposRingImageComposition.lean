@@ -195,16 +195,13 @@ omit [J₂.HasSheafCompose (forget RingCat.{ww})] [J₁.HasSheafCompose (forget�
 sets. -/
 @[simp]
 lemma forget_map_pullbackCommRingSheafComp_hom
-    [J₂.HasSheafCompose (forget CommRingCat.{ww})] [K.HasSheafCompose (forget CommRingCat.{ww})]
+    [J₂.HasSheafCompose (forget CommRingCat.{ww})]
     (O : Sheaf K CommRingCat.{ww}) :
     (sheafCompose J₂ (forget CommRingCat.{ww})).map
         (pullbackCommRingSheafComp J₁ J₂ Φ₁ Φ₂ O).hom =
       𝟙 ((sheafCompose J₂ (forget CommRingCat.{ww})).obj
         (pullbackCommRingSheaf J₂ (Φ₁ ⋙ Φ₂) O)) := by
   refine Sheaf.hom_ext_sections fun X s ↦ ?_
-  change RingCat.Hom.hom
-    ((((DCAG.forgetCommRingSheaf J₂).map
-      (pullbackCommRingSheafComp J₁ J₂ Φ₁ Φ₂ O).hom).hom.app X)) s = s
   exact congrArg (fun t ↦ RingCat.Hom.hom (t.hom.app X) s)
     (forgetCommRingSheaf_map_pullbackCommRingSheafComp_hom ..)
 

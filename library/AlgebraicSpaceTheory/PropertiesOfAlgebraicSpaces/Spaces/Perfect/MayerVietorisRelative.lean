@@ -255,7 +255,6 @@ open CategoryTheory.PushforwardMayerVietoris
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 attribute [local instance] etaleModulePullback_additive
-  preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
 
 /-- Every complex of modules on an algebraic space has a quasi-isomorphism to a K-injective complex
 of injective modules. -/

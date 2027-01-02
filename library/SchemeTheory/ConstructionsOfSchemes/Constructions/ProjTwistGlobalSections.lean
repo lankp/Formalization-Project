@@ -38,8 +38,6 @@ the part of degree zero is the map `Mₙ → Γ(Proj 𝒮, M(n)~)`.
 namespace DCAG.GradedModule
 
 open DirectSum
-open DCAG.GradedLocalization
-
 universe u v w t
 
 variable {S : Type u} {M : Type v} {σ : Type w} {τ : Type t}

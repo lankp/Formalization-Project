@@ -48,8 +48,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] modulesMonoidalCategory
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 variable (W : AlgebraicSpaces B S hS) (F : SheafOfModules.{u} (structureRingSheaf B S hS W))

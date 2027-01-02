@@ -54,7 +54,6 @@ noncomputable def locallyAnnihilatedPresheafSubmodule : F.val.Submodule where
         rw [map_zero, smul_zero]
       add_mem' := by
         intro s t hs ht V f r
-        change (show Γ(X, V) from i.app V r) • F.presheaf.map f.op (s + t) = 0
         rw [show F.presheaf.map f.op (s + t) =
           F.presheaf.map f.op s + F.presheaf.map f.op t from map_add _ _ _,
           smul_add, hs V f r, ht V f r, add_zero]
@@ -65,8 +64,6 @@ noncomputable def locallyAnnihilatedPresheafSubmodule : F.val.Submodule where
         rw [smul_comm, hs V f r, smul_zero] }
   map := by
     intro U V f s hs W g r
-    change (show Γ(X, W) from i.app W r) •
-      F.presheaf.map g.op (F.presheaf.map f s) = 0
     have h := hs W (g ≫ f.unop) r
     rwa [show (g ≫ f.unop).op = f ≫ g.op by simp,
       F.presheaf.map_comp_apply f g.op s] at h

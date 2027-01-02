@@ -865,8 +865,6 @@ universe u
 
 namespace AlgebraicGeometry
 
-attribute [local instance] Space.pointTopology
-
 namespace Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}

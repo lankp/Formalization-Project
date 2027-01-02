@@ -43,7 +43,6 @@ open AlgebraicGeometry AlgebraicGeometry.ProjectiveSpectrum.Proj
 open DCAG.AlgebraicGeometry.ProjShiftedSections
   (shiftedSectionsComponent degreeNToGlobalSections homogeneousScalarGlobalSections
     degreeNToGlobalSections_homogeneousScalar)
-open scoped DCAG.GradedLocalization
 
 namespace DCAG.AlgebraicGeometry.ProjLargeDegreeSections
 
@@ -59,11 +58,9 @@ variable {S : Type u} {M : Type v} {σ : Type w} {τ : Type t}
 def tailAnnihilator {r : ℕ} (fam : Fin r → S) (k : ℕ) : Submodule S M where
   carrier := {m : M | ∀ i : Fin r, k ≤ (i : ℕ) → fam i • m = 0}
   add_mem' {x y} hx hy i hi := by
-    change fam i • (x + y) = 0
     rw [smul_add, hx i hi, hy i hi, add_zero]
   zero_mem' i _ := smul_zero _
   smul_mem' c x hx i hi := by
-    change fam i • (c • x) = 0
     rw [smul_comm, hx i hi, smul_zero]
 
 /-- An element of degree `p` as an element of degree `q = p`. -/
@@ -78,7 +75,6 @@ theorem isHomogeneousSubmodule_tailAnnihilator {r : ℕ} (fam : Fin r → S)
   intro x hx d i hi
   have h := coe_decompose_smul_add_of_left_mem 𝒮 𝒨 (hfam i) x d
   rw [hx i hi] at h
-  change fam i • (decompose 𝒨 x d : M) = 0
   exact h.symm.trans congr(($(decompose_zero 𝒨) (((1 : ℕ) : ℤ) + d) : M))
 
 /-- The homomorphism `Mₙ ⟶ Γ(Proj S, M(n)~)` is injective for all large `n`. -/
@@ -182,7 +178,6 @@ private theorem exists_pow_smul_mem_map_tailAnnihilator {r : ℕ} (fam : Fin r �
   obtain ⟨c, hc⟩ := (LocalizedModule.mk_eq).mp h1
   obtain ⟨e, he⟩ := c.2
   refine ⟨e + a, ⟨fam i ^ e • p, Submodule.smul_mem _ _ hpmem, ?_⟩⟩
-  change g • (fam i ^ e • p) = fam i ^ (e + a) • (q : M)
   simp only [Submonoid.smul_def, pow_zero, one_smul] at hc
   rw [← he] at hc
   have hce : fam i ^ e • (fam i ^ a • (q : M)) = fam i ^ e • (g • p) := hc

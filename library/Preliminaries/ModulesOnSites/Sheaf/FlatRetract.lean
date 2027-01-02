@@ -32,11 +32,6 @@ universe v u w
 
 namespace DCAG.SheafOfModules.FlatRetract
 
--- The sections universe `w` is independent of the two site universes, so Mathlib's
--- size-restricted instances do not supply the sheaf-condition composition through which
--- `DCAG.SheafOfModules.Tensor.ringSheaf` and `IsFlat` are stated.
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   (R : Sheaf J CommRingCat.{w})
@@ -60,13 +55,8 @@ theorem isFlat_of_retract
       ((DCAG.SheafOfModules.Tensor.sheafTensor R).obj N) :=
     ((exactFunctor_iff _).1 (DCAG.SheafOfModules.exact_sheafTensorObj_of_isFlat R hN)).1
   have hv : Mono (((DCAG.SheafOfModules.Tensor.sheafTensor R).obj N).map ι) := inferInstance
-  refine DCAG.SheafOfModules.FlatTensorShortExact.mono_of_fac
-    (((DCAG.SheafOfModules.Tensor.sheafTensor R).obj M).map ι)
-    (((DCAG.SheafOfModules.Tensor.sheafTensor R).map i).app B)
-    (((DCAG.SheafOfModules.Tensor.sheafTensor R).map i).app A ≫
-      ((DCAG.SheafOfModules.Tensor.sheafTensor R).obj N).map ι) ?_
-    (DCAG.SheafOfModules.FlatTensorShortExact.mono_comp' _ _ (hsplit A) hv)
-  exact ((DCAG.SheafOfModules.Tensor.sheafTensor R).map i).naturality ι
+  have := DCAG.SheafOfModules.FlatTensorShortExact.mono_comp' _ _ (hsplit A) hv
+  exact mono_of_mono_fac (((DCAG.SheafOfModules.Tensor.sheafTensor R).map i).naturality ι)
 
 /-- Flatness transports along an isomorphism of sheaves of modules: if `M ≅ N` and `M` is flat, then
 `N` is flat. -/

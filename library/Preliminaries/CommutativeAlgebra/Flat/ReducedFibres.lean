@@ -16,7 +16,7 @@ public import Mathlib.RingTheory.TensorProduct.Pi
 
 ## Main results
 
-* `isReduced_of_flat_of_isReduced_fiber`: let `R → S` be a flat map of Noetherian rings. If `R` and
+* `isReduced_of_flat_of_isReduced_fiber`: let `R → S` be a flat map with `R` Noetherian. If `R` and
   all fibre rings `κ(𝔭) ⊗_R S` are reduced, then `S` is reduced.
 * `DCAG.Flatness.ReducedFibreAscent.isReduced_of_flat_of_forall_isReduced_fiber`: it suffices to
   take the fibres at finitely many primes of `R` with intersection zero.
@@ -79,11 +79,11 @@ theorem eq_zero_of_forall_mem_minimalPrimes {R : Type*} [CommRing R] [IsReduced 
     Ideal.radical_bot_of_isReduced] at hmem
   simpa using hmem
 
-/-- Let `R → S` be a flat ring map of Noetherian rings. If `R` is reduced and every fibre ring
+/-- Let `R → S` be a flat ring map with `R` Noetherian. If `R` is reduced and every fibre ring
 `κ(𝔭) ⊗_R S` is reduced, then `S` is reduced. See also [EGA, IV 3.3.5], [EGA, IV 11.3.13]. -/
 @[stacks 0C21]
 theorem _root_.isReduced_of_flat_of_isReduced_fiber {R : Type u} {S : Type v} [CommRing R]
-    [CommRing S] [Algebra R S] [IsNoetherianRing R] [IsNoetherianRing S] [Module.Flat R S]
+    [CommRing S] [Algebra R S] [IsNoetherianRing R] [Module.Flat R S]
     [IsReduced R] (hfibre : ∀ (p : Ideal R) [p.IsPrime], IsReduced (p.Fiber S)) :
     IsReduced S := by
   have : Finite {q : Ideal R // q ∈ minimalPrimes R} :=

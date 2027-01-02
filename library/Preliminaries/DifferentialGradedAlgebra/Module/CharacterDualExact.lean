@@ -39,8 +39,6 @@ namespace DifferentialGraded.LeftModule
 
 variable {R : Type u} [CommRing R] {A : DifferentialGradedAlgebra R}
 
-attribute [local instance] charModule charIsScalarTower
-
 /-- A degree-preserving linear map commutes with the projections onto the graded pieces: both
 sides agree on a homogeneous element, where each is either the map itself or zero. -/
 theorem gradedProjection_comm {M N : Type*} [AddCommGroup M] [Module R M]

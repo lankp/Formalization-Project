@@ -129,7 +129,7 @@ section Standard
 
 /-- Let `X n ≅ Y n` for all `n`. If `X n` is zero for small `n` and has the property `P` for all
 `n`, then so does `Y n`. -/
-private theorem isBoundedBelow_and_prop_of_iso {A : Type*} [Category A] [HasZeroMorphisms A]
+private theorem isBoundedBelow_and_prop_of_iso {A : Type*} [Category A]
     (P : ObjectProperty A) [P.IsClosedUnderIsomorphisms] {X Y : ℤ → A} (e : ∀ n, X n ≅ Y n)
     (h : (∃ b : ℤ, ∀ n : ℤ, n < b → IsZero (X n)) ∧ ∀ n, P (X n)) :
     (∃ b : ℤ, ∀ n : ℤ, n < b → IsZero (Y n)) ∧ ∀ n, P (Y n) :=

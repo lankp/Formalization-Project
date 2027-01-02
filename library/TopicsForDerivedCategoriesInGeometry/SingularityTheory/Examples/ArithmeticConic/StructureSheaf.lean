@@ -39,8 +39,6 @@ universe u
 
 namespace DCAG.Examples.ArithmeticConic
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable (B : BigFppfSite.{u})
 
 /-- `Spec ℤ[√-3]` lies in every big fppf site. -/
@@ -117,7 +115,6 @@ theorem exists_isPullback_conicSiteHom (T : BigFppfOver B _ hR)
   let W : BigFppfOver B _ hR := Over.mk (⟨p⟩ ≫ T.hom : B.obj hW ⟶ B.obj hR)
   let π : W ⟶ T := Over.homMk ⟨p⟩ rfl
   let γ : W ⟶ conicObject hR := Over.homMk ⟨g⟩ (ObjectProperty.hom_ext _ (by
-    change g ≫ conicMap = p ≫ T.hom.hom
     exact hp.w.trans (congrArg (p ≫ ·) ((Category.comp_id _).symm.trans hT))))
   refine ⟨W, γ, π, IsPullback.of_map (BigFppfOver.toScheme B _ hR) ?_ hp, ?_, ?_, fun q hq ↦
     isZero_rightDerived_sections_conicScheme _ hq⟩

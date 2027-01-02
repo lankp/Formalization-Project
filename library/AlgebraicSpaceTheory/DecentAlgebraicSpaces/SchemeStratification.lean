@@ -38,8 +38,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] pointTopology
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- A stratification of `X` by schemes: a chain of open subspaces `X = U₀ ⊇ U₁ ⊇ …` and, for every

@@ -136,7 +136,6 @@ private theorem exists_quotientPush_map_eq_comp
     exact (Triangle.isZero₃_iff_isIso₁ _ (R.map_distinguished _ hT)).2 hσ
   have : IsIso (q.map σ) := Localization.inverts q _ σ hσ'
   refine ⟨inv (q.map σ) ≫ q.map ρ, ?_⟩
-  change Φ.map _ = e.hom.app A ≫ φ ≫ e.inv.app A'
   rw [Φ.map_comp, Φ.map_inv, IsIso.inv_comp_eq, ← cancel_mono (e.hom.app A')]
   calc Φ.map (q.map ρ) ≫ e.hom.app A'
     _ = e.hom.app Q ≫ R.map σ ≫ φ := hρ ▸ e.hom.naturality ρ
@@ -163,7 +162,6 @@ private theorem full_quotientPush : (quotientPush f hX hf hZ).Full where
       rw [Category.assoc, Category.assoc, e.hom_inv_id_app, e.hom_inv_id_app_assoc]
       exact Category.comp_id _
     refine ⟨eK.inv ≫ g ≫ eL.hom, ?_⟩
-    change Φ.map _ = ψ
     rw [Φ.map_comp, Φ.map_comp, hg', Category.assoc, Category.assoc, ← Φ.map_comp, eL.inv_hom_id,
       Φ.map_id, Category.comp_id, ← Φ.map_comp_assoc, eK.inv_hom_id, Φ.map_id, Category.id_comp]
 

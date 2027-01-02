@@ -167,9 +167,6 @@ section Derived
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [local instance] hasProductsOfShape_nat_modules_ringUniverse
-  enoughInjectives_modules_ringUniverse isGrothendieckAbelian_modules_ringUniverse
-
 /-- The sections functor is additive. -/
 instance additive_representedAffineSections :
     (representedAffineSections B S hS U).Additive :=
@@ -260,9 +257,6 @@ end Derived
 section Generator
 
 attribute [local instance 10000] HasDerivedCategory.standard
-
-attribute [local instance] hasProductsOfShape_nat_modules_ringUniverse
-  enoughInjectives_modules_ringUniverse isGrothendieckAbelian_modules_ringUniverse
 
 variable {B S hS} {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {hX : IsAlgebraicSpace B S hS X}
 
@@ -388,8 +382,7 @@ section Unit
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [local instance] hasProductsOfShape_nat_modules_ringUniverse
-  enoughInjectives_modules_ringUniverse isGrothendieckAbelian_modules_ringUniverse
+attribute [local instance] isGrothendieckAbelian_modules_ringUniverse
 
 /-- The associated module functor is fully faithful. -/
 def representedAffineAssociatedFullyFaithful :
@@ -522,7 +515,7 @@ def representedAffineDerivedAssociatedQcoh :
     (qcohDerived_representedAffineDerivedAssociated_obj B S hS U)
 
 /-- The functor `Φ : D(R) ⥤ D_QCoh(𝒪_{h_U})` commutes with shifts. -/
-instance commShift_representedAffineDerivedAssociatedQcoh :
+instance instCommShiftRepresentedAffineDerivedAssociatedQcoh :
     (representedAffineDerivedAssociatedQcoh B S hS U).CommShift ℤ :=
   inferInstanceAs ((ObjectProperty.lift _ _ _).CommShift ℤ)
 

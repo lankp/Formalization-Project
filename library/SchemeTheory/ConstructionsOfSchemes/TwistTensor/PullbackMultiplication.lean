@@ -7,7 +7,7 @@ this library needs.
 -/
 module
 
-public import Preliminaries.CommutativeAlgebra.GradedAlgebra.VeroneseGrading
+public import Preliminaries.CommutativeAlgebra.GradedAlgebra.DegreeAction
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTwistTensorPow
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTwistTensorPowDegreeOpen
 public import SchemeTheory.ConstructionsOfSchemes.ProjRepresentsF1.Basic

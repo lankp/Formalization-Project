@@ -231,7 +231,6 @@ theorem exists_surjective_etale_sigma_of_etaleCover {ι : Type u} (X : ι → Bi
     have : IsZariskiLocalAtSource (@Etale.{u}) :=
       HasRingHomProperty.instIsZariskiLocalAtSource (P := @Etale.{u}) (Q := RingHom.Etale)
     refine IsZariskiLocalAtSource.of_openCover 𝒰 fun i ↦ ?_
-    change Etale ((toScheme B S hS).map (j i) ≫ _)
     rw [hfac i]
     exact hg i
 

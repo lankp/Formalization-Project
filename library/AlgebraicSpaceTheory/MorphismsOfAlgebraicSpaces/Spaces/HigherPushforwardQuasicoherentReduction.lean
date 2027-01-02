@@ -48,8 +48,6 @@ all affine étale charts of `Y` are quasi-coherent, then so are the higher direc
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
-
 universe u
 
 namespace AlgebraicGeometry.Space
@@ -115,12 +113,12 @@ theorem isQuasicoherentOnSite_modulePushforward_iff_forall_affine_chart (f : X �
   · exact isQuasicoherentOnSite_of_forall_affine_chart B S hS _ fun V hV ↦
       SheafOfModules.IsQuasicoherentOnSite.of_iso (e V) (h V hV)
 
-/-- Let `f : X ⟶ Y` be quasi-compact and quasi-separated, and let `F` be a quasi-coherent module on
-`X`. Then `f_*F` is quasi-coherent if the same holds for the base change of `f` to every affine
-étale chart of `Y`. -/
+/-- Let `f : X ⟶ Y` be quasi-compact and quasi-separated, and let `F` be a module on `X`. Then
+`f_*F` is quasi-coherent if the same holds for the base change of `f` to every affine étale chart of
+`Y`. -/
 theorem pushforward_isQuasicoherentOnSite_of_forall_affine_chart (f : X ⟶ Y)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite]
+    (F : Modules.{u, u} B S hS X.1 X.2)
     (haffine : ∀ V : SmallEtale B S hS Y.1,
       IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V)) →
       IsQuasiCompact B S hS (chartBaseChangeProjection B S hS f V).hom →
@@ -136,12 +134,12 @@ theorem pushforward_isQuasicoherentOnSite_of_forall_affine_chart (f : X ⟶ Y)
 
 /-! ### Higher direct images -/
 
-/-- Let `f : X ⟶ Y` be quasi-compact and quasi-separated, and let `F` be a quasi-coherent module on
-`X`. Then `R^n f_*F` is quasi-coherent if the same holds for the base change of `f` to every affine
-étale chart of `Y`. -/
+/-- Let `f : X ⟶ Y` be quasi-compact and quasi-separated, and let `F` be a module on `X`. Then
+`R^n f_*F` is quasi-coherent if the same holds for the base change of `f` to every affine étale
+chart of `Y`. -/
 theorem isQuasicoherentOnSite_rightDerived_of_forall_affine_chart (f : X ⟶ Y)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] (n : ℕ)
+    (F : Modules.{u, u} B S hS X.1 X.2) (n : ℕ)
     (haffine : ∀ V : SmallEtale B S hS Y.1,
       IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V)) →
       IsQuasiCompact B S hS (chartBaseChangeProjection B S hS f V).hom →

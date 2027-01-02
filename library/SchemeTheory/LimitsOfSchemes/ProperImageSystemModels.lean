@@ -34,7 +34,6 @@ universe v u
 
 /-! ### A proper model over a stage -/
 
-attribute [local instance] IsCofiltered.isConnected in
 /-- A proper morphism of finite presentation over a limit of Noetherian schemes affine and
 scheme-theoretically dominant over a base, with an index set in any universe, is the base change of
 a proper morphism of finite presentation over a stage. -/
@@ -71,7 +70,6 @@ private lemma exists_isProper_model_of_affine_dominant_limit
     (isLimitOfPreserves (Over.forget S) he) (Over.mk f) hfp
   exact ⟨E.obj j, Z, hZ, hprop, hIso⟩
 
-attribute [local instance] IsCofiltered.isConnected in
 /-- A proper morphism of finite presentation over a limit of Noetherian schemes with affine
 transition morphisms and scheme-theoretically dominant projections is the base change of a proper
 morphism of finite presentation over a stage. -/
@@ -115,7 +113,6 @@ namespace LimitNoetherianSituation
 
 variable {I : Type v} [Preorder I] [Nonempty I] [IsDirected I (· ≤ ·)]
 
-attribute [local instance] IsCofiltered.isConnected in
 /-- A proper morphism of finite presentation to a scheme of finite type over the limit is the base
 change of one over some stage of the image system of a good diagram for the target. -/
 lemma exists_isProper_imageSystem_model

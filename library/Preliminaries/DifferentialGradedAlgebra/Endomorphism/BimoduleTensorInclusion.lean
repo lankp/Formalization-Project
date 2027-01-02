@@ -84,8 +84,6 @@ noncomputable def tensorIncludeRightHom : D.Hom (tensorProduct C D) where
     | zero => simp
     | add b c hb hc => simp [hb, hc]
     | @homogeneous n b =>
-      change (GradedTensorProduct.includeRight C.grading D.grading) (D.d b) =
-        (tensorProduct C D).d ((GradedTensorProduct.includeRight C.grading D.grading) b)
       have hdb : (GradedTensorProduct.includeRight C.grading D.grading) (D.d b) =
           (1 : C.A) ᵍ⊗ₜ[R] (D.d b : D.A) := rfl
       have hb : (GradedTensorProduct.includeRight C.grading D.grading) b =

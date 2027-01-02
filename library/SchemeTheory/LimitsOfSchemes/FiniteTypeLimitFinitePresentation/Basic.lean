@@ -67,7 +67,7 @@ def properStageSituation (j : X ⟶ Y) [IsClosedImmersion j] [CompactSpace Y]
 
 /-- Each leg of the cone of `AlgebraicGeometry.properStageSituation`, followed by the structure
 morphism of its stage over `S`, is the composite `j ≫ p`. -/
-theorem properStageCone_app_comp_properStageStructure_app (j : X ⟶ Y) [IsClosedImmersion j]
+theorem properStageCone_app_comp_properStageStructure_app (j : X ⟶ Y)
     (p : Y ⟶ S) (i : (FinitePresentationSubscheme j.ker)ᵒᵖ) :
     (properStageCone j).app i ≫ (properStageStructure j p).app i = j ≫ p := by
   simpa using NatTrans.congr_app (properStageCone_comp_properStageStructure j p) i

@@ -48,8 +48,6 @@ namespace AlgebraicGeometry.RingedSite
 /-- The homomorphism `E^{-n} ⟶ N` that a degree-`n` section `s` of the internal Hom complex to
 `N[0]` gives takes a section `y` to the value of the component of `s` out of degree `-n` at `y`. -/
 theorem homDegreeIsoSingle_app_apply (Y : RingedSite.{u, u, u})
-    [CategoryTheory.HasSheafify Y.J AddCommGrpCat.{u}]
-    [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
     (E : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ)
     (N : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))
     (n : ℤ) (U V : Y.C) (i : V ⟶ U)

@@ -87,7 +87,6 @@ section Exactness
 
 /-- The lift of abelian sheaves to a larger universe preserves finite limits. -/
 public theorem preservesLimitsOfShape_sheafCompose_uliftFunctor
-    [HasWeakSheafify J AddCommGrpCat.{max t m}]
     (K : Type) [SmallCategory K] [FinCategory K] :
     PreservesLimitsOfShape K (sheafCompose J AddCommGrpCat.uliftFunctor.{t, m}) := by
   have e : sheafCompose J AddCommGrpCat.uliftFunctor.{t, m} ⋙
@@ -105,8 +104,7 @@ public theorem preservesLimitsOfShape_sheafCompose_uliftFunctor
     (sheafToPresheaf J AddCommGrpCat.{max t m})
 
 /-- The lift of sheaves of modules to a larger universe preserves finite limits. -/
-public theorem preservesFiniteLimits_uliftForPresentationFunctor (R : Sheaf J RingCat.{r})
-    [HasSheafify J AddCommGrpCat.{r}] [J.WEqualsLocallyBijective AddCommGrpCat.{r}] :
+public theorem preservesFiniteLimits_uliftForPresentationFunctor (R : Sheaf J RingCat.{r}) :
     PreservesFiniteLimits (uliftForPresentationFunctor.{u, v, r, r, max u v r} (R := R)) := by
   have : HasSheafify J AddCommGrpCat.{max u v r} :=
     GrothendieckTopology.hasSheafify_addCommGrpCat.{max u v r} _

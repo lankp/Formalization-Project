@@ -100,7 +100,6 @@ def isoOfSheafIso
       (s.inv_hom_id.trans ((Sheaf.moduleSheafFunctor R).map_id N).symm))
 
 /-- The isomorphism of sheaves of sets of `isoOfSheafIso s` is `s`. -/
-@[simp]
 lemma moduleSheafFunctor_map_isoOfSheafIso_hom (hadd) (hsmul) :
     (Sheaf.moduleSheafFunctor R).map (isoOfSheafIso s hadd hsmul).hom = s.hom := rfl
 

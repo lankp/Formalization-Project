@@ -134,14 +134,10 @@ noncomputable def openChartFunctor (U : SmallEtale B S hS F) :
   map_id O := by
     apply ObjectProperty.hom_ext
     apply CostructuredArrow.hom_ext
-    change openSubHomOfLE ((SmallEtale.toOver B S hS F).obj U) (le_refl O) = 𝟙 _
     exact openSubHomOfLE_refl _ O
   map_comp {O O' O''} i j := by
     apply ObjectProperty.hom_ext
     apply CostructuredArrow.hom_ext
-    change openSubHomOfLE ((SmallEtale.toOver B S hS F).obj U) (i.le.trans j.le) =
-      openSubHomOfLE ((SmallEtale.toOver B S hS F).obj U) i.le ≫
-        openSubHomOfLE ((SmallEtale.toOver B S hS F).obj U) j.le
     exact openSubHomOfLE_trans _ i.le j.le
 
 /-- The homomorphism from the structure sheaf of the scheme of a chart to that of `F` on its opens.

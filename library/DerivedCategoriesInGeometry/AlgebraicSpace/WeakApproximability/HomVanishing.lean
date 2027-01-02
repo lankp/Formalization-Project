@@ -69,12 +69,8 @@ namespace DCAG.WeakApproximability
 
 universe u
 
--- overrides AxiomMath's global `ChaoticComparison.sheafOfModules_hasDerivedCategory`
+-- overrides AxiomMath's global `ChaoticComparison.instHasDerivedCategorySheafOfModules`
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
-attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -125,7 +121,6 @@ theorem exists_window_hom_eq_zero
       (fun M : Space.Modules.{u, u} B S hS X.1 X.2 ↦ SheafOfModules.IsQuasicoherentOnSite M)
       (fun e h ↦ SheafOfModules.IsQuasicoherentOnSite.of_iso e h)
       (fun _ h ↦ SheafOfModules.IsQuasicoherentOnSite.of_isZero h) L hL (-N₀)).1
-  change g ≫ (t.truncLEι (-N₀)).app L = 0
   rw [hN₀ _ hqcA inferInstance g]
   exact Limits.zero_comp
 

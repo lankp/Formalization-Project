@@ -152,7 +152,7 @@ theorem kernelIsFiniteType_of_iso {Z : Scheme.{u}} {N N' : SheafOfModules.{u} Z.
 Φ.obj M`.  If the kernel of every morphism from a finite free module to `N` is of finite type, then
 so is `Φ.obj (kernel φ)` for a morphism `φ` from a finite free module to `M`. -/
 private theorem isFiniteType_obj_kernel {C D : Type u} [Category.{u} C] [Category.{u} D]
-    [HasBinaryProducts C] [HasBinaryProducts D]
+    [HasBinaryProducts D]
     {J : GrothendieckTopology C} {K : GrothendieckTopology D}
     {R : Sheaf J RingCat.{u}} {S : Sheaf K RingCat.{u}}
     [HasSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]

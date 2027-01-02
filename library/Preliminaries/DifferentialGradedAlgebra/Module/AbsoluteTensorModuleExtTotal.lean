@@ -46,16 +46,8 @@ namespace DifferentialGraded
 
 open DifferentialGradedAlgebra DifferentialGradedModule
 
-attribute [local instance] DifferentialGradedModule.degreeZeroOppositeModule
-  DifferentialGradedModule.degreeZeroOppositeModule_isScalarTower
-  DifferentialGradedModule.degreeZeroComponentModule
-  DifferentialGradedModule.degreeZeroComponent_smulCommClass
-  DifferentialGradedModule.degreeZeroComponent_isScalarTower
-  DifferentialGradedModule.absModRightModule DifferentialGradedModule.absModRightScalarTower
-  DifferentialGradedModule.absModDecomposition
-  DifferentialGradedModule.absModOppositeModule DifferentialGradedModule.absModGradingModule
-  DifferentialGradedModule.absModSummandModule
-  DifferentialGradedModule.absModSummand_isScalarTower
+attribute [local instance] DifferentialGradedModule.degreeZeroComponentModule
+  DifferentialGradedModule.absModGradingModule DifferentialGradedModule.absModSummandModule
 
 attribute [local instance 10000] ModuleCat.liftedModuleMonoidalStruct
   ModuleCat.liftedModuleMonoidal
@@ -232,7 +224,6 @@ theorem absExtBackwardLinear_lof (f : R →+* A) :
           ((absModSummandBaseChange L N pq.val.1 pq.val.2).symm z) := by
   let := f.toAlgebra
   intro N A₁ L n pq z
-  change DirectSum.toModule A _ _ _ (absModSummandLof L N n pq z) = _
   exact DirectSum.toModule_lof ..
 
 /-- The map from `L ⊗_R N` to the total tensor product in degree `n`. -/

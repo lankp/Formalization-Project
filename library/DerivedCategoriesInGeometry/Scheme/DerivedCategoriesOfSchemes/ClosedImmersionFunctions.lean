@@ -50,14 +50,14 @@ namespace Scheme.Modules
 
 /-- The derived direct image along a closed immersion is the direct image of complexes. -/
 def derivedPushforwardIsoOfIsClosedImmersion :
-    derivedPushforward i.toLRSHom.toShHom ≅ (pushforward i).mapDerivedCategory :=
+    derivedPushforward i ≅ (pushforward i).mapDerivedCategory :=
   derivedPushforwardIsoMapDerivedCategory i.toLRSHom.toShHom
 
 /-- The cohomology sheaves of the direct image along a closed immersion are the direct images of
 the cohomology sheaves. -/
 def homologyDerivedPushforwardIsoOfIsClosedImmersion (M : DerivedCategory Z.Modules) (n : ℤ) :
     (DerivedCategory.homologyFunctor X.Modules n).obj
-        ((derivedPushforward i.toLRSHom.toShHom).obj M) ≅
+        ((derivedPushforward i).obj M) ≅
       (pushforward i).obj ((DerivedCategory.homologyFunctor Z.Modules n).obj M) :=
   (DerivedCategory.homologyFunctor X.Modules n).mapIso
       ((derivedPushforwardIsoOfIsClosedImmersion i).app M) ≪≫
@@ -90,7 +90,7 @@ $U$. -/
 theorem isAnnihilatedByFunction_derivedPushforward (M : DerivedCategory Z.Modules) {U : X.Opens}
     {a : Γ(X, U)} (ha : i.app U a = 0) :
     IsAnnihilatedByFunction (U.topIso.inv a)
-      ((dpull U.ι).obj ((derivedPushforward i.toLRSHom.toShHom).obj M)) := by
+      ((Scheme.Modules.derivedPullback U.ι).obj ((derivedPushforward i).obj M)) := by
   let C := DerivedCategory.Q.objPreimage M
   let C' := ((restrictFunctor U.ι).mapHomologicalComplex (.up ℤ)).obj
     (((pushforward i).mapHomologicalComplex (.up ℤ)).obj C)
@@ -113,7 +113,8 @@ theorem isAnnihilatedByFunction_derivedPushforward (M : DerivedCategory Z.Module
 it annihilates the sections of the cohomology sheaves of $E$ over the open subsets of $U$. -/
 theorem IsAnnihilatedByFunction.smul_homology_eq_zero_of_restrict {E : DerivedCategory X.Modules}
     {U : X.Opens} {a : Γ(X, U)}
-    (h : IsAnnihilatedByFunction (U.topIso.inv a) ((dpull U.ι).obj E)) (n : ℤ) {V : X.Opens}
+    (h : IsAnnihilatedByFunction (U.topIso.inv a) ((Scheme.Modules.derivedPullback U.ι).obj E)) (n :
+      ℤ) {V : X.Opens}
     (hV : V ≤ U) (m : Γ((DerivedCategory.homologyFunctor X.Modules n).obj E, V)) :
     X.presheaf.map (homOfLE hV).op a • m = 0 := by
   obtain ⟨V, rfl⟩ : ∃ V' : U.toScheme.Opens, V = U.ι ''ᵁ V' :=
@@ -170,7 +171,7 @@ def homologyLocallyConstantShiftIso (L : Z.Modules) (s : LocallyConstant Z ℤ) 
 /-- The support of the derived direct image along a closed immersion is the image of the
 support. -/
 theorem derivedSupp_derivedPushforward_of_isClosedImmersion (M : DerivedCategory Z.Modules) :
-    derivedSupp ((derivedPushforward i.toLRSHom.toShHom).obj M) = i '' derivedSupp M := by
+    derivedSupp ((derivedPushforward i).obj M) = i '' derivedSupp M := by
   rw [derivedSupp_eq_iUnion M, Set.image_iUnion]
   exact Set.iUnion_congr fun n ↦ (SheafOfModules.supp_eq_of_iso
     (homologyDerivedPushforwardIsoOfIsClosedImmersion i M n)).trans
@@ -192,7 +193,8 @@ theorem derivedSupp_locallyConstantShift (L : Z.Modules)
     derivedSupp (locallyConstantShift L s) = Set.univ := by
   refine Set.eq_univ_of_forall fun z ↦ ?_
   obtain ⟨e⟩ := nonempty_derivedPullback_locallyConstantShift_iso L s (s z)
-  have h : derivedSupp ((dpull (levelSet s (s z)).ι).obj (locallyConstantShift L s)) =
+  have h : derivedSupp ((Scheme.Modules.derivedPullback (levelSet s (s z)).ι).obj
+      (locallyConstantShift L s)) =
       Set.univ :=
     (derivedSupp_eq_of_iso e).trans <| (derivedSupp_shift _ _).trans <|
       (derivedSupp_singleFunctor_obj _).trans <| (supp_restrictFunctor _ _).trans <|
@@ -215,8 +217,8 @@ only if it is a section of $\mathcal{I}$. -/
 theorem isAnnihilatedByFunction_iff_app_eq_zero (L : Z.Modules)
     [DCAG.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 L] (s : LocallyConstant Z ℤ)
     {U : X.Opens} (a : Γ(X, U)) :
-    IsAnnihilatedByFunction (U.topIso.inv a) ((dpull U.ι).obj
-      ((derivedPushforward i.toLRSHom.toShHom).obj (locallyConstantShift L s))) ↔
+    IsAnnihilatedByFunction (U.topIso.inv a) ((Scheme.Modules.derivedPullback U.ι).obj
+      ((derivedPushforward i).obj (locallyConstantShift L s))) ↔
         i.app U a = 0 := by
   refine ⟨fun h ↦ ?_, isAnnihilatedByFunction_derivedPushforward i _⟩
   refine TopCat.Presheaf.section_ext Z.sheaf (i ⁻¹ᵁ U) _ _ fun z hz ↦ ?_

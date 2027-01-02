@@ -90,7 +90,6 @@ theorem faceSection_comp_faceRetraction (h : i ≫ π = 𝟙 X) :
       (π.app U a)) = a
   rw [congrArg (fun f ↦ Scheme.Modules.Hom.app f (π ⁻¹ᵁ U))
     (unit_comp_pushforward_pullbackObjUnitToUnit i)]
-  change X.presheaf.map (eqToHom hU).op (i.app (π ⁻¹ᵁ U) (π.app U a)) = a
   have hc := Scheme.Hom.congr_app h U
   rw [Scheme.Hom.comp_app] at hc
   have hring : π.app U ≫ i.app (π ⁻¹ᵁ U) ≫ X.presheaf.map (eqToHom hU).op = 𝟙 _ := by

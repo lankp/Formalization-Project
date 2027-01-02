@@ -60,11 +60,9 @@ def presheafMultOfHom (θ : constantRingPresheaf (C := C) R ⟶ O) (r : R) (N : 
     change ((θ.app Y).hom r) • N.map f x = N.map f (((θ.app X).hom r) • x)
     rw [PresheafOfModules.map_smul]
     congr 1
-    change _ = ((ringPresheaf O).map f).hom _
     exact (map_app_apply R O θ f r).symm
 
 /-- `presheafMultOfHom R O θ r N` takes `x` to `θ(r) • x`. -/
-@[simp]
 theorem presheafMultOfHom_app_apply (θ : constantRingPresheaf (C := C) R ⟶ O) (r : R) (N : PMod O)
     (X : Cᵒᵖ) (x : N.obj X) :
     ((presheafMultOfHom R O θ r N).app X).hom x = ((θ.app X).hom r) • x :=
@@ -250,10 +248,6 @@ theorem isIso_sheafificationHomEquiv_symm_ofHom (M : ModuleCat.{w} R)
     (J.W_iff _).mp (J.W_of_isLocallyBijective _)
   rw [← isIso_iff_of_reflects_iso _ (SheafOfModules.toSheaf.{w} (ringSheaf J O)),
     PresheafOfModules.toSheaf_map_sheafificationHomEquiv_symm]
-  change IsIso ((presheafToSheaf J AddCommGrpCat.{w}).map
-      ((PresheafOfModules.toPresheaf (ringSheaf J O).obj).map Φ) ≫
-    (sheafificationAdjunction J AddCommGrpCat.{w}).counit.app
-      ((SheafOfModules.toSheaf (ringSheaf J O)).obj G))
   exact IsIso.comp_isIso' hiso (isIso_sheafificationAdjunction_counit _)
 
 /-- A sheaf `G` with a locally bijective morphism from the presheaf `F ⊗_R M` is the sheaf `F ⊗_R

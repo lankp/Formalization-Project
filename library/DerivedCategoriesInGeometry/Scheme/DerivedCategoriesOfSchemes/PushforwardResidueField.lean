@@ -33,8 +33,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 namespace AlgebraicGeometry
 
 variable {X : Scheme.{u}} (x : X)

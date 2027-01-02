@@ -30,8 +30,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] BigFppfSite.hasPullbacks_schemes
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### Terminal charts of an affine algebraic space -/

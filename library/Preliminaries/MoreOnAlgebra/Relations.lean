@@ -246,8 +246,6 @@ theorem isH1Regular_iff_ker_le_relSpan (f : Fin r → A) :
   rw [IsH1Regular, ← HomologicalComplex.exactAt_iff_isZero_homology,
     HomologicalComplex.exactAt_iff' _ 2 1 0 (by simp) (by simp),
     ShortComplex.moduleCat_exact_iff_ker_sub_range]
-  change LinearMap.ker (d (seqDual f) 0) ≤ LinearMap.range (d (seqDual f) 1)
-    ↔ LinearMap.ker (seqDual f) ≤ relSpan f
   rw [← map_ker_d_zero, ← map_range_d_one]
   exact (Submodule.map_le_map_iff_of_injective
     (f := (exteriorPower.oneEquiv A (Fin r → A) : (⋀[A]^1 (Fin r → A)) →ₗ[A] (Fin r → A)))
@@ -342,12 +340,9 @@ noncomputable def scIso (f : Fin r → A) : (seqComplex f).sc' 2 1 0 ≅ concret
     (exteriorPower.zeroEquiv A (Fin r → A)).toModuleIso
     (by
       refine ModuleCat.hom_ext (LinearMap.ext fun z ↦ ?_)
-      change d2 f z = exteriorPower.oneEquiv A (Fin r → A) (d (seqDual f) 1 z)
       rfl)
     (by
       refine ModuleCat.hom_ext (LinearMap.ext fun z ↦ ?_)
-      change seqDual f (exteriorPower.oneEquiv A (Fin r → A) z)
-        = exteriorPower.zeroEquiv A (Fin r → A) (d (seqDual f) 0 z)
       exact (zeroEquiv_d_zero f z).symm)
 
 /-- Inside the module of relations, `relSpan f` is the image of `⋀²(Aʳ)`, i.e. the boundaries

@@ -97,7 +97,6 @@ private theorem isStableUnderBaseChange_inverseImage_isOpenImmersion
       (@AlgebraicGeometry.IsOpenImmersion.{u} : MorphismProperty Scheme.{u})
       (AlgebraicGeometry.BigFppfOver.toScheme B S hS)).IsStableUnderBaseChange := by
   refine ⟨fun hpb hg => ?_⟩
-  change AlgebraicGeometry.IsOpenImmersion (BigFppfOver.toScheme B S hS |>.map _) at hg
   change AlgebraicGeometry.IsOpenImmersion (BigFppfOver.toScheme B S hS |>.map _)
   exact MorphismProperty.IsStableUnderBaseChange.of_isPullback (hpb.map _) hg
 
@@ -149,7 +148,6 @@ private theorem isEtale_of_isEtale_comp_baseMap_aux2 {B : AlgebraicGeometry.BigF
   have hK : IsPullback k₁ (yoneda.map k₂) P' (q ≫ g) :=
     hbase.rep.isPullback (q ≫ g)
   have hcomm : i ≫ P' = yoneda.map j ≫ (q ≫ g) := by
-    change i ≫ p ≫ g = _
     rw [← Category.assoc, hW.w, Category.assoc]
   let m := hbase.rep.lift i j hcomm
   have hm₂ : m ≫ k₂ = j := hbase.rep.lift_snd i j hcomm

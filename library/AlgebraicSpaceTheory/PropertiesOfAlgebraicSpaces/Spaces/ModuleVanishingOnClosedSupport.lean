@@ -61,8 +61,6 @@ universe u
 
 namespace DCAG.CohomologyVanishing
 
-attribute [local instance] HasDerivedCategory.standard
-
 noncomputable section
 
 /-! ### Abelian sheaves -/

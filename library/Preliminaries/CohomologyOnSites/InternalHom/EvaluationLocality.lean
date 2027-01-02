@@ -73,9 +73,6 @@ private lemma isIso_iff_of_square {D : Type*} [Category D] {P₁ P₂ P₃ P₄ 
 end Kit
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] ringSheafSectionsCommRing presheafOfModulesMonoidalCategory
-  curriedTensorPreservesZeroMorphisms curriedTensorObjPreservesZeroMorphisms
-  ringSheafOverSectionsCommRing
 
 variable (X : RingedSite.{u, u, u})
   [HasSheafify X.J AddCommGrpCat.{u}]

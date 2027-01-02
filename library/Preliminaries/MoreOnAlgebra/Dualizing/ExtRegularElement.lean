@@ -197,14 +197,13 @@ noncomputable def quotientExtEmbedding
     LinearMap.ker_eq_bot.mp (Submodule.ker_liftQ_eq_bot _ _ hker.ge hker.le), fun _ ↦ rfl⟩
 
 /-- Let `K` be a dualizing complex over a Noetherian local ring, `M` finite and `f` in the maximal
-ideal. If `Ext^i(M, K) ≠ 0`, the dimension of its support is at most one more than that of its
+ideal. Then the dimension of the support of `Ext^i(M, K)` is at most one more than that of its
 quotient by `f`. -/
 theorem supportDim_ext_quotient_add_one
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
     (M : Type v) [AddCommGroup M] [Module A M] [Module.Finite A M]
     (K : DerivedCategory (ModuleCat.{v} A)) (hK : IsDualizingComplex K)
-    {f : A} (hf : f ∈ IsLocalRing.maximalIdeal A) (i : ℤ)
-    [Nontrivial (moduleExtInto M K i)] :
+    {f : A} (hf : f ∈ IsLocalRing.maximalIdeal A) (i : ℤ) :
     Module.supportDim A (moduleExtInto M K i) ≤
       Module.supportDim A (QuotSMulTop f (moduleExtInto M K i)) + 1 := by
   have : Module.Finite A (moduleExtInto M K i) := by

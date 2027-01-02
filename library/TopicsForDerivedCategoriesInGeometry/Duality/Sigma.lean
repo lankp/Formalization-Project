@@ -72,8 +72,6 @@ open DCAG.AlgebraicSpace
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- `σ` is the composite of the bifunctorial maps
@@ -139,7 +137,3 @@ theorem isIso_chi_and_isIso_sigma_of_perf {Y X : AlgebraicSpaces B S hS} {f : Y 
     isIso_sigma_of_perf c hf.noetherian_target.1 hf.noetherian_target.2.1 E G hE⟩
 
 end DCAG.Duality
-
-#print axioms DCAG.Duality.sigma_naturality
-#print axioms DCAG.Duality.isIso_sigma_of_perf
-#print axioms DCAG.Duality.isIso_chi_and_isIso_sigma_of_perf

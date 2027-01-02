@@ -53,8 +53,6 @@ open ZeroObject DCAG.AlgebraicSpace DCAG.Duality DCAG.RelativelyPerfect
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **Lemma 5.10** (`lem:Ballard_relative_perf_implies_dual_is_such`), as stated: for `f : Y ⟶ X` a

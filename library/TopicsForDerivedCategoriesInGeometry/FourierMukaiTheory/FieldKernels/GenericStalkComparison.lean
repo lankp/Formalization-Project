@@ -40,7 +40,8 @@ dualizing sheaf, Fourier–Mukai partner, generic point, function field
 
 @[expose] public noncomputable section
 
-open AlgebraicGeometry CategoryTheory Limits DCAG.Duality TopologicalSpace
+open AlgebraicGeometry CategoryTheory Limits TopologicalSpace
+open DCAG.Duality hiding derivedPullback derivedPushforward
 open AlgebraicGeometry.Scheme.Modules
 open DCAG.DerivedTensor.RingedSite DCAG.ModuleSkyscraper
 
@@ -186,13 +187,13 @@ theorem existsUnique_isInducedStalkEquiv_dualizingSheaf
     (h₁ : AlgebraicGeometry.IsCohenMacaulay Y₁) (hd₁ : Equidimensional Y₁)
     (h₂ : AlgebraicGeometry.IsCohenMacaulay Y₂) (hd₂ : Equidimensional Y₂)
     (hL : DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
-    (e : (dpull (baseChangeInclusion f₁ f₂ i)).obj E ≅
-      (dpush (φ.graphSection f₂ w)).obj (locallyConstantShift L s))
+    (e : (derivedPullback (baseChangeInclusion f₁ f₂ i)).obj E ≅
+      (derivedPushforward (φ.graphSection f₂ w)).obj (locallyConstantShift L s))
     (θ : ((derivedTensorProductFunctor (pullback f₁ f₂).toRingedSpace.sheaf).obj E).obj
-        ((dpull (pullback.fst f₁ f₂)).obj
+        ((derivedPullback (pullback.fst f₁ f₂)).obj
           ((DerivedCategory.singleFunctor _ 0).obj (dualizingSheaf f₁))) ≅
       ((derivedTensorProductFunctor (pullback f₁ f₂).toRingedSpace.sheaf).obj E).obj
-        ((dpull (pullback.snd f₁ f₂)).obj
+        ((derivedPullback (pullback.snd f₁ f₂)).obj
           ((DerivedCategory.singleFunctor _ 0).obj (dualizingSheaf f₂)))) :
     ∃! ψ, IsInducedStalkEquiv w θ (-s (genericPoint U)) ψ := by
   obtain ⟨χ, ⟨h, h'⟩, hu⟩ := existsUnique_addEquiv_stalk_dualizingSheaf w h₁ hd₁ h₂ hd₂ hL e θ

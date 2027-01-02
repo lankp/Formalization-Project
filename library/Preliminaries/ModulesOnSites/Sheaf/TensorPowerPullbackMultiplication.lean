@@ -33,7 +33,6 @@ universe u
 namespace DCAG.TensorPowerPullback
 
 attribute [local instance] DCAG.PullbackGradedAlgebra.monoidalCategory
-  DCAG.PullbackTensorCoherence.braidedCategory
 
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 

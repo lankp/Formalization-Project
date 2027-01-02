@@ -141,7 +141,6 @@ private theorem isIso_unit_restrict_pushforward_of_depth_ge_two_aux {X : Scheme.
         Module.depth (↑(X.presheaf.stalk x)) (IsLocalRing.maximalIdeal ↑(X.presheaf.stalk x)) ↑M)
     [SheafOfModules.IsQuasicoherent ((𝟭 X.Modules).obj F)]
     [SheafOfModules.IsCoherent ((𝟭 X.Modules).obj F)]
-    [SheafOfModules.IsQuasicoherent ((Scheme.Modules.pullback U.ι).obj F)]
     [SheafOfModules.IsQuasicoherent
       ((Scheme.Modules.pullback U.ι ⋙ Scheme.Modules.pushforward U.ι).obj F)] :
     IsIso ((Scheme.Modules.pullbackPushforwardAdjunction U.ι).unit.app F) := by

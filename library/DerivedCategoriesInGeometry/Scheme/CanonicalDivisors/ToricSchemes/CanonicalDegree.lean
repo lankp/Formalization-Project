@@ -103,7 +103,6 @@ theorem inv_character_notMem_regularAt {u : M} (hu : u ∈ positiveCharacters σ
   have ha0 : a ≠ 0 := fun h ↦ (character k Z.functionField u).ne_zero (by rw [ha, h, map_zero])
   obtain ⟨x, rfl⟩ := hz
   intro h
-  change (character k Z.functionField u : Z.functionField)⁻¹ ∈ _ at h
   rw [ha, j.inv_toFunctionField_mem_regularAt_iff ha0] at h
   obtain ⟨y, rfl⟩ := mem_range_of_mem_basicOpen_character hσ hu x h
   exact hzi ⟨y, by rw [← hj]; rfl⟩

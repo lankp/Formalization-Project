@@ -69,7 +69,7 @@ theorem finite_derivedSupp_pullback_iff {Z : Over (Spec (.of k))} [LocallyOfFini
     (z : 𝟙_ (Over (Spec (.of k))) ⟶ Z) {Y : Scheme.{u}} (b : Y ⟶ Spec (.of k))
     [AlgebraicGeometry.IsNoetherian Y] [AlgebraicGeometry.IsNoetherian (pullback Z.hom b)]
     {A : DerivedCategory (pullback Z.hom b).Modules} (hA : boundedCoherentDerived _ A) :
-    (derivedSupp ((dpull (pointInclusion z b)).obj A)).Finite ↔
+    (derivedSupp ((derivedPullback (pointInclusion z b)).obj A)).Finite ↔
       (derivedSupp A ∩ pullback.fst Z.hom b ⁻¹' {imagePoint z}).Finite := by
   have hz := isClosed_imagePoint z
   have h := derivedSupp_derivedPullback_of_boundedCoherentDerived (pointInclusion z b) hA
@@ -153,7 +153,7 @@ variable [∀ l, (Θ l).PreservesZeroMorphisms]
       (boundedCoherentDerived Y.left).ι ⋙ Θ l' ⋙ Θ l))
   (A : DerivedCategory (pullback (G ⊗ Y).hom Y.hom).Modules) (hA : boundedCoherentDerived _ A)
   (hAΘ : ∀ (l : 𝟙_ (Over (Spec (.of k))) ⟶ G) (y : 𝟙_ (Over (Spec (.of k))) ⟶ Y),
-    Nonempty ((dpull (pointInclusion (lift l y) Y.hom)).obj A ≅
+    Nonempty ((derivedPullback (pointInclusion (lift l y) Y.hom)).obj A ≅
       (Θ l).obj (skyscraperObj Y.left (imagePoint y))))
 include hΘ hA hAΘ
 
@@ -237,7 +237,8 @@ theorem exists_hom_forall_iso_shift [AlgebraicGeometry.IsNoetherian (pullback (G
     inferInstanceAs (QuasiCompact (Limits.pullback.fst G.hom Y.hom ≫ G.hom))
   have key (z : {z : (G ⊗ Y).left // IsClosed ({z} : Set (G ⊗ Y).left)}) :
       ∃ (y : Y.left) (m : ℤ), IsClosed ({y} : Set Y.left) ∧ Nonempty
-        ((dpull (fibreInclusion (G ⊗ Y).hom Y.hom z.2)).obj A ≅ (skyscraperObj Y.left y)⟦m⟧) := by
+        ((derivedPullback (fibreInclusion (G ⊗ Y).hom Y.hom z.2)).obj A ≅
+          (skyscraperObj Y.left y)⟦m⟧) := by
     obtain ⟨z, hz⟩ := z
     obtain ⟨w, rfl⟩ := exists_imagePoint_eq hz
     obtain ⟨y', m, ⟨e⟩⟩ := sendsPoint Θ hΘ h1 hmul A hA hAΘ (w ≫ fst G Y) (w ≫ snd G Y)

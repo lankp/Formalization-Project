@@ -36,9 +36,6 @@ namespace DCAG.Cohomology.NaiveCupProductOnRingedSpaces
 
 universe u
 
-attribute [local instance]
-  DCAG.Cohomology.DerivedPullbackTensor.modulePullback_preservesAntidiagonalCoproducts
-
 attribute [local implicit_reducible] structureSheafRing
   DCAG.KFlat.modulePullback DCAG.KFlat.modulePushforward
 

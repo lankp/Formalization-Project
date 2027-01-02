@@ -86,20 +86,11 @@ namespace DCAG.AlgebraicSpace
 
 universe u
 
-attribute [local instance] HasDerivedCategory.standard
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
-attribute [local instance] pointTopology
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-! ### Support and the open complement -/
 
 section OpenComplement
-
-attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
-  preservesFiniteColimits_etaleModulePullback
 
 /-- For an open immersion `j : U ⟶ X` whose image is the complement of `Z ⊆ |X|`, an object `E` of
 `D(𝒪_X)` is supported on `Z` iff `Lj^*E ≅ 0` (AxiomMath's
@@ -265,8 +256,6 @@ theorem isCompactObject_and_isZeroDetecting_pullZ_obj_of_factorization
     (fun E hE h ↦ isZero_of_isZero_push_of_factorization j p hj
         hjqc hp E hE h)
     W hW hWc G hGc hGg
-
-attribute [local instance] isTriangulated_qcohDerived
 
 /-- **Lemma A.7** (`lem:pullback_compact_generator`).  Let `f : Y ⟶ X` be a quasi-affine morphism
 of quasi-compact quasi-separated algebraic spaces and `W ⊆ |X|` closed with quasi-compact

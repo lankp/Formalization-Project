@@ -842,7 +842,6 @@ private lemma exists_bcMap_mem_map {i : J} {I : Ideal (MvPolynomial σ (↥(pres
     ∃ (k : J) (u : i ⟶ k),
       bcMap (pres.diag.map u).hom z ∈ I.map (bcMap (pres.diag.map u).hom) := by
   obtain ⟨n, g, rfl⟩ := Submodule.fg_iff_exists_fin_generating_family.mp hI
-  change _ ∈ Ideal.map _ (Ideal.span _) at hz
   rw [Ideal.map_span, ← Set.range_comp] at hz
   obtain ⟨c, hc⟩ := Ideal.mem_span_range_iff_exists_fun.mp hz
   obtain ⟨i', c', hc'⟩ := exists_forall_bcMap_eq pres c
@@ -853,7 +852,6 @@ private lemma exists_bcMap_mem_map {i : J} {I : Ideal (MvPolynomial σ (↥(pres
     simp only [map_sub, map_sum, map_mul, bcMap_bcMap, app_comp_map, hc', sub_eq_zero]
     exact hc.symm
   refine ⟨k, a ≫ u, ?_⟩
-  change _ ∈ Ideal.map _ (Ideal.span _)
   rw [Ideal.map_span, ← Set.range_comp]
   refine Ideal.mem_span_range_iff_exists_fun.mpr
     ⟨fun j ↦ bcMap (pres.diag.map u).hom (bcMap (pres.diag.map b).hom (c' j)), ?_⟩

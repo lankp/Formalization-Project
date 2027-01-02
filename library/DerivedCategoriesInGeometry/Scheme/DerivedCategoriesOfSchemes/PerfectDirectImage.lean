@@ -65,7 +65,6 @@ universe u
 namespace DCAG.AlgebraicGeometry.ProperSupportCoherent
 
 attribute [local instance 2000] HasDerivedCategory.standard
-attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
 
 /-- An object of `D^b_Coh(𝒪_S)` on a Noetherian scheme `S` is pseudo-coherent. -/
 theorem isPseudoCoherent_of_derivedCategoryBBounded_isCoherent (S : Scheme.{u}) [IsNoetherian S]

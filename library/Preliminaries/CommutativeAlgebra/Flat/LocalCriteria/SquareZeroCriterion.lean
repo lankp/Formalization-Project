@@ -135,8 +135,6 @@ theorem isScalarTower_localizationAtPrimeUnder (q : Ideal S) [q.IsPrime] :
     rw [IsScalarTower.algebraMap_apply R S (Localization.AtPrime q)]
     exact (Localization.localRingHom_to_map (q.under R) q (algebraMap R S) rfl x).symm
 
-attribute [local instance] isScalarTower_localizationAtPrimeUnder
-
 /-- `R_𝔭 → S_𝔮` is a local homomorphism. -/
 theorem isLocalHom_algebraMap_localizationAtPrimeUnder (q : Ideal S) [q.IsPrime] :
     IsLocalHom (algebraMap (Localization.AtPrime (q.under R)) (Localization.AtPrime q)) :=

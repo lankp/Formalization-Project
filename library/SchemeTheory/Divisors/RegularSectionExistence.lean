@@ -208,11 +208,6 @@ theorem unitToMeromorphicUnit_comp_meromorphicUnitToUnit :
   refine (SheafOfModules.unit (𝓚 X)).unitHomEquiv.injective ?_
   rw [SheafOfModules.unitHomEquiv_comp_apply, unitToMeromorphicUnit, Equiv.apply_symm_apply,
     meromorphicUnitSection]
-  change ((SheafOfModules.restrictScalars (toTotalQuotientRingSheaf X)).obj
-      (SheafOfModules.unit (𝓚 X))).unitHomEquiv
-        ((totalQuotientChangeOfRingsAdjunction X).unit.app (SheafOfModules.unit X.ringCatSheaf) ≫
-          (SheafOfModules.restrictScalars (toTotalQuotientRingSheaf X)).map
-            (meromorphicUnitToUnit X)) = _
   exact (congrArg (fun t ↦ ((SheafOfModules.restrictScalars (toTotalQuotientRingSheaf X)).obj
       (SheafOfModules.unit (𝓚 X))).unitHomEquiv t)
     (unit_comp_meromorphicUnitToUnit X)).trans (Equiv.apply_symm_apply _ (kOne X))

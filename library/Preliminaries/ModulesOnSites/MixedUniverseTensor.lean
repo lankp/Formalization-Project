@@ -83,7 +83,7 @@ public noncomputable def ulift :
   map_comp _ _ := uliftSections_hom_ext fun _ _ ↦ rfl
 
 /-- The functor `ulift` sends `φ` to the lift of `φ` on sections. -/
-@[simp] public theorem ulift_map_app_up {M N : PresheafOfModules.{v} R₀} (φ : M ⟶ N) (X : Cᵒᵖ)
+public theorem ulift_map_app_up {M N : PresheafOfModules.{v} R₀} (φ : M ⟶ N) (X : Cᵒᵖ)
     (x : M.obj X) :
     ((ulift.{t}.map φ).app X).hom (ULift.up x) = ULift.up ((φ.app X).hom x) := rfl
 
@@ -104,13 +104,13 @@ variable (M₁ : PresheafOfModules.{m} (R ⋙ forget₂ CommRingCat RingCat))
 
 /-- The restriction maps of the objectwise tensor product send `x ⊗ y` to the tensor product of the
 restrictions. -/
-@[simp] public theorem tensorObj_map_tmul {X Y : Cᵒᵖ} (f : X ⟶ Y) (x : M₁.obj X) (y : M₂.obj X) :
+public theorem tensorObj_map_tmul {X Y : Cᵒᵖ} (f : X ⟶ Y) (x : M₁.obj X) (y : M₂.obj X) :
     ((tensorObj M₁ M₂).map f).hom (x ⊗ₜ y) = M₁.restrictₛₗ f x ⊗ₜ M₂.restrictₛₗ f y := rfl
 
 end
 
 /-- The restriction maps of the lifted objectwise tensor product, on pure tensors. -/
-@[simp] public theorem tensorObjUlift_map_up
+public theorem tensorObjUlift_map_up
     {M₁ : PresheafOfModules.{m} (R ⋙ forget₂ CommRingCat RingCat)}
     {M₂ : PresheafOfModules.{n} (R ⋙ forget₂ CommRingCat RingCat)} {X Y : Cᵒᵖ} (f : X ⟶ Y)
     (x : M₁.obj X) (y : M₂.obj X) :

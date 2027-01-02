@@ -183,7 +183,6 @@ theorem isWeaklyAssociatedPoint_pullback_of_isGenericPoint_fiber
   let : Module A M :=
     PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
       G.val (g.hom.base x)
-  change IsWeaklyAssociatedPrime A M (IsLocalRing.maximalIdeal A) at hweak
   obtain ⟨m, hmrad⟩ :=
     (isWeaklyAssociatedPrime_maximalIdeal_iff_exists_radical_eq (S := A) (N := M)).mp hweak
   let P' : PresheafOfModules (X.presheaf ⋙ forget₂ CommRingCat RingCat) :=
@@ -200,7 +199,6 @@ theorem isWeaklyAssociatedPoint_pullback_of_isGenericPoint_fiber
     rw [annihilator_span_singleton_symm_one_tmul e m]
     exact radical_map_eq_of_radical_eq φ hmrad
       (radical_map_stalkMap_maximalIdeal_eq_of_mem_genericPoints_fiber f x hgeneric)
-  change IsWeaklyAssociatedPrime B N (IsLocalRing.maximalIdeal B)
   exact
     (isWeaklyAssociatedPrime_maximalIdeal_iff_exists_radical_eq (S := B) (N := N)).mpr ⟨n, hrad⟩
 

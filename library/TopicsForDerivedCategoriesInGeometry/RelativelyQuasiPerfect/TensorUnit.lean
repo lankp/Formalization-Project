@@ -42,8 +42,6 @@ open DCAG.Duality DCAG.Mates
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- `𝒪_X ⊗^L - ≅ id` on `D_qc(X)`: the left unitor of `Mates.monoidalDqc`. -/

@@ -38,16 +38,6 @@ namespace DCAG.SectionExtensionNoAmple
 
 section Bridge
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-  DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
-  DCAG.SheafInternalHom.isMonoidal_localIso
-  DCAG.SheafInternalHom.isLocalization_sheafify DCAG.SheafInternalHom.monoidalCategory
-  DCAG.SheafInternalHom.sheafifyMonoidal DCAG.SheafInternalHom.braidedCategory
-  DCAG.SheafInternalHom.schemeMonoidalCategory
-  DCAG.SectionRingGeometric.schemeBraidedCategory
-  DCAG.SectionRingGeometric.schemePreadditive
-  DCAG.SectionRingGeometric.schemeTensorRightAdditive
-
 variable {X : Scheme.{u}} (L : X.Modules) [IsInvertibleModule X L]
 
 /-- If every point lies in the nonvanishing open of a section of some `tensorPowModule X L m` with
@@ -68,16 +58,6 @@ theorem hasPointwiseNonvanishing_of_forall_mem_powNonvanishingOpen
 end Bridge
 
 section Pullback
-
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-  DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
-  DCAG.SheafInternalHom.isMonoidal_localIso
-  DCAG.SheafInternalHom.isLocalization_sheafify DCAG.SheafInternalHom.monoidalCategory
-  DCAG.SheafInternalHom.sheafifyMonoidal DCAG.SheafInternalHom.braidedCategory
-  DCAG.SheafInternalHom.schemeMonoidalCategory
-  DCAG.SectionRingGeometric.schemeBraidedCategory
-  DCAG.SectionRingGeometric.schemePreadditive
-  DCAG.SectionRingGeometric.schemeTensorRightAdditive
 
 variable {X S : Scheme.{u}} (f : X ⟶ S) (M : S.Modules) [IsInvertibleModule S M]
 

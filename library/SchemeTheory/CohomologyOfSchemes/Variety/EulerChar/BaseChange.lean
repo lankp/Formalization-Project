@@ -30,8 +30,6 @@ public import Preliminaries.Tags.StacksAttribute
 
 open CategoryTheory
 
-attribute [local instance] HasDerivedCategory.standard
-
 namespace AlgebraicGeometry
 
 universe u

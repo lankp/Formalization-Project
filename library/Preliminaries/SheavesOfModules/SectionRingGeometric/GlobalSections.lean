@@ -97,10 +97,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-  DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
-  DCAG.SheafInternalHom.isMonoidal_localIso
-  DCAG.SheafInternalHom.isLocalization_sheafify DCAG.SheafInternalHom.monoidalCategory
+attribute [local instance] DCAG.SheafInternalHom.monoidalCategory
 
 /-- The carrier comparison. -/
 noncomputable def tensorUnitHomAddEquiv {T : C} (hT : IsTerminal T)
@@ -117,13 +114,7 @@ section Scheme
 
 open AlgebraicGeometry
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-  DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
-  DCAG.SheafInternalHom.isMonoidal_localIso
-  DCAG.SheafInternalHom.isLocalization_sheafify DCAG.SheafInternalHom.monoidalCategory
-  DCAG.SheafInternalHom.sheafifyMonoidal DCAG.SheafInternalHom.braidedCategory
-  DCAG.SheafInternalHom.schemeMonoidalCategory presheafMonoidalPreadditiveStructure
-  sheafifyAdditive tensorLeftAdditive tensorRightAdditive
+attribute [local instance] DCAG.SheafInternalHom.schemeMonoidalCategory
 
 variable (X : Scheme.{u})
 

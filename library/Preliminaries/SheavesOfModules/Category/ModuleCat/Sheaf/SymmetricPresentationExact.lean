@@ -53,8 +53,6 @@ theorem homogeneousProd_succ {C : Type u} [Category.{v} C] {O : Cᵒᵖ ⥤ Comm
       DCAG.degCast (F := fun l : ℤ ↦ ((Pc l).obj Y : Type (max w a))) hk
         ((A.mul 1 (k : ℤ)).app Y (z 0) (A.homogeneousProd Y k fun i ↦ z i.succ)) := by
   refine Eq.trans (A.homogeneousProdLeft_eq_homogeneousProd Y (k + 1) z).symm ?_
-  change DCAG.degCast (F := fun l : ℤ ↦ ((Pc l).obj Y : Type (max w a))) hk
-      ((A.mul 1 (k : ℤ)).app Y (z 0) (A.homogeneousProdLeft Y k fun i ↦ z i.succ)) = _
   exact congrArg
     (fun y ↦ DCAG.degCast (F := fun l : ℤ ↦ ((Pc l).obj Y : Type (max w a))) hk
       ((A.mul 1 (k : ℤ)).app Y (z 0) y))

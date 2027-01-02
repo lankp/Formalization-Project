@@ -181,10 +181,10 @@ noncomputable def freeOverEquivIso (W : X.Opens) (I : Type u) :
 
 variable [IsLocallyNoetherian X]
 
-/-- Let `F` be a quasi-coherent module of finite type on a locally Noetherian scheme.  The kernel of
-a homomorphism from a finite free module on an open `W` to `F|_W` is of finite type. -/
+/-- Let `F` be a quasi-coherent module on a locally Noetherian scheme. The kernel of a homomorphism
+from a finite free module on an open `W` to `F|_W` is of finite type. -/
 theorem isFiniteType_kernel_free_over (F : X.Modules) [F.IsQuasicoherent]
-    [SheafOfModules.IsFiniteType.{u, u, u} F] (W : X.Opens) {I : Type u} [Finite I]
+    (W : X.Opens) {I : Type u} [Finite I]
     (φ : (free I : SheafOfModules.{u} (X.ringCatSheaf.over W)) ⟶ F.over W) :
     SheafOfModules.IsFiniteType.{u, u, u} (kernel φ) := by
   have a : (free I : SheafOfModules.{u} W.toScheme.ringCatSheaf) ≅

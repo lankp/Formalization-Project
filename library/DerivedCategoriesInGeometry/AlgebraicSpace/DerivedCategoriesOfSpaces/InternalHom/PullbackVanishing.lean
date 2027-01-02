@@ -54,13 +54,9 @@ open DCAG.Mates
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {V Z : AlgebraicSpaces B S hS}
 
 section Flat
-
-attribute [local instance 3000] Abelian.toPreadditive
 
 /-- Let `α : V ⟶ Z` be a flat morphism of algebraic spaces, `E ∈ D(𝒪_Z)` pseudo-coherent and
 `G ∈ D^+_{qc}(Z)`.  Then `Lα^*R𝓗om(E, G) ⟶ R𝓗om(Lα^*E, Lα^*G)` is an isomorphism. -/

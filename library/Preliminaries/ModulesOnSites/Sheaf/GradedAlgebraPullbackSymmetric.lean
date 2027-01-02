@@ -131,7 +131,6 @@ theorem inverseImageGradedAlgebra_one_eval
         (DCAG.SheafOfModules.Tensor.ringSheaf Y.O) B).one.eval V =
       (f.toToposHom.inverseImage.map (oneSheafHom B)).hom.app V t := by
   let : PreservesFiniteLimits f.toToposHom.inverseImage := f.toToposHom.preservesFiniteLimits
-  change (transportSections X.J f.toToposHom.inverseImage V).map (oneSheafHom B) default = _
   exact congrArg ((transportSections X.J f.toToposHom.inverseImage V).map (oneSheafHom B))
     (Subsingleton.elim _ _)
 

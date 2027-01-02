@@ -54,9 +54,6 @@ open ZeroObject DCAG.AlgebraicSpace
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] modulePushforward_additive
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **Theorem 4.8** (`thm:relative_perf_iff_smooth_locally`), as stated in GL26: let `X` be a

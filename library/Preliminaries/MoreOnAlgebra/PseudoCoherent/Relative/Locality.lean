@@ -188,7 +188,6 @@ private lemma isPseudoCoherentFrom_restrictScalars_localizationAway_of_relative
   let k := Localization.awayMap f.toRingHom g
   have hj (a : MvPolynomial (Fin n) R) :
       j (Polynomial.C a) = algebraMap _ (Localization.Away g) a := by
-    change (Localization.awayEquivAdjoin g).symm (AdjoinRoot.of _ a) = _
     exact (Localization.awayEquivAdjoin g).symm.commutes a
   let b : MvPolynomial (Fin (n + 1)) R →ₐ[R] Localization.Away (f g) :=
     { toRingHom := (k.comp j).comp e.toRingHom
@@ -210,9 +209,6 @@ private lemma isPseudoCoherentFrom_restrictScalars_localizationAway_of_relative
   exact (isPseudoCoherentFrom_localizationAway_iff_restrictScalars_polynomial
     g _ m).mpr
     ((isPseudoCoherentFrom_restrictScalars_comp_iff j k L m).mp hcomp)
-
-attribute [local instance] localizationExtension_additive
-  localizationExtension_preservesFiniteLimits localizationExtension_preservesFiniteColimits
 
 /-- A square of exact functors that commutes up to isomorphism gives such a square on the derived
 categories, stated for one object. -/

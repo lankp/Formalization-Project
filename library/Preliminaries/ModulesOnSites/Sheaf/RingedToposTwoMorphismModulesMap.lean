@@ -120,7 +120,6 @@ def pushforwardModulesMap : pushforwardModules f ⟶ pushforwardModules g where
             (t.pushforwardModulesMapApp M) ((pushforwardModules g).map φ)).symm))
 
 /-- `pushforwardModulesMap` is the 2-morphism on the sheaves of sets. -/
-@[simp]
 theorem moduleSheafFunctor_map_pushforwardModulesMap :
     (Sheaf.moduleSheafFunctor ((DCAG.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O)).map
         (t.pushforwardModulesMap.app F) =

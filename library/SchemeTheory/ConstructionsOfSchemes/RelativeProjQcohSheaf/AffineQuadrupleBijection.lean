@@ -58,13 +58,7 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.RelativeProjQcohSheaf
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-  DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
-  DCAG.SheafInternalHom.isMonoidal_localIso
-  DCAG.SheafInternalHom.isLocalization_sheafify DCAG.SheafInternalHom.monoidalCategory
-  DCAG.SheafInternalHom.sheafifyMonoidal DCAG.SheafInternalHom.braidedCategory
-  DCAG.SheafInternalHom.schemeMonoidalCategory
-  DCAG.SectionRingGeometric.schemeBraidedCategory
+attribute [local instance] DCAG.SheafInternalHom.schemeMonoidalCategory
 
 variable {T S : Scheme.{u}} {B : SheafGradedAlgebra S} {k : ℕ} {f : T ⟶ S}
 
@@ -101,8 +95,6 @@ theorem AffineTripleSections.structureHom_eq_of_toFun_zero_eq [IsAffine S] {L L'
   rw [AffineTripleSections.structureHom_appTop, AffineTripleSections.structureHom_appTop]
   refine congrArg (fun θ : (B.grading (⊤ : S.Opens) 0) →+* Γ(T, ⊤) ↦
     AffineTripleSections.structureRingHom B ≫ CommRingCat.ofHom θ) (RingHom.ext fun z ↦ ?_)
-  change divUnit (χ.toFun 0 (zeroVeronese (B.grading (⊤ : S.Opens)) k z))
-      = divUnit (χ'.toFun 0 (zeroVeronese (B.grading (⊤ : S.Opens)) k z))
   exact congrArg (fun x : Γ(tensorPow L 0, ⊤) ↦ divUnit x) (h0 _)
 
 /-! ### Equality of two classes in `F_d(T)` -/

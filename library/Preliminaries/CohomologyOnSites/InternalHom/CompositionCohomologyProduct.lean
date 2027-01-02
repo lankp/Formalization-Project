@@ -62,8 +62,7 @@ universe u
 
 namespace AlgebraicGeometry.RingedSite
 
-attribute [local instance] ringSheafSectionsCommRing presheafOfModulesMonoidalCategory
-  curriedTensorPreservesZeroMorphisms curriedTensorObjPreservesZeroMorphisms
+attribute [local instance] presheafOfModulesMonoidalCategory
 
 variable (X : RingedSite.{u, u, u})
   [HasSheafify X.J AddCommGrpCat.{u}]
@@ -71,7 +70,6 @@ variable (X : RingedSite.{u, u, u})
 
 attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
   SheafOfModules.symmetricCategorySheafTensor SheafOfModules.monoidalPreadditiveSheafTensor
-  SheafOfModules.monoidalClosedSheafTensor SheafOfModules.preservesColimit_tensorRight_sheafTensor
 
 /-- `- ⊗ N` preserves finite colimits. -/
 local instance (N : SheafOfModules.{u} (ringSheaf X.O)) :

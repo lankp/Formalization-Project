@@ -190,10 +190,7 @@ theorem adj1_unit_comp :
 section Localized
 
 attribute [local instance] DCAG.PullbackMonoidalSheaf.monoidalCategory
-attribute [local instance] DCAG.PullbackMonoidalSheaf.sheafifyFunctorMonoidal
-attribute [local instance] DCAG.PullbackMonoidalSheaf.sheafifiedPresheafPullbackMonoidal
 attribute [local instance] DCAG.PullbackMonoidalSheaf.pullbackMonoidal
-attribute [local instance] DCAG.PullbackMonoidal.presheafPullbackMonoidal
 
 /-- The morphism `f^* O_Y ⟶ O_X` of the localized monoidal structure. -/
 def etaLoc (f : X ⟶ Y) :

@@ -53,8 +53,6 @@ The Koszul complex of the empty sequence in a commutative ring `A` is `A` in deg
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open scoped ZeroObject
 
-attribute [local instance] HasDerivedCategory.standard
-
 namespace KoszulTensorVanishing
 
 universe u w

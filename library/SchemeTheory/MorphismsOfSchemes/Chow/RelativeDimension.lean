@@ -101,7 +101,6 @@ private lemma vanishingIdeal_closure_singleton_map {X Y : Scheme.{u}}
   rw [Scheme.IdealSheafData.map_vanishingIdeal]
   congr 1
   apply TopologicalSpace.Closeds.ext
-  change closure (f '' closure ({x} : Set X)) = closure ({f x} : Set Y)
   apply le_antisymm
   · apply closure_minimal _ isClosed_closure
     simpa using image_closure_subset_closure_image (s := ({x} : Set X)) f.continuous

@@ -68,7 +68,7 @@ variable {C : Type uC} [Category.{v} C] {D : Type uD} [Category.{v'} D]
 `u` and of a point `Ψ`. The isomorphism of the skyscraper sheaves given by uniqueness of right
 adjoints has at a lift `y` the factor at the image of `y` under `e`. -/
 theorem rightAdjointUniq_comap_skyscraper_hom_app_π [HasColimitsOfSize.{w, w} A]
-    (Φ : Point.{w} K) (Ψ : Point.{w} J) (u : C ⥤ D) [u.IsContinuous J K] [RepresentablyFlat u]
+    (Φ : Point.{w} K) (Ψ : Point.{w} J) (u : C ⥤ D) [RepresentablyFlat u]
     (hcover : CoverPreserving J K u) (e : u ⋙ Φ.fiber ≅ Ψ.fiber)
     [InitiallySmall.{w} (u ⋙ Φ.fiber).Elements] (M : A) (V : C) (y : Ψ.fiber.obj V) :
     ((Adjunction.rightAdjointUniq

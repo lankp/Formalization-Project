@@ -155,22 +155,11 @@ private theorem tensorHom_id_comp_leftUnitor_hom
   intro openSet ringSection moduleSection
   let : Module (O.obj openSet) (M.obj openSet) := (M.obj openSet).isModule
   let : Module (O.obj openSet) (N.obj openSet) := (N.obj openSet).isModule
-  change (λ_ N).hom.app openSet
-      ((PresheafOfModules.tensorHom (𝟙 _) f).app openSet
-        (ringSection ⊗ₜ moduleSection)) =
-    f.app openSet ((λ_ M).hom.app openSet
-      (ringSection ⊗ₜ moduleSection))
   refine (congrArg ((λ_ N).hom.app openSet)
     (PresheafOfModules.tensorHom_tmul (O := O)
       (𝟙 (𝟙_ (PresheafOfModules.{w}
         (TensorSheafification.structureSheaf O hO).obj))) f openSet
       ringSection moduleSection)).trans ?_
-  change (ModuleCat.Hom.hom (R := O.obj openSet)
-      (leftUnitor (C := ModuleCat.{w} (O.obj openSet)) (N.obj openSet)).hom)
-      (ringSection ⊗ₜ[O.obj openSet] f.app openSet moduleSection) =
-    f.app openSet ((ModuleCat.Hom.hom (R := O.obj openSet)
-      (leftUnitor (C := ModuleCat.{w} (O.obj openSet)) (M.obj openSet)).hom)
-        (ringSection ⊗ₜ[O.obj openSet] moduleSection))
   exact (ModuleCat.MonoidalCategory.leftUnitor_hom_apply (R := O.obj openSet) _ _).trans
     (((f.app openSet).hom.map_smul ringSection moduleSection).symm.trans
       (congrArg (f.app openSet)

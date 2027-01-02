@@ -86,7 +86,7 @@ private theorem liftsToFinitePresentation_smul (F : Modules.{u, u} B S hS X hX)
   exact ⟨G, hG, ψ, a • t, (ψ.val.app (op T)).hom.map_smul a t⟩
 
 /-- The category of `𝒪_X`-modules is abelian. -/
-local instance : Abelian (Modules.{u, u} B S hS X hX) :=
+local instance instAbelianSpaceModules : Abelian (Modules.{u, u} B S hS X hX) :=
   SheafOfModules.instAbelian
     (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X hX).O)
 

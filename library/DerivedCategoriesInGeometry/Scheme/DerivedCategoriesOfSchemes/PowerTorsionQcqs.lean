@@ -58,8 +58,6 @@ open DCAG.Koszul.PowerLift
 open DCAG.DerivedCategoryComparisons (mapDerivedCategoryCompIso mapDerivedCategoryIsoOfNatIso)
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] Scheme.Modules.restrictFunctor_preservesFiniteLimits
-attribute [local instance] comp_preservesFiniteLimits comp_preservesFiniteColimits
 
 /-! ### Restriction to an open of an open subscheme -/
 

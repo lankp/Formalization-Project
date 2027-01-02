@@ -60,7 +60,6 @@ noncomputable def ιCompₛₗ (φ : R →+* S) (u : M →ₛₗ[φ] N) :
   { toFun := fun m => SymmetricAlgebra.ι S N (u m)
     map_add' := fun m m' => by rw [map_add, map_add]
     map_smul' := fun r m => by
-      change SymmetricAlgebra.ι S N (u (r • m)) = r • SymmetricAlgebra.ι S N (u m)
       rw [map_smulₛₗ, map_smul, Algebra.smul_def, Algebra.smul_def]
       rfl }
 
@@ -183,8 +182,6 @@ theorem exists_liftComm
         r • (1 : T) := by
       change ((SymmetricAlgebra.lift f) (algebraMap R (SymmetricAlgebra R M) r) : T) = r • (1 : T)
       rw [AlgHom.commutes]
-      change ((algebraMap R (Algebra.adjoin R (Set.range γ)) r : Algebra.adjoin R (Set.range γ)) :
-        T) = r • (1 : T)
       rw [Subalgebra.coe_algebraMap]
       exact Algebra.algebraMap_eq_smul_one (A := T) r
     rw [Algebra.smul_def, map_mul, hone, h₁, one_mul]
@@ -261,7 +258,6 @@ noncomputable def symPowRestrict (n : ℕ) (F : PresheafOfModules.{max w a} (O �
 
 /-- The underlying element of `symPowRestrict n F f x` in the symmetric algebra is the image
 of `x` under `SymmetricAlgebra.mapₛₗ` along the restriction map of `F`. -/
-@[simp]
 theorem symPowRestrict_coe (n : ℕ) (F : PresheafOfModules.{max w a} (O ⋙ forget₂ _ RingCat))
     {X Y : Cᵒᵖ} (f : X ⟶ Y)
     (x : SymPow.symmetricPower n ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X)) :
@@ -483,8 +479,6 @@ theorem cmpSections_prod_ι (hc : A.GenCommutes gen) (n : ℕ) (X : Cᵒᵖ) (s 
           SymmetricAlgebra.prod_ι_mem _ s⟩ =
       A.homogeneousProd X n fun i => gen.app X (s i) := by
   rw [cmpSections_apply]
-  change A.proj X (n : ℤ) (A.liftTotal gen hc X
-    (∏ i : Fin n, SymmetricAlgebra.ι ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X) (s i))) = _
   rw [liftTotal, SymmetricAlgebra.liftComm_prod_ι]
   change A.proj X (n : ℤ) (List.ofFn fun i => A.incl 1 (gen.app X (s i))).prod = _
   rw [← A.incl_homogeneousProd X n fun i => gen.app X (s i), A.proj_incl]

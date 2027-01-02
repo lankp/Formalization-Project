@@ -41,7 +41,7 @@ universe v u w
 
 namespace DCAG.SheafOfModules
 
-attribute [local instance] monoidalCategoryPresheafOfModules symmetricCategoryPresheafOfModules
+attribute [local instance] symmetricCategoryPresheafOfModules
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (O : Cᵒᵖ ⥤ CommRingCat.{w})

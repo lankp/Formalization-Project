@@ -89,13 +89,7 @@ theorem pstalkHom_bijective_of_app_bijective_le
     refine ⟨pgerm P V x hxV s, ?_⟩
     rw [pstalkHom_pgerm ψ x V hxV s, hs, pgerm_res Q i x hxV t]
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-  DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
-  DCAG.SheafInternalHom.isMonoidal_localIso
-  DCAG.SheafInternalHom.isLocalization_sheafify DCAG.SheafInternalHom.monoidalCategory
-  DCAG.SheafInternalHom.sheafifyMonoidal DCAG.SheafInternalHom.braidedCategory
-  DCAG.SheafInternalHom.schemeMonoidalCategory
-  DCAG.SectionRingGeometric.schemeBraidedCategory
+attribute [local instance] DCAG.SheafInternalHom.schemeMonoidalCategory
 
 /-- Let `g : MP →ₗ[R] MQ` be bijective. An additive map `MA ⊗[R] MP → MA ⊗[R] MQ` that sends
 `a ⊗ₜ p` to `a ⊗ₜ g p` is bijective. -/

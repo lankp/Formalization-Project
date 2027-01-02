@@ -507,13 +507,13 @@ private theorem flat_of_linearEquiv_pi {R S M ι : Type*} [CommRing R] [CommRing
     exact Module.Flat.of_retract (LinearMap.single R (fun _ : ι ↦ S) i) (LinearMap.proj i)
       (by ext s; simp)
 
-/-- Let `R → S` be a local homomorphism of Noetherian local rings and let `M ≠ 0` be a finite
-`S`-module, flat over `R`. If `M/𝔪M` is free over `S/𝔪S`, then `M` is free over `S` and `S` is flat
-over `R`. See also [EGA, 0 10.1.3]. -/
+/-- Let `R → S` be a local homomorphism of local rings with `S` Noetherian and let `M ≠ 0` be a
+finite `S`-module, flat over `R`. If `M/𝔪M` is free over `S/𝔪S`, then `M` is free over `S` and `S`
+is flat over `R`. See also [EGA, 0 10.1.3]. -/
 @[stacks 00MH]
 theorem _root_.Module.Flat.free_and_flat_of_free_maximalIdeal
     {R S M : Type*} [CommRing R] [CommRing S] [IsLocalRing R] [IsLocalRing S] [Algebra R S]
-    [IsLocalHom (algebraMap R S)] [IsNoetherianRing R] [IsNoetherianRing S]
+    [IsLocalHom (algebraMap R S)] [IsNoetherianRing S]
     [AddCommGroup M] [Module R M] [Module S M] [IsScalarTower R S M] [Module.Finite S M]
     [Nontrivial M] [Module.Flat R M]
     (hM : Module.Free (S ⧸ Ideal.map (algebraMap R S) (IsLocalRing.maximalIdeal R))

@@ -8,6 +8,7 @@ proofs.
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.DerivedModulePullbacksExistence
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedBaseChange
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModuleAdjunction
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModulePullbackKFlat
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedPushforward
@@ -23,8 +24,8 @@ exact functor `D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.derivedModulePushforward`: `Rf_*`
-* `AlgebraicGeometry.Space.derivedModulePushforwardUnit`: its unit as a right derived functor
+* `AlgebraicGeometry.Space.derivedModulePushforwardUnit`: the unit of `Rf_*` as a right derived
+  functor
 * `AlgebraicGeometry.Space.quasicoherentDerivedPushforward`: `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)`
 
 ## Main results
@@ -100,14 +101,6 @@ attribute [local instance] HasDerivedCategory.standard
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {X Y : AlgebraicSpaces B S hS}
 
-/-- The derived direct image `Rf_* : D(𝒪_X) ⥤ D(𝒪_Y)` of a morphism `f : X ⟶ Y` of algebraic spaces.
--/
-abbrev derivedModulePushforward (f : X ⟶ Y) :
-    DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) :=
-  derivedPushforward (X := smallEtaleRingedTopos B S hS X)
-    (Y := smallEtaleRingedTopos B S hS Y) (smallEtaleRingedToposHom B S hS f)
-
 /-- The direct image along `f` and that along its morphism of small étale ringed topoi give the same
 functor to the derived category. -/
 theorem mapHomotopyCategory_modulePushforward_comp_Qh_eq (f : X ⟶ Y) :
@@ -170,12 +163,6 @@ instance isRightDerivedFunctor_derivedModulePushforward (f : X ⟶ Y) :
             (ComplexShape.up ℤ)))
       (HomotopyCategory.quasiIso (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
             (ComplexShape.up ℤ)))
-/-- The shift structure of `Rf_*`. -/
-instance derivedModulePushforward_commShift (f : X ⟶ Y) :
-    (derivedModulePushforward B S hS f).CommShift ℤ :=
-  (inferInstance : (derivedPushforward (X := smallEtaleRingedTopos B S hS X)
-      (Y := smallEtaleRingedTopos B S hS Y) (smallEtaleRingedToposHom B S hS f)).CommShift ℤ)
-
 /-- The functor `Rf_*` is exact. -/
 instance derivedModulePushforward_isTriangulated (f : X ⟶ Y) :
     (derivedModulePushforward B S hS f).IsTriangulated :=
@@ -216,7 +203,7 @@ def quasicoherentDerivedPushforwardCompιIso (f : X ⟶ Y) (hfqc : IsQuasiCompac
   ObjectProperty.liftCompιIso _ _ _
 
 /-- The functor `Rf_*` on `D_QCoh` commutes with shifts. -/
-instance commShift_quasicoherentDerivedPushforward (f : X ⟶ Y)
+instance instCommShiftQuasicoherentDerivedPushforward (f : X ⟶ Y)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom) :
     (quasicoherentDerivedPushforward B S hS f hfqc hfqs).CommShift ℤ :=
   inferInstanceAs ((ObjectProperty.lift _ _ _).CommShift ℤ)

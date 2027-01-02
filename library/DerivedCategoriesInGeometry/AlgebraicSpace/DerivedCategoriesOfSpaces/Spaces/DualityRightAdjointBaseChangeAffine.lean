@@ -59,8 +59,6 @@ attribute [-instance] SheafOfModules.hasBinBiprod
 namespace AlgebraicGeometry.Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
-attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -141,7 +139,7 @@ theorem isIso_smallEtaleDerivedPullbackSheafHomMap_of_isAffineHom_of_isPseudoCoh
           (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
             ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) K)
     (hgK : DerivedCategoryB.IsBoundedBelow ((smallEtaleDerivedModulePullback B S hS g).obj K))
-    (hfin : DCAG.SheafOfModules.DerivedTensorProduct.HasFiniteTorDimension
+    (hfin : DCAG.SheafOfModules.DerivedTensorProduct.HasFiniteTorDimension.{u, u, u}
       (DCAG.SheafOfModules.canonicalDerivedTensorProduct
         (smallEtaleModelRingedSite B S hS X.1 X.2))
       ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj

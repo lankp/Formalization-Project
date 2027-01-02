@@ -52,7 +52,6 @@ variable {C : Type u} [Category.{v} C]
 variable {O : Cᵒᵖ ⥤ CommRingCat.{w}}
 
 /-- The restriction map of the objectwise tensor product on pure tensors. -/
-@[simp]
 lemma tensorMap_tmul
     (G : PresheafOfModules.{z₁} (ringPresheaf O))
     (F : PresheafOfModules.{z} (ringPresheaf O))
@@ -87,7 +86,6 @@ noncomputable def presheafTensorObj
     rfl
 
 /-- The restriction maps of `presheafTensorObj G F` act factorwise on pure tensors. -/
-@[simp]
 lemma tensorObj_map_tmul
     (G : PresheafOfModules.{z₁} (ringPresheaf O))
     (F : PresheafOfModules.{z} (ringPresheaf O))
@@ -115,8 +113,6 @@ noncomputable def presheafTensorRight (F : PresheafOfModules.{z} (ringPresheaf O
           ((ModuleCat.ofHom (TensorProduct.map (φ.app X).hom LinearMap.id) ≫
             AlgebraicGeometry.SheafOfModules.PresheafOfModules.tensorMap H F f)
                 (x ⊗ₜ[(ringPresheaf O).obj X] y))
-        change φ.app Y (G.map f x) ⊗ₜ[(ringPresheaf O).obj Y] F.map f y =
-          H.map f (φ.app X x) ⊗ₜ[(ringPresheaf O).obj Y] F.map f y
         exact congrArg₂ (fun a b ↦ a ⊗ₜ[(ringPresheaf O).obj Y] b)
           (PresheafOfModules.naturality_apply φ f x) rfl }
   map_id G := by
@@ -129,7 +125,6 @@ noncomputable def presheafTensorRight (F : PresheafOfModules.{z} (ringPresheaf O
     rfl
 
 /-- `(presheafTensorRight F).map φ` applies `φ` to the first factor of a pure tensor. -/
-@[simp]
 lemma tensorRight_map_app_tmul
     (F : PresheafOfModules.{z} (ringPresheaf O))
     {G H : PresheafOfModules.{z₁} (ringPresheaf O)} (φ : G ⟶ H) (X : Cᵒᵖ)
@@ -156,13 +151,10 @@ noncomputable def tensorMapRight
       ((ModuleCat.ofHom (TensorProduct.map LinearMap.id (α.app X).hom) ≫
         AlgebraicGeometry.SheafOfModules.PresheafOfModules.tensorMap M N' f)
             (x ⊗ₜ[(ringPresheaf O).obj X] y))
-    change M.map f x ⊗ₜ[(ringPresheaf O).obj Y] α.app Y (N.map f y) =
-      M.map f x ⊗ₜ[(ringPresheaf O).obj Y] N'.map f (α.app X y)
     exact congrArg₂ (fun a b ↦ a ⊗ₜ[(ringPresheaf O).obj Y] b) rfl
       (PresheafOfModules.naturality_apply α f y)
 
 /-- `tensorMapRight M α` applies `α` to the second factor of a pure tensor. -/
-@[simp]
 lemma tensorMapRight_app_tmul
     (M : PresheafOfModules.{z₁} (ringPresheaf O))
     {N N' : PresheafOfModules.{z} (ringPresheaf O)} (α : N ⟶ N') (X : Cᵒᵖ)
@@ -203,11 +195,9 @@ noncomputable def BilinearMap.toTensorHom (β : BilinearMap M N P) : presheafTen
           (x ⊗ₜ[(ringPresheaf O).obj X] y)) =
       ((ModuleCat.ofHom (TensorProduct.lift (β.toLinearMap₂ X)) ≫ P.map f)
         (x ⊗ₜ[(ringPresheaf O).obj X] y))
-    change β.app Y (M.map f x) (N.map f y) = P.map f (β.app X x y)
     exact (β.naturality f x y).symm
 
 /-- The morphism `β.toTensorHom` sends a pure tensor `x ⊗ₜ y` to `β.app X x y`. -/
-@[simp]
 lemma BilinearMap.toTensorHom_app_tmul (β : BilinearMap M N P) (X : Cᵒᵖ) (x : M.obj X)
     (y : N.obj X) :
     β.toTensorHom.app X (show (presheafTensorObj M N).obj X from
@@ -221,7 +211,6 @@ noncomputable def tensorHomCurry (φ : presheafTensorObj M N ⟶ P) (X : Cᵒᵖ
       ModuleCat.Hom.hom (φ.app X))
 
 /-- `tensorHomCurry φ X x y` is `φ` applied to the pure tensor `x ⊗ₜ y`. -/
-@[simp]
 lemma tensorHomCurry_apply (φ : presheafTensorObj M N ⟶ P) (X : Cᵒᵖ) (x : M.obj X) (y : N.obj X) :
     tensorHomCurry φ X x y = φ.app X (x ⊗ₜ[(ringPresheaf O).obj X] y) := rfl
 

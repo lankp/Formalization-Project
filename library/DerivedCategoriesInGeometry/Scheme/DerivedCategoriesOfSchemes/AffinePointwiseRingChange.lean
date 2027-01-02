@@ -42,7 +42,6 @@ universe u
 namespace RingTheory.TorIndependence
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] Algebra.TensorProduct.rightAlgebra
 
 section Transport
 
@@ -164,7 +163,6 @@ theorem extendScalarsComp_tower_apply {a : C →+* D} {b : D →+* E} {φ : C �
         ((1 : E) ⊗ₜ[D,b] ((1 : D) ⊗ₜ[C,a] m)) = (1 : E) ⊗ₜ[C,φ] m := by
   subst h
   simp only [eqToHom_refl, Category.comp_id]
-  change ((ModuleCat.extendScalarsComp a b).inv.app (N.X i)).hom _ = _
   exact (congrArg (fun x ↦ ((ModuleCat.extendScalarsComp a b).inv.app (N.X i)).hom x)
     (ModuleCat.extendScalarsComp_hom_app_one_tmul a b (N.X i) m).symm).trans
     (congrArg (fun f ↦ f.hom ((1 : E) ⊗ₜ[C,b.comp a] m))

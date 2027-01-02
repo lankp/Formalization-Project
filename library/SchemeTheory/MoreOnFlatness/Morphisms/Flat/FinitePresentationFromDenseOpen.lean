@@ -57,8 +57,6 @@ namespace AlgebraicGeometry.FinitePresentationFromDenseOpen
 
 universe u
 
-attribute [local instance] IsAffineOpen.isOpenImmersion_fromSpec
-
 /-- Let the localizations of `R` at finitely many `a i` be jointly injective and let `L` be a
 submodule of the kernel of `f : Sᵏ → M` into which powers of each `a i` carry every element of the
 kernel. If the localization of `Sᵏ ⧸ L` away from `g` is flat over `R`, then the localization of
@@ -303,10 +301,8 @@ private theorem finitePresentation_localized_of_restrict
   have : Module.FinitePresentation Γ(Spec B, D.1) Γ(F, D.1) :=
     Module.FinitePresentation.of_equiv (affineSectionsLinearEquiv F D.2)
   let : Algebra B Γ(Spec B, D.1) := by
-    change Algebra B ((Spec.structureSheaf B).obj.obj (.op D.1))
     exact StructureSheaf.openAlgebra B _
   let : IsLocalization.Away b Γ(Spec B, D.1) := by
-    change IsLocalization.Away b ((Spec.structureSheaf B).obj.obj (.op (PrimeSpectrum.basicOpen b)))
     exact StructureSheaf.IsLocalization.to_basicOpen B b
   exact finitePresentation_localizedModule_of_sections
     (A := Γ(Spec B, D.1)) (M := Γ(F, ⊤)) (N := Γ(F, D.1))
@@ -336,7 +332,6 @@ private theorem dense_localizations_injective
     simpa using (ha ▸ le_iSup (fun i ↦ PrimeSpectrum.basicOpen (a i)) i)
   refine ⟨PrimeSpectrum.basicOpen (a i), hle, hi, ?_⟩
   let : Algebra R Γ(Spec R, PrimeSpectrum.basicOpen (a i)) := by
-    change Algebra R ((Spec.structureSheaf R).obj.obj _)
     exact StructureSheaf.openAlgebra R _
   let : IsLocalization.Away (a i) Γ(Spec R, PrimeSpectrum.basicOpen (a i)) :=
     StructureSheaf.IsLocalization.to_basicOpen R (a i)
@@ -539,10 +534,8 @@ private theorem locallyOfFinitePresentation_restrict_inter
     ext x
     constructor
     · rintro ⟨y, hyD, hyx⟩
-      change W.ι y ∈ U at hyD
       exact ⟨⟨W.ι y, hyD⟩, y.property, by simpa using hyx⟩
     · rintro ⟨y, hyE, hyx⟩
-      change U.ι y ∈ W at hyE
       exact ⟨⟨U.ι y, hyE⟩, y.property, by simpa using hyx⟩
   have hIso : Arrow.mk (f ∣_ W ∣_ D) ≅ Arrow.mk (f ∣_ U ∣_ E) :=
     morphismRestrictRestrict f W D ≪≫

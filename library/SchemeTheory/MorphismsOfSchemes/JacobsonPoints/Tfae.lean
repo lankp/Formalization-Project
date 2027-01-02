@@ -69,8 +69,7 @@ theorem jacobsonSpace_finiteTypePoints_tfae (S : Scheme.{u}) :
     exact (h T f t ht).1
   tfae_have 3 → 2 := by
     refine fun h ↦ Set.ext fun x ↦ ⟨fun hx ↦ ?_, fun hx ↦ ?_⟩
-    · change AlgebraicGeometry.IsFiniteTypePoint x at hx
-      have : LocallyOfFiniteType (S.fromSpecResidueField x) := hx.1
+    · have : LocallyOfFiniteType (S.fromSpecResidueField x) := hx.1
       change IsClosed ({x} : Set S)
       simpa only [Scheme.fromSpecResidueField_apply x (IsLocalRing.closedPoint _)] using
         h (Spec (.of (S.residueField x))) (S.fromSpecResidueField x)

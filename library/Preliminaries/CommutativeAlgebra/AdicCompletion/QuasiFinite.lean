@@ -137,7 +137,6 @@ private theorem exists_isIdempotentElem_nonempty_algEquiv_quotient_of_finite {R 
   set E : (∀ x : p.primesOver S', AdicCompletion (maximalIdeal (Localization.AtPrime x.1))
       (Localization.AtPrime x.1)) := Pi.single x₀ 1 with hE
   have hEid : IsIdempotentElem E := by
-    change E * E = E
     funext i
     by_cases h : i = x₀
     · rw [h]; simp [hE]

@@ -62,7 +62,6 @@ def relativeProjRepresentableByFunctorOfRepresentableBy (P : RelativeProjData A)
 
 /-- The morphism to the relative `Proj` given by an element of `F(T)` is the one to the given scheme
 followed by the canonical isomorphism. -/
-@[simp]
 theorem relativeProjRepresentableByFunctor_homEquiv_symm (P : RelativeProjData A)
     (hrep : (F.limFunctor (situationAlgebra A)).RepresentableBy P.scheme) {T : Scheme.{u}}
     (ξ : (F.limFunctor (situationAlgebra A)).obj (op T)) :

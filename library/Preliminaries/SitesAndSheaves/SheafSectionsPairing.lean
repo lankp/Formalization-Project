@@ -36,7 +36,7 @@ namespace CategoryTheory.Limits
 /-- An isomorphism `ε : Φ ≅ Φ''` of product-preserving functors carries the pairing `Φ(P) ⨯ Φ(Q) ≅
 Φ(P ⨯ Q) ⟶ Φ(N)` to the corresponding pairing for `Φ''`. -/
 theorem preservesLimitPair_iso_inv_map_comp_natIso {D E : Type*} [Category D] [Category E]
-    [HasFiniteProducts D] [HasFiniteProducts E] {Φ Φ'' : D ⥤ E}
+    [HasFiniteProducts D] {Φ Φ'' : D ⥤ E}
     [PreservesFiniteProducts Φ] [PreservesFiniteProducts Φ''] (ε : Φ ≅ Φ'') {P Q N : D}
     (q : P ⨯ Q ⟶ N) :
     ((PreservesLimitPair.iso Φ P Q).inv ≫ Φ.map q) ≫ ε.hom.app N =

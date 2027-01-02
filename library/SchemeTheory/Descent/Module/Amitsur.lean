@@ -50,8 +50,6 @@ private lemma augmentation_condition {C : Type u} [Category.{v} C] [Preadditive 
     X.hom.app (.mk 0) ≫ ((alternatingCofaceMapComplex C).obj X.right).d 0 1 = 0 := by
   rw [show ((alternatingCofaceMapComplex C).obj X.right).d 0 1 =
       AlternatingCofaceMapComplex.objD X.right 0 by
-    change (CochainComplex.of _ _ (AlternatingCofaceMapComplex.d_squared X.right)).d
-      0 (0 + 1) = _
     exact CochainComplex.of_d (fun n : ℕ ↦ X.right.obj (.mk n))
       (AlternatingCofaceMapComplex.objD X.right) 0]
   simp only [AlternatingCofaceMapComplex.objD]

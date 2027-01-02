@@ -54,8 +54,6 @@ universe u
 
 namespace Algebra
 
-attribute [local instance] Algebra.TensorProduct.rightAlgebra
-
 section FibreLoci
 
 variable (A C : Type u) [CommRing A] [CommRing C] [Algebra A C]

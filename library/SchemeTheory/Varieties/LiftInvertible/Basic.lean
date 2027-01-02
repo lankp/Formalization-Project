@@ -188,9 +188,7 @@ theorem exists_modulePullback_iso_of_isClosedImmersion_of_topologicalKrullDim_le
     · exact ⟨true, z, hz⟩
     · obtain ⟨z, hz⟩ := hJ.ge hx
       exact ⟨false, z, hz⟩
-  · change DiscreteTopology (range J.subschemeι ∩ range i : Set X)
-    rwa [hJ, inter_comm]
-  · change DiscreteTopology (range i ∩ range J.subschemeι : Set X)
-    rwa [hJ]
+  · rwa [hJ, inter_comm]
+  · rwa [hJ]
 
 end DCAG.LiftInvertible

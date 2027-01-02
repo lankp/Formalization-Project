@@ -141,15 +141,7 @@ theorem hom_twist_neg_eq_zero (Z : DerivedCategory (P R n).Modules)
 
 section Nonvanishing
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-  DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
-  DCAG.SheafInternalHom.isMonoidal_localIso
-  DCAG.SheafInternalHom.isLocalization_sheafify DCAG.SheafInternalHom.monoidalCategory
-  DCAG.SheafInternalHom.sheafifyMonoidal DCAG.SheafInternalHom.braidedCategory
-  DCAG.SheafInternalHom.schemeMonoidalCategory
-  DCAG.SectionRingGeometric.schemeBraidedCategory
-  DCAG.SectionRingGeometric.schemePreadditive
-  DCAG.SectionRingGeometric.schemeTensorRightAdditive
+attribute [local instance] DCAG.SectionRingGeometric.schemePreadditive
 
 /-- The map `𝒪 ⟶ A` defined by a nonzero global section of `A` is nonzero. -/
 private theorem unitHomOfTop_ne_zero {A : (P R n).Modules} {τ : A.val.obj (op ⊤)} (hτ : τ ≠ 0) :

@@ -62,7 +62,7 @@ theorem colimitPost_naturality (D : K ⥤ M) {H₀ H₁ : M ⥤ M} (β : H₀ �
 
 /-- The kernel of a transformation of functors that preserve colimits of shape `K` preserves them,
 if they commute with kernels. -/
-theorem isIso_colimitPost_of_isKernel [Balanced M]
+theorem isIso_colimitPost_of_isKernel
     [Functor.PreservesZeroMorphisms (colim : (K ⥤ M) ⥤ M)]
     (D : K ⥤ M) {H₀ H₁ H₂ : M ⥤ M} (β : H₀ ⟶ H₁) (α : H₁ ⟶ H₂)
     (hw : ∀ G, β.app G ≫ α.app G = 0)
@@ -205,8 +205,6 @@ local instance wEqualsLocallyBijectiveAbelian_filteredColimits :
 variable [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] (O : Sheaf J CommRingCat.{u})
 
 open DCAG.AlgebraicGeometry.InternalHomLocalKernel
-
-attribute [local instance] _root_.SheafOfModules.monoidalCategorySheafTensor
 
 /-- The functor `Hom(O, -)` is the identity. -/
 noncomputable def unitInternalHomNatIso :

@@ -76,7 +76,6 @@ def algebraRestrictLinearEquiv :
   invFun d := d
   map_add' _ _ := rfl
   map_smul' c d := by
-    change c • d = algebraMap C D c * d
     exact Algebra.smul_def c d
   left_inv _ := rfl
   right_inv _ := rfl

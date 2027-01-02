@@ -98,7 +98,6 @@ private theorem fiberWeaklyAssociatedPoints_pushforward_eq_image
     MorphismProperty.IsStableUnderBaseChange.of_isPullback hpull ‹IsFinite i›
   let : IsAffineHom d.f := by change IsAffineHom i; infer_instance
   let : d.F.IsQuasicoherent := by
-    change F.IsQuasicoherent
     infer_instance
   let : d.pulledBack.IsQuasicoherent :=
     DCAG.Modules.isQuasicoherent_pullback d.g' d.F inferInstance

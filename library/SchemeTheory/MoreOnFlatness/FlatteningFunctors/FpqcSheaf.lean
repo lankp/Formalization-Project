@@ -43,7 +43,6 @@ private theorem isSheaf_fpqc_of_forall_iff {S : Scheme.{u}} (F : (Over S)ᵒᵖ 
     (subsingleton : ∀ (T : Over S) (a b : F.obj (op T)), a = b) :
     Presheaf.IsSheaf (Scheme.fpqcTopology.over S) F := by
   rw [isSheaf_iff_isSheaf_of_type]
-  change Presieve.IsSheaf ((Scheme.fpqcPrecoverage.toGrothendieck).over S) F
   rw [CategoryTheory.over_toGrothendieck_eq_toGrothendieck_comap_forget
     Scheme.fpqcPrecoverage S,
     Precoverage.isSheaf_toGrothendieck_iff_of_isStableUnderBaseChange]

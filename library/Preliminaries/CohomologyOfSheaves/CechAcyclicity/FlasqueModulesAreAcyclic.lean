@@ -74,7 +74,6 @@ private lemma isFlasque_and_shortExact_map_evaluation {S : ShortComplex (SheafOf
   refine ⟨(TopCat.Sheaf.IsFlasque.of_shortExact_of_isFlasque₁₂ hS' : S'.X₃.IsFlasque),
     { exact := hMap.1, mono_f := hMap.2, epi_g := ?_ }⟩
   apply (ModuleCat.epi_iff_surjective _).2
-  change Function.Surjective (S'.g.1.app (op U))
   exact (AddCommGrpCat.epi_iff_surjective _).1
     (TopCat.Sheaf.IsFlasque.epi_of_shortExact (U := U) hS')
 

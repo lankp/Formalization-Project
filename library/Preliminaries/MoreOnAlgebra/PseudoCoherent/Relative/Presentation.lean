@@ -347,8 +347,6 @@ private lemma augmentation_condition :
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro a
-  change S at a
-  change Ideal.Quotient.mk (Ideal.span {f}) (f * a) = 0
   exact Ideal.Quotient.eq_zero_iff_mem.2 (Ideal.mem_span_singleton.2 (dvd_mul_right f a))
 
 /-- The map from the complex to `S ⧸ (f)` in degree zero. -/
@@ -362,8 +360,6 @@ private lemma exactAt_one (hf : ∀ a : S, f * a = 0 → a = 0) :
   rw [HomologicalComplex.exactAt_iff' (complex S f) 2 1 0 (by simp) (by simp),
     ShortComplex.moduleCat_exact_iff]
   intro a ha
-  change S at a
-  change f * a = 0 at ha
   obtain rfl := hf a ha
   exact ⟨0, rfl⟩
 

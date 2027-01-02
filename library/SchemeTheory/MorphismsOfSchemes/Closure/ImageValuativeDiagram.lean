@@ -83,7 +83,6 @@ private theorem exists_valuationRing_diagram_of_mem_closure_range
       h (closedPoint A) = p := by
   have hker : RingHom.ker φ.hom ≤ p.asIdeal := by
     rw [PrimeSpectrum.closure_range_comap] at hp
-    change p ∈ PrimeSpectrum.zeroLocus (RingHom.ker φ.hom) at hp
     simpa using hp
   obtain ⟨Q, _, hQ, hQle⟩ :=
     p.asIdeal.exists_ideal_comap_le_prime (⊥ : Ideal S) (by simpa [RingHom.ker] using hker)

@@ -70,7 +70,6 @@ private instance : (EtaleInBigSite B).IsStableUnderComposition where
 
 private instance : (EtaleInBigSite B).IsStableUnderBaseChange where
   of_isPullback h hg := by
-    change Etale _ at hg ⊢
     exact MorphismProperty.of_isPullback (P := @Etale) (h.map B.inclusion) hg
 
 private instance : (EtaleInBigSite B).HasOfPostcompProperty (EtaleInBigSite B) where

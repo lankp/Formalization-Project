@@ -104,8 +104,6 @@ theorem isLocallyOfFiniteType_of_isHQuasiProjective_source
   rw [comp_from_eq_from]
   exact isLocallyOfFiniteType_toBase_yoneda_of_isHQuasiProjective B S hS X' h
 
-attribute [local instance] AlgebraicGeometry.preservesPullbacks_bigFppfOverToScheme
-
 /-- A quasi-compact morphism of schemes of the site is a quasi-compact morphism of algebraic spaces.
 -/
 private theorem isQuasiCompact_yonedaMap_of_quasiCompact_toScheme

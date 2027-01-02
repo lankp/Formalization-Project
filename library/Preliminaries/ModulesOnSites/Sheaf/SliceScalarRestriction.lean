@@ -49,7 +49,6 @@ noncomputable def overScalarsHom (R : Sheaf J RingCat.{u}) (U : C) :
     (Over.forget U).op ⋙ R.obj ⟶ (R.over U).obj := 𝟙 _
 
 /-- The component of `overScalarsHom R U` at `V` is the identity on `R(V.left)`. -/
-@[simp]
 lemma overScalarsHom_app_apply {U : C} (V : (Over U)ᵒᵖ)
     (a : ToType (R.obj.obj (op V.unop.left))) : (overScalarsHom R U).app V a = a := rfl
 

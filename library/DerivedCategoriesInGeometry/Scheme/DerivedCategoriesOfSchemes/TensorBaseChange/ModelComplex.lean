@@ -89,7 +89,6 @@ def modelRingMapA : B₀ →ₗ[A] A' where
   toFun := modelRingMap R A R' A' R₀
   map_add' := map_add _
   map_smul' a b := by
-    change modelRingMap R A R' A' R₀ (a • b) = a • modelRingMap R A R' A' R₀ b
     rw [Algebra.smul_def, Algebra.smul_def, map_mul, Algebra.TensorProduct.algebraMap_apply,
       modelRingMap_tmul, map_one, map_one, mul_one]
     rfl

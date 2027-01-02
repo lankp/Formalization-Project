@@ -158,14 +158,12 @@ flat. -/
 theorem flat_tensorProduct_lift_atPrime
     {R S : Type u} {Rp Sq : Type u} {Rsh Ssh : Type v} {LR LS : Type*}
     [CommRing R] [CommRing S] [Algebra R S]
-    (p : Ideal R) (q : Ideal S) [p.IsPrime] [q.IsPrime] [q.LiesOver p]
+    (p : Ideal R) (q : Ideal S) [p.IsPrime] [q.IsPrime]
     [CommRing Rp] [IsLocalRing Rp] [Algebra R Rp] [IsLocalization.AtPrime Rp p]
     [CommRing Sq] [IsLocalRing Sq] [Algebra S Sq] [IsLocalization.AtPrime Sq q]
-    [Algebra R Sq] [Algebra Rp Sq] [IsScalarTower R S Sq] [IsScalarTower R Rp Sq]
     [CommRing Rsh] [IsLocalRing Rsh] [Algebra R Rsh] [Algebra Rp Rsh] [IsScalarTower R Rp Rsh]
     [CommRing Ssh] [IsLocalRing Ssh] [Algebra R Ssh] [Algebra S Ssh] [Algebra Rp Ssh]
     [Algebra Sq Ssh] [IsScalarTower R S Ssh] [IsScalarTower S Sq Ssh] [IsScalarTower R Rp Ssh]
-    [IsScalarTower Rp Sq Ssh]
     [Algebra Rsh Ssh] [IsScalarTower R Rsh Ssh] [IsLocalHom (algebraMap Rsh Ssh)]
     [Field LR] [Algebra (ResidueField Rp) LR] [IsSepClosure (ResidueField Rp) LR]
     [IsHenselization Rp LR Rsh]

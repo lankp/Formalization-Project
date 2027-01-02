@@ -72,11 +72,6 @@ theorem shrinkComparisonQhIso_hom_app_quotient (K : CochainComplex C ℤ) :
         (DCAG.Injectives.grothendieckModelEquiv.{w} C).functor.map
           ((@DerivedCategory.quotientCompQhIso C _ _ (HasDerivedCategory.standard C)).inv.app
             K) := by
-  change (@DerivedCategory.quotientCompQhIso C _ _
-      (DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian.{w} C)).hom.app K ≫
-    𝟙 _ ≫ (DCAG.Injectives.grothendieckModelEquiv.{w} C).functor.map
-      ((@DerivedCategory.quotientCompQhIso C _ _ (HasDerivedCategory.standard C)).inv.app K) ≫
-    𝟙 _ = _
   exact id_comp_comp_id_aux _ _
 
 /-- The value of the inverse of `shrinkComparisonQhIso` on the class of a complex. -/

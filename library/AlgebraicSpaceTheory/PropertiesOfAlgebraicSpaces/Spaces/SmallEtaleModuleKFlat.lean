@@ -51,15 +51,9 @@ namespace AlgebraicGeometry.Space
 
 universe u
 
-/- The standard model of the derived category: the derived functors this file uses (derived
-pullback, pushforward, tensor product and internal Hom on ringed sites and topoi) are stated
-on it, so the statements here must be too. -/
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : AlgebraicSpaces B S hS}
 
-attribute [local instance] DCAG.SheafOfModules.KFlatResolution.hasTotal in
 /-- The derived inverse image `Lk^*` of complexes of `𝒪`-modules exists for a morphism `k`
 from the algebraic space represented by an object of the big fppf site. -/
 instance hasLeftDerivedFunctor_smallEtaleModulePullbackOnHomotopy_ofRepresentedSource

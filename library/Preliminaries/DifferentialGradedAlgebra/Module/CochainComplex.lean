@@ -136,6 +136,5 @@ instance (A : DifferentialGradedAlgebra.{u, v} R) :
 
 end DifferentialGradedModule
 
-add_to_stacks 09JI "differential graded modules" DifferentialGradedModule
 add_to_stacks 09JI "homomorphisms" DifferentialGradedModule.Hom
 add_to_stacks 09JI "the category" DifferentialGradedModule.instCategory

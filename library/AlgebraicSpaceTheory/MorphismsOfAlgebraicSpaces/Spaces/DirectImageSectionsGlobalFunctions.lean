@@ -185,7 +185,6 @@ noncomputable def directImageSectionsToGlobalFunctions (f : X ⟶ Y)
 
 /-- The value of the global function of a section on an étale chart of $X \times_Y V$ is the
 projection of the section to the chart. -/
-@[simp]
 theorem directImageSectionsToGlobalFunctions_val (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     (a : (pushforwardAlgebra B S hS (Over.mk f)).right.obj.obj (op V))
     (c : (SmallEtale B S hS (chartBaseChangeSpace B S hS f V).obj)ᵒᵖ) :

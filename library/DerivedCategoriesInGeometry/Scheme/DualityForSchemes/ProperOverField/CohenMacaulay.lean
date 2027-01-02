@@ -34,8 +34,7 @@ H^{-d}(ω_X^•)`.
 
 @[expose] public noncomputable section
 
--- The locally small models of the derived categories.
-attribute [local instance] ModuleCat.hasDerivedCategory
+-- The locally small model of `D(𝒪_X)` for a scheme `X`, which is not a global instance.
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits

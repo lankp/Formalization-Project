@@ -75,7 +75,7 @@ open CategoryTheory CategoryTheory.Limits Opposite
 
 -- These module-universe-polymorphic instances would be tried before the standard model and
 -- stick at a universe constraint.
-attribute [-instance] DCAG.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory
+attribute [-instance] DCAG.ModulesOnACategory.ChaoticComparison.instHasDerivedCategorySheafOfModules
   DCAG.ModulesOnACategory.ChaoticComparison.sheafOfModules_isGrothendieckAbelian
 
 universe u
@@ -83,8 +83,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] HasDerivedCategory.standard
-  smallEtaleRingedSite_hasSheafify_addCommGrpCat
-  smallEtaleRingedSite_wEqualsLocallyBijective_addCommGrpCat
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (Z : AlgebraicSpaces B S hS)
   {U₀ : SmallEtale B S hS Z.1} (hU₀ : IsTerminal U₀) (hU₀aff : IsAffineChart B S hS Z.1 U₀)
@@ -314,9 +312,6 @@ lemma isIso_chartDerivedEvaluationUnit_app
       ((quasicoherentSheavesι B S hS Z).mapHomotopyCategory (ComplexShape.up ℤ) |>.obj K)) := by
   obtain ⟨K⟩ := K
   have := preservesFiniteColimits_quasicoherentSheavesι_comp_chartEvaluation B S hS Z hU₀aff
-  change IsIso ((chartDerivedEvaluationUnit B S hS Z U₀).app
-    ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj
-      (((quasicoherentSheavesι B S hS Z).mapHomologicalComplex (ComplexShape.up ℤ)).obj K)))
   refine DCAG.DerivedCoherator.isIso_derivedUnit_of_isIso_derivedHomologyComparison
     (chartEvaluation B S hS Z U₀) (chartDerivedEvaluation B S hS Z U₀)
     (chartDerivedEvaluationUnit B S hS Z U₀) (exists_quasiIso_isKInjective_modules B S hS Z.1 Z.2)

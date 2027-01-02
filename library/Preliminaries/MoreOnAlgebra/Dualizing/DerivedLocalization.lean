@@ -60,7 +60,6 @@ def extendScalarsTensorIso {R : Type u} [CommRing R] (S : Type u) [CommRing S]
   | add x y hx hy => simp [smul_add, hx, hy]
   | tmul a m =>
     change S at a
-    change E ((s * a) ⊗ₜ[R, algebraMap R S] m) = s • E (a ⊗ₜ[R, algebraMap R S] m)
     exact (TensorProduct.smul_tmul' s a m).symm
 
 /-- The isomorphism `Dualizing.extendScalarsTensorIso` takes `s ⊗ₜ m` to `s ⊗ₜ m`. -/

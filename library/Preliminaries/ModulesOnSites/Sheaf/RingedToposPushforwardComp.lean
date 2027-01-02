@@ -46,8 +46,7 @@ universe v u w
 
 /-- The category of sheaves of modules on a ringed topos, taken over the sheaf of rings
 underlying its structure sheaf. -/
-abbrev Modules (X : RingedTopos.{v, u, w})
-    [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] :=
+abbrev Modules (X : RingedTopos.{v, u, w}) :=
   SheafOfModules.{w} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O)
 
 end AlgebraicGeometry.RingedTopos

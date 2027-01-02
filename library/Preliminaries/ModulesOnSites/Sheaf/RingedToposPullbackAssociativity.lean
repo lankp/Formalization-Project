@@ -121,8 +121,6 @@ section Canonical
 
 open DCAG.SheafOfModules DCAG.PresheafOfModules.ChangeOfRings
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [J.HasSheafCompose (forget RingCat.{w})] [J.HasSheafCompose (forget AddCommGrpCat.{w})]

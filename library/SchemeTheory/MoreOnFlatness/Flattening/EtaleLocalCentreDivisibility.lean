@@ -99,7 +99,6 @@ private theorem disjoint_basicOpen_support_of_mem_radical {X : Scheme.{u}} (a : 
   obtain ⟨n, hn⟩ := Ideal.mem_radical_iff.mp ha
   refine (Scheme.mem_zeroLocus_iff X (U := ⊤) (I : Set Γ(X, ⊤)) x).mp hz (a ^ n) hn
     ((X.mem_basicOpen_top (a ^ n) x).mpr ?_)
-  change IsUnit ((X.presheaf.germ ⊤ x (by trivial)).hom (a ^ n))
   simpa only [map_pow] using ((X.mem_basicOpen_top a x).mp hx).pow n
 
 /-- If the closed subscheme of an ideal on an affine scheme has no point in the open where `a` is

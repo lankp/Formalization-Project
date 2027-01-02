@@ -66,8 +66,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] pointTopology
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The inclusion of an open subscheme is an open immersion of algebraic spaces. -/
@@ -84,7 +82,6 @@ theorem isOpenImmersion_openChart {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (C : SmallEtale B S hS F) (hC : IsOpenImmersion B S hS C.1.hom)
     (O : (chartScheme C).Opens) :
     IsOpenImmersion B S hS (openChart B S hS F C O).1.hom := by
-  change IsOpenImmersion B S hS (yoneda.map (openSubHom C.obj.left O) ≫ C.1.hom)
   exact isOpenImmersion_comp B S hS _ _ (isOpenImmersion_yoneda_map_openSubHom _ O) hC
 
 end AlgebraicGeometry.Space

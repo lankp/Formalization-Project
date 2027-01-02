@@ -24,11 +24,6 @@ universe u
 
 namespace DCAG.Algebraization
 
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.submoduleCompleteLattice
-
-attribute [local instance] sectionsModuleΓ sectionsModuleΓSheaf sectionsSMulCommClassΓ
-  sectionsModuleΓPresheaf
-
 /-- The sections `Γ(M, U)` of a sheaf of `X.ringCatSheaf`-modules are a module over `Γ(X, U)`. -/
 local instance sectionsModuleΓSheafPresheaf {X : Scheme.{u}}
     (M : SheafOfModules.{u} X.ringCatSheaf) (U : X.Opens) :

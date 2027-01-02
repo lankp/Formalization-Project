@@ -65,7 +65,6 @@ theorem toSpecΓ_app_top_ΓSpecIso_inv (a : Γ((BigFppfOver.toScheme B S hS).obj
     (((BigFppfOver.toScheme B S hS).obj U).isoSpec.hom.app ⊤).hom
       ((Scheme.ΓSpecIso Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)).inv.hom a) = a := by
   rw [Scheme.isoSpec_hom]
-  change ((Scheme.ΓSpecIso _).inv ≫ Scheme.Hom.appTop _).hom a = a
   exact congrArg (fun φ ↦ φ.hom a)
     ((congrArg ((Scheme.ΓSpecIso _).inv ≫ ·) (Scheme.toSpecΓ_appTop _)).trans (Iso.inv_hom_id _))
 
@@ -78,7 +77,6 @@ theorem structureMap_app_top_eq (a : Γ((BigFppfOver.toScheme B S hS).obj U, ⊤
       ((Scheme.ΓSpecIso Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)).inv.hom a)) =
       representedAffineTopChartSection B S hS U a := by
   rw [toSpecΓ_app_top_ΓSpecIso_inv, SmallEtale.structureMap_hom_app]
-  change _ = ((⊤ : ((BigFppfOver.toScheme B S hS).obj U).Opens).ι.appTop).hom a
   exact congrArg (fun φ ↦ φ.hom a)
     ((Scheme.Opens.topIso_inv _).trans (Scheme.Opens.ι_appTop _).symm)
 

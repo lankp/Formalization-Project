@@ -65,19 +65,10 @@ private def modulesPullbackUnitTopAddEquiv {X Y : Scheme.{u}} (g : X ⟶ Y) (F :
 
 end DCAG.ExternalTensorPullback
 
-attribute [local instance] Algebra.TensorProduct.rightAlgebra
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.isQuasicoherent_pullback
-
 namespace DCAG.FibreProductAffineChart.Chart
 
-attribute [local instance] leftModuleAlg leftModuleBase leftTower
-attribute [local instance] rightModuleAlg rightModuleBase rightTower
-attribute [local instance] DCAG.TensorProductPushout.rightModule
-  DCAG.TensorProductPushout.rightModule_isScalarTower
-  DCAG.TensorProductPushout.smulCommClass_right
-  DCAG.TensorProductPushout.pushoutModule
-  DCAG.TensorProductPushout.pushoutModule_isScalarTower
-attribute [local instance] boxModuleAlg boxModuleBase boxTower
+attribute [local instance] leftModuleBase
+attribute [local instance] rightModuleBase
 
 variable {X Y S : Scheme.{u}} {a : X ⟶ S} {b : Y ⟶ S} (c : Chart a b)
   [Algebra Γ(S, c.base) Γ(X, c.left)] [Algebra Γ(S, c.base) Γ(Y, c.right)]
@@ -128,14 +119,8 @@ namespace AlgebraicGeometry
 
 open DCAG.FibreProductAffineChart
 
-attribute [local instance] Chart.leftModuleAlg Chart.leftModuleBase Chart.leftTower
-attribute [local instance] Chart.rightModuleAlg Chart.rightModuleBase Chart.rightTower
-attribute [local instance] DCAG.TensorProductPushout.rightModule
-  DCAG.TensorProductPushout.rightModule_isScalarTower
-  DCAG.TensorProductPushout.smulCommClass_right
-  DCAG.TensorProductPushout.pushoutModule
-  DCAG.TensorProductPushout.pushoutModule_isScalarTower
-attribute [local instance] Chart.boxModuleAlg Chart.boxModuleBase Chart.boxTower
+attribute [local instance] Chart.leftModuleBase
+attribute [local instance] Chart.rightModuleBase
 
 /-- The image of a chart with `U ⊆ X` and `V ⊆ Y` is `pr₁⁻¹U ⊓ pr₂⁻¹V`. -/
 private theorem image_specIso_inv_ι {X Y S : Scheme.{u}} {a : X ⟶ S} {b : Y ⟶ S} (c : Chart a b)

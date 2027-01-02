@@ -33,7 +33,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-variable {W : Scheme.{u}} [IsLocallyNoetherian W]
+variable {W : Scheme.{u}}
 
 /-- If the cohomology sheaves of $\omega$ are coherent and their stalks at `x` vanish below degree
 `m`, then $\omega$ has no cohomology below degree `m` over a neighbourhood of `x`. -/
@@ -58,6 +58,8 @@ theorem exists_opens_forall_isGE (ω : DerivedCategory W.Modules)
       ModuleCat.isZero_of_subsingleton _
     rw [ModuleCat.isZero_iff_subsingleton] at h1
     exact AddCommGrpCat.isZero_iff_subsingleton.2 h1
+
+variable [IsLocallyNoetherian W]
 
 /-- Let `x` be a point of codimension at most one of a normal integral scheme with the dualizing
 complex $\omega$, and `m` the degree of a rational section.  Over an affine neighbourhood of `x` the

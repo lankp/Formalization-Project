@@ -66,7 +66,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -157,10 +156,3 @@ theorem isIso_upperTimesBaseChange_app_of_isOpenImmersion_of_isPerfect (sq : IsP
       ((isProper_isStableUnderBaseChange B S hS).of_isPullback sq hgp) hfperf) E
 
 end DCAG.Duality
-
-#print axioms DCAG.Duality.isPerfect_of_isFlat_of_isLocallyOfFinitePresentation
-#print axioms
-  DCAG.Duality.isIso_upperTimesBaseChange_app_of_isEtale_of_isPerfect
-#print axioms DCAG.Duality.isPerfect_pull_push_of_isPerfect
-#print axioms
-  DCAG.Duality.isIso_upperTimesBaseChange_app_of_isOpenImmersion_of_isPerfect

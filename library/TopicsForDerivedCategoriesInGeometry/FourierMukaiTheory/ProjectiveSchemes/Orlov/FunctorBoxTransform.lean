@@ -38,6 +38,7 @@ This file constructs the isomorphism and proves that it is natural in `K`, `E` a
 
 @[expose] public section
 
+open AlgebraicGeometry.Scheme.Modules (derivedPushforward)
 open CategoryTheory CategoryTheory.Limits
 open DCAG.DerivedTensor.RingedSite
 open DCAG.Cohomology.PerfectComplexes (IsPerfect)
@@ -60,9 +61,11 @@ variable (K E G : PerfectDerivedCategory A.left)
 /-- The perfect complex `Rf_*(K ⊗ E)` on `Spec k`, for perfect complexes `K` and `E` on a proper
 `k`-scheme with structure morphism `f`. -/
 def pushforwardTensor : PerfectDerivedCategory (Spec (.of k)) :=
-  ⟨(dpush A.hom).obj (((derivedTensorProductFunctor A.left.toRingedSpace.sheaf).obj K.obj).obj
+  ⟨(derivedPushforward A.hom).obj
+    (((derivedTensorProductFunctor A.left.toRingedSpace.sheaf).obj K.obj).obj
       E.obj),
-    isPerfect_dpush_of_perfect_of_isProper A.hom _ (isPerfect_dtenR _ _ K.property E.property)⟩
+    isPerfect_derivedPushforward_of_perfect_of_isProper A.hom _
+      (isPerfect_derivedTensor _ _ K.property E.property)⟩
 
 /-- The comparison `Rf_*(K ⊗ E) ⊗ G ≅ R pr_{2,*}(L pr_1^*K ⊗ (E ⊠ G))` for a `k`-scheme `Y` and a
 perfect complex `G` on `Y`. -/
@@ -88,14 +91,14 @@ variable {K E G} in
 /-- The morphism `Rf_*(K ⊗ E) ⟶ Rf_*(K' ⊗ E)` induced by a morphism `K ⟶ K'`. -/
 def pushforwardTensorMapLeft {K' : PerfectDerivedCategory A.left} (a : K ⟶ K')
     (E : PerfectDerivedCategory A.left) : pushforwardTensor K E ⟶ pushforwardTensor K' E :=
-  ObjectProperty.homMk ((dpush A.hom).map
+  ObjectProperty.homMk ((derivedPushforward A.hom).map
     (((derivedTensorProductFunctor A.left.toRingedSpace.sheaf).map a.hom).app E.obj))
 
 variable {E} in
 /-- The morphism `Rf_*(K ⊗ E) ⟶ Rf_*(K ⊗ E')` induced by a morphism `E ⟶ E'`. -/
 def pushforwardTensorMapRight {E' : PerfectDerivedCategory A.left} (a : E ⟶ E') :
     pushforwardTensor K E ⟶ pushforwardTensor K E' :=
-  ObjectProperty.homMk ((dpush A.hom).map
+  ObjectProperty.homMk ((derivedPushforward A.hom).map
     (((derivedTensorProductFunctor A.left.toRingedSpace.sheaf).obj K.obj).map a.hom))
 
 /-- The comparison `boxTransformIso` is natural in `K`. -/

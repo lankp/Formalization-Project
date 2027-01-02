@@ -168,7 +168,6 @@ theorem gen_wedge_grade (n : ℕ) :
   rw [Submodule.map_le_iff_le_comap]
   intro x hx
   rw [Submodule.mem_comap]
-  change gen (R := R) (M := E) * x ∈ _
   rw [exteriorPower_succ_eq_range_mul]
   exact Submodule.mul_mem_mul (LinearMap.mem_range_self _ _) hx
 

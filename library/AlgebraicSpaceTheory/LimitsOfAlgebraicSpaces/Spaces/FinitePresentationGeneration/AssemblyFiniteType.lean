@@ -96,8 +96,6 @@ theorem over_eq_zero_of_generatingSections {M Z : SheafOfModules.{u} R} {V : C}
       (Over.homMk Y.unop.hom (Category.comp_id _) : Y.unop ⟶ Over.mk (𝟙 V)).op
     change g.val.app (op Y.unop.left) ((σ.s l).val Y) = 0
     rw [← hs]
-    change g.val.app (op Y.unop.left)
-      (M.val.map Y.unop.hom.op ((σ.s l).val (op (Over.mk (𝟙 V))))) = 0
     refine (PresheafOfModules.naturality_apply g.val Y.unop.hom.op _).trans ?_
     exact (congrArg (Z.val.map Y.unop.hom.op) (h l)).trans (map_zero _)
 

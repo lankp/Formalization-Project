@@ -56,9 +56,6 @@ open RingedSpaceModuleAdjunction
 
 namespace DCAG.AlgebraicGeometry.ModuleBaseChange
 
-attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
-
 /-! ### Locality of invertibility -/
 
 /-- If the derived functor of an exact functor `E` takes `φ` to an isomorphism, then `E(Hⁿ(φ))` is

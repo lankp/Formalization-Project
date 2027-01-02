@@ -46,8 +46,6 @@ open AlgebraicGeometry.ProperFlatFibreEulerCharacteristic
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 namespace AlgebraicGeometry
 
 variable {Y T : Scheme.{u}} (π : Y ⟶ T)
@@ -84,7 +82,6 @@ private theorem nonempty_tensor_picardRepresentative_neg_iso (N : T.Modules)
   refine (DCAG.SheafOfModules.picardClass_eq_zero_iff _ _ _ hNN').1 ?_
   refine (DCAG.SheafOfModules.picardClass_tensorSheaf T.presheaf
     (DCAG.RingedSpace.structureIsSheaf T.toRingedSpace) N N' hN hN' hNN').symm.trans ?_
-  change _ + DCAG.SheafOfModules.picardClass _ _ N' hN' = 0
   rw [DCAG.Picard.classOf_picardRepresentative T.toRingedSpace n]
   exact add_neg_cancel _
 
@@ -117,9 +114,6 @@ private theorem nonempty_picardRepresentative_add_iso (c : ofScheme Y) (n : ofSc
     (DCAG.SheafOfModules.picardClass_tensorSheaf Y.presheaf
       (DCAG.RingedSpace.structureIsSheaf Y.toRingedSpace) M _ hM hpN' hMN'))
   rw [← pullbackClass_classOf π.toLRSHom.toShHom N' hN']
-  change c + schemePullbackClass π n = _ + pullbackClass π.toLRSHom.toShHom
-    (DCAG.SheafOfModules.picardClass _ _ _
-      (DCAG.Picard.picardRepresentative T.toRingedSpace n).property)
   rw [classOf_picardRepresentative, classOf_picardRepresentative]
 
 open DCAG.Picard in

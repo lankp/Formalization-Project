@@ -47,7 +47,7 @@ variable (X : RingedSite.{u, u, u})
 def derivedTensorMonoidal :
     MonoidalCategory (DerivedCategory (SheafOfModules.{u} (ringSheaf X.O))) :=
   DCAG.SheafOfModules.DerivedMonoidal.reseatedDerivedMonoidal X.O
-    (DCAG.SheafOfModules.DerivedTensorProduct.toRingedSiteDerivedTensorProduct
+    (DCAG.SheafOfModules.DerivedTensorProduct.toRingedSiteDerivedTensorProduct.{u}
       (DCAG.SheafOfModules.canonicalDerivedTensorProduct X))
 
 /-- The symmetry of the monoidal category `D(O)`. -/

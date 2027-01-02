@@ -58,8 +58,6 @@ open DCAG.Duality
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {Y X : AlgebraicSpaces B S hS}
 
 /-- For `f : Y ⟶ X`, `P` perfect and `E` in `D(𝒪_Y)`,

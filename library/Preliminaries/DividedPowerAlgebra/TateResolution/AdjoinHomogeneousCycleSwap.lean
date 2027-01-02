@@ -72,7 +72,7 @@ theorem mem_ite_evenGrade_iff {D k n : ℕ} {x : EvenVariableAlgebra A} :
 
 /-- The shifted degrees of an element of $A\langle x\rangle$ in coefficients, for an exterior
 variable. -/
-theorem mem_ite_oddGrade_iff [GradedAlgebra 𝒜] {D k n : ℕ} {x : OddVariableExtension 𝒜 D} :
+theorem mem_ite_oddGrade_iff {D k n : ℕ} {x : OddVariableExtension 𝒜 D} :
     (x ∈ if k ≤ n then OddVariableExtension.grade 𝒜 D (n - k) else ⊥) ↔
       ((OddVariableExtension.coefficients 𝒜 D x).1 ∈ if k ≤ n then 𝒜 (n - k) else ⊥) ∧
         (OddVariableExtension.coefficients 𝒜 D x).2 ∈

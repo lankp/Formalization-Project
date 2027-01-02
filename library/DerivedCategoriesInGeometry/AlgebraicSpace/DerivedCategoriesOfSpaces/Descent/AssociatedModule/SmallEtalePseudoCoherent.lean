@@ -39,7 +39,7 @@ namespace AlgebraicGeometry.SmallEtale
 
 /-- A derived category of modules over `AlgebraicGeometry.SmallEtale.structureSheaf`, as one of
 modules on the small étale ringed site of `X`. -/
-public instance hasDerivedCategory_smallEtaleRingedSite (B : BigEtaleSite.{u}) (X : Scheme.{u})
+public instance instHasDerivedCategorySmallEtaleRingedSite (B : BigEtaleSite.{u}) (X : Scheme.{u})
     (hX : B.Contains X) [HasDerivedCategory.{d} (SheafOfModules.{u} (structureSheaf B X hX))] :
     HasDerivedCategory.{d}
       (SheafOfModules.{u}

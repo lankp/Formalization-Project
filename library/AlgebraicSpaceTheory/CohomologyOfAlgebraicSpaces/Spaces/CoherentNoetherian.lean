@@ -248,9 +248,6 @@ private theorem exists_sum_smul_relations_eq {M : Modules.{u, m} B S hS F hF}
     (fun j ↦ (σ j).val) hσ _ hrel
   refine ⟨fun j ↦ chartRestrict (hF := hF) l.left (c j), Subtype.ext (funext fun i ↦ ?_)⟩
   refine (SheafOfModules.relations_sum_val Finset.univ _ _ i).trans ?_
-  change ∑ j, chartRestrict (hF := hF) l.left (c j) *
-    chartRestrict (hF := hF) ((l ≫ a) ≫ f).left ((σ j).val i) =
-      chartRestrict (hF := hF) (l.left ≫ a.left) (t.val i)
   refine Eq.trans (Finset.sum_congr rfl fun j _ ↦ ?_)
     ((map_sum (chartRestrict (hF := hF) l.left) _ _).symm.trans
       ((congrArg (chartRestrict (hF := hF) l.left) (hc i)).symm.trans

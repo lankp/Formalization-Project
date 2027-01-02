@@ -129,7 +129,6 @@ private lemma basicOpen_uniformizer {R : Type u} [CommRing R] [IsDomain R]
     (PrimeSpectrum.basicOpen π : Set (PrimeSpectrum R)) =
       {⟨⊥, inferInstance⟩} := by
   ext x
-  change π ∉ x.asIdeal ↔ x = ⟨⊥, inferInstance⟩
   constructor
   · intro hx
     apply PrimeSpectrum.ext

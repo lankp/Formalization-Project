@@ -23,6 +23,7 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricR
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesMonoidal
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.PerfectnessLocalOnSmallEtale
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleBinaryProducts
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleTensorInstances
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureSheafChartRestriction
 public import Preliminaries.CohomologyOnSites.Modules.CohomologyOfModules
 public import Preliminaries.CohomologyOnSites.Perfect.SiteEquivalenceTransport
@@ -90,14 +91,6 @@ def chartSliceReindexOverIso (U : SmallEtale B S hS X.1) :
       (PresheafOfModules.isoMk (fun _ ↦ Iso.refl _) (by intro A A' a; ext x; rfl)))
     (fun f ↦ by ext; rfl)
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
-attribute [local instance] RingedSite.iterHasSheafifyAll RingedSite.iterWEqAll
-  RingedSite.sliceRestrictionPreservesFiniteLimits
-  RingedSite.sliceRestrictionPreservesFiniteColimits
-  DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteLimits
-  DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits
-
 /-- The equivalence from modules on the chart to modules on the slice is additive. -/
 instance chartModuleSliceEquiv_inverse_additive (U : SmallEtale B S hS X.1) :
     (chartModuleSliceEquiv B S hS X U).inverse.Additive where
@@ -144,19 +137,5 @@ instance preservesFiniteColimits_etaleModulePullback_chartToSpace'
       (isEtale_chartToSpace B S hS X U)) :=
   preservesFiniteColimits_etaleModulePullback B S hS (chartToSpace B S hS X U)
     (isEtale_chartToSpace B S hS X U)
-
-/-- The `𝒪_X`-modules on a slice of the small étale site form an abelian category. -/
-local instance (priority := high) modules_over_abelian'
-    (U : (smallEtaleRingedSite B S hS X.1 X.2).C) :
-    Abelian (SheafOfModules.{u}
-      ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).over U)) :=
-  SheafOfModules.instAbelian _
-
-/-- The modules on the localized ringed site at a chart form an abelian category. -/
-local instance (priority := high) modules_ringedSiteOver_abelian
-    (U : (smallEtaleRingedSite B S hS X.1 X.2).C) :
-    Abelian (SheafOfModules.{u}
-      (DCAG.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS X.1 X.2).over U).O)) :=
-  SheafOfModules.instAbelian _
 
 end AlgebraicGeometry.Space

@@ -54,8 +54,6 @@ universe u d
 
 namespace DCAG.SheafOfModules.DerivedTensorProduct
 
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-
 variable {Z : RingedSite.{u, u, u}}
   [HasSheafify Z.J AddCommGrpCat.{u}]
   [Z.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -64,9 +62,6 @@ variable {Z : RingedSite.{u, u, u}}
   [∀ (U : Z.C) (W : Over U), HasSheafify ((Z.J.over U).over W) AddCommGrpCat.{u}]
   [∀ (U : Z.C) (W : Over U),
     ((Z.J.over U).over W).WEqualsLocallyBijective AddCommGrpCat.{u}]
-
-attribute [local instance] RingedSite.sliceRestrictionPreservesFiniteLimits
-  RingedSite.sliceRestrictionPreservesFiniteColimits
 
 /-- Sheafification on a slice of a slice, at the localized spelling. -/
 local instance critGenIterHasSheafify (V : Z.C) (U : (Z.over V).C) :
@@ -100,7 +95,7 @@ variable [HasDerivedCategory.{d} (RingedSite.Modules.{u, u, u} Z)]
   [hCritGenIterDerived : ∀ (U : Z.C) (W : (Z.over U).C),
     HasDerivedCategory.{d} (RingedSite.Modules.{u, u, u} ((Z.over U).over W))]
 
-attribute [local instance] RingedSite.sliceHasDerivedCategory sliceDerived
+attribute [local instance] RingedSite.sliceHasDerivedCategory
 
 /-- The derived category of the modules on a slice of a slice, at the localized spelling. -/
 local instance critGenIterDerived (V : Z.C) (U : (Z.over V).C) :
@@ -130,8 +125,6 @@ variable
     (K L : CochainComplex (RingedSite.Modules.{u, u, u} ((Z.over U).over W)) ℤ),
     HomologicalComplex.HasMapBifunctor K L
       (DCAG.SheafOfModules.Tensor.sheafTensor ((Z.over U).over W).O) (ComplexShape.up ℤ)]
-
-attribute [local instance] sliceTensorAdditive sliceTensorObjAdditive sliceHasMapBifunctor
 
 /-- The tensor bifunctor of a slice of a slice is additive. -/
 local instance critGenIterTensorAdditive (V : Z.C) (U : (Z.over V).C) :

@@ -38,8 +38,6 @@ public import Preliminaries.SitesAndSheaves.GlobalSections.CommRing
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-attribute [local instance] AlgebraicGeometry.RingedSite.globalSectionsCommRing
-
 noncomputable section
 
 universe u
@@ -111,7 +109,6 @@ theorem bijective_globalSectionsChartEval_of_isTerminal (X : AlgebraicSpaces B S
   have hsec : ∀ x : ToType ((structureRingSheaf B S hS X).obj.obj (op V)),
       Functor.sections F (fun U ↦ F.map (hV.from U.unop).op x) := by
     intro x U U' f
-    change F.map f (F.map (hV.from U.unop).op x) = _
     rw [← Functor.map_comp_apply, hext ((hV.from U.unop).op ≫ f) (hV.from U'.unop).op]
   refine ⟨fun a b hab ↦ Subtype.ext <| funext fun U ↦ ?_, fun x ↦
     ⟨⟨fun U ↦ F.map (hV.from U.unop).op x, hsec x⟩, ?_⟩⟩

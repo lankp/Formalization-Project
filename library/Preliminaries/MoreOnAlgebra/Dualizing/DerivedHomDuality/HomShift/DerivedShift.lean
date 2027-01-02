@@ -110,14 +110,7 @@ def scalarEquivalenceCommShift : (derivedScalarEquivalence.{u, v} A).functor.Com
   inferInstanceAs
     ((uliftModuleEquivalence.{u, max u v, v} A).functor.mapDerivedCategory.CommShift ℤ)
 
-/-- The functor from complexes of `ULift A`-modules to `D(A)` is a localization at the
-quasi-isomorphisms. -/
-theorem scalarLocalization_isLocalization : (scalarLocalization.{u, v} A).IsLocalization
-    (HomologicalComplex.quasiIso (ModuleCat.{max u v} (ULift.{v} A)) (ComplexShape.up ℤ)) :=
-  Functor.IsLocalization.of_equivalence_target DerivedCategory.Q _ _
-    (derivedScalarEquivalence.{u, v} A) (Iso.refl _)
-
-attribute [local instance] scalarEquivalenceCommShift scalarLocalization_isLocalization
+attribute [local instance] scalarEquivalenceCommShift
 
 /-- Let `J` be K-injective. Then `RHom_A(K, J⟦a⟧) = RHom_A(K, J)⟦a⟧`, naturally in `K`. -/
 def derivedHomShiftIsoOfModel (J : Model.Complex (ULift.{v} A)) [J.IsKInjective] (a : ℤ) :

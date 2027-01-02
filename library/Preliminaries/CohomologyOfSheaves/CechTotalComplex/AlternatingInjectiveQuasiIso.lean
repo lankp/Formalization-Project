@@ -151,7 +151,6 @@ theorem globalSectionsAlternatingCechRestriction_comp (ℱ : TopCat.Presheaf Ab.
         _root_.DCAG.CategoryTheory.CechComplex.π U ℱ 0 x =
         ℱ.map (homOfLE le_top).op := Pi.lift_comp_π _ x
     rw [hlift, interSectionsIso, Functor.mapIso_hom]
-    change _ = ℱ.map (homOfLE (le_top : CechCochains.inter U x ≤ ⊤)).op
     rw [← ℱ.map_comp]
     exact congrArg ℱ.map (Subsingleton.elim _ _)
   rw [alternatingCechToCech, HomologicalComplex.comp_f, cechComplexIso_hom_f,
@@ -215,7 +214,6 @@ noncomputable def globalSectionsToAlternatingCechRowZero
 theorem isZero_alternatingCechBicomplex_flip_X_X_of_neg
     (L : CochainComplex ((Opens X)ᵒᵖ ⥤ AddCommGrpCat.{u}) ℤ) (p q : ℤ) (hq : q < 0) :
     IsZero ((((alternatingCechBicomplexFunctor U).obj L).flip.X p).X q) := by
-  change IsZero (((alternatingCechComplex U (L.X p)).extend embeddingUpNat).X q)
   refine HomologicalComplex.isZero_extend_X _ _ _ fun i hi ↦ ?_
   change (i : ℤ) = q at hi
   lia
@@ -284,11 +282,6 @@ theorem quasiIso_globalSectionsToAlternatingCech_of_injective
         (globalSectionsAlternatingCechRestriction X U (L.X p)) hr) :=
       isIso_globalSectionsAlternatingCechRestriction_kernelLift X U hU (K.X p)
     refine ⟨globalSectionsAlternatingCechRestrictionInt_d X U (L.X p), ?_⟩
-    change IsIso (kernel.lift
-      (((alternatingCechComplex U (L.X p)).extend embeddingUpNat).d 0 1)
-      (globalSectionsAlternatingCechRestriction X U (L.X p) ≫
-        ((alternatingCechComplex U (L.X p)).extendXIso embeddingUpNat
-          (i := 0) (i' := 0) rfl).inv) _)
     exact isIso_extendZero_kernelLift (alternatingCechComplex U (L.X p)) _ hr _
   exact quasiIso_of_componentwise_resolution_map _ DA α
     ⟨diagonalFinite_alternatingCechBicomplex_flip X U L,

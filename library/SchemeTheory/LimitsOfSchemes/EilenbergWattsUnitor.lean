@@ -104,7 +104,7 @@ section Cohomology
 variable (d : ℕ)
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] AlgebraicGeometry.modulesLinear baseSectionsAlgebra
+attribute [local instance] baseSectionsAlgebra
 
 /-- The value at `R` of the functor `M ↦ H^d(X', F ⊗ (f')^* M~)` is `H^d(X', F)`. -/
 def affineTopDegreeFunctorObjSelfIso
@@ -134,9 +134,6 @@ end Cohomology
 end DCAG.AlgebraicGeometry.TopDegreeBaseChange
 
 namespace DCAG.AlgebraicGeometry.TopDegreeBaseChangeSituation
-
-attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] AlgebraicGeometry.modulesLinear baseSectionsAlgebra
 
 noncomputable section
 

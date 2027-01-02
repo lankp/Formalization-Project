@@ -159,7 +159,6 @@ theorem exists_isCovering_tautologicallyEquivalent_openCover
     ⟨T, ⟨U.I₀, fun i ↦ B.obj (U.X i) (Scheme.size_lt_of_isOpenImmersion (U.f i) T.2),
       fun i ↦ ⟨U.f i⟩⟩⟩
   have hW : AlgebraicGeometry.IsEtaleCovering W := by
-    change (W.2.map B.inclusion).presieve₀ ∈ Scheme.etalePrecoverage (B.inclusion.obj T)
     exact Scheme.precoverage_mono (P := @IsOpenImmersion) (Q := @Etale)
       (fun _ _ _ _ ↦ inferInstance)
       (B.inclusion.obj T) (by simpa [W, PreZeroHypercover.map] using U.mem₀)

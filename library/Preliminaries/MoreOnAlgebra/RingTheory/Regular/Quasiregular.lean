@@ -86,7 +86,6 @@ theorem jpow_one_le_ker_monoSmulMk (f : Fin c → R) (e : Fin c →₀ ℕ) :
   intro m hm
   rw [LinearMap.mem_ker, monoSmulMk, LinearMap.comp_apply, Submodule.mkQ_apply,
     Submodule.Quotient.mk_eq_zero, Submodule.mem_comap]
-  change (∏ i, f i ^ e i) • m ∈ jpow (Ideal.span (Set.range f)) M ((e.sum fun _ k ↦ k) + 1)
   have h1 : (∏ i, f i ^ e i) • m ∈
       ((Ideal.span (Set.range f)) ^ (e.sum fun _ k ↦ k)) •
         ((Ideal.span (Set.range f)) ^ 1 • (⊤ : Submodule R M)) :=
@@ -567,7 +566,6 @@ theorem nonempty_cotangent_localizedAway_semilinearEquiv (I : Ideal R) (g : R)
   intro a x
   obtain ⟨s, rfl⟩ := Ideal.Quotient.mk_surjective a
   have hsx : Ideal.Quotient.mk J s • x = s • x := algebraMap_smul (Localization.Away g ⧸ J) s x
-  change eR (Ideal.Quotient.mk J s • x) = C (Ideal.Quotient.mk J s) • eR x
   rw [hsx]
   exact map_smul_of_isLocalization (Submonoid.powers g)
     (((C : (Localization.Away g ⧸ J) →+* Localization.Away (algebraMap R (R ⧸ I) g))).comp

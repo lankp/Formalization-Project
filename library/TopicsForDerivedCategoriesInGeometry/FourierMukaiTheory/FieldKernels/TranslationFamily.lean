@@ -46,10 +46,11 @@ Fourier–Mukai partner, group action, family of complexes
 @[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry Limits MonoidalCategory CartesianMonoidalCategory MonObj
-open AlgebraicGeometry.Scheme.Modules AlgebraicGeometry.Over DCAG.Duality
+open AlgebraicGeometry.Scheme.Modules AlgebraicGeometry.Over
+open DCAG.Duality hiding derivedPullback derivedPushforward
 open DCAG.DerivedTensor.RingedSite (derivedTensorProductFunctor)
 open DCAG.KunnethLowDegree (flat_of_spec_field)
-open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces
+open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces hiding derivedPullback derivedPushforward
 open DCAG.CompleteIntersection DCAG.IntegralTransform
 
 universe u
@@ -74,10 +75,12 @@ def derivedTensorObjIso {X : Scheme.{u}} {A A' B B' : DerivedCategory X.Modules}
 /-- Base change for a cartesian square of Tor-independent morphisms
 ([Stacks Project, Tag 08IB](https://stacks.math.columbia.edu/tag/08IB), AxiomMath's
 `derivedBaseChangeIsIsoOnQuasicoherent`). -/
-theorem nonempty_dpull_dpush_iso {X X' S S' : Scheme.{u}} {f : X ⟶ S} {g : S' ⟶ S} {f' : X' ⟶ S'}
+theorem nonempty_derivedPullback_derivedPushforward_iso_of_torIndependent {X X' S S' :
+    Scheme.{u}} {f : X ⟶ S} {g : S' ⟶ S} {f' : X' ⟶ S'}
     {g' : X' ⟶ X} (sq : IsPullback g' f' f g) [QuasiCompact f] [QuasiSeparated f]
     (hT : TorIndependent f g) {K : DerivedCategory X.Modules} (hK : derivedQuasiCoherent X K) :
-    Nonempty ((dpull g).obj ((dpush f).obj K) ≅ (dpush f').obj ((dpull g').obj K)) := by
+    Nonempty ((derivedPullback g).obj ((derivedPushforward f).obj K) ≅
+      (derivedPushforward f').obj ((derivedPullback g').obj K)) := by
   have := derivedBaseChangeIsIsoOnQuasicoherent g' f' f g sq inferInstance inferInstance hT
     (comp_toShHom_of_comm sq.w) K hK
   exact ⟨@asIso _ _ _ _ _ this⟩
@@ -85,11 +88,11 @@ theorem nonempty_dpull_dpush_iso {X X' S S' : Scheme.{u}} {f : X ⟶ S} {g : S' 
 /-- The projection formula
 ([Stacks Project, Tag 08EU](https://stacks.math.columbia.edu/tag/08EU), AxiomMath's
 `projectionFormulaIsIsoOnQuasicoherent`). -/
-theorem nonempty_dpush_tensor_iso {V W : Scheme.{u}} (p : V ⟶ W) [QuasiCompact p]
+theorem nonempty_derivedPushforward_tensor_iso {V W : Scheme.{u}} (p : V ⟶ W) [QuasiCompact p]
     [QuasiSeparated p] {E : DerivedCategory V.Modules} {A : DerivedCategory W.Modules}
     (hE : derivedQuasiCoherent V E) (hA : derivedQuasiCoherent W A) :
-    Nonempty (derivedTensorObj ((dpush p).obj E) A ≅
-      (dpush p).obj (derivedTensorObj E ((dpull p).obj A))) := by
+    Nonempty (derivedTensorObj ((derivedPushforward p).obj E) A ≅
+      (derivedPushforward p).obj (derivedTensorObj E ((derivedPullback p).obj A))) := by
   have := projectionFormulaIsIsoOnQuasicoherent p inferInstance inferInstance E A hE hA
   exact ⟨@asIso _ _ _ _ _ this⟩
 
@@ -105,21 +108,29 @@ theorem nonempty_fibre_iso {V W M Y₁ Y₂ : Scheme.{u}} {p₁ : V ⟶ Y₁} {p
     (hq : g' ≫ q = p₁ ≫ i) (hh : g' ≫ h = T) (sqT : IsPullback p₁ T t p₁) (hT : T ≫ p₂ = p₂)
     [Flat p₁] {F E : DerivedCategory V.Modules} (hF : derivedQuasiCoherent V F)
     (hE : derivedQuasiCoherent V E) :
-    Nonempty ((dpull j).obj ((dpush w).obj (derivedTensorObj ((dpull q).obj F) ((dpull h).obj E))) ≅
-      (dpush p₂).obj (derivedTensorObj ((dpull p₁).obj ((dpush t).obj ((dpull i).obj F))) E)) := by
-  obtain ⟨e₁⟩ := nonempty_dpull_dpush_iso sq (torIndependent_of_flat_left _ _)
-    (isQCohAll_dtenR (isQCohAll_dpull q hF) (isQCohAll_dpull h hE))
-  let e₂ : (dpull g').obj ((dpull q).obj F) ≅ (dpull p₁).obj ((dpull i).obj F) :=
+    Nonempty ((derivedPullback j).obj
+      ((derivedPushforward w).obj
+        (derivedTensorObj ((derivedPullback q).obj F) ((derivedPullback h).obj E))) ≅
+      (derivedPushforward p₂).obj
+        (derivedTensorObj ((derivedPullback p₁).obj
+          ((derivedPushforward t).obj ((derivedPullback i).obj F))) E)) := by
+  obtain ⟨e₁⟩ := nonempty_derivedPullback_derivedPushforward_iso_of_torIndependent sq
+      (torIndependent_of_flat_left _ _)
+    (isQCohAll_derivedTensor (isQCohAll_derivedPullback q hF) (isQCohAll_derivedPullback h hE))
+  let e₂ : (derivedPullback g').obj ((derivedPullback q).obj F) ≅
+      (derivedPullback p₁).obj ((derivedPullback i).obj F) :=
     (Scheme.Modules.derivedPullbackFactorIso g' q _ hq ≪≫
       (Scheme.Modules.derivedPullbackFactorIso p₁ i _ rfl).symm).app F
-  let e₃ : (dpull g').obj ((dpull h).obj E) ≅ (dpull T).obj E :=
+  let e₃ : (derivedPullback g').obj ((derivedPullback h).obj E) ≅ (derivedPullback T).obj E :=
     (Scheme.Modules.derivedPullbackFactorIso g' h _ hh).app E
-  have hN := isQCohAll_dpull i hF
-  obtain ⟨e₄⟩ := nonempty_dpush_tensor_iso T (isQCohAll_dpull p₁ hN) hE
-  obtain ⟨e₅⟩ := nonempty_dpull_dpush_iso sqT.flip.flip (torIndependent_of_flat_right t p₁) hN
-  exact ⟨e₁ ≪≫ (dpush p₂).mapIso ((dpullTensorIso g' _).app _ ≪≫ derivedTensorObjIso e₂ e₃) ≪≫
+  have hN := isQCohAll_derivedPullback i hF
+  obtain ⟨e₄⟩ := nonempty_derivedPushforward_tensor_iso T (isQCohAll_derivedPullback p₁ hN) hE
+  obtain ⟨e₅⟩ := nonempty_derivedPullback_derivedPushforward_iso_of_torIndependent sqT.flip.flip
+      (torIndependent_of_flat_right t p₁) hN
+  exact ⟨e₁ ≪≫ (derivedPushforward p₂).mapIso
+    ((Scheme.Modules.derivedPullbackTensorIso g' _).app _ ≪≫ derivedTensorObjIso e₂ e₃) ≪≫
     ((Scheme.Modules.derivedPushforwardFactorIso T p₂ p₂ hT).app _).symm ≪≫
-    (dpush p₂).mapIso (e₄.symm ≪≫ derivedTensorObjIso e₅.symm (Iso.refl E))⟩
+    (derivedPushforward p₂).mapIso (e₄.symm ≪≫ derivedTensorObjIso e₅.symm (Iso.refl E))⟩
 
 end Fibre
 
@@ -204,10 +215,10 @@ $\Theta_\lambda(\mathcal{O}_y)$. Here $p$, $q$ and $r$ are the projections of
 $(G \times_k Y_2) \times_k (Y_1 \times_k Y_2)$ that map $(g, y', x, y)$ to $(g, y', y)$, $(x, y')$
 and $(g, x, y)$, and $a$ is the action $(g, x, y) \mapsto (gx, y)$. -/
 def translationKernel : DerivedCategory (pullback (G ⊗ Over.mk f₂).hom f₂).Modules :=
-  (dpush (familyProj G (Over.mk f₁) (Over.mk f₂)).left).obj
+  (derivedPushforward (familyProj G (Over.mk f₁) (Over.mk f₂)).left).obj
     (derivedTensorObj
-      ((dpull (familyFst G (Over.mk f₁) (Over.mk f₂)).left).obj (rightKernel f₁ f₂ E))
-      ((dpull (familySnd G (Over.mk f₁) (Over.mk f₂) ≫ familyAct G _ _).left).obj E))
+      ((derivedPullback (familyFst G (Over.mk f₁) (Over.mk f₂)).left).obj (rightKernel f₁ f₂ E))
+      ((derivedPullback (familySnd G (Over.mk f₁) (Over.mk f₂) ≫ familyAct G _ _).left).obj E))
 
 section Kernel
 
@@ -228,7 +239,8 @@ omit [GrpObj G] [ModObj G (Over.mk f₁)] in
 over $G \times_k (Y_1 \times_k Y_2)$ ([GL26, Corollary 6.18]). -/
 theorem isRelativelyPerfectOver_familySnd (hE : IsPartnerKernel f₁ f₂ E) :
     IsRelativelyPerfectOver (familySnd G (Over.mk f₁) (Over.mk f₂)).left
-      ((dpull (familyFst G (Over.mk f₁) (Over.mk f₂)).left).obj (rightKernel f₁ f₂ E)) := by
+      ((derivedPullback (familyFst G (Over.mk f₁) (Over.mk f₂)).left).obj (rightKernel f₁ f₂ E)) :=
+        by
   let X₁ := Over.mk f₁
   let X₂ := Over.mk f₂
   have : AlgebraicGeometry.IsNoetherian X₂.left := ‹AlgebraicGeometry.IsNoetherian Y₂›
@@ -313,7 +325,7 @@ theorem exists_iso_translationTransform_skyscraperObj [IsAlgClosed k] [Smooth G.
     ∃ A : DerivedCategory (pullback (G ⊗ Over.mk f₂).hom f₂).Modules,
       boundedCoherentDerived _ A ∧
       ∀ (l : 𝟙_ (Over (Spec (.of k))) ⟶ G) (y : 𝟙_ (Over (Spec (.of k))) ⟶ Over.mk f₂),
-        Nonempty ((dpull (pointInclusion (lift l y) f₂)).obj A ≅
+        Nonempty ((derivedPullback (pointInclusion (lift l y) f₂)).obj A ≅
           (translationTransform f₁ f₂ E l).obj (skyscraperObj Y₂ (imagePoint y))) := by
   let X₁ := Over.mk f₁
   let X₂ := Over.mk f₂
@@ -340,6 +352,7 @@ theorem exists_iso_translationTransform_skyscraperObj [IsAlgClosed k] [Smooth G.
   let e' := swapKernelTransformSkyscraperIso f₁ f₂ hy (rightKernel f₁ f₂ E) ≪≫
     eqToIso (by rw [fibreInclusionSnd_imagePoint])
   rw [hj]
-  exact ⟨e ≪≫ (fourierMukai f₁ f₂ E).mapIso ((dpush (ModObj.translate X₁ l).left).mapIso e'.symm)⟩
+  exact ⟨e ≪≫ (fourierMukai f₁ f₂ E).mapIso
+    ((derivedPushforward (ModObj.translate X₁ l).left).mapIso e'.symm)⟩
 
 end DCAG.FieldKernels

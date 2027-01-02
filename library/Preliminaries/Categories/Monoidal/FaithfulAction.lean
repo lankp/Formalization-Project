@@ -51,18 +51,12 @@ def ofFaithful [ModObj (F.obj M) (F.obj X)] (m : M ⊗ X ⟶ X)
   one_smul := by
     have h1 := ModObj.one_smul (M := F.obj M) (X := F.obj X)
     rw [h] at h1
-    change (LaxMonoidal.ε F ≫ F.map η) ▷ F.obj X ≫ LaxMonoidal.μ F M X ≫ F.map m = (λ_ _).hom at h1
-    change η ▷ X ≫ m = (λ_ X).hom
     apply F.map_injective
     rw [← cancel_epi (LaxMonoidal.μ F (𝟙_ C) X), ← cancel_epi (LaxMonoidal.ε F ▷ F.obj X)]
     simpa using h1
   mul_smul := by
     have h1 := ModObj.mul_smul (M := F.obj M) (X := F.obj X)
     rw [h] at h1
-    change (LaxMonoidal.μ F M M ≫ F.map μ) ▷ F.obj X ≫ LaxMonoidal.μ F M X ≫ F.map m =
-      (α_ _ _ _).hom ≫ F.obj M ◁ (LaxMonoidal.μ F M X ≫ F.map m) ≫
-        LaxMonoidal.μ F M X ≫ F.map m at h1
-    change μ ▷ X ≫ m = (α_ M M X).hom ≫ M ◁ m ≫ m
     apply F.map_injective
     rw [← cancel_epi (LaxMonoidal.μ F (M ⊗ M) X), ← cancel_epi (LaxMonoidal.μ F M M ▷ F.obj X)]
     simpa using h1

@@ -54,11 +54,6 @@ universe u
 
 namespace AlgebraicGeometry.RingedSite.InvertibleDerived
 
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
-  SheafOfModules.symmetricCategorySheafTensor SheafOfModules.monoidalPreadditiveSheafTensor
-  SheafOfModules.monoidalClosedSheafTensor
-  SheafOfModules.preservesColimit_tensorRight_sheafTensor
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {X : RingedSite.{u, u, u}} [HasSheafify X.J AddCommGrpCat.{u}]

@@ -62,8 +62,6 @@ universe u
 -- The derived global sections are built with the standard derived category; another instance with a
 -- smaller universe of morphisms is imported.
 attribute [local instance 2000] HasDerivedCategory.standard
-attribute [local instance]
-  DCAG.Cohomology.HypercohomologyEdge.HomologyComparison.evaluation_additive
 
 namespace AlgebraicGeometry
 
@@ -105,9 +103,10 @@ theorem exists_isZero_rightDerivedPlus_groupSections [CompactSpace X] [QuasiSepa
   have hsep : ∀ i, (U i).toScheme.IsSeparated := fun i ↦ by
     have : IsAffine (U i).toScheme := hUaff i
     infer_instance
+  have : SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf) M := hM
   exact (DCAG.DerivedIndexing.isZero_rightDerivedPlus_obj_iff (groupSections X)
     (rfl : (k : ℤ) = (k : ℕ)) M).2
-      (@isZero_cohomology_of_coverDegreeBound_le_of_isSeparated X ‹_› ‹_› M hM n U hUcov
+      (isZero_cohomology_of_coverDegreeBound_le_of_isSeparated M U hUcov
         (fun i ↦ (hUaff i).isCompact) hsep k hk)
 
 variable (L : CochainComplex (SheafOfModules.{u} (structureSheafRing X.toRingedSpace)) ℤ)

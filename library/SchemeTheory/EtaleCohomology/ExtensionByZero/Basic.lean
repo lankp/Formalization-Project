@@ -34,6 +34,3 @@ theorem isStableUnderComposition :
   Etale.instIsMultiplicativeScheme.toIsStableUnderComposition
 
 end AlgebraicGeometry.Etale
-
-attribute [local instance] AlgebraicGeometry.Etale.isStableUnderComposition
-attribute [local instance] AlgebraicGeometry.Etale.instIsMultiplicativeScheme

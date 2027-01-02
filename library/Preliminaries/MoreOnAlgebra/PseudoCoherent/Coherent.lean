@@ -48,10 +48,8 @@ private theorem modulePseudoCoherentFrom_finiteFree {R : Type u} [Ring R]
   refine ⟨(CochainComplex.singleFunctor _ 0).obj N, isBoundedFiniteFree_single N 0,
     𝟙 _, ?_, ?_⟩
   · intro i _
-    change IsIso ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map (𝟙 _))
     infer_instance
-  · change Epi ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) m).map (𝟙 _))
-    infer_instance
+  · infer_instance
 
 /-- Let `Q` be a class of `R`-modules consisting of finite modules and closed under taking the
 kernel of a surjection from a finite free module. Then every module in `Q` is
@@ -68,7 +66,6 @@ private theorem modulePseudoCoherentFrom_neg_natCast {R : Type u} [Ring R] [Smal
   | zero =>
     intro M hM
     have := hfinite M hM
-    change IsModulePseudoCoherentFrom (R := R) M (0 : ℤ)
     exact (modulePseudoCoherent_iff_finiteness_and_resolutions_of_small
       (R := R) (M : Type v)).1.mpr inferInstance
   | succ n ih =>
@@ -97,7 +94,7 @@ private theorem modulePseudoCoherentFrom_of_pos {R : Type u} [Ring R]
 
 /-- An object with bounded-above cohomology is `n`-pseudo-coherent as soon as `Hⁱ` is
 `(n - i)`-pseudo-coherent for every `i ≥ n`; below `n` this is automatic. -/
-private theorem pseudoCoherentFrom_of_forall_le {R : Type u} [Ring R] [Small.{v} R]
+private theorem pseudoCoherentFrom_of_forall_le {R : Type u} [Ring R]
     (K : DerivedCategory (ModuleCat.{v} R))
     (hK : ∃ b : ℤ, ∀ i : ℤ, b < i →
       IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).obj K))

@@ -110,10 +110,8 @@ colimits. -/
 theorem overMap_preservesFiniteColimits
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     {R : Sheaf J RingCat.{w}} {U V : C} (f : V ⟶ U)
-    [HasWeakSheafify (J.over U) AddCommGrpCat.{w}]
     [(J.over U).WEqualsLocallyBijective AddCommGrpCat.{w}]
     [HasSheafify (J.over U) AddCommGrpCat.{w}]
-    [HasWeakSheafify (J.over V) AddCommGrpCat.{w}]
     [(J.over V).WEqualsLocallyBijective AddCommGrpCat.{w}]
     [HasSheafify (J.over V) AddCommGrpCat.{w}] :
     PreservesFiniteColimits (SheafOfModules.overMap R f :
@@ -149,10 +147,8 @@ theorem overFunctor_preservesEpimorphisms
 theorem overFunctor_preservesFiniteColimits
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     {R : Sheaf J RingCat.{r}} (V : C)
-    [HasWeakSheafify J AddCommGrpCat.{w}]
     [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
     [HasSheafify J AddCommGrpCat.{w}]
-    [HasWeakSheafify (J.over V) AddCommGrpCat.{w}]
     [(J.over V).WEqualsLocallyBijective AddCommGrpCat.{w}]
     [HasSheafify (J.over V) AddCommGrpCat.{w}] :
     PreservesFiniteColimits (SheafOfModules.overFunctor R V :

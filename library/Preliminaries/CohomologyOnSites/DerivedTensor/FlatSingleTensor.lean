@@ -47,7 +47,7 @@ section SingleLeft
 variable {C₁ : Type*} {C₂ : Type*} {D : Type*} [Category C₁] [Category C₂] [Category D]
   [Preadditive C₁] [Preadditive C₂] [Preadditive D] [HasZeroObject C₁]
   (F : C₁ ⥤ C₂ ⥤ D) [F.PreservesZeroMorphisms] [∀ M : C₁, (F.obj M).PreservesZeroMorphisms]
-  (N : C₁) [(F.obj N).Additive]
+  (N : C₁)
   [∀ (K₁ : CochainComplex C₁ ℤ) (K₂ : CochainComplex C₂ ℤ),
     HasMapBifunctor K₁ K₂ F (ComplexShape.up ℤ)]
 

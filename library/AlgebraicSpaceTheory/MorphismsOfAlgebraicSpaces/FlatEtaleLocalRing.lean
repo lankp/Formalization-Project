@@ -103,7 +103,6 @@ private theorem flat_comp_iff_of_flat_isLocalHom {R S T : Type*} [CommRing R] [C
   let : Module.Flat S T := hg
   let : IsLocalHom (algebraMap S T) := ‹IsLocalHom g›
   let : Module.FaithfullyFlat S T := Module.FaithfullyFlat.of_flat_of_isLocalHom
-  change Module.Flat R T ↔ Module.Flat R S
   exact (Module.Flat.equiv_iff
       ((TensorProduct.AlgebraTensorModule.rid S T T).restrictScalars R)).symm.trans
     (Module.Flat.tensorProduct_iff_of_faithfullyFlat (R := R) (S := S) (S' := T) (M := S))

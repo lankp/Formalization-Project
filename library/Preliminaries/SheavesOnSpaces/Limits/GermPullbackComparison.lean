@@ -44,11 +44,6 @@ noncomputable def germPullbackUnit {Y Z : TopCat.{u}} (g : Z ⟶ Y)
     intro V W f
     ext s
     refine GermPullback.ext fun z ↦ ?_
-    change (⟨(ConcreteCategory.hom g) z.1,
-      F.presheaf.germ (unop W) ((ConcreteCategory.hom g) z.1) z.2 (F.obj.map f s)⟩ :
-        GermPullback.Germs F.presheaf) =
-      ⟨(ConcreteCategory.hom g) z.1,
-        F.presheaf.germ (unop V) ((ConcreteCategory.hom g) z.1) (f.unop.le z.2) s⟩
     exact congrArg (fun ξ ↦ (⟨(ConcreteCategory.hom g) z.1, ξ⟩ :
       GermPullback.Germs F.presheaf)) (F.presheaf.germ_res_apply' f _ z.2 s)
 

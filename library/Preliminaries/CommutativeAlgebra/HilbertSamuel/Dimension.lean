@@ -81,7 +81,7 @@ omit [IsNoetherianRing R] in
 /-- The degree `d(M)` is the degree of *any* polynomial that computes the Hilbert–Samuel function of
 `M`, since two such polynomials agree at all large `n` and hence are equal. -/
 private lemma hilbertSamuelDegree_eq_degree (M : Type*) [AddCommGroup M] [Module R M]
-    [Module.Finite R M] (P : ℚ[X])
+    (P : ℚ[X])
     (hP : ∀ᶠ n : ℕ in atTop, ∃ p : ℕ,
       Module.length R (M ⧸ (maximalIdeal R ^ (n + 1) • (⊤ : Submodule R M))) = p ∧
         P.eval (n : ℚ) = (p : ℚ)) :

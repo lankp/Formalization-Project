@@ -157,7 +157,6 @@ private def isLimitLeftFuncMapCone (c : Cone D) (hc : IsLimit c) :
       intro j
       have hmj : m ≫ (c.π.app j).left = t.π.app j := hm j
       refine CommaMorphism.ext hmj ?_
-      change (m ≫ c.pt.hom) ≫ (c.π.app j).right = t.π.app j ≫ (D.obj j).hom
       exact (comp_arrow_w (c.π.app j) m).symm.trans
         (congrArg (fun z ↦ z ≫ (D.obj j).hom) hmj)
     exact congrArg CommaMorphism.left (hc.uniq (leftAuxCone D t) M hM)

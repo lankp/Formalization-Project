@@ -31,8 +31,6 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {X : Scheme.{u}}
 
 /-! ### Sheaves of modules on an empty scheme -/

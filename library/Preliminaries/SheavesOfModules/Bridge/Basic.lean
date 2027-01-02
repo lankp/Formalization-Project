@@ -80,8 +80,6 @@ private lemma isLocallySurjective_structureSheafHom
     (hs : TopCat.Presheaf.IsLocallySurjective i.hom.c) :
     Presheaf.IsLocallySurjective (Opens.grothendieckTopology X.carrier)
       (structureSheafHom i).hom := by
-  change Presheaf.IsLocallySurjective _
-    (whiskerRight i.hom.c (forget₂ CommRingCat RingCat))
   exact ⟨fun s ↦ hs.imageSieve_mem s⟩
 
 /-- The direct image of modules along a closed immersion of ringed spaces is fully faithful. -/

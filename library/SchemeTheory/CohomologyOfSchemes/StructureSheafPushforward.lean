@@ -43,9 +43,6 @@ namespace DCAG.AlgebraicGeometry.ProjectiveSpaceHigherDirectImage
 
 open DCAG.AlgebraicGeometry.ProjTwistTensorPow (twistOver twistZeroIsoUnit)
 
-attribute [local instance] MvPolynomial.gradedAlgebra
-attribute [local instance 2000] HasDerivedCategory.standard
-
 /-- The homomorphism of sheaves of rings `𝒪_S ⟶ f_* 𝒪` for `f : ℙⁿ_S ⟶ S` is an isomorphism. -/
 theorem isIso_c_structureMorphism_projectiveSpaceOver (n : ℕ) (S : Scheme.{u}) :
     IsIso (projectiveSpaceOver n S ↘ S).c :=

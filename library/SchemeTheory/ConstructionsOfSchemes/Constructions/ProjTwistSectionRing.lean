@@ -38,9 +38,7 @@ namespace AlgebraicGeometry.ProjectiveSpectrum.Proj
 
 open AlgebraicGeometry CategoryTheory Opposite TopologicalSpace DirectSum
 open DCAG.AlgebraicGeometry.ProjStalkGlobalSections
-open scoped DCAG.GradedLocalization
 
-attribute [local instance] ProjectiveSpectrum.isPrime
 attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 

@@ -49,8 +49,6 @@ end DCAG.DerivedFunctor
 
 namespace DCAG.EtaleCohomology
 
-attribute [local instance] HasDerivedCategory.standard
-
 /-- The functor of global sections on étale sheaves of abelian groups is additive. -/
 instance smallEtaleGlobalSectionsAb_additive (X : Scheme.{u}) :
     (Sheaf.Γ (smallEtaleTopology X) Ab.{u + 1}).Additive :=

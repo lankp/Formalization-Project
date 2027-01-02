@@ -77,7 +77,6 @@ def pushforwardSubmodule {M : Z.Modules} (N : M.Submodule) :
     exact N.toSubmodule.map ((Opens.map h.base).map f.unop).op hx
   isSheaf := by
     intro U s hs
-    change s ∈ N.toSubmodule.obj (op (h ⁻¹ᵁ U.unop))
     refine N.isSheaf s ?_
     rw [Opens.mem_grothendieckTopology] at hs ⊢
     intro p hp

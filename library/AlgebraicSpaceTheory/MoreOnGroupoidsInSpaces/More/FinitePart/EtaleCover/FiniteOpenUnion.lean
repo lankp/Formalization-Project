@@ -53,9 +53,6 @@ universe u
 
 namespace AlgebraicGeometry.FinitePartChart
 
-attribute [local instance] DCAG.Morphisms.isFinite_isZariskiLocalAtTarget
-  DCAG.Morphisms.isFinite_respectsIso
-
 /-- For a cartesian square `X' = X ×_Y Y'` of algebraic spaces there is a morphism
 `(X'/Y')_fin ⟶ (X/Y)_fin` that makes the square of finite parts over `Y' ⟶ Y` cartesian. -/
 theorem exists_isPullback_finitePart
@@ -70,10 +67,7 @@ theorem exists_isPullback_finitePart
     Space.FinitePartPresheaf.isPullback_mapOfPullbackSquare
       B S hS f' g' f g h _ _⟩
 
-attribute [local instance] schemeSizeBelow_isClosedUnderIsomorphisms
-  schemeSizeBelow_isClosedUnderLimitsOfShape_walkingCospan
-  BigFppfSite.hasPullbacks_schemes
-  Space.preservesLimitsOfShape_walkingCospan_toScheme
+attribute [local instance] BigFppfSite.hasPullbacks_schemes
 
 /-- If `P` is a morphism property of schemes stable under base change and `f : U ⟶ V` is a
 morphism of the big fppf site over `S` whose underlying morphism of schemes satisfies `P`,
@@ -575,7 +569,6 @@ private theorem exists_sections_of_site_coproduct_aux1 {B : BigFppfSite} {S : Sc
     let ι' : ∀ i, U' i ⟶ V := fun i ↦ ι i.down
     ∀ (i : ULift.{u + 1, u} I), (@Flat ⊓ @LocallyOfFinitePresentation) (q.map (ι' i)) := by
   intro q U' ι' i
-  change Flat (q.map (ι' i)) ∧ LocallyOfFinitePresentation (q.map (ι' i))
   have : IsOpenImmersion (q.map (ι' i)) := by
     have hh : IsOpenImmersion (q.map (ι' i) ≫ e.hom) := by
       rw [he i.down]
@@ -703,8 +696,7 @@ private theorem exists_site_finite_open_union
   refine ⟨W, j, e, he, ?_, ?_⟩
   · rw [← he]
     exact IsOpenImmersion.comp e.hom _
-  · change IsFinite (q.map (j ≫ g))
-    rw [q.map_comp, ← he, Category.assoc]
+  · rw [q.map_comp, ← he, Category.assoc]
     infer_instance
 
 /-- Let `U ⟶ Y` be étale. Finitely many disjoint opens of `U ×_Y X`, each finite over `U`, give a

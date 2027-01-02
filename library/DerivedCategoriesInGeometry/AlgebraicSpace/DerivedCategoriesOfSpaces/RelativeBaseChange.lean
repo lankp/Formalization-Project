@@ -109,8 +109,7 @@ variable (X : RingedSite.{u, v, w}) [LocallySmall.{w} X.C]
   [∀ U : X.C, HasSheafify (X.J.over U) AddCommGrpCat.{w}]
   [∀ U : X.C, (X.J.over U).WEqualsLocallyBijective AddCommGrpCat.{w}]
 
-attribute [local instance] sliceRestrictionPreservesFiniteLimits
-  sliceRestrictionPreservesFiniteColimits
+attribute [local instance] sliceRestrictionPreservesFiniteColimits
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -157,7 +156,6 @@ namespace AlgebraicGeometry.Space
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
 
 section BaseChange
 

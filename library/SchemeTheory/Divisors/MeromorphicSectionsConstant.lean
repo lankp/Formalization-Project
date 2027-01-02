@@ -545,10 +545,6 @@ private lemma genericLift_germ [F.IsQuasicoherent] (U : X.Opens)
       (adj.unit.app F).val.app (op U) m := by
   have hg := TopCat.Presheaf.stalkFunctor_map_germ_apply U (genericPoint X) hU
     ((Scheme.Modules.toPresheaf X).map (adj.unit.app F)) m
-  change (meromorphicGermEquiv X F U hU).symm
-    (((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} (genericPoint X)).map
-      ((Scheme.Modules.toPresheaf X).map (adj.unit.app F)))
-        (F.presheaf.germ U (genericPoint X) hU m)) = _
   exact (congrArg _ hg).trans ((meromorphicGermEquiv X F U hU).symm_apply_apply _)
 
 private lemma genericLift_naturality [F.IsQuasicoherent] {U V : X.Opens} (i : V ⟶ U)
@@ -699,9 +695,6 @@ private lemma inverseConstantApp_eq_of_mem [F.IsQuasicoherent] (U : (Opens X)ᵒ
       ((genericLift X F adj U.unop hU).comp
         (constantSectionAddEquiv X F U.unop hU).symm.toAddMonoidHom) := by
   classical
-  change (if hx : genericPoint X ∈ U.unop then
-      AddCommGrpCat.ofHom ((genericLift X F adj U.unop hx).comp
-        (constantSectionAddEquiv X F U.unop hx).symm.toAddMonoidHom) else 0) = _
   exact dite_eq_left hU
 
 private lemma inverseConstantApp_section [F.IsQuasicoherent] (U : (Opens X)ᵒᵖ)

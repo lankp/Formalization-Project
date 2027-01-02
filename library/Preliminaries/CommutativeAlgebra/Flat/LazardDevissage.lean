@@ -55,7 +55,7 @@ theorem isIso_app_of_iso {M N : ModuleCat.{u} R} (e : M ≅ N) (h : IsIso (α.ap
 /-- Both functors being additive, they preserve the biproduct, and under the two resulting
 identifications the component at the biproduct is the biproduct of the components at the
 summands. -/
-theorem isIso_app_biproduct [HasFiniteBiproducts 𝒞] [F.Additive] [G.Additive] {ι : Type}
+theorem isIso_app_biproduct [F.Additive] [G.Additive] {ι : Type}
     [Finite ι] (f : ι → ModuleCat.{u} R) (h : ∀ i, IsIso (α.app (f i))) :
     IsIso (α.app (⨁ f)) := by
   have := h
@@ -87,7 +87,7 @@ theorem nonempty_iso_biproduct_of_free_of_finite (M : ModuleCat.{u} R) [Module.F
     (Fin (Fintype.card (Module.Free.ChooseBasisIndex R M)))).toModuleIso
 
 /-- Invertibility at the free module of rank one propagates to every free finite module. -/
-theorem isIso_app_of_free_of_finite [HasFiniteBiproducts 𝒞] [F.Additive] [G.Additive]
+theorem isIso_app_of_free_of_finite [F.Additive] [G.Additive]
     (h : IsIso (α.app (unitModule R))) (M : ModuleCat.{u} R) [Module.Free R M]
     [Module.Finite R M] : IsIso (α.app M) := by
   obtain ⟨n, ⟨e⟩⟩ := nonempty_iso_biproduct_of_free_of_finite M
@@ -112,7 +112,7 @@ theorem isIso_app_of_isColimit {J : Type u} [SmallCategory J] (D : J ⥤ ModuleC
 
 /-- Let `α : F ⟶ G` be a natural transformation of additive functors `ModuleCat R ⥤ 𝒞` that preserve
 filtered colimits. If `α` is an isomorphism at `R`, then it is one at every flat `R`-module. -/
-theorem isIso_app_of_flat [HasFiniteBiproducts 𝒞] [F.Additive] [G.Additive]
+theorem isIso_app_of_flat [F.Additive] [G.Additive]
     [PreservesFilteredColimitsOfSize.{u, u} F] [PreservesFilteredColimitsOfSize.{u, u} G]
     (h : IsIso (α.app (unitModule R))) (M : Type u) [AddCommGroup M] [Module R M]
     [Module.Flat R M] : IsIso (α.app (ModuleCat.of R M)) := by

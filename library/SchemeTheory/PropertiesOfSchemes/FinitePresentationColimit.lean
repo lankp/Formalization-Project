@@ -277,16 +277,13 @@ noncomputable def isColimitStalkMapCoconeFinitePresentationOver [CompactSpace X]
     exact ⟨⟨Over.mk p, hG⟩, t, ht.symm⟩
   · intro i a b h
     change (stalkAbelianFunctor x).obj i.1.left at a b
-    change (stalkAbelianFunctor x).map i.1.hom a = (stalkAbelianFunctor x).map i.1.hom b at h
     obtain ⟨j, f, hf⟩ := exists_hom_stalkAbelianFunctor_map_eq_zero F x i (a - b)
       (by
-        change ((stalkAbelianFunctor x).map i.1.hom).hom (a - b) = 0
         rw [map_sub]
         exact sub_eq_zero.mpr h)
     refine ⟨j, f, ?_⟩
     change (stalkAbelianFunctor x).map f.1.left a = (stalkAbelianFunctor x).map f.1.left b
     apply sub_eq_zero.mp
-    change ((stalkAbelianFunctor x).map f.1.left).hom (a - b) = 0 at hf
     rwa [map_sub] at hf
 
 /-! ### The two colimit presentations -/

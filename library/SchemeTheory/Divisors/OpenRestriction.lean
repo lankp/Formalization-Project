@@ -100,8 +100,7 @@ lemma schemeRestrictIso_hom_snd [QuasiCompact (exceptionalComplement f b E).ι]
 
 /-- If the pullbacks of `F` and `F₂` agree on `Y ×_T T'`, then the strict transform of `F₂` is the
 pullback along `j` of that of `F`. -/
-def sheafRestrictIso [QuasiCompact (exceptionalComplement f b E).ι]
-    [QuasiCompact (exceptionalComplement f₂ b₂ E₂).ι]
+def sheafRestrictIso
     (j : baseChange f₂ b₂ ⟶ baseChange f b) [IsOpenImmersion j]
     (hZ : exceptionalPreimage f₂ b₂ E₂ = j.base ⁻¹' exceptionalPreimage f b E)
     (F : X.Modules) (F₂ : Y.Modules)

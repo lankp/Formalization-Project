@@ -90,8 +90,6 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.ProperFlatGlobalSections
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 /-- The restriction of scalars from the global functions to `A` is left exact. -/
 local instance preservesFiniteLimits_baseRestriction {A : Type u} [CommRing A] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of A)) :

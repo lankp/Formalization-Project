@@ -52,17 +52,17 @@ structure StageIsStandardRestriction {X S X' S' : Scheme.{u}} {f : X ⟶ S} {f' 
   openImmersion_jZ : IsOpenImmersion jZ
   openImmersion_jY : IsOpenImmersion jY
   /-- A global function cutting out the shrunk closed subscheme. -/
-  closed_section : Γ(D.oneStep.Z, ⊤)
+  closedSection : Γ(D.oneStep.Z, ⊤)
   /-- A global function cutting out the shrunk smooth scheme. -/
-  smooth_section : Γ(D.oneStep.Y, ⊤)
+  smoothSection : Γ(D.oneStep.Y, ⊤)
   /-- The shrunk closed subscheme is a standard open of the original one. -/
   closed_standard :
     haveI := openImmersion_jZ
-    jZ.opensRange = D.oneStep.Z.basicOpen closed_section
+    jZ.opensRange = D.oneStep.Z.basicOpen closedSection
   /-- The shrunk smooth scheme is a standard open of the original one. -/
   smooth_standard :
     haveI := openImmersion_jY
-    jY.opensRange = D.oneStep.Y.basicOpen smooth_section
+    jY.opensRange = D.oneStep.Y.basicOpen smoothSection
   /-- The closed immersion of the stage is the restriction of the original one. -/
   closed_comm : jZ ≫ D.oneStep.i = D'.oneStep.i ≫ jX
   /-- The finite morphism of the stage is the restriction of the original one. -/
@@ -170,31 +170,31 @@ structure StandardShrinking {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules) (x 
   /-- The shrunk source. -/
   X' : X.Opens
   /-- A global function cutting out the shrunk base. -/
-  base_section : Γ(S, ⊤)
+  baseSection : Γ(S, ⊤)
   /-- A global function cutting out the shrunk source. -/
-  source_section : Γ(X, ⊤)
-  base_standard : S' = S.basicOpen base_section
-  source_standard : X' = X.basicOpen source_section
+  sourceSection : Γ(X, ⊤)
+  base_standard : S' = S.basicOpen baseSection
+  source_standard : X' = X.basicOpen sourceSection
   mem_base : f x ∈ S'
   mem_source : x ∈ X'
   source_over_base : X' ≤ f ⁻¹ᵁ S'
   /-- The restricted structure morphism. -/
-  restricted_morphism : X'.toScheme ⟶ S'.toScheme
-  restricted_morphism_eq : restricted_morphism = f.resLE S' X' source_over_base
+  restrictedMorphism : X'.toScheme ⟶ S'.toScheme
+  restrictedMorphism_eq : restrictedMorphism = f.resLE S' X' source_over_base
   /-- The restricted structure morphism is locally of finite type. -/
-  locally_finite_type : LocallyOfFiniteType restricted_morphism
+  locally_finite_type : LocallyOfFiniteType restrictedMorphism
   /-- The restriction of `F` to the shrunk source is quasi-coherent. -/
   quasi_coherent : (F.restrict X'.ι).IsQuasicoherent
   /-- The restriction of `F` to the shrunk source is of finite type. -/
   finite_type : (F.restrict X'.ι).IsFiniteType
   /-- The restricted system is a complete dévissage of `F|_{X'}/X'/S'` at `x`. -/
-  restricted_devissage :
-    @NonemptyCompleteDevissageAt _ _ restricted_morphism (F.restrict X'.ι) ⟨x, mem_source⟩
+  restrictedDevissage :
+    @NonemptyCompleteDevissageAt _ _ restrictedMorphism (F.restrict X'.ι) ⟨x, mem_source⟩
       locally_finite_type quasi_coherent finite_type
   /-- Every stage of the restricted dévissage is the restriction of the corresponding stage
   to standard opens, with the same distinguished points. -/
   restricted_stages : PointedChainIsStandardRestriction S'.ι X'.ι D.pointed
-    restricted_devissage.pointed
+    restrictedDevissage.pointed
 
 end NonemptyCompleteDevissageAt
 

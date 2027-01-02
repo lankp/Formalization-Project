@@ -102,7 +102,7 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {X Y : AlgebraicSpaces B S hS}
 
 attribute [local instance 10000] modulesAbelianSmallEtale
-attribute [local instance] hasInjectiveResolutions_modules enoughInjectives_modules
+attribute [local instance] hasInjectiveResolutions_modules
 
 /-- The pullback map `Hⁿ(Y, G) ⟶ Hⁿ(X, f^* G)` is `Hⁿ(Y, -)` of the unit `G ⟶ f_* f^* G`, followed
 by `Hⁿ(Y, f_* f^* G) ≅ Hⁿ(X, f^* G)`, written as a composition of three maps. -/

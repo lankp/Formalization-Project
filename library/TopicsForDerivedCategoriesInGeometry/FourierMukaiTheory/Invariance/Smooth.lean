@@ -50,8 +50,6 @@ open DCAG.IntegralTransform
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 /-- Let `F` restrict to an equivalence `P → Q` and map `P'` into `Q'`.  If `P ⊆ P'`, then
 `Q ⊆ Q'`. -/
 theorem le_of_isEquivalenceOn {C D : Type*} [Category* C] [Category* D] {P P' : ObjectProperty C}

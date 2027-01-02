@@ -39,9 +39,6 @@ public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
 
 open CategoryTheory CategoryTheory.Limits Opposite DCAG.Cohomology.SiteModules
 
-attribute [local instance] instPreservesFiniteLimitsModuleCatRestrictScalars
-  instPreservesFiniteColimitsModuleCatRestrictScalars
-
 universe u w
 
 namespace AlgebraicGeometry.Space

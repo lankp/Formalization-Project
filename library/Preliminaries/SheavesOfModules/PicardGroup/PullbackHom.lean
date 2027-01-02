@@ -62,8 +62,6 @@ def pullbackPicardHom (φ : X ⟶ Y) : Y.picardGroup →+ X.picardGroup :=
     obtain ⟨N, hN, rfl⟩ := exists_picardClass_eq Y.presheaf Y.ringCatIsSheaf y
     have hLN := isInvertible_schemeTensor Y L N hL hN
     have h := Y.picardClass_tensorSheaf L N hL hN hLN
-    change pullbackPicardFun φ (Y.picardClass L hL + Y.picardClass N hN) =
-      pullbackPicardFun φ (Y.picardClass L hL) + pullbackPicardFun φ (Y.picardClass N hN)
     exact (congrArg (pullbackPicardFun φ) h).trans
       ((pullbackPicardFun_picardClass φ (schemeTensor Y L N) hLN).trans
         ((pullbackPicardClass_tensorSheaf φ L N hL hN hLN).trans

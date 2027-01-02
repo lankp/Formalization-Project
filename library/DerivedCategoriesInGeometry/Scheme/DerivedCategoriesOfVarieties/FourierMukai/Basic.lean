@@ -69,7 +69,7 @@ variable {X' Y' : RingedSpace.{u, u}} (h : X' ⟶ Y')
 
 /-- The derived direct image along a morphism of ringed spaces commutes with the shift, as a right
 derived functor along a class of morphisms stable under the shift. -/
-local instance commShift_derivedPushforward : (derivedPushforward h).CommShift ℤ :=
+local instance instCommShiftDerivedPushforward : (derivedPushforward h).CommShift ℤ :=
   Functor.IsRightDerivedFunctor.commShift (derivedPushforward h) (derivedPushforwardUnit h)
     (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing X')) (ComplexShape.up ℤ)) ℤ
 
@@ -82,7 +82,7 @@ local instance isTriangulated_derivedPushforward : (derivedPushforward h).IsTria
 variable (Z : RingedSpace.{u, u}) (K : DerivedModules Z.sheaf)
 
 /-- `- ⊗^𝐋 K` commutes with the shift ([Stacks, Tag 06YU]). -/
-local instance commShift_tensorRight :
+local instance instCommShiftTensorRight :
     ((derivedTensorProductFunctor Z.sheaf).flip.obj K).CommShift ℤ :=
   (canonicalDerivedTensorProduct Z.sheaf).commShiftLeft K
 
@@ -119,8 +119,8 @@ abbrev fourierMukaiTensor (K : DerivedCategory (Limits.pullback f g).Modules) :
 /-! ### The three functors commute with the shift and are exact -/
 
 /-- `L pr_1^*` commutes with the shift ([Stacks, Tag 06YJ]). -/
-local instance commShift_fourierMukaiPullback : (fourierMukaiPullback f g).CommShift ℤ :=
-  DCAG.Cohomology.KFlatDerivedPullback.derivedPullback_commShift
+local instance instCommShiftFourierMukaiPullback : (fourierMukaiPullback f g).CommShift ℤ :=
+  DCAG.Cohomology.KFlatDerivedPullback.instCommShiftDerivedPullback
     (f := (Limits.pullback.fst f g).toLRSHom.toShHom)
 
 /-- `L pr_1^*` is exact ([Stacks, Tag 06YJ]). -/
@@ -129,8 +129,8 @@ local instance isTriangulated_fourierMukaiPullback : (fourierMukaiPullback f g).
     (f := (Limits.pullback.fst f g).toLRSHom.toShHom)
 
 /-- `R pr_{2,*}` commutes with the shift. -/
-local instance commShift_fourierMukaiPushforward : (fourierMukaiPushforward f g).CommShift ℤ :=
-  commShift_derivedPushforward (Limits.pullback.snd f g).toLRSHom.toShHom
+local instance instCommShiftFourierMukaiPushforward : (fourierMukaiPushforward f g).CommShift ℤ :=
+  instCommShiftDerivedPushforward (Limits.pullback.snd f g).toLRSHom.toShHom
 
 /-- `R pr_{2,*}` is exact. -/
 local instance isTriangulated_fourierMukaiPushforward :
@@ -138,10 +138,10 @@ local instance isTriangulated_fourierMukaiPushforward :
   isTriangulated_derivedPushforward (Limits.pullback.snd f g).toLRSHom.toShHom
 
 /-- `- ⊗^𝐋 K` commutes with the shift ([Stacks, Tag 06YU]). -/
-local instance commShift_fourierMukaiTensor
+local instance instCommShiftFourierMukaiTensor
     (K : DerivedCategory (Limits.pullback f g).Modules) :
     (fourierMukaiTensor f g K).CommShift ℤ :=
-  commShift_tensorRight (Limits.pullback f g).toRingedSpace K
+  instCommShiftTensorRight (Limits.pullback f g).toRingedSpace K
 
 /-- `- ⊗^𝐋 K` is exact ([Stacks, Tag 06YU]). -/
 local instance isTriangulated_fourierMukaiTensor
@@ -157,7 +157,7 @@ def fourierMukai (K : DerivedCategory (Limits.pullback f g).Modules) :
   fourierMukaiPullback f g ⋙ fourierMukaiTensor f g K ⋙ fourierMukaiPushforward f g
 
 /-- `K' ⟼ R pr_{2,*}(K' ⊗^𝐋 K)` commutes with the shift. -/
-instance commShift_fourierMukaiTensor_comp
+instance instCommShiftFourierMukaiTensorComp
     (K : DerivedCategory (Limits.pullback f g).Modules) :
     (fourierMukaiTensor f g K ⋙ fourierMukaiPushforward f g).CommShift ℤ :=
   Functor.CommShift.comp (F := fourierMukaiTensor f g K) (G := fourierMukaiPushforward f g)
@@ -170,7 +170,7 @@ instance isTriangulated_fourierMukaiTensor_comp
     (G := fourierMukaiPushforward f g)
 
 /-- The Fourier-Mukai functor commutes with the shift. -/
-instance commShift_fourierMukai (K : DerivedCategory (Limits.pullback f g).Modules) :
+instance instCommShiftFourierMukai (K : DerivedCategory (Limits.pullback f g).Modules) :
     (fourierMukai f g K).CommShift ℤ :=
   Functor.CommShift.comp (F := fourierMukaiPullback f g)
     (G := fourierMukaiTensor f g K ⋙ fourierMukaiPushforward f g)
@@ -204,7 +204,7 @@ variable (K : DerivedCategory (Limits.pullback f g).Modules)
   (h : ∀ M : P.FullSubcategory, Q ((fourierMukai f g K).obj M.obj))
 
 /-- The induced functor between triangulated subcategories commutes with the shift. -/
-instance commShift_fourierMukaiOn : (fourierMukaiOn f g K P Q h).CommShift ℤ :=
+instance instCommShiftFourierMukaiOn : (fourierMukaiOn f g K P Q h).CommShift ℤ :=
   inferInstanceAs ((Q.lift (P.ι ⋙ fourierMukai f g K) h).CommShift ℤ)
 
 /-- The induced functor between triangulated subcategories is exact [Stacks, Tag 0FYQ]. -/

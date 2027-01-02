@@ -228,14 +228,11 @@ theorem isLocalizedEquivalence_mapHomologicalComplex_of_equivalence
   let Φ := E.functor.mapHomologicalComplexUpToQuasiIsoLocalizerMorphism
     (ComplexShape.up ℤ)
   have : Φ.functor.IsEquivalence := by
-    change (E.functor.mapHomologicalComplex (ComplexShape.up ℤ)).IsEquivalence
     exact (E.mapHomologicalComplex (ComplexShape.up ℤ)).isEquivalence_functor
   apply LocalizerMorphism.IsLocalizedEquivalence.of_equivalence Φ
   have heq : HomologicalComplex.quasiIso C (ComplexShape.up ℤ) =
       (HomologicalComplex.quasiIso D (ComplexShape.up ℤ)).inverseImage Φ.functor := by
     ext K L f
-    change QuasiIso f ↔ QuasiIso ((E.functor.mapHomologicalComplex
-      (ComplexShape.up ℤ)).map f)
     exact (HomologicalComplex.quasiIso_map_iff_of_preservesHomology f E.functor).symm
   have hmap : HomologicalComplex.quasiIso D (ComplexShape.up ℤ) ≤
       ((HomologicalComplex.quasiIso D (ComplexShape.up ℤ)).inverseImage Φ.functor).map

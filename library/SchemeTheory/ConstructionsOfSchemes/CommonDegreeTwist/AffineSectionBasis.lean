@@ -54,8 +54,6 @@ open AlgebraicGeometry.ProjectiveSpectrum.Proj
 open RingedSpaceModuleAdjunction
 open DCAG.AlgebraicGeometry.ProjInvertibleLocus
 open DCAG.AlgebraicGeometry.ProjTwistSections
-open DCAG.GradedLocalization
-
 namespace DCAG.AlgebraicGeometry.CommonDegreeTwist
 
 universe u w t
@@ -75,7 +73,6 @@ theorem mem_nonvanishingLocus_sectionsOfTop_iff' {X : Scheme.{u}} (M : X.Modules
 
 section Proj
 
-attribute [local instance] ProjectiveSpectrum.isPrime
 attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]

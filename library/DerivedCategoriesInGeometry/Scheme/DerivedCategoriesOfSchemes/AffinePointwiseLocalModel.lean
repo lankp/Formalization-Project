@@ -40,7 +40,6 @@ universe u
 namespace RingTheory.TorIndependence
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] Algebra.TensorProduct.rightAlgebra
 
 /-- If `B` is the localization of `C` at `S` and `σ : D ⟶ C` is surjective, every element of `D`
 that becomes a unit in `B` divides an element of the preimage of `S`. -/
@@ -55,7 +54,6 @@ theorem exists_mul_mem_comap_of_isUnit {C D B : Type u} [CommRing C] [CommRing D
   have hv' : algebraMap C B (σ x) = v := hv.symm
   have h1 : algebraMap C B (σ x * c) = algebraMap C B s := by
     rw [map_mul]
-    change _ * algebraMap C B (c, s).1 = _
     rw [← hc, hv', ← mul_assoc, Units.mul_inv, one_mul]
   obtain ⟨s', hs'⟩ := IsLocalization.exists_of_eq (M := S) h1
   obtain ⟨m, hm⟩ := hσ (s' * c)

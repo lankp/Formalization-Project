@@ -60,7 +60,6 @@ namespace Dualizing
 
 universe uR uA uRp v
 
-attribute [local instance] Algebra.TensorProduct.rightAlgebra
 attribute [local instance] extendScalarsAdditiveOfRingHom
 
 /-- The homomorphism `R' → A ⊗_R R'`. -/
@@ -482,7 +481,6 @@ theorem tensorComparisonCompatibilityOf_of_iso
     TensorComparisonCompatibilityOf hTor baseChangeR comparisonR baseChangeA comparisonA
       Ff alphaf Fi alphai pf pf' Y := by
   replace h : _ = _ := h
-  change _ = _
   have hmu := derivedTensorBaseChange_naturality.{uR, uRp, max v uA} (algebraMap R R') baseChangeR
     comparisonR e.hom (𝟙 (derivedAlgebraSingle.{uR, uA, max v uRp} (algebraMap R A)))
   rw [baseChangeR.map_id] at hmu

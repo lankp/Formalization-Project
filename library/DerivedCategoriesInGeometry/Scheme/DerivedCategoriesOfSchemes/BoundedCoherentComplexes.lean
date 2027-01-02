@@ -49,7 +49,6 @@ namespace DCAG.Duality
 open DerivedPushforward DCAG.Perfect DCAG.Divisors
 
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-attribute [local instance] schemeModulesMonoidal schemeModulesSymmetric
 
 local notation "Lp" => quasiCoherentDerivedPullback'
 local notation "Rp" => DerivedPushforward.qcqsRestrictedDerivedPushforward

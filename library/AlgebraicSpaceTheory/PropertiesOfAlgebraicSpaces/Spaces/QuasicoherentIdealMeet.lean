@@ -84,7 +84,6 @@ def submoduleInfLift (N₁ N₂ : M.Submodule) {Z : _root_.SheafOfModules.{w} R}
     (hab : a ≫ N₁.ι = b ≫ N₂.ι) : Z ⟶ (N₁ ⊓ N₂).toSheafOfModules :=
   ⟨_root_.DCAG.PresheafOfModules.Submodule.factor (N₁ ⊓ N₂).toSubmodule (a ≫ N₁.ι).val
     (fun U x ↦ by
-      change ((a ≫ N₁.ι).val.app U) x ∈ N₁.obj U ⊓ N₂.obj U
       refine Submodule.mem_inf.mpr ⟨(a.val.app U x).2, ?_⟩
       rw [congrArg (fun φ : Z ⟶ M ↦ (φ.val.app U) x) hab]
       exact (b.val.app U x).2)⟩

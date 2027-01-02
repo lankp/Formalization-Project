@@ -559,7 +559,6 @@ theorem spec_etaleLocalRingGerm_comp {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type 
             (closedPoint (chartGeometricPoint U).residueField))
           trivial (((BigFppfOver.toScheme B S hS).map k).appTop a))
   rw [← hv, ← hu]
-  change eU (ψ (eV.symm (eV _))) = eU _
   rw [eV.symm_apply_apply]
   exact congrArg eU (hψ a)
 

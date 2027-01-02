@@ -31,8 +31,6 @@ open AlgebraicGeometry
 
 universe u
 
-attribute [local instance] HasDerivedCategory.standard
-
 namespace DCAG.AlgebraicGeometry.UniformVanishing
 
 variable {X S : Scheme.{u}}

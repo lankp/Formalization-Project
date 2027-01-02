@@ -37,16 +37,12 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
-
 /-- The category of modules on the small étale site of an algebraic space is preadditive. This is
 Mathlib's instance with its universes given, for use as a local instance. -/
 abbrev preadditiveSmallEtaleModules {B : BigFppfSite.{u}}
     {S : Scheme.{u}} {hS : B.Contains S} (X : AlgebraicSpaces B S hS) :
     Preadditive (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) :=
   SheafOfModules.instPreadditive _
-
-attribute [local instance 6000] preadditiveSmallEtaleModules
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
@@ -56,9 +52,6 @@ instance hasLeftDerivedFunctor_representedSpaceMap {T' T : BigFppfOver B S hS} (
     (smallEtaleModulePullbackOnHomotopy B S hS (representedSpaceMap B S hS g)).HasLeftDerivedFunctor
       (smallEtaleModuleQuasiIso B S hS ⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩) :=
   hasLeftDerivedFunctor_smallEtaleModulePullbackOnHomotopy B S hS _
-
-attribute [local instance]
-  _root_.AlgebraicGeometry.SmallEtale.preservesFiniteLimits_associatedModule
 
 /-- For an object `T` of the big fppf site, the functor `D(𝒪_T) ⥤ D(𝒪_{h_T})` induced by the exact
 functor from modules on the scheme `T` to modules on the small étale site. -/

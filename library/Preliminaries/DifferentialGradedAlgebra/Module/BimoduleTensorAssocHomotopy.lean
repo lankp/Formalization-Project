@@ -56,8 +56,6 @@ private theorem tensorComp_commShiftIso_hom_pure (N : Bimodule A B) (N' : Bimodu
           ((tensorPure N (DifferentialGradedModule.shift M n)).toLinearMap x y) y') =
       (tensorPure N' (tensorObj N M)).toLinearMap ((tensorPure N M).toLinearMap x y) y' := by
   rw [Functor.commShiftIso_comp_hom_app]
-  change (((tensorCompFunctor N').commShiftIso n).hom.app ((tensorCompFunctor N).obj M)).toFun
-    (((tensorCompFunctor N').map (((tensorCompFunctor N).commShiftIso n).hom.app M)).toFun _) = _
   refine (congrArg _
     ((tensorCompFunctor_map_pure N' (((tensorCompFunctor N).commShiftIso n).hom.app M)
     _ y').trans (congrArg (fun w ↦ (tensorPure N' (DifferentialGradedModule.shift

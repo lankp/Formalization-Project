@@ -71,8 +71,7 @@ namespace AlgebraicGeometry
 over `f` with the point of `V` as image of the point of `U` such that the inverse image of `F` on
 `U` has a complete dévissage over `V` at the point of `U`. -/
 def HasEtaleNeighborhoodCompleteDevissageAt {X S : Scheme.{u}} (f : X ⟶ S)
-    [LocallyOfFiniteType f] (F : X.Modules) [F.IsQuasicoherent] [F.IsFiniteType] (x : X) :
-    Prop :=
+    (F : X.Modules) (x : X) : Prop :=
   ∃ (U : EtaleNeighborhood X x) (V : EtaleNeighborhood S (f x)) (h : U.scheme ⟶ V.scheme),
     U.IsElementary ∧ V.IsElementary ∧ (U.toBase ≫ f = h ≫ V.toBase) ∧ (h U.point = V.point) ∧
       ∃ (hft : LocallyOfFiniteType h)
@@ -85,7 +84,7 @@ def HasEtaleNeighborhoodCompleteDevissageAt {X S : Scheme.{u}} (f : X ⟶ S)
 
 /-- The étale neighbourhoods of a complete dévissage, with the image of `x` given as `s`. -/
 private lemma HasEtaleNeighborhoodCompleteDevissageAt.exists_of_apply_eq {X S : Scheme.{u}}
-    {f : X ⟶ S} [LocallyOfFiniteType f] {F : X.Modules} [F.IsQuasicoherent] [F.IsFiniteType] {x : X}
+    {f : X ⟶ S} {F : X.Modules} {x : X}
     {s : S} (h : HasEtaleNeighborhoodCompleteDevissageAt f F x) (hs : f x = s) :
     ∃ (U : EtaleNeighborhood X x) (V : EtaleNeighborhood S s) (h : U.scheme ⟶ V.scheme),
       U.IsElementary ∧ V.IsElementary ∧ (U.toBase ≫ f = h ≫ V.toBase) ∧ (h U.point = V.point) ∧
@@ -167,8 +166,8 @@ lemma topologicalKrullDimAt_fiberSupport_eq_of_etaleSquare {X S : Scheme.{u}} (f
 the inverse image of `F` on `U` has a one-step dévissage over `V` at the point of `U`, then the
 dimension of its support on the fibre through this point is at most that of the support of `F` on
 the fibre through `x`. -/
-lemma fiberSupportDim_le_of_etaleSquare {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFiniteType f]
-    (F : X.Modules) [F.IsQuasicoherent] [F.IsFiniteType] (x : X) (U : EtaleNeighborhood X x)
+lemma fiberSupportDim_le_of_etaleSquare {X S : Scheme.{u}} (f : X ⟶ S)
+    (F : X.Modules) [F.IsFiniteType] (x : X) (U : EtaleNeighborhood X x)
     (V : EtaleNeighborhood S (f x)) (k : U.scheme ⟶ V.scheme)
     (hsq : U.toBase ≫ f = k ≫ V.toBase) (hk : LocallyOfFiniteType k)
     (hq : ((Scheme.Modules.pullback U.toBase).obj F).IsQuasicoherent)
@@ -319,7 +318,7 @@ private theorem OneStepDevissageAt.hasEtaleNeighborhoodCompleteDevissageAt_of_co
     ((W.toBase.isIso_residueFieldMap_congr hb).2 (W.isElementary_iff.1 hW))
     (by rw [hb, W.map_point, U.map_point]) (by rwa [hjy])
   exact exists_etaleNeighborhood_completeDevissageAt_of_etaleNeighborhood f F x A (U.comp W) b hA
-    (hU.comp hW) hbsq hb hlb hqA htA key
+    (hU.comp hW) hbsq hb key
 
 /-! ### The induction -/
 
@@ -327,10 +326,9 @@ private theorem OneStepDevissageAt.hasEtaleNeighborhoodCompleteDevissageAt_of_co
 complete dévissage at the point after elementary étale neighbourhoods, then so has every module with
 a support of dimension `d`. -/
 private theorem step_hasEtaleNeighborhoodCompleteDevissageAt (d : WithBot ℕ∞)
-    (ih : ∀ {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules) (x : X)
-      (hl : LocallyOfFiniteType f) (hq : F.IsQuasicoherent) (hf : F.IsFiniteType),
-      fiberSupportDim f F x < d →
-        @HasEtaleNeighborhoodCompleteDevissageAt X S f hl F hq hf x)
+    (ih : ∀ {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules) (x : X),
+      LocallyOfFiniteType f → F.IsQuasicoherent → F.IsFiniteType → fiberSupportDim f F x < d →
+        HasEtaleNeighborhoodCompleteDevissageAt f F x)
     {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFiniteType f] (F : X.Modules)
     [F.IsQuasicoherent] [F.IsFiniteType] (x : X) (hd : fiberSupportDim f F x = d) :
     HasEtaleNeighborhoodCompleteDevissageAt f F x := by
@@ -340,7 +338,7 @@ private theorem step_hasEtaleNeighborhoodCompleteDevissageAt (d : WithBot ℕ∞
   obtain ⟨U, V, k, hU, hV, hsq, hpt, hft, hq, hf, ⟨D⟩⟩ :=
     exists_etaleNeighborhood_oneStepDevissageAt f F x ((mem_supp_fiber_iff_mem_supp f F x).2 hx)
   refine exists_etaleNeighborhood_completeDevissageAt_of_etaleNeighborhood f F x U V k hU hV
-    hsq hpt hft hq hf ?_
+    hsq hpt ?_
   obtain ⟨r, -, α, hα⟩ := exists_freeMap_isIso_genericFiber k _ _ D.toOneStepDevissage
     D.toOneStepDevissage.fiberGenericPoint
   let N : D.toOneStepDevissage.Y.Modules := cokernel α
@@ -360,9 +358,9 @@ dévissage over `V` at the point of `U`. -/
 theorem hasEtaleNeighborhoodCompleteDevissageAt {X S : Scheme.{u}} (f : X ⟶ S)
     [LocallyOfFiniteType f] (F : X.Modules) [F.IsQuasicoherent] [F.IsFiniteType] (x : X) :
     HasEtaleNeighborhoodCompleteDevissageAt f F x := by
-  suffices h : ∀ (d : WithBot ℕ∞) {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules) (x : X)
-      (hl : LocallyOfFiniteType f) (hq : F.IsQuasicoherent) (hf : F.IsFiniteType),
-      fiberSupportDim f F x = d → @HasEtaleNeighborhoodCompleteDevissageAt X S f hl F hq hf x from
+  suffices h : ∀ (d : WithBot ℕ∞) {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules) (x : X),
+      LocallyOfFiniteType f → F.IsQuasicoherent → F.IsFiniteType → fiberSupportDim f F x = d →
+        HasEtaleNeighborhoodCompleteDevissageAt f F x from
     h _ f F x inferInstance inferInstance inferInstance rfl
   intro d
   induction d using WellFoundedLT.induction with

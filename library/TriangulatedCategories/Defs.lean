@@ -534,17 +534,10 @@ instance instBicategory : Bicategory.{max u v, max u v} TransCat.{v, u} where
   whiskerLeft f _ _ η := Hom₂.whiskerLeft f η
   whiskerRight η h := Hom₂.whiskerRight η h
   associator {_ _ _ Z} f g h := isoMk (Functor.associator f.F g.F h.F) (fun c ↦ by
-    change (Functor.associator f.F g.F h.F).hom.app _ ≫ (compIso f.ξ (compIso g.ξ h.ξ)).hom.app c =
-      (compIso (compIso f.ξ g.ξ) h.ξ).hom.app c ≫
-        Z.T.map ((Functor.associator f.F g.F h.F).hom.app c)
     simp [compIso])
   leftUnitor {_ Y} f := isoMk (Functor.leftUnitor f.F) (fun c ↦ by
-    change (Functor.leftUnitor f.F).hom.app _ ≫ f.ξ.hom.app c =
-      (compIso (idIso _) f.ξ).hom.app c ≫ Y.T.map ((Functor.leftUnitor f.F).hom.app c)
     simp [compIso, idIso])
   rightUnitor {_ Y} f := isoMk (Functor.rightUnitor f.F) (fun c ↦ by
-    change (Functor.rightUnitor f.F).hom.app _ ≫ f.ξ.hom.app c =
-      (compIso f.ξ (idIso _)).hom.app c ≫ Y.T.map ((Functor.rightUnitor f.F).hom.app c)
     simp [compIso, idIso])
   whiskerLeft_id := by intros; apply Hom₂.ext; ext; simp
   whiskerLeft_comp := by intros; apply Hom₂.ext; ext; simp

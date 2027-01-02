@@ -60,8 +60,6 @@ variable (M N : SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
   [DCAG.SheafOfModules.IsInvertible X.toRingedSpace.presheaf
     (structureSheafRing X.toRingedSpace).property M]
 
-attribute [local instance] DCAG.SheafOfModules.tensorRightEquiv
-
 /-- The graded ring structure on the section ring `⨁ₙ Γ(X, M^{⊗ n})`. -/
 scoped instance sectionRingGradedRing : DirectSum.GCommRing
     (fun n : ℕ ↦ (TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) M

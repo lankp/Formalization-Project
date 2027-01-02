@@ -140,8 +140,6 @@ theorem productDualShifts_succ {ι : Type u} (k : ι → ℤ) :
   rw [show (fun i : ι ↦ -((fun c ↦ k c + 1) i)) = (fun c : ι ↦ -k c - 1) from
     funext fun i ↦ by ring]
 
-attribute [local instance] CharacterDual.charModule CharacterDual.charIsScalarTower
-
 /-- The differential of `M`, restricted to a map of graded pieces `M^{n-1} → M^n`. -/
 def dRestrictGrading (M : DifferentialGradedModule A) (n : ℤ) :
     (M.grading (n - 1) : Type u) →ₗ[R] (M.grading n : Type u) :=

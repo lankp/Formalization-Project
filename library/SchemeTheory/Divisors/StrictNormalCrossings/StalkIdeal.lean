@@ -132,7 +132,7 @@ theorem specializes_of_stalk_vanishingIdeal_closure_le (h : t ⤳ y) (h' : t' �
 
 /-- **The ideal of a finite union of integral closed subschemes** in the local ring at `y` is the
 intersection of the prime ideals of those which contain `y`. -/
-theorem stalk_vanishingIdeal_eq_iInf [IsLocallyNoetherian Y] {T : Set Y} (hT : T.Finite)
+theorem stalk_vanishingIdeal_eq_iInf {T : Set Y} (hT : T.Finite)
     {Z : Closeds Y} (hZ : (Z : Set Y) = ⋃ t ∈ T, closure {t}) (y : Y) :
     IdealSheafData.stalk (vanishingIdeal Z) y = ⨅ t : {t : T // t.1 ⤳ y},
       IdealSheafData.stalk (vanishingIdeal ⟨closure {t.1.1}, isClosed_closure⟩) y := by

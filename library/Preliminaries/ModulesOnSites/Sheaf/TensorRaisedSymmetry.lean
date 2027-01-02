@@ -60,7 +60,6 @@ noncomputable def presheafTensorSwap
     (fun _ _ f x y ↦ PresheafOfModules.tensorObj_restrictₛₗ_tmul (F := G) (G := F) f y x)
 
 /-- The morphism `presheafTensorSwap` sends `x ⊗ₜ y` to `y ⊗ₜ x`. -/
-@[simp]
 lemma presheafTensorSwap_tmul
     (F G : PresheafOfModules.{z} (O ⋙ forget₂ CommRingCat RingCat)) (X : Cᵒᵖ)
     (x : F.obj X) (y : G.obj X) :

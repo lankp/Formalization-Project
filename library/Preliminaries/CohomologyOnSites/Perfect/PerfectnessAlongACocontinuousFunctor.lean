@@ -53,9 +53,7 @@ attribute [local instance] overMapLimits overMapColimits
 /-- Restriction to a slice preserves finite limits. -/
 local instance perfCocontOverFunctorLimits {C : Type u₀} [Category.{v₀} C]
     {J : GrothendieckTopology C} {R : Sheaf J RingCat.{w}}
-    [HasSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
-    [∀ U : C, HasSheafify (J.over U) AddCommGrpCat.{w}]
-    [∀ U : C, (J.over U).WEqualsLocallyBijective AddCommGrpCat.{w}] (V : C) :
+    (V : C) :
     PreservesFiniteLimits (SheafOfModules.overFunctor.{w} R V) :=
   DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteLimits V
 

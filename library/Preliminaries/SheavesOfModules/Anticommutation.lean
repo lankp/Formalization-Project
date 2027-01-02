@@ -49,8 +49,6 @@ theorem exteriorKoszulD_comp_exteriorKoszulD_comm
       -(exteriorKoszulD F φ (n + 1) ≫ exteriorKoszulD F ψ n) := by
   refine hom_ext fun X ↦ ModuleCat.hom_ext (LinearMap.ext fun x ↦ ?_)
   refine exteriorAlgebraPieceVal_injective n F X ?_
-  change Koszul.contraction (φ.dual X) (Koszul.contraction (ψ.dual X)
-      (exteriorAlgebraPieceVal (n + 1 + 1) F X x)) = _
   exact Koszul.contraction_contraction_comm _ _ _
 
 variable {F}

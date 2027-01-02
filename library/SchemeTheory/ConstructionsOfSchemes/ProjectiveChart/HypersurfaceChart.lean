@@ -90,7 +90,6 @@ theorem chartPresentation_C (r : R) :
         (subschemeChart i j) le_top := by
     rw [← i.appLE_eq_app]
     exact Scheme.Hom.appLE_comp_appLE i _ _ _ _ _ _
-  change (i.app _).hom (sectionsChartEquiv R j (MvPolynomial.C r)) = _
   exact (congrArg (i.app _).hom (sectionsChartEquiv_C R j r)).trans (congrArg
     (fun φ ↦ CommRingCat.Hom.hom φ ((Scheme.ΓSpecIso (CommRingCat.of R)).inv.hom r)) key)
 

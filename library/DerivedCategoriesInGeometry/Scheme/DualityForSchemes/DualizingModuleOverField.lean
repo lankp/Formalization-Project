@@ -44,9 +44,6 @@ structure morphism `f : X ⟶ Spec(k)`.
 
 @[expose] public noncomputable section
 
--- The locally small models of the derived categories, which are not global instances.
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 open AlgebraicGeometry CategoryTheory
 
 universe u v v' w

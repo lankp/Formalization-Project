@@ -139,16 +139,11 @@ theorem exists_etaleNeighborhood_completeDevissageAt_of_notMem_supp (f : X ⟶ S
 `f`. If the inverse image of `F` on `U` has a complete dévissage after elementary étale
 neighbourhoods, then so has `F`. -/
 theorem exists_etaleNeighborhood_completeDevissageAt_of_etaleNeighborhood (f : X ⟶ S)
-    [LocallyOfFiniteType f] (F : X.Modules) [F.IsFiniteType] [F.IsQuasicoherent] (x : X)
+    (F : X.Modules) (x : X)
     (U : EtaleNeighborhood X x) (V : EtaleNeighborhood S (f x)) (k : U.scheme ⟶ V.scheme)
     (hU : U.IsElementary) (hV : V.IsElementary) (hsq : U.toBase ≫ f = k ≫ V.toBase)
-    (hpt : k U.point = V.point) (hk : LocallyOfFiniteType k)
-    (hq₁ : ((Scheme.Modules.pullback U.toBase).obj F).IsQuasicoherent)
-    (hf₁ : ((Scheme.Modules.pullback U.toBase).obj F).IsFiniteType)
+    (hpt : k U.point = V.point)
     (hrec :
-      letI : LocallyOfFiniteType k := hk
-      letI : ((Scheme.Modules.pullback U.toBase).obj F).IsQuasicoherent := hq₁
-      letI : ((Scheme.Modules.pullback U.toBase).obj F).IsFiniteType := hf₁
       ∃ (U' : EtaleNeighborhood U.scheme U.point)
         (V' : EtaleNeighborhood V.scheme (k U.point)) (k' : U'.scheme ⟶ V'.scheme),
         U'.IsElementary ∧ V'.IsElementary ∧ (U'.toBase ≫ k = k' ≫ V'.toBase) ∧

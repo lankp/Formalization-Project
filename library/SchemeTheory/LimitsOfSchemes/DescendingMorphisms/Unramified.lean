@@ -72,9 +72,8 @@ limit has an open diagonal at some later stage. -/
 private lemma exists_isOpenImmersion_diagonal_baseChange {I : Type u} [Category.{u} I]
     (D : I ⥤ Scheme.{u}) (c : Cone D) (i₀ : I) (X₀ Y₀ : Over (D.obj i₀)) (f₀ : X₀ ⟶ Y₀)
     [IsCofiltered I] [∀ {i j : I} (g : i ⟶ j), IsAffineHom (D.map g)]
-    [CompactSpace (D.obj i₀)] [QuasiSeparatedSpace (D.obj i₀)]
     [CompactSpace X₀.left] [QuasiSeparatedSpace X₀.left]
-    [CompactSpace Y₀.left] [QuasiSeparatedSpace Y₀.left]
+    [QuasiSeparatedSpace Y₀.left]
     (hf : LocallyOfFiniteType f₀.left) (hc : IsLimit c)
     (hδlim : IsOpenImmersion
       ((Over.pullback (c.π.app i₀)).map (pullback.diagonal f₀)).left) :
@@ -108,9 +107,8 @@ theorem exists_unramified_baseChange_of_unramified_limitBaseChange
     (X₀ Y₀ : Over (D.obj i₀)) (f₀ : X₀ ⟶ Y₀)
     [IsCofiltered I]
     [∀ {i j : I} (g : i ⟶ j), IsAffineHom (D.map g)]
-    [CompactSpace (D.obj i₀)] [QuasiSeparatedSpace (D.obj i₀)]
     [CompactSpace X₀.left] [QuasiSeparatedSpace X₀.left]
-    [CompactSpace Y₀.left] [QuasiSeparatedSpace Y₀.left]
+    [QuasiSeparatedSpace Y₀.left]
     [LocallyOfFiniteType f₀.left]
     (hc : IsLimit c)
     [Unramified ((Over.pullback (c.π.app i₀)).map f₀).left] :

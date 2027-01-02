@@ -20,6 +20,7 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TorI
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.BoxDisplay
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.FlatSingleTensorHomology
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.KernelVariable
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.PullbackTwistShiftSums
 public import Preliminaries.Categories.Adjunction.KunnethBaseChange
 public import Preliminaries.Categories.Adjunction.MateOfInvertibleCounit
 public import Preliminaries.Categories.Monoidal.InternalHomTransfer
@@ -44,22 +45,23 @@ public import SchemeTheory.MorphismsOfSchemes.QuasiProjectiveCompactification.HP
 # The functor of the kernel at an external tensor product
 
 Let `X` be a scheme over a field `k`, `ℰ` and `𝒢` finite locally free modules on `X`, and
-`M ∈ D(𝒪_X)`. With `Θ(V) = L f^*V ⊗^𝐋 𝒢` for complexes `V` of vector spaces,
-`Ψ_M(ℰ ⊠ 𝒢) ≅ Θ(RΓ(X, ℰ ⊗^𝐋 M))`. If `X` is proper and `M ∈ D^b_Coh(𝒪_X)`, then `RΓ(X, ℰ ⊗^𝐋 M)` is
-a finite sum of shifts of `k`, and `Ψ_M(ℰ ⊠ 𝒢)` is a direct summand of a finite sum of shifts of `𝒢`
+`M ∈ D(𝒪_X)`. With `Θ(V) = L f^*V ⊗^𝐋 𝒢` for complexes `V` of vector spaces
+(`AlgebraicGeometry.pullbackTwist`), `Ψ_M(ℰ ⊠ 𝒢) ≅ Θ(RΓ(X, ℰ ⊗^𝐋 M))`. If `X` is proper and
+`M ∈ D^b_Coh(𝒪_X)`, then `RΓ(X, ℰ ⊗^𝐋 M)` is a finite sum of shifts of `k`, and `Ψ_M(ℰ ⊠ 𝒢)` is a
+direct summand of a finite sum of shifts of `𝒢`
 ([Stacks, Tag 0FZ6], in the proof). Here `smd(add(𝒢[a, b]))` denotes the direct summands of finite
 sums of the shifts `𝒢[-i]` with `i ∈ [a, b]`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.fourierMukaiBoxTwist`: the functor `Θ`.
-* `AlgebraicGeometry.fourierMukaiKernelFunctorBoxIso`: `Ψ_M(ℰ ⊠ 𝒢) ≅ Θ(Rf_*(ℰ ⊗^𝐋 M))`.
+* `AlgebraicGeometry.kernelIntegralTransformBoxIso`: `Ψ_M(ℰ ⊠ 𝒢) ≅ Θ(Rf_*(ℰ ⊗^𝐋 M))`.
 
 ## Main results
 
-* `AlgebraicGeometry.derivedCategoryBBounded_dpush_tensorSingle`: `RΓ(X, ℰ ⊗^𝐋 M)` has bounded and
+* `AlgebraicGeometry.derivedCategoryBBounded_derivedPushforward_tensorSingle`: `RΓ(X, ℰ ⊗^𝐋 M)` has
+bounded and
   finite-dimensional cohomology.
-* `AlgebraicGeometry.fourierMukaiKernelFunctor_box_mem_window`: `Ψ_M(ℰ ⊠ 𝒢) ∈ smd(add(𝒢[a, b]))` if
+* `AlgebraicGeometry.kernelIntegralTransform_box_mem_shiftSums`: `Ψ_M(ℰ ⊠ 𝒢) ∈ smd(add(𝒢[a, b]))` if
   `H^i(X, ℰ ⊗^𝐋 M) = 0` for `i ∉ [a, b]`.
 
 ## References
@@ -73,8 +75,11 @@ sums of the shifts `𝒢[-i]` with `i ∈ [a, b]`.
 
 @[expose] public noncomputable section
 
+open AlgebraicGeometry.Scheme.Modules
+  (derivedPullback derivedPullbackTensorIso derivedPushforward derivedTensor)
 open CategoryTheory CategoryTheory.Limits
-open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces TopologicalSpace
+open TopologicalSpace
+open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces hiding derivedPullback derivedPushforward
 open DCAG.DerivedTensor.RingedSite
 
 universe u
@@ -84,78 +89,6 @@ namespace AlgebraicGeometry
 attribute [local instance 100000] HasDerivedCategory.standard
 
 variable {k : Type u} [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
-
-/-! ### The functor `Θ = L f^*(-) ⊗^𝐋 𝒢` -/
-
-/-- The functor `Θ = L f^*(-) ⊗^𝐋 𝒢[0]` from `D(𝒪_{Spec k})` to `D(𝒪_X)`; on a complex `V` of vector
-spaces it is `V ⊗_k 𝒢`. -/
-def fourierMukaiBoxTwist (G : X.Modules) :
-    DerivedCategory (Spec (.of k)).Modules ⥤ DerivedCategory X.Modules :=
-  dpull f ⋙ dtenR X ((DerivedCategory.singleFunctor X.Modules 0).obj G)
-
-/-- `L f^*` commutes with the shift ([Stacks, Tag 06YJ]). -/
-local instance commShift_boxTwistPullback : (dpull f).CommShift ℤ :=
-  DCAG.Cohomology.KFlatDerivedPullback.derivedPullback_commShift (f := f.toLRSHom.toShHom)
-
-/-- `L f^*` is exact ([Stacks, Tag 06YJ]). -/
-local instance isTriangulated_boxTwistPullback : (dpull f).IsTriangulated :=
-  DCAG.Cohomology.KFlatDerivedPullback.derivedPullback_isTriangulated (f := f.toLRSHom.toShHom)
-
-/-- `- ⊗^𝐋 A` commutes with the shift ([Stacks, Tag 06YU]). -/
-local instance commShift_boxTwistTensor (A : DerivedCategory X.Modules) :
-    (dtenR X A).CommShift ℤ :=
-  (canonicalDerivedTensorProduct X.toRingedSpace.sheaf).commShiftLeft A
-
-/-- `- ⊗^𝐋 A` is exact ([Stacks, Tag 06YU]). -/
-local instance isTriangulated_boxTwistTensor (A : DerivedCategory X.Modules) :
-    (dtenR X A).IsTriangulated :=
-  (canonicalDerivedTensorProduct X.toRingedSpace.sheaf).exact_left A
-
-/-- `Θ` commutes with the shift. -/
-instance commShift_fourierMukaiBoxTwist (G : X.Modules) :
-    (fourierMukaiBoxTwist f G).CommShift ℤ :=
-  Functor.CommShift.comp (F := dpull f)
-    (G := dtenR X ((DerivedCategory.singleFunctor X.Modules 0).obj G))
-
-/-- `Θ` is exact. -/
-instance isTriangulated_fourierMukaiBoxTwist (G : X.Modules) :
-    (fourierMukaiBoxTwist f G).IsTriangulated :=
-  Functor.IsTriangulated.instComp (F := dpull f)
-    (G := dtenR X ((DerivedCategory.singleFunctor X.Modules 0).obj G))
-
-/-- `Θ(𝒪_{Spec k}) ≅ 𝒢`. -/
-def fourierMukaiBoxTwistUnitIso (G : X.Modules) :
-    (fourierMukaiBoxTwist f G).obj ((DerivedCategory.singleFunctor (Spec (.of k)).Modules 0).obj
-        (SheafOfModules.unit (Spec (.of k)).ringCatSheaf)) ≅
-      (DerivedCategory.singleFunctor X.Modules 0).obj G :=
-  (dtenR X ((DerivedCategory.singleFunctor X.Modules 0).obj G)).mapIso
-      (dpullStructureSheafIso f) ≪≫
-    (dtenLeftUnitIso X).app ((DerivedCategory.singleFunctor X.Modules 0).obj G)
-
-/-- `Θ` maps `smd(add(𝒪_{Spec k}[a, b]))` into `smd(add(𝒢[a, b]))`. -/
-theorem fourierMukaiBoxTwist_mem_window (G : X.Modules) (a b : ℤ)
-    {V : DerivedCategory (Spec (.of k)).Modules}
-    (hV : ((⨆ i ∈ Set.Icc a b, (ObjectProperty.singleton
-        ((DerivedCategory.singleFunctor (Spec (.of k)).Modules 0).obj
-          (SheafOfModules.unit (Spec (.of k)).ringCatSheaf))).isoClosure.shift
-            i).binaryProductsClosure).retractClosure V) :
-    ((⨆ i ∈ Set.Icc a b, (ObjectProperty.singleton
-        ((DerivedCategory.singleFunctor X.Modules 0).obj G)).isoClosure.shift i
-      ).binaryProductsClosure).retractClosure ((fourierMukaiBoxTwist f G).obj V) := by
-  have h :=
-    DCAG.TriangulatedGenerators.retractClosure_extensionProductIter_biSup_shift_inverseImage_of_le
-      (fourierMukaiBoxTwist f G)
-      (P := ObjectProperty.singleton ((DerivedCategory.singleFunctor (Spec (.of k)).Modules 0).obj
-        (SheafOfModules.unit (Spec (.of k)).ringCatSheaf)))
-      (Q := (ObjectProperty.singleton
-        ((DerivedCategory.singleFunctor X.Modules 0).obj G)).isoClosure)
-      (fun Y hY ↦ by
-        obtain rfl := (ObjectProperty.singleton_iff _ _).1 hY
-        exact ⟨_, (ObjectProperty.singleton_iff _ _).2 rfl, ⟨fourierMukaiBoxTwistUnitIso f G⟩⟩)
-      a b 0 V hV
-  rw [ObjectProperty.isoClosure_eq_self
-    (ObjectProperty.singleton ((DerivedCategory.singleFunctor X.Modules 0).obj G)).isoClosure] at h
-  exact h
 
 /-! ### The computation `Ψ_M(ℰ ⊠ 𝒢) ≅ Θ(Rf_*(ℰ ⊗^𝐋 M))` -/
 
@@ -169,8 +102,9 @@ theorem fourierMukaiBox_sq :
 for `f` flat, quasi-compact and quasi-separated and `N` with quasi-coherent cohomology. -/
 def fourierMukaiBoxBaseChangeIso [QuasiCompact f] [QuasiSeparated f] [Flat f]
     (N : DerivedCategory X.Modules) (hN : IsQCohAll N) :
-    (dpull f).obj ((dpush f).obj N) ≅ (dpush (pullback.snd f f)).obj
-      ((dpull (pullback.fst f f)).obj N) :=
+    (derivedPullback f).obj ((derivedPushforward f).obj N) ≅
+      (derivedPushforward (pullback.snd f f)).obj
+      ((derivedPullback (pullback.fst f f)).obj N) :=
   have hiso := derivedBaseChangeIsIsoOnQuasicoherent (pullback.fst f f) (pullback.snd f f) f f
     (IsPullback.of_hasPullback f f) inferInstance inferInstance (torIndependent_of_flat f f)
     (fourierMukaiBox_sq f) N hN
@@ -179,23 +113,26 @@ def fourierMukaiBoxBaseChangeIso [QuasiCompact f] [QuasiSeparated f] [Flat f]
 
 /-- `Ψ_M(ℰ ⊠ 𝒢) ≅ Θ(Rf_*(ℰ ⊗^𝐋 M))` for `f` flat, quasi-compact and quasi-separated, `ℰ`
 quasi-coherent, `𝒢` finite locally free and `M` with quasi-coherent cohomology. -/
-def fourierMukaiKernelFunctorBoxIso [QuasiCompact f] [QuasiSeparated f] [Flat f]
+def kernelIntegralTransformBoxIso [QuasiCompact f] [QuasiSeparated f] [Flat f]
     (E G : X.Modules) (hE : E.IsQuasicoherent)
     (hG : SheafOfModules.IsFiniteLocallyFree.{u, u, u} (R := X.ringCatSheaf) G)
     (M : DerivedCategory X.Modules) (hM : IsQCohAll M) :
-    (fourierMukaiKernelFunctor f f M).obj
+    (kernelIntegralTransform f f M).obj
         ((DerivedCategory.singleFunctor (pullback f f).Modules 0).obj
           (externalTensorProduct f f E G)) ≅
-      (fourierMukaiBoxTwist f G).obj
-        ((dpush f).obj ((dtenR X M).obj ((DerivedCategory.singleFunctor X.Modules 0).obj E))) :=
-  have hEM : IsQCohAll ((dtenR X M).obj ((DerivedCategory.singleFunctor X.Modules 0).obj E)) :=
-    isQCohAll_dtenR (fun j ↦
+      (pullbackTwist f ((DerivedCategory.singleFunctor X.Modules 0).obj G)).obj
+        ((derivedPushforward f).obj
+          (((derivedTensor X).flip.obj M).obj ((DerivedCategory.singleFunctor X.Modules 0).obj E)))
+            :=
+  have hEM : IsQCohAll (((derivedTensor X).flip.obj M).obj
+      ((DerivedCategory.singleFunctor X.Modules 0).obj E)) :=
+    isQCohAll_derivedTensor (fun j ↦
       open DCAG.AlgebraicGeometry.AffinePushforwardTExactness in
       isQuasicoherent_homology_singleFunctor_obj (X := X) 0 E hE j) hM
-  fourierMukaiDisplayIso k f f ((dpull (pullback.fst f f)).obj M) E G hG ≪≫
-    ((TorFormula.derivedTensor X).mapIso
-      ((dpush (pullback.snd f f)).mapIso
-          ((dpullTensorIso (pullback.fst f f) M).app
+  fourierMukaiDisplayIso k f f ((derivedPullback (pullback.fst f f)).obj M) E G hG ≪≫
+    ((derivedTensor X).mapIso
+      ((derivedPushforward (pullback.snd f f)).mapIso
+          ((derivedPullbackTensorIso (pullback.fst f f) M).app
             ((DerivedCategory.singleFunctor X.Modules 0).obj E)).symm ≪≫
         (fourierMukaiBoxBaseChangeIso f _ hEM).symm)).app
       ((DerivedCategory.singleFunctor X.Modules 0).obj G)
@@ -205,7 +142,6 @@ def fourierMukaiKernelFunctorBoxIso [QuasiCompact f] [QuasiSeparated f] [Flat f]
 /-- Every closed subset of the source of a proper morphism is proper over the target. -/
 theorem isProperOver_of_isProper {Z W : Scheme.{u}} (p : Z ⟶ W) [IsProper p] (T : Closeds Z) :
     IsProperOver p T := by
-  change IsProper ((Scheme.IdealSheafData.vanishingIdeal T).subschemeι ≫ p)
   infer_instance
 
 /-- If `X` is of finite type over `k`, `ℰ` is finite locally free and `M ∈ D^b_Coh(𝒪_X)`, then
@@ -214,10 +150,13 @@ theorem bounded_and_isCoherent_homology_tensorSingle [LocallyOfFiniteType f] (E 
     (hE : SheafOfModules.IsFiniteLocallyFree.{u, u, u} (R := X.ringCatSheaf) E)
     (M : DerivedCategory X.Modules) (hMb : DerivedCategory.TStructure.t.bounded M)
     (hMcoh : ∀ i : ℤ, ((DerivedCategory.homologyFunctor X.Modules i).obj M).IsCoherent) :
-    (∃ m : ℤ, ((dtenR X M).obj ((DerivedCategory.singleFunctor X.Modules 0).obj E)).IsGE m) ∧
-      (∃ n : ℤ, ((dtenR X M).obj ((DerivedCategory.singleFunctor X.Modules 0).obj E)).IsLE n) ∧
+    (∃ m : ℤ, (((derivedTensor X).flip.obj M).obj
+      ((DerivedCategory.singleFunctor X.Modules 0).obj E)).IsGE m) ∧
+      (∃ n : ℤ, (((derivedTensor X).flip.obj M).obj
+        ((DerivedCategory.singleFunctor X.Modules 0).obj E)).IsLE n) ∧
       ∀ i : ℤ, ((DerivedCategory.homologyFunctor X.Modules i).obj
-        ((dtenR X M).obj ((DerivedCategory.singleFunctor X.Modules 0).obj E))).IsCoherent := by
+        (((derivedTensor X).flip.obj M).obj
+          ((DerivedCategory.singleFunctor X.Modules 0).obj E))).IsCoherent := by
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   have := hE
   have hEcoh : E.IsCoherent :=
@@ -236,21 +175,23 @@ theorem bounded_and_isCoherent_homology_tensorSingle [LocallyOfFiniteType f] (E 
     (DCAG.FiniteLocallyFree.isFiniteLocallyFree_iff_algebraicGeometry E).2 hE
   have hflat := Scheme.Modules.isFlat_of_isFiniteLocallyFree E
   have : DerivedCategory.TStructure.t.IsGE
-      ((dtenR X ((DerivedCategory.singleFunctor X.Modules 0).obj E)).obj M) m :=
+      (((derivedTensor X).flip.obj ((DerivedCategory.singleFunctor X.Modules 0).obj E)).obj M) m :=
     isGE_tensorSingleFlat X M E hflat m
   refine ⟨⟨m, ?_⟩, ⟨b, (DerivedCategory.isLE_iff _ b).2 fun j hj ↦ hb j hj⟩, hc⟩
   exact DerivedCategory.TStructure.t.isGE_of_iso
-    ((dtenRSwapIso X ((DerivedCategory.singleFunctor X.Modules 0).obj E)).app M) m
+    ((derivedTensorSwapIso X ((DerivedCategory.singleFunctor X.Modules 0).obj E)).app M) m
 
 /-- If `f` is proper, `ℰ` is finite locally free and `M ∈ D^b_Coh(𝒪_X)`, then
 `Rf_*(ℰ ⊗^𝐋 M) ∈ D^b_Coh(𝒪_{Spec k})` [Stacks, Tag 08E2]. -/
-theorem derivedCategoryBBounded_dpush_tensorSingle [IsProper f] (E : X.Modules)
+theorem derivedCategoryBBounded_derivedPushforward_tensorSingle [IsProper f] (E : X.Modules)
     (hE : SheafOfModules.IsFiniteLocallyFree.{u, u, u} (R := X.ringCatSheaf) E)
     (M : DerivedCategory X.Modules) (hMb : DerivedCategory.TStructure.t.bounded M)
     (hMcoh : ∀ i : ℤ, ((DerivedCategory.homologyFunctor X.Modules i).obj M).IsCoherent) :
     DerivedCategoryB.derivedCategoryBBounded
       (fun N : (Spec (.of k)).Modules ↦ N.IsCoherent)
-      ((dpush f).obj ((dtenR X M).obj ((DerivedCategory.singleFunctor X.Modules 0).obj E))) := by
+      ((derivedPushforward f).obj
+        (((derivedTensor X).flip.obj M).obj ((DerivedCategory.singleFunctor X.Modules 0).obj E))) :=
+          by
   obtain ⟨⟨m, hm⟩, ⟨n, hn⟩, hc⟩ := bounded_and_isCoherent_homology_tensorSingle f E hE M hMb hMcoh
   open DCAG.AlgebraicGeometry.ProperSupportCoherent in
   exact derivedCategoryBBounded_derivedPushforward_of_properSupp
@@ -261,7 +202,7 @@ theorem derivedCategoryBBounded_dpush_tensorSingle [IsProper f] (E : X.Modules)
 /-- Let `f : X ⟶ Spec k` be proper and flat, `ℰ` and `𝒢` finite locally free, and
 `M ∈ D^b_Coh(𝒪_X)`. If `H^i(X, ℰ ⊗^𝐋 M) = 0` for `i ∉ [a, b]`, then `Ψ_M(ℰ ⊠ 𝒢)` lies in
 `smd(add(𝒢[a, b]))` ([Stacks, Tag 0FZ6], in the proof). -/
-theorem fourierMukaiKernelFunctor_box_mem_window [IsProper f] [Flat f] (E G : X.Modules)
+theorem kernelIntegralTransform_box_mem_shiftSums [IsProper f] [Flat f] (E G : X.Modules)
     (hE : SheafOfModules.IsFiniteLocallyFree.{u, u, u} (R := X.ringCatSheaf) E)
     (hG : SheafOfModules.IsFiniteLocallyFree.{u, u, u} (R := X.ringCatSheaf) G)
     (M : DerivedCategory X.Modules) (hMb : DerivedCategory.TStructure.t.bounded M)
@@ -269,11 +210,11 @@ theorem fourierMukaiKernelFunctor_box_mem_window [IsProper f] [Flat f] (E G : X.
     (a b : ℤ) (hle : a ≤ b)
     (hab : ∀ i : ℤ, i < a ∨ b < i →
       IsZero ((DerivedCategory.homologyFunctor (Spec (.of k)).Modules i).obj
-        ((dpush f).obj ((dtenR X M).obj ((DerivedCategory.singleFunctor X.Modules 0).obj E))))) :
-    ((⨆ i ∈ Set.Icc a b, (ObjectProperty.singleton
-        ((DerivedCategory.singleFunctor X.Modules 0).obj G)).isoClosure.shift i
-      ).binaryProductsClosure).retractClosure
-      ((fourierMukaiKernelFunctor f f M).obj
+        ((derivedPushforward f).obj
+          (((derivedTensor X).flip.obj M).obj
+            ((DerivedCategory.singleFunctor X.Modules 0).obj E))))) :
+    shiftSums ((DerivedCategory.singleFunctor X.Modules 0).obj G) a b
+      ((kernelIntegralTransform f f M).obj
         ((DerivedCategory.singleFunctor (pullback f f).Modules 0).obj
           (externalTensorProduct f f E G))) := by
   have := hE
@@ -282,12 +223,13 @@ theorem fourierMukaiKernelFunctor_box_mem_window [IsProper f] [Flat f] (E G : X.
   have hMq : IsQCohAll M := fun j ↦
     have := hMcoh j
     _root_.SheafOfModules.isQuasicoherent_of_isCoherent _
-  let V := (dpush f).obj ((dtenR X M).obj ((DerivedCategory.singleFunctor X.Modules 0).obj E))
+  let V := (derivedPushforward f).obj
+      (((derivedTensor X).flip.obj M).obj ((DerivedCategory.singleFunctor X.Modules 0).obj E))
   have : V.IsGE a := (DerivedCategory.isGE_iff V a).2 fun i hi ↦ hab i (.inl hi)
   have : V.IsLE b := (DerivedCategory.isLE_iff V b).2 fun i hi ↦ hab i (.inr hi)
   have hV := specFieldSums_of_isGE_of_isLE V a b hle
-    (derivedCategoryBBounded_dpush_tensorSingle f E hE M hMb hMcoh).2
-  exact ObjectProperty.prop_of_iso _ (fourierMukaiKernelFunctorBoxIso f E G hEq hG M hMq).symm
-    (fourierMukaiBoxTwist_mem_window f G a b hV)
+    (derivedCategoryBBounded_derivedPushforward_tensorSingle f E hE M hMb hMcoh).2
+  exact ObjectProperty.prop_of_iso _ (kernelIntegralTransformBoxIso f E G hEq hG M hMq).symm
+    (pullbackTwist_mem_shiftSums f _ hV)
 
 end AlgebraicGeometry

@@ -45,7 +45,7 @@ def derivedRestrictModules :
   (restrictModules.{u, u, u} X U).mapDerivedCategory
 
 /-- Restriction to an open subspace commutes with the shift on derived categories. -/
-instance commShift_derivedRestrictModules : (derivedRestrictModules X U).CommShift ℤ :=
+instance instCommShiftDerivedRestrictModules : (derivedRestrictModules X U).CommShift ℤ :=
   inferInstanceAs ((restrictModules.{u, u, u} X U).mapDerivedCategory.CommShift ℤ)
 
 /-- Restriction to an open subspace is a triangulated functor on derived categories. -/

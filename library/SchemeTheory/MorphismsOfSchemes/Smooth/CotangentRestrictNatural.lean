@@ -390,7 +390,6 @@ private theorem existsUnique_linearMap_of_leibniz_image_top {X S T : Scheme.{u}}
   have hUa : IsAffine (U : Scheme.{u}) := hU
   have hUW' : (⊤ : (U : Scheme.{u}).Opens) ≤ (U.ι ≫ a) ⁻¹ᵁ W := by
     intro x _
-    change a.base (U.ι.base x) ∈ W
     exact h₀ ⟨x, trivial, rfl⟩
   set ρ := (U.ι.appIso (⊤ : (U : Scheme.{u}).Opens)).commRingCatIsoToRingEquiv
   let : Module Γ((U : Scheme.{u}), (⊤ : (U : Scheme.{u}).Opens)) N :=

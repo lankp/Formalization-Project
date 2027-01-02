@@ -125,7 +125,7 @@ theorem isLE_push_singleFunctor (hX : IsNoetherianSpace X) (hf : IsProperHom f) 
   refine (isLE_iff _ _).2 fun i hi ↦ ?_
   obtain ⟨j, hj⟩ := Int.eq_ofNat_of_zero_le (show 0 ≤ i - q by lia)
   exact (isZero_moduleHigherPushforward_of_lt hX hf he hG (show e < j by lia)).of_iso
-    ((homologyFunctor _ _).mapIso ((smallEtaleDerivedModulePushforwardIso B S hS f).app _) ≪≫
+    ((homologyFunctor _ _).mapIso ((derivedModulePushforwardIsoTotalRightDerived B S hS f).app _) ≪≫
       homologyDerivedModulePushforwardSingleIso B S hS f G q i j hj)
 
 /-- For `E ∈ D^-_coh(Y)` in degrees `≤ m`, `Rf_*` of the truncation of `E` to degrees `≥ k` lies in

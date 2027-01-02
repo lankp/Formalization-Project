@@ -56,7 +56,6 @@ theorem isLocallyProjective_pushforward_of_projective_sections {Y T : Scheme.{u}
   refine (isLocallyProjective_iff_exists_affineOpen_cover _).2
     ⟨PUnit, fun _ => ⊤, TopologicalSpace.IsOpenCover.mk (by simp),
       fun _ => isAffineOpen_top _, fun _ => ?_⟩
-  change Module.Projective Γ(T, ⊤) Γ(G, ⊤)
   exact hproj
 
 /-- Let `f : X ⟶ S` be affine and of finite type.  A quasi-coherent module of finite type on `X`

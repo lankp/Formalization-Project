@@ -22,8 +22,8 @@ and the maps correspond there.
 * `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.chartLocalPullback`: the morphisms of inverse images
   given by components on an open.
 * `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.refineChartIso`,
-  `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.refineApp`: the isomorphism of invertible sheaves
-  and the components on a smaller open.
+  `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.refineApp`: the isomorphism of sheaves and the
+  components on a smaller open.
 
 ## Main results
 
@@ -55,8 +55,6 @@ open DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.LaurentCongr
 open DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.LaurentPullback
 open DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.LaurentAlgebraCongr
 open DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.LaurentComposition
-
-attribute [local instance] DCAG.PullbackGradedAlgebra.monoidalCategory
 
 variable {T S V' V'' : Scheme.{u}}
   {A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf S.toRingedSpace)} {d : ℤ}
@@ -137,7 +135,6 @@ theorem chartLocalApp_eq_ofPullback_chartLocalPullback (f : T ⟶ S) (a : V' ⟶
 /-- Let `a ∘ k = b`. An isomorphism `a^*L ≅ L'` gives an isomorphism `b^*L ≅ k^*L'`. -/
 def refineChartIso (a : V' ⟶ T) (k : V'' ⟶ V') {b : V'' ⟶ T} (hk : k ≫ a = b)
     (L : SheafOfModules.{u} (structureRingSheaf T.toRingedSpace))
-    [DCAG.SheafOfModules.IsInvertible T.toRingedSpace.presheaf (isSheafStruct T) L]
     {L' : SheafOfModules.{u} (structureRingSheaf V'.toRingedSpace)}
     (e : (pullbackFunctor (ringedSpaceHom a)).obj L ≅ L') :
     (pullbackFunctor (ringedSpaceHom b)).obj L ≅
@@ -180,7 +177,6 @@ private theorem cancelThroughUnit {C : Type*} [Category C] {X Y Z W : C}
 /-- For `b = a ∘ k` the isomorphism `b^*L ≅ k^*L'` is the one of the composite. -/
 private theorem refineChartIso_rfl (a : V' ⟶ T) (k : V'' ⟶ V')
     (L : SheafOfModules.{u} (structureRingSheaf T.toRingedSpace))
-    [DCAG.SheafOfModules.IsInvertible T.toRingedSpace.presheaf (isSheafStruct T) L]
     {L' : SheafOfModules.{u} (structureRingSheaf V'.toRingedSpace)}
     (e : (pullbackFunctor (ringedSpaceHom a)).obj L ≅ L') :
     refineChartIso a k (rfl : k ≫ a = k ≫ a) L e = compCongrIso a k L e := by

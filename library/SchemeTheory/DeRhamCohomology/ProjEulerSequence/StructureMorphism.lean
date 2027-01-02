@@ -47,8 +47,6 @@ section GradedRing
 variable {σ : Type*} {A : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
   (𝒜 : ℕ → σ) [GradedRing 𝒜]
 
-attribute [local instance] ProjectiveSpectrum.isPrime
-
 /-- The homogeneous ideal of a point of `Proj 𝒜` is a prime ideal. -/
 instance isPrime_toIdeal_of_point (x : ProjectiveSpectrum.top 𝒜) :
     x.asHomogeneousIdeal.toIdeal.IsPrime :=
@@ -106,7 +104,6 @@ end GradedRing
 section Polynomial
 
 attribute [local instance] MvPolynomial.gradedAlgebra
-attribute [local instance] ProjectiveSpectrum.isPrime
 attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable (R : Type u) [CommRing R] (n : ℕ)

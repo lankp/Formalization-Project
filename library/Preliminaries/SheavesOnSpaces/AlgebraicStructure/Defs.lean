@@ -42,7 +42,7 @@ structure AlgebraicStructureType where
   /-- The category. -/
   C : Type u
   /-- The morphisms of `C`. -/
-  [inst_cat : Category.{v} C]
+  [category : Category.{v} C]
   /-- The functor to sets. -/
   F : C ⥤ Type v
   /-- `F` is faithful. -/
@@ -58,7 +58,7 @@ structure AlgebraicStructureType where
   /-- `F` reflects isomorphisms. -/
   [reflects_iso : F.ReflectsIsomorphisms]
 
-attribute [instance] AlgebraicStructureType.inst_cat
+attribute [instance] AlgebraicStructureType.category
   AlgebraicStructureType.faithful
   AlgebraicStructureType.has_limits
   AlgebraicStructureType.preserves_limits

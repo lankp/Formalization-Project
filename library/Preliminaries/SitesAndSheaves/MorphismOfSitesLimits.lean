@@ -55,7 +55,6 @@ universe u
 
 variable {C : Type u} [SmallCategory C] {D : Type u} [SmallCategory D]
 
-attribute [local instance] reflectsLimits_of_reflectsIsomorphisms in
 /-- The pullback of sheaves of sets along a continuous representably flat functor is left exact. -/
 theorem preservesFiniteLimits_sheafPullback (u : C ⥤ D) (J : GrothendieckTopology C)
     (K : GrothendieckTopology D) [u.IsContinuous J K] [RepresentablyFlat u] :

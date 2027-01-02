@@ -225,8 +225,7 @@ theorem preimage_complements_closed_constructible_disjoint
 opens.  There is a `V`-admissible blowup of `Y` in which the closures of the sets of points over the
 two complements are disjoint. -/
 theorem blowup_separates_proper_preimages_of_open_complements
-    {S U Y : Scheme.{u}} [CompactSpace S] [QuasiSeparatedSpace S]
-    [CompactSpace U] [QuasiSeparatedSpace U]
+    {U Y : Scheme.{u}} [CompactSpace U] [QuasiSeparatedSpace U]
     [CompactSpace Y] [QuasiSeparatedSpace Y]
     (V : Y.Opens) (p : V.toScheme ⟶ U) (hp : IsProper p)
     (U₁ U₂ : U.Opens) [QuasiCompact U₁.ι] [QuasiCompact U₂.ι]

@@ -58,12 +58,6 @@ open DCAG.RingedSpace (structureRingSheaf pullbackFunctor pushforwardFunctor pul
 
 attribute [local instance] DCAG.PullbackGradedAlgebra.monoidalCategory
 
-attribute [local instance] DCAG.Algebraization.sectionsModuleΓ
-  DCAG.Algebraization.sectionsModuleΓSheaf DCAG.Algebraization.sectionsSMulCommClassΓ
-  DCAG.Algebraization.sectionsModuleΓPresheaf
-  DCAG.Algebraization.sectionsModuleΓSheafPresheaf
-  DCAG.Algebraization.sectionsModuleΓSheafVal
-
 /-- The tensor product of two quasi-coherent modules on a ringed space is quasi-coherent
 ([Stacks, Tag 01CE]). -/
 instance isQuasicoherent_tensorObj (X : RingedSpace.{u, u})

@@ -43,7 +43,7 @@ variable {A B D : Type*} [Category A] [Category B] [Category D]
       K₁.HasMapBifunctor K₂ F (ComplexShape.up ℤ)]
 
 /-- The lifting isomorphism of the homotopy-category descent commutes with the shifts in both
-variables.  `CochainComplex.KFlatBifunctor.homotopyBifunctor_commShift₂Int` is
+variables.  `CochainComplex.KFlatBifunctor.instCommShift₂IntHomotopyBifunctor` is
 `CategoryTheory.Functor.CommShift₂.ofLocalizationInt` at this very lifting, so this is
 `CategoryTheory.Localization.lifting₂_iso_hom_commShift₂Int`. -/
 theorem homotopyBifunctorComparisonIso_commShift₂ :
@@ -73,7 +73,7 @@ variable [HasDerivedCategory A] [HasDerivedCategory B] [HasDerivedCategory D]
 
 /-- The lifting isomorphism of the derived descent commutes with the shifts in both
 variables, i.e. `CochainComplex.KFlatBifunctor.derivedBifunctorComparisonIso` is
-shift-compatible.  `derivedBifunctor_commShift₂Int` is
+shift-compatible.  `instCommShift₂IntDerivedBifunctor` is
 `CategoryTheory.Functor.CommShift₂.ofLocalizationInt` at this very lifting, so this is
 `CategoryTheory.Localization.lifting₂_iso_hom_commShift₂Int`. -/
 theorem derivedBifunctorComparisonIso_commShift₂ :

@@ -67,7 +67,6 @@ noncomputable def freeCoordLinearEquiv {ι : Type u} [DecidableEq ι] [Finite ι
 
 /-- The linear equivalence `freeCoordLinearEquiv` sends a section to its family of coordinates
 `freeCoord`. -/
-@[simp]
 theorem freeCoordLinearEquiv_apply {ι : Type u} [DecidableEq ι] [Finite ι] (V : Cᵒᵖ)
     (e : ToType ((_root_.SheafOfModules.free (R := ringSheafOfIsSheaf hO) ι).val.obj V)) :
     freeCoordLinearEquiv hO V e = freeCoord (S := ringSheafOfIsSheaf hO) V e :=

@@ -111,7 +111,6 @@ private theorem exists_baseChange_family_eq
     ext m
     apply (TensorProduct.piRight A R R (fun _ : ι ↦ N)).injective
     ext a
-    change (1 : R) ⊗ₜ[A] u a m = (1 : R) ⊗ₜ[A] u' a m
     exact LinearMap.congr_fun (hu a) ((1 : R) ⊗ₜ[A] m)
   obtain ⟨j, hj⟩ := h _ _ hpi
   refine ⟨j, fun a ↦ ?_⟩

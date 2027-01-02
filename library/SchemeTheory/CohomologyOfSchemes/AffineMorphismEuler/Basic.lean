@@ -49,8 +49,6 @@ namespace AlgebraicGeometry
 
 universe u
 
-attribute [local instance] HasDerivedCategory.standard
-
 variable (k : Type u) [Field k] {Z X : Scheme.{u}} (g : Z ⟶ X)
 
 /-- For an affine morphism `g : Z ⟶ X` over a field `k` and a quasi-coherent module `𝒢` on `Z`,

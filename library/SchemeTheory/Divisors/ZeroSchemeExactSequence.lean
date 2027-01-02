@@ -91,7 +91,6 @@ theorem sectionsMap_unit_zeroScheme_eq_zero (s : L.sections) :
   have hpIso : IsIso p := inferInstanceAs (IsIso
     (((Scheme.Modules.pullback i).obj L).presheaf.mapIso (eqToIso he).op).hom)
   have hp : ConcreteCategory.hom p ((SheafOfModules.sectionsMap g s).eval (op ⊤)) = 0 := by
-    change pullbackGlobalSections i L (s.eval (op ⊤)) = 0
     exact pullbackGlobalSections_subschemeι_zeroScheme_eq_zero X L _
   have htop : (SheafOfModules.sectionsMap g s).eval (op ⊤) = 0 :=
     (ConcreteCategory.bijective_of_isIso p).1 (hp.trans (map_zero _).symm)

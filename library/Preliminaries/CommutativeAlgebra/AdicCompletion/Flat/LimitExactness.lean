@@ -92,8 +92,6 @@ private theorem tensorTower_successor_surjective
       (M.map (homOfLE (Nat.le_succ n)).op))
     (n : ℕ) : Function.Surjective
       ((tensorTower Q M).map (homOfLE (Nat.le_succ n)).op) := by
-  change Function.Surjective
-    (LinearMap.lTensor (Q : Type u) (M.map (homOfLE (Nat.le_succ n)).op).hom)
   exact LinearMap.lTensor_surjective _ (hsurj n)
 
 /-- Tensoring with a finite free module is a finite product. -/

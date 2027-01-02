@@ -43,8 +43,6 @@ universe u
 
 namespace DCAG.Chow.FreeTower
 
-attribute [local instance] MvPolynomial.gradedAlgebra
-
 variable (m : ℕ)
 
 /-- The tautological tuple of the morphism classifying a tuple is that tuple. -/

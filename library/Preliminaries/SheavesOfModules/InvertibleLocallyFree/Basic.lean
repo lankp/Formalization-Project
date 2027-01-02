@@ -41,8 +41,6 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (O : Cᵒᵖ ⥤ CommRingCat.{w})
   (hO : Presheaf.IsSheaf J (ringPresheaf O))
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-
 section Rank
 
 variable [∀ X : C, HasWeakSheafify (J.over X) AddCommGrpCat.{w}]

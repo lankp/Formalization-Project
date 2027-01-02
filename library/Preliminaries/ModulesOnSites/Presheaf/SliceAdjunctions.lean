@@ -117,7 +117,6 @@ noncomputable def extensionPresheaf : PresheafOfModules.{a, v, u, w} O where
     rw [extensionRestriction_ι_apply O U M (f ≫ g) p (g.unop ≫ f.unop ≫ p)
       (Category.assoc _ _ _), extensionRestriction_ι_apply O U M f p (f.unop ≫ p) rfl,
       extensionRestriction_ι_apply O U M g (f.unop ≫ p) (g.unop ≫ f.unop ≫ p) rfl]
-    change @Eq (↑(∐ extensionSummands O U M Z)) _ _
     exact congrArg
       (fun t : M.obj (op (Over.mk (g.unop ≫ f.unop ≫ p))) =>
         Sigma.ι (extensionSummands O U M Z) (g.unop ≫ f.unop ≫ p) t)
@@ -247,7 +246,6 @@ noncomputable def directImageDiagram (X : Cᵒᵖ) :
     ConcreteCategory.congr_hom (M.map_id i.right) x)
   map_comp g h := by
     ext x
-    change M.map (g.right ≫ h.right) x = M.map h.right (M.map g.right x)
     exact PresheafOfModules.map_comp_apply _ _ _ _
 
 variable [UnivLE.{max u v, a}]
@@ -413,8 +411,6 @@ noncomputable def directImageDiagramMap (α : M ⟶ N) (X : Cᵒᵖ) :
   naturality := by
     intro i j g
     ext x
-    change (α.app j.right).hom ((M.map g.right).hom x) =
-      (N.map g.right).hom ((α.app i.right).hom x)
     exact PresheafOfModules.naturality_apply α g.right x
 
 /-- The cone used to define `directImageMapOnModules`. -/
@@ -491,17 +487,10 @@ noncomputable def directImage :
   map_id M := by
     refine PresheafOfModules.hom_ext fun X ↦ ModuleCat.hom_ext (LinearMap.ext fun x ↦
       Limits.Concrete.limit_ext (directImageDiagram O U M X) _ _ fun i ↦ ?_)
-    change (limit.π (directImageDiagram O U M X) i).hom
-        ((directImageMapOnModules O U (𝟙 M) X).hom x) =
-      (limit.π (directImageDiagram O U M X) i).hom x
     exact (directImageMapOnModules_projection O U (𝟙 M) X i x)
   map_comp {M N P} α β := by
     refine PresheafOfModules.hom_ext fun X ↦ ModuleCat.hom_ext (LinearMap.ext fun x ↦
       Limits.Concrete.limit_ext (directImageDiagram O U P X) _ _ fun i ↦ ?_)
-    change (limit.π (directImageDiagram O U P X) i).hom
-        ((directImageMapOnModules O U (α ≫ β) X).hom x) =
-      (limit.π (directImageDiagram O U P X) i).hom
-        ((directImageMapOnModules O U β X).hom ((directImageMapOnModules O U α X).hom x))
     refine (directImageMapOnModules_projection O U (α ≫ β) X i x).trans
       ((directImageMapOnModules_projection O U β X i _).trans ?_).symm
     exact congrArg _ (directImageMapOnModules_projection O U α X i x)
@@ -590,8 +579,6 @@ noncomputable def directImageHomForward (η : (restrictionFunctor O U).obj M ⟶
         ((directImageMap O U N f).hom ((directImageLift O U η X).hom x))
     rw [directImageMap_projection O U N f i, directImageLift_π_apply,
       directImageLift_π_apply]
-    change (coneComponent O U η i).hom ((M.map i.hom).hom y) =
-      (coneComponent O U η i).hom ((M.map (f ≫ i.hom)).hom x)
     rw [hy]
     exact congrArg (fun z => (coneComponent O U η i).hom z)
       (M.map_comp_apply f i.hom x).symm

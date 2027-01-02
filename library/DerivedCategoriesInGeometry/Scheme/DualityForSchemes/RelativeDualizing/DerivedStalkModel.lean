@@ -325,8 +325,6 @@ theorem isLocalization_affineGermRingHom :
   let e : (Spec Γ(X, U)).presheaf.stalk y ≃ₐ[Γ(X, U)] X.presheaf.stalk x :=
     { (affineStalkRingEquiv hU x hx).symm with
       commutes' := fun a ↦ by
-        change (affineStalkRingEquiv hU x hx).symm (algebraMap _ _ a) =
-          (affineStalkRingEquiv hU x hx).symm (specGermRingHom Γ(X, U) y a)
         exact congrArg _ (DFunLike.congr_fun (specGermRingHom_eq Γ(X, U) y) a).symm }
   exact IsLocalization.isLocalization_of_algEquiv y.asIdeal.primeCompl e
 

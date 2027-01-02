@@ -44,9 +44,6 @@ namespace DCAG.Duality
 
 open DCAG.AlgebraicSpace
 
-attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section General
@@ -126,6 +123,3 @@ theorem isIso_upperTimesBaseChange_app_of_isFlat_of_hasFiniteTorDimension
 end General
 
 end DCAG.Duality
-
-#print axioms
-  DCAG.Duality.isIso_upperTimesBaseChange_app_of_isFlat_of_isPerfect

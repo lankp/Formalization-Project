@@ -20,7 +20,7 @@ morphism of the projection formula are natural in every variable.
 
 * `AlgebraicGeometry.dtenBraidIso_commSq`, `AlgebraicGeometry.dtenAssocIso_commSq`:
   the naturality of the commutativity and of the associativity.
-* `AlgebraicGeometry.dpullTensorIso_commSq`: the naturality of
+* `AlgebraicGeometry.derivedPullbackTensorIso_commSq`: the naturality of
   $\mathbf Lp^*(A \otimes^{\mathbf L} B) \cong \mathbf Lp^*A \otimes^{\mathbf L} \mathbf Lp^*B$.
 * `AlgebraicGeometry.projectionFormulaMap_commSq`: the naturality of
   $\mathbf Rp_*E \otimes^{\mathbf L} A \to
@@ -35,6 +35,8 @@ morphism of the projection formula are natural in every variable.
 
 @[expose] public section
 
+open AlgebraicGeometry.Scheme.Modules
+  (derivedPullback derivedPullbackTensorIso derivedPushforward derivedTensor)
 open CategoryTheory
 open DCAG.DerivedTensor.RingedSite
 open scoped CategoryTheory.Prod MonoidalCategory
@@ -54,7 +56,7 @@ variable {A A' A'' B B' B'' : DerivedCategory W.Modules}
 /-- The morphism $\mathrm{id}_A \otimes^{\mathbf L} \mathrm{id}_B$ is the identity. -/
 @[simp]
 theorem dtenMap_id (A B : DerivedCategory W.Modules) :
-    dtenMap (𝟙 A) (𝟙 B) = 𝟙 ((dtenR W B).obj A) :=
+    dtenMap (𝟙 A) (𝟙 B) = 𝟙 (((derivedTensor W).flip.obj B).obj A) :=
   (Functor.uncurry.obj (derivedTensorProductFunctor W.toRingedSpace.sheaf)).map_id (A, B)
 
 /-- The tensor product of composites is the composite of the tensor products: $(a' a)
@@ -68,38 +70,39 @@ theorem dtenMap_comp (a : A ⟶ A') (a' : A' ⟶ A'') (b : B ⟶ B') (b' : B' �
 /-- The morphism $a \otimes^{\mathbf L} b$ is $a \otimes^{\mathbf L} B$ followed by
 $A' \otimes^{\mathbf L} b$. -/
 theorem dtenMap_eq (a : A ⟶ A') (b : B ⟶ B') :
-    dtenMap a b = (dtenR W B).map a ≫
+    dtenMap a b = ((derivedTensor W).flip.obj B).map a ≫
       ((derivedTensorProductFunctor W.toRingedSpace.sheaf).obj A').map b :=
   rfl
 
 /-- The morphism $a \otimes^{\mathbf L} \mathrm{id}_B$ is the value at $a$ of the functor $-
 \otimes^{\mathbf L} B$. -/
 theorem dtenMap_id_right (a : A ⟶ A') (B : DerivedCategory W.Modules) :
-    dtenMap a (𝟙 B) = (dtenR W B).map a :=
+    dtenMap a (𝟙 B) = ((derivedTensor W).flip.obj B).map a :=
   (congrArg (_ ≫ ·) (CategoryTheory.Functor.map_id _ B)).trans (Category.comp_id _)
 
 /-- The morphism $\mathrm{id}_A \otimes^{\mathbf L} b$ is the value at $b$ of the functor $A
 \otimes^{\mathbf L} -$. -/
 theorem dtenMap_id_left (A : DerivedCategory W.Modules) (b : B ⟶ B') :
     dtenMap (𝟙 A) b = ((derivedTensorProductFunctor W.toRingedSpace.sheaf).obj A).map b :=
-  (congrArg (· ≫ _) ((dtenR W B).map_id A)).trans (Category.id_comp _)
+  (congrArg (· ≫ _) (((derivedTensor W).flip.obj B).map_id A)).trans (Category.id_comp _)
 
 /-- A morphism in the first factor alone may be composed before or after. -/
 @[reassoc]
 theorem dtenMap_comp_map (a : A ⟶ A') (a' : A' ⟶ A'') (b : B ⟶ B') :
-    dtenMap a b ≫ (dtenR W B').map a' = dtenMap (a ≫ a') b := by
+    dtenMap a b ≫ ((derivedTensor W).flip.obj B').map a' = dtenMap (a ≫ a') b := by
   rw [← dtenMap_id_right, ← dtenMap_comp, Category.comp_id]
 
 /-- A morphism in the first factor alone may be composed before. -/
 @[reassoc]
 theorem map_comp_dtenMap (a : A ⟶ A') (a' : A' ⟶ A'') (b : B ⟶ B') :
-    (dtenR W B).map a ≫ dtenMap a' b = dtenMap (a ≫ a') b := by
+    ((derivedTensor W).flip.obj B).map a ≫ dtenMap a' b = dtenMap (a ≫ a') b := by
   rw [← dtenMap_id_right, ← dtenMap_comp, Category.id_comp]
 
 /-- A commutative square in the first factor. -/
 theorem dtenMap_commSq_left {A₁ A₁' : DerivedCategory W.Modules} {a : A ⟶ A'} {e : A ⟶ A₁}
     {e' : A' ⟶ A₁'} {a₁ : A₁ ⟶ A₁'} (h : CommSq a e e' a₁) (b : B ⟶ B') :
-    CommSq (dtenMap a b) ((dtenR W B).map e) ((dtenR W B').map e') (dtenMap a₁ b) :=
+    CommSq (dtenMap a b) (((derivedTensor W).flip.obj B).map e)
+      (((derivedTensor W).flip.obj B').map e') (dtenMap a₁ b) :=
   ⟨by rw [dtenMap_comp_map, h.w, map_comp_dtenMap]⟩
 
 /-- A commutative square in the second factor. -/
@@ -149,27 +152,29 @@ variable (p : V ⟶ W)
 
 /-- The compatibility of derived pullbacks with derived tensor products is natural in both
 factors. -/
-theorem dpullTensorIso_commSq {A A' B B' : DerivedCategory W.Modules} (a : A ⟶ A')
+theorem derivedPullbackTensorIso_commSq {A A' B B' : DerivedCategory W.Modules} (a : A ⟶ A')
     (b : B ⟶ B') :
-    CommSq ((dpull p).map (dtenMap a b)) ((dpullTensorIso p B).hom.app A)
-      ((dpullTensorIso p B').hom.app A') (dtenMap ((dpull p).map a) ((dpull p).map b)) :=
+    CommSq ((derivedPullback p).map (dtenMap a b)) ((derivedPullbackTensorIso p B).hom.app A)
+      ((derivedPullbackTensorIso p B').hom.app A')
+        (dtenMap ((derivedPullback p).map a) ((derivedPullback p).map b)) :=
   ⟨(DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackTensorIso
     p.toLRSHom.toShHom).hom.naturality (a ×ₘ b)⟩
 
 /-- The morphism of the projection formula is natural in both complexes. -/
 theorem projectionFormulaMap_commSq {E E' : DerivedCategory V.Modules}
     {A A' : DerivedCategory W.Modules} (e : E ⟶ E') (a : A ⟶ A') :
-    CommSq (dtenMap ((dpush p).map e) a)
+    CommSq (dtenMap ((derivedPushforward p).map e) a)
       (DCAG.Cohomology.DerivedProjectionFormula.projectionFormulaMap p.toLRSHom.toShHom E A)
       (DCAG.Cohomology.DerivedProjectionFormula.projectionFormulaMap p.toLRSHom.toShHom E' A')
-      ((dpush p).map (dtenMap e ((dpull p).map a))) := by
+      ((derivedPushforward p).map (dtenMap e ((derivedPullback p).map a))) := by
   have h₁ := DCAG.Cohomology.DerivedProjectionFormula.projectionFormulaMap_natural_left
     p.toLRSHom.toShHom e A
   have h₂ := DCAG.Cohomology.DerivedProjectionFormula.projectionFormulaMap_natural_right
     p.toLRSHom.toShHom E' a
   exact ⟨(Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) h₂).trans
     ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) h₁).trans
-      ((Category.assoc _ _ _).trans (congrArg (_ ≫ ·) ((dpush p).map_comp _ _).symm)))))⟩
+      ((Category.assoc _ _ _).trans
+        (congrArg (_ ≫ ·) ((derivedPushforward p).map_comp _ _).symm)))))⟩
 
 end Morphisms
 

@@ -138,7 +138,7 @@ def derivedTildeFactors :
     (tilde.functor R).mapDerivedCategoryFactors
 
 /-- Derived sheafification commutes with the shift. -/
-instance derivedTilde_commShift : (derivedTilde R).CommShift ℤ :=
+instance instCommShiftDerivedTilde : (derivedTilde R).CommShift ℤ :=
   Functor.CommShift.ofComp (derivedTildeCompι R) ℤ
 
 /-- The isomorphism `derivedTildeCompι` is compatible with the shift. -/

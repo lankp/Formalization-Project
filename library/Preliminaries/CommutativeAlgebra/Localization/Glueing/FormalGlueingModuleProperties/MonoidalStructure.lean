@@ -139,7 +139,6 @@ private noncomputable def moduleMonoidal (R : Type u) [CommRing R] :
       apply ModuleCat.hom_ext
       apply TensorProduct.ext_threefold
       intro m r n
-      change m ⊗ₜ[R] (r.down • n) = (r.down • m) ⊗ₜ[R] n
       exact TensorProduct.tmul_smul r.down m n)
 
 @[instance_reducible]
@@ -439,9 +438,6 @@ private noncomputable def canonicalLocalIso
   intro M N g
   apply ModuleCat.ExtendScalars.hom_ext
   intro m
-  change (e N).symm ((1 : A) ⊗ₜ[R] g m) =
-    (c.homEquiv _ _ (c.canonical.map g)).localPiece i
-      ((e M).symm ((1 : A) ⊗ₜ[R] m))
   apply (c.canonicalLocal N i).injective
   change (c.canonicalLocal N i) ((c.canonicalLocal N i).symm
       ((LocalizedModule.equivTensorProduct (Submonoid.powers (f i)) N).symm
@@ -608,9 +604,6 @@ private theorem eq_zero_of_glueing_baseChange
   apply Subtype.ext
   apply Prod.ext
   · apply (c.canonicalGeneric M).injective
-    change (c.canonicalGeneric M)
-      ((c.sectionsObj (c.canonical.obj M) (c.canonicalSectionsUnit.app M m)).1.1) =
-        (c.canonicalGeneric M) 0
     rw [map_zero]
     exact (c.canonicalSectionsUnit_generic M m).trans hs
   · funext i
@@ -676,10 +669,8 @@ private theorem moduleProperty_baseChange_prod (k : Fin 4) (R S T M : Type*)
   let : Algebra (S × T) S := (RingHom.fst S T).toAlgebra
   let : Algebra (S × T) T := (RingHom.snd S T).toAlgebra
   let : IsScalarTower R (S × T) S := IsScalarTower.of_algebraMap_smul fun r s ↦ by
-    change algebraMap R S r * s = r • s
     exact (Algebra.smul_def r s).symm
   let : IsScalarTower R (S × T) T := IsScalarTower.of_algebraMap_smul fun r t ↦ by
-    change algebraMap R T r * t = r • t
     exact (Algebra.smul_def r t).symm
   exact (moduleProperty_equiv_iff k (TensorProduct.prodLeft R (S × T) S T M)).mpr
     (moduleProperty_prodRing k S T (S ⊗[R] M) (T ⊗[R] M) hs ht)

@@ -72,17 +72,10 @@ variable
     [∀ U : (smallEtaleRingedSite B S hS X.1 X.2).C,
       HasSheafify ((smallEtaleRingedSite B S hS X.1 X.2).J.over U) AddCommGrpCat.{u}]
 
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-  RingedSite.sliceRestrictionPreservesFiniteLimits
-  RingedSite.sliceRestrictionPreservesFiniteColimits
-
 variable
     [∀ U : (inverseImageRingedSite B S hS f).C,
       HasDerivedCategory.{e}
         (RingedSite.Modules.{u + 1, u, u} ((inverseImageRingedSite B S hS f).over U))]
-
-attribute [local instance] RingedSite.sliceHasDerivedCategory
-  DCAG.SheafOfModules.DerivedTensorProduct.sliceDerived
 
 variable
     [∀ U : (inverseImageRingedSite B S hS f).C,
@@ -97,10 +90,6 @@ variable
       HomologicalComplex.HasMapBifunctor K L
         (DCAG.SheafOfModules.Tensor.sheafTensor
           ((inverseImageRingedSite B S hS f).over U).O) (ComplexShape.up ℤ)]
-
-attribute [local instance] DCAG.SheafOfModules.DerivedTensorProduct.sliceTensorAdditive
-  DCAG.SheafOfModules.DerivedTensorProduct.sliceTensorObjAdditive
-  DCAG.SheafOfModules.DerivedTensorProduct.sliceHasMapBifunctor
 
 /-- The objects of `D(𝒪_X)` that are perfect relative to `Y`. -/
 def isPerfectRelativeTo

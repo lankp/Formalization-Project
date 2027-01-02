@@ -142,8 +142,7 @@ theorem surjective_submoduleInfFst_app (W : AlgebraicSpaces B S hS)
     ∃ y : (I ⊓ J).toSheafOfModules.val.obj (op V),
       (DCAG.SheafOfModules.submoduleInfFst I J).val.app (op V) y = s := by
   refine ⟨⟨s.1, ?_⟩, ?_⟩
-  · change (s.1 : _) ∈ I.obj (op V) ⊓ J.obj (op V)
-    exact Submodule.mem_inf.2 ⟨s.2, by rw [hV]; exact Submodule.mem_top⟩
+  · exact Submodule.mem_inf.2 ⟨s.2, by rw [hV]; exact Submodule.mem_top⟩
   · rfl
 
 /-- Over a chart on which `I` is the unit ideal, every section of `J` is a section of `I ⊓ J`. -/
@@ -154,8 +153,7 @@ theorem surjective_submoduleInfSnd_app (W : AlgebraicSpaces B S hS)
     ∃ y : (I ⊓ J).toSheafOfModules.val.obj (op V),
       (DCAG.SheafOfModules.submoduleInfSnd I J).val.app (op V) y = s := by
   refine ⟨⟨s.1, ?_⟩, ?_⟩
-  · change (s.1 : _) ∈ I.obj (op V) ⊓ J.obj (op V)
-    exact Submodule.mem_inf.2 ⟨by rw [hV]; exact Submodule.mem_top, s.2⟩
+  · exact Submodule.mem_inf.2 ⟨by rw [hV]; exact Submodule.mem_top, s.2⟩
   · rfl
 
 /-- The image in `|X|` of the zero locus of a nonzero sheaf of ideals on a reduced closed subspace

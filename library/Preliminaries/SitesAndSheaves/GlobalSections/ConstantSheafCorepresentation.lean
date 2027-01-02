@@ -40,10 +40,6 @@ def globalSectionsIsoCoyonedaConstantSheaf :
       (AddCommGrpCat.uliftZMultiplesAddEquiv _)).toAddCommGrpIso) ?_).symm
   intro F G f
   ext x
-  change ((constantSheaf K Ab.{u'}).obj (AddCommGrpCat.of (ULift.{u'} ℤ)) ⟶ F) at x
-  change ((constantSheafΓAdj K Ab.{u'}).homEquiv _ G (x ≫ f)) (ULift.up (1 : ℤ)) =
-    ((Sheaf.Γ K Ab.{u'}).map f)
-      (((constantSheafΓAdj K Ab.{u'}).homEquiv _ F x) (ULift.up (1 : ℤ)))
   exact ConcreteCategory.congr_hom ((constantSheafΓAdj K Ab.{u'}).homEquiv_naturality_right x f)
     (ULift.up (1 : ℤ))
 

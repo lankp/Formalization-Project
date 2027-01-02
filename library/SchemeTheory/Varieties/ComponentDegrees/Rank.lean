@@ -60,7 +60,7 @@ section Transparency
 
 attribute [local implicit_reducible] CategoryTheory.Functor.sheafPushforwardContinuous
 
-attribute [local instance] DCAG.Topology.final_opensMap opensOverPost_final
+attribute [local instance] opensOverPost_final
 
 variable {X Y : TopCat.{u}} (f : X ⟶ Y)
 

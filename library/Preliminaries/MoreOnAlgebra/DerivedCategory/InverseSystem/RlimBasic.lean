@@ -75,10 +75,6 @@ theorem delta_comp_π (A : InvSystemAb.{u}) (n : ℕ) :
         Pi.π (fun n : ℕ ↦ A.obj (Opposite.op n)) (n + 1) ≫
           A.map (homOfLE (Nat.le_succ n)).op := by
   dsimp only [delta, shift, product]
-  change (𝟙 (∏ᶜ fun n : ℕ ↦ A.obj (Opposite.op n)) -
-      Pi.lift fun n ↦ Pi.π (fun n : ℕ ↦ A.obj (Opposite.op n)) (n + 1) ≫
-        A.map (homOfLE (Nat.le_succ n)).op) ≫
-      Pi.π (fun n : ℕ ↦ A.obj (Opposite.op n)) n = _
   rw [Preadditive.sub_comp, Category.id_comp, Pi.lift_comp_π]
 
 /-- The endomorphism `1 - shift` as the morphism with the components `π_n - π_{n+1} ≫ f_n`. -/

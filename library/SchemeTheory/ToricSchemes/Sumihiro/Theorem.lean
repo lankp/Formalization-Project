@@ -219,7 +219,6 @@ private theorem pow_mul_germ_app_eq {Y Z : Scheme.{u}} [IsIntegral Y] [IsIntegra
       Subtype.ext (val_genericPoints_eq ξ)
     exact IsFractionRing.injective (Y.presheaf.stalk y) Y.functionField
   refine hinj ?_
-  change Y.presheaf.stalkSpecializes hξ (_ * _) = Y.presheaf.stalkSpecializes hξ (_ * _)
   rw [map_mul, map_mul, map_pow, haF, germ_app_eq_genericPullback σ hσ c W s ζ hW hs ξ y hσW hξ,
     germ_app_eq_genericPullback p hp c W s ζ hW hs ξ y hpW hξ]
   exact (congrFun hrel ξ).trans (congrArg ((p.genericPullback hp) c ξ * ·)
@@ -288,7 +287,6 @@ private theorem exists_unit_genericFunctions_apply {A : Scheme.{u}} [IsIntegral 
   have hg : IsUnit g := Pi.isUnit_iff.2 fun ζ ↦
     hv.map (A.presheaf.stalkSpecializes (specializes_of_eq (val_genericPoints_eq ζ))).hom
   refine ⟨hg.unit, ?_⟩
-  change A.presheaf.stalkSpecializes _ v = v
   exact ConcreteCategory.congr_hom (TopCat.Presheaf.stalkSpecializes_refl _ _) v
 
 omit [IsNormal X.left] in
@@ -340,8 +338,6 @@ theorem exists_unit_forall_translate_eq [IsIntegral (pullback X.hom (torusMap k 
     (isMaximallyDominating_of_flat _) c W s ζ₀ hW hs ζ₀ hpW
   have h4 := congrArg (sec.stalkMap gp).hom key
   rw [map_mul, map_mul, map_pow] at h4
-  change sec.stalkMap gp a ^ n * sec.stalkMap gp _ =
-    sec.stalkMap gp _ * sec.stalkMap gp _ at h4
   rw [e1, e2, genericPullback_id, stalkMap_torusPointSection_character] at h4
   exact (congrArg (· ^ n * _) hg).trans (h4.trans (mul_comm _ _))
 

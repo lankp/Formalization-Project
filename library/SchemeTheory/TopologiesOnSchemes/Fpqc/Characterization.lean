@@ -45,7 +45,7 @@ variable {T : Scheme.{u}} {I : Type v} {X : I → Scheme.{u}} (f : ∀ i, X i �
 /-- A subset of `V` whose preimage under `g` is compact in the subtype `V` has compact
 intersection with `V`. -/
 private lemma isCompact_inter_preimage_of_isCompact_subtype {Y T : Type*} [TopologicalSpace Y]
-    [TopologicalSpace T] (g : Y → T) (V : Set Y) (W : Set T)
+    (g : Y → T) (V : Set Y) (W : Set T)
     (h : IsCompact ((fun x : V ↦ g x.1) ⁻¹' W)) : IsCompact (V ∩ g ⁻¹' W) := by
   convert h.image continuous_subtype_val using 1
   ext x
@@ -116,7 +116,6 @@ private theorem mem_fpqcPrecoverage_iff_isCompactOpenCovered_aux {T : Scheme} {I
     (fun j ↦ g j) (fun j ↦ by fun_prop)
     (fun j ↦ by
       funext x
-      change (E.f j) x = (f (a j)) ((g j) x)
       exact congrArg (fun q : E.X j ⟶ T ↦ q x) (hg j))
     (fun i ↦ (f i).continuous) U.2 hEcov
 
@@ -128,8 +127,6 @@ lemma mem_fpqcPrecoverage_iff_isCompactOpenCovered :
         ∀ U : T.Opens, IsAffineOpen U →
           IsCompactOpenCovered (fun i ↦ (f i).base) (U : Set T)) := by
   rw [Scheme.fpqcPrecoverage]
-  change (Presieve.ofArrows X f ∈ Scheme.qcPrecoverage T ∧
-      Presieve.ofArrows X f ∈ Scheme.precoverage @Flat T) ↔ _
   constructor
   · exact mem_fpqcPrecoverage_iff_isCompactOpenCovered_aux
   · rintro ⟨hflat, hcov⟩
@@ -235,11 +232,8 @@ private theorem mem_fpqcPrecoverage_iff_exists_affine_open_cover_aux1 {T : Schem
     IsCompact (↑(V' j) : Set ↥(X (i a j))) := by
   intro V'
   classical
-  change IsCompact ((V a j : Set (X (i a j))) ∩
-    (f (i a j)) ⁻¹' (W' : Set T))
   exact compact_inter_preimage_of_affine (f (i a j)) (U a) (V a j) W'
     (hUa a) (hV a j) (by
-      change (V a j : Set (X (i a j))) ⊆ (f (i a j)) ⁻¹' (U a : Set T)
       intro x hx
       have himg : (f (i a j)) '' (V a j : Set (X (i a j))) ⊆ (U a : Set T) := by
         rw [← hUa_eq a]

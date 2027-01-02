@@ -94,8 +94,6 @@ theorem invertibleCurveDegree_tensorPower_pos_of_nonvanishingLocus_ne_univ [IsCu
     (eval_top_ne_zero_of_mem_nonvanishingLocus _ s hx)
     (Set.ne_univ_iff_exists_notMem _ |>.mp hne)
 
-attribute [local instance] isInvertible_tensorPower
-
 /-- The structure sheaf is an invertible module. -/
 local instance : DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
     (SheafOfModules.unit X.ringCatSheaf) :=

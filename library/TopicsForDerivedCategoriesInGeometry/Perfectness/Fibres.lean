@@ -38,8 +38,6 @@ namespace DCAG.Perfectness
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
 
 /-- **Lemma 5.9** (`lem:perf_by_fibers_of_morphism`).  Let `f : Y ⟶ X` be a finitely presented

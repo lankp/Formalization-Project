@@ -189,8 +189,6 @@ private theorem dualEvaluation_bijective
   have h : ((dualEvaluation X L).app (Opposite.op U)).hom = E.toLinearMap := by
     apply TensorProduct.ext
     ext x a
-    change a.app T x =
-      (show (DCAG.ringPresheaf X.O.obj).obj (Opposite.op U) from eL x) * eD a
     have hx : x = eL x • eL.symm 1 := by
       rw [← map_smul]
       simp
@@ -240,8 +238,6 @@ private theorem isIso_sheafify_of_cover_bijective
       apply (Sieve.generate_le_iff _ _).mpr
       rintro W g ⟨i⟩
       apply (hi i).injective
-      change (φ.app (Opposite.op (V i))).hom (M.map (f i).op x) =
-        (φ.app (Opposite.op (V i))).hom (M.map (f i).op y)
       exact (PresheafOfModules.naturality_apply φ (f i).op x).trans
         ((congrArg (N.map (f i).op) hxy).trans
           (PresheafOfModules.naturality_apply φ (f i).op y).symm)

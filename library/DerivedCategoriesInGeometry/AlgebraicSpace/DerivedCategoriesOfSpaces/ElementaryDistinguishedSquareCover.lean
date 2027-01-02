@@ -133,7 +133,6 @@ theorem isEtale_edsCoverMemberHom : (b : Bool) → IsEtale B S hS (edsCoverMembe
 
 attribute [local instance] HasDerivedCategory.standard etaleModulePullback_additive
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
-  smallEtaleRingedSite_hasSheafify smallEtaleRingedSite_wEqualsLocallyBijective
 
 /-- An object of `D(𝒪_X)` whose restrictions to `U` and to `V` are perfect is perfect. -/
 theorem isPerfect_of_isPerfect_edsRestrict (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))

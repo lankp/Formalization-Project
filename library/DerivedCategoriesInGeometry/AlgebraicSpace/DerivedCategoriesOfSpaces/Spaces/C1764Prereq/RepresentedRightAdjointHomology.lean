@@ -57,10 +57,7 @@ open Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-
 attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
-  SheafOfModules.instAbelian
 
 section
 

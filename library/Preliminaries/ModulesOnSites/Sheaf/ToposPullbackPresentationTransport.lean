@@ -122,7 +122,6 @@ lemma ringCombination_hom_app (R : Sheaf J RingCat.{w}) {T : Sheaf J (Type w)} {
   rfl
 
 /-- The value of `ringCombination` at a point, as a section of `O`. -/
-@[simp]
 lemma ringSection_ringCombination_hom_app (R : Sheaf J RingCat.{w}) {T : Sheaf J (Type w)}
     {m : ℕ} (c t : Fin m → (T ⟶ Sheaf.ringSheaf R)) (U : Cᵒᵖ) (x : T.obj.obj U) :
     ringSection R ((ringCombination R c t).hom.app U x) =
@@ -203,7 +202,6 @@ lemma linearCombination_precomp (M : SheafOfModules.{w} R) {T T' : Sheaf J (Type
 
 /-- A linear combination of maps into the underlying sheaf of a sheaf of modules, evaluated at
 a point. -/
-@[simp]
 lemma linearCombination_hom_app (M : SheafOfModules.{w} R) {T : Sheaf J (Type w)} {r : ℕ}
     (a : Fin r → (T ⟶ Sheaf.ringSheaf R)) (s : Fin r → (T ⟶ moduleUnderlying M)) (U : Cᵒᵖ)
     (x : T.obj.obj U) :
@@ -418,8 +416,6 @@ noncomputable def pullbackRel (G : PresentationDataSheaf M n m) {V : C}
 theorem relation_hom (G : PresentationDataSheaf M n m) (j : Fin m) :
     linearCombination M (G.rel j) G.gen = terminal.from G.sheaf ≫ Sheaf.moduleZeroHom R M := by
   ext W x
-  change combinationValue M (fun i => ringSection R ((G.rel j i).hom.app W x))
-    (fun i => moduleSection M ((G.gen i).hom.app W x)) = (0 : M.val.obj W)
   exact (G.isPresentationData W.unop x).1 j
 
 /-- Condition (A) for the transported data. -/
@@ -607,7 +603,6 @@ noncomputable def coeffSectionMk {k : ℕ} {U : Dᵒᵖ} (c : Fin k → R.obj.ob
   (prodSectionEquiv (tupleSheaf (Sheaf.ringSheaf R) k) G.sheaf U).symm (tupleMk c, q)
 
 /-- The `j`-th coordinate of `coeffSectionMk R M G c q` is `c j`. -/
-@[simp]
 lemma coeffSectionMk_coeff {k : ℕ} {U : Dᵒᵖ} (c : Fin k → R.obj.obj U)
     (q : G.sheaf.obj.obj U) (j : Fin k) :
     ringSection R ((prod.fst ≫ tupleProjection (Sheaf.ringSheaf R) k j).hom.app U

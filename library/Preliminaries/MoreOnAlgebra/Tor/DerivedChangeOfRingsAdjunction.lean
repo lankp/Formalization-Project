@@ -52,8 +52,6 @@ universe uR uA uM wR wA
 
 namespace CochainComplex.DerivedExtensionScalars
 
-attribute [local instance] ModuleCat.additive_extendScalars
-
 variable {R : Type uR} {A : Type uA} [CommRing R] [CommRing A] (f : R →+* A)
   [HasDerivedCategory.{wR} (ModuleCat.{max uR uA uM} R)]
   [HasDerivedCategory.{wA} (ModuleCat.{max uR uA uM} A)]

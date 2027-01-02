@@ -497,7 +497,7 @@ theorem isIso_derivedPullbackSheafHomMap_ofRestrict
     (K M : DerivedCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules X)) :
     IsIso (derivedPullbackSheafHomMap (X.ofRestrict U.isOpenEmbedding) K M) := by
   let : (derivedPullbackFunctor (X.ofRestrict U.isOpenEmbedding)).CommShift ℤ :=
-    DCAG.Cohomology.KFlatDerivedPullback.derivedPullback_commShift _
+    DCAG.Cohomology.KFlatDerivedPullback.instCommShiftDerivedPullback _
   have : (derivedPullbackFunctor (X.ofRestrict U.isOpenEmbedding)).IsTriangulated :=
     DCAG.Cohomology.KFlatDerivedPullback.derivedPullback_isTriangulated _
   let adj : (ExtensionByZeroModules.jShriek U (structureSheafRing X)).mapDerivedCategory ⊣

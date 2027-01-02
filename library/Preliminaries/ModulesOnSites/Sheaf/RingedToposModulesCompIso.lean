@@ -496,7 +496,6 @@ noncomputable def pullbackModuleCompHom :
 
 /-- The comparison of iterated inverse images of a sheaf of modules is the identity on
 underlying sheaves of sets. -/
-@[simp]
 lemma moduleSheafFunctor_map_pullbackModuleCompHom :
     (Sheaf.moduleSheafFunctor (pullbackRingSheaf J Φ (pullbackRingSheaf K Ψ R))).map
         (pullbackModuleCompHom J K Φ Ψ R G) =

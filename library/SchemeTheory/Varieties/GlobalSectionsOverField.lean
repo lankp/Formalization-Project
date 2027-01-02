@@ -27,6 +27,7 @@ implies `H^i(Rf_* K) = 0`.
 
 public section
 
+open AlgebraicGeometry.Scheme.Modules (derivedPushforward)
 open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
 
 universe u
@@ -82,10 +83,11 @@ theorem isZero_homology_of_subsingleton_hom_spec_field
 theorem isZero_homology_derivedPushforward_of_subsingleton_hom {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) (K : DerivedCategory X.Modules) (i : ℤ)
     (hK : ((DerivedCategory.homologyFunctor (Spec (.of k)).Modules i).obj
-      ((dpush f).obj K)).IsQuasicoherent)
+      ((derivedPushforward f).obj K)).IsQuasicoherent)
     (h : Subsingleton ((DerivedCategory.singleFunctor X.Modules 0).obj
       (SheafOfModules.unit X.ringCatSheaf) ⟶ K⟦i⟧)) :
-    IsZero ((DerivedCategory.homologyFunctor (Spec (.of k)).Modules i).obj ((dpush f).obj K)) :=
+    IsZero ((DerivedCategory.homologyFunctor (Spec (.of k)).Modules i).obj
+      ((derivedPushforward f).obj K)) :=
   isZero_homology_of_subsingleton_hom_spec_field _ i hK
     ((DCAG.Duality.homSingleUnitPushforwardEquiv f K i).subsingleton_congr.1 h)
 

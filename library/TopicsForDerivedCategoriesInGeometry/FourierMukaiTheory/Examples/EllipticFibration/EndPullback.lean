@@ -126,8 +126,7 @@ end Abstract
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 10000] hasSheafCompose_smallEtale_forget_ringCat
-  hasSheafCompose_smallEtale_forget₂_commRingCat hasSheafCompose_smallEtale_forget_addCommGrpCat
+attribute [local instance 10000] hasSheafCompose_smallEtale_forget_addCommGrpCat
   hasWeakSheafify_smallEtale_addCommGrpCat smallEtale_wEqualsLocallyBijective_addCommGrpCat
   hasSheafify_smallEtale_addCommGrpCat
 

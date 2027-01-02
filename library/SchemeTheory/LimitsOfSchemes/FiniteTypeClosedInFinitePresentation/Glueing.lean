@@ -168,7 +168,6 @@ theorem isClosedImmersion_resLE_of_isClosedImmersion_pullback_lift {X Y S Z : Sc
       (q ⁻¹ᵁ (pullback.fst g h ⁻¹ᵁ W ⊓ pullback.snd g h ⁻¹ᵁ U)) le_rfl) := by
   let t := pullback.map (W.ι ≫ g) (U.ι ≫ h) g h W.ι U.ι (𝟙 _) (by simp) (by simp)
   have : IsOpenImmersion t := by
-    change IsOpenImmersion (pullback.map (W.ι ≫ g) (U.ι ≫ h) g h W.ι U.ι (𝟙 _) _ _)
     infer_instance
   let e := t.isoOpensRange ≪≫ (pullback g h).isoOfEq (opensRange_pullback_map_ι g h W U)
   have hfst : t ≫ pullback.fst g h = pullback.fst _ _ ≫ W.ι := pullback.lift_fst _ _ _
@@ -228,8 +227,7 @@ variable {I : Type u} [Category.{u} I]
 /-- Finitely many global sections, each over the preimage in the limit of an affine open of one
 fixed stage, all descend to a single common stage. -/
 theorem exists_common_stage_appTop_eq [IsCofiltered I] (D : I ⥤ Scheme.{u})
-    [∀ {i j : I} (g : i ⟶ j), IsAffineHom (D.map g)] [∀ i, CompactSpace (D.obj i)]
-    [∀ i, QuasiSeparatedSpace (D.obj i)] (c : Cone D) (hc : IsLimit c) (i : I)
+    [∀ {i j : I} (g : i ⟶ j), IsAffineHom (D.map g)] (c : Cone D) (hc : IsLimit c) (i : I)
     {J : Type u} [Finite J] (W : J → (D.obj i).Opens) (hW : ∀ j, IsAffineOpen (W j))
     (s : ∀ j, Γ((c.π.app i ⁻¹ᵁ W j : c.pt.Opens), ⊤)) :
     ∃ (k : Over i) (t : ∀ j, Γ((opensDiagram D i (W j)).obj k, ⊤)),
@@ -256,8 +254,7 @@ theorem exists_common_stage_appTop_eq [IsCofiltered I] (D : I ⥤ Scheme.{u})
 which `f : X ⟶ S` maps into affine opens `U j`. If `f` is locally of finite type, then `X` immerses
 into the fibre product of a later stage and `S`. -/
 private theorem exists_isImmersion_pullback_lift [IsCofiltered I] (D : I ⥤ Scheme.{u})
-    [∀ {i j : I} (g : i ⟶ j), IsAffineHom (D.map g)] [∀ i, CompactSpace (D.obj i)]
-    [∀ i, QuasiSeparatedSpace (D.obj i)] (c : Cone D) (hc : IsLimit c) {S : Scheme.{u}}
+    [∀ {i j : I} (g : i ⟶ j), IsAffineHom (D.map g)] (c : Cone D) (hc : IsLimit c) {S : Scheme.{u}}
     (f : c.pt ⟶ S) [LocallyOfFiniteType f] {i : I} {s : Type u} [Finite s] (U : s → S.Opens)
     (hU : ∀ j, IsAffineOpen (U j)) (W : s → (D.obj i).Opens) (hW : ∀ j, IsAffineOpen (W j))
     (hW' : ∀ j, IsAffineOpen (c.π.app i ⁻¹ᵁ W j)) (hle : ∀ j, c.π.app i ⁻¹ᵁ W j ≤ f ⁻¹ᵁ U j)
@@ -278,7 +275,6 @@ private theorem exists_isImmersion_pullback_lift [IsCofiltered I] (D : I ⥤ Sch
   let Wk (j : s) : (D.obj k.left).Opens := D.map k.hom ⁻¹ᵁ W j
   have (j : s) : IsAffine (Wk j : Scheme) := (hW j).preimage (D.map k.hom)
   have hWk (j : s) : c.π.app k.left ⁻¹ᵁ Wk j = V j := by
-    change c.π.app k.left ⁻¹ᵁ (D.map k.hom ⁻¹ᵁ W j) = c.π.app i ⁻¹ᵁ W j
     rw [← Scheme.Hom.comp_preimage, c.w]
   exact ⟨k, fun g h w ↦ isImmersion_pullback_lift_of_generators w Wk U V hWk hle hcov
     (fun _ ↦ rfl) P fun j a ↦ ⟨t ⟨j, a⟩, (ht ⟨j, a⟩).symm⟩⟩

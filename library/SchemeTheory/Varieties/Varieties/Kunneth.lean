@@ -42,8 +42,6 @@ input of the Künneth formula over a field ([Stacks, Tag 0BEF]).
 open CategoryTheory Limits
 open scoped DirectSum TensorProduct
 
-attribute [local instance] HasDerivedCategory.standard
-
 universe u v
 
 namespace CochainComplex.Kunneth

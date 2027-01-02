@@ -57,7 +57,7 @@ open DCAG.AlgebraicSpace DCAG.BaseChange
 open scoped ZeroObject
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] pointTopology isTriangulated_dbCoh isTriangulated_dbCohSupported
+attribute [local instance] isTriangulated_dbCohSupported
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

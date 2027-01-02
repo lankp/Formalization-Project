@@ -106,22 +106,22 @@ private theorem not_isImpurity_of_isLocalRing (P : PrePureSituation.{u})
     ¬ IsImpurity P D := by
   intro hD
   have : IsAffineHom D.toT := MorphismProperty.of_isPullback D.isPullback inferInstance
-  have : IsAffine D.X_T := isAffine_of_isAffineHom D.toT
+  have : IsAffine D.XT := isAffine_of_isAffineHom D.toT
   have : LocallyOfFiniteType D.toT := MorphismProperty.of_isPullback D.isPullback inferInstance
   have : (D.pulledBack P).IsFiniteType :=
     SheafOfModules.pullback_isFiniteType D.toX.toLRSHom.toShHom P.F
   have hT := isAffineOpen_top D.T
   have hX := hT.preimage D.toT
-  let _ : Algebra Γ(D.T, ⊤) Γ(D.X_T, D.toT ⁻¹ᵁ ⊤) := (D.toT.appLE ⊤ _ le_rfl).hom.toAlgebra
+  let _ : Algebra Γ(D.T, ⊤) Γ(D.XT, D.toT ⁻¹ᵁ ⊤) := (D.toT.appLE ⊤ _ le_rfl).hom.toAlgebra
   let _ : Module Γ(D.T, ⊤) Γ(D.pulledBack P, D.toT ⁻¹ᵁ ⊤) :=
     Module.compHom _ (D.toT.appLE ⊤ _ le_rfl).hom
-  have : IsScalarTower Γ(D.T, ⊤) Γ(D.X_T, D.toT ⁻¹ᵁ ⊤) Γ(D.pulledBack P, D.toT ⁻¹ᵁ ⊤) :=
+  have : IsScalarTower Γ(D.T, ⊤) Γ(D.XT, D.toT ⁻¹ᵁ ⊤) Γ(D.pulledBack P, D.toT ⁻¹ᵁ ⊤) :=
     .of_compHom _ _ _
-  have : Algebra.FiniteType Γ(D.T, ⊤) Γ(D.X_T, D.toT ⁻¹ᵁ ⊤) := D.toT.finiteType_appLE hT hX le_rfl
-  have : Module.Finite Γ(D.X_T, D.toT ⁻¹ᵁ ⊤) Γ(D.pulledBack P, D.toT ⁻¹ᵁ ⊤) :=
+  have : Algebra.FiniteType Γ(D.T, ⊤) Γ(D.XT, D.toT ⁻¹ᵁ ⊤) := D.toT.finiteType_appLE hT hX le_rfl
+  have : Module.Finite Γ(D.XT, D.toT ⁻¹ᵁ ⊤) Γ(D.pulledBack P, D.toT ⁻¹ᵁ ⊤) :=
     moduleFinite_sections_on_affine _ _ hX
   have : Module.Projective Γ(D.T, ⊤) Γ(D.pulledBack P, D.toT ⁻¹ᵁ ⊤) :=
-    (congrArg (fun φ : Γ(D.T, ⊤) ⟶ Γ(D.X_T, D.toT ⁻¹ᵁ ⊤) ↦ @Module.Projective Γ(D.T, ⊤) _
+    (congrArg (fun φ : Γ(D.T, ⊤) ⟶ Γ(D.XT, D.toT ⁻¹ᵁ ⊤) ↦ @Module.Projective Γ(D.T, ⊤) _
       Γ(D.pulledBack P, D.toT ⁻¹ᵁ ⊤) _ (Module.compHom _ φ.hom)) D.toT.appLE_eq_app).mpr
       (hloc ⊤ hT)
   obtain ⟨z, hz, hzT⟩ := exists_le_comap_eq_closedPoint

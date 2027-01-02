@@ -53,8 +53,6 @@ universe u
 namespace AlgebraicGeometry.RingedSite
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] ringSheafSectionsCommRing presheafOfModulesMonoidalCategory
-  curriedTensorPreservesZeroMorphisms curriedTensorObjPreservesZeroMorphisms
 
 /-- In a distinguished triangle whose first object has no cohomology below degree `n`, the second
 map is an isomorphism on cohomology below degree `n - 1`. -/

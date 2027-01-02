@@ -42,8 +42,10 @@ $Z \times_k \operatorname{Spec}(k')$.
 
 @[expose] public noncomputable section
 
+open AlgebraicGeometry.Scheme.Modules (derivedPullback)
 open CategoryTheory Limits AlgebraicGeometry
-open DCAG.CategoricalPreliminaries DCAG.Duality
+open DCAG.CategoricalPreliminaries
+open DCAG.Duality hiding derivedPullback
 open DerivedCategoryB (derivedCategoryB)
 
 universe u
@@ -71,7 +73,7 @@ $s \colon Y_2 \times_S Y_1 \to Y_1 \times_S Y_2$ which exchanges the factors. -/
 @[paper Lan26n "setup:kernel" "(exchange of the factors)"]
 def swapKernel (A : DerivedCategory (pullback f₁ f₂).Modules) :
     DerivedCategory (pullback f₂ f₁).Modules :=
-  (dpull (pullbackSymmetry f₂ f₁).hom).obj A
+  (derivedPullback (pullbackSymmetry f₂ f₁).hom).obj A
 
 end Swap
 

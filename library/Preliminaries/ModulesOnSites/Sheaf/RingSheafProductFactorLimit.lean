@@ -21,8 +21,6 @@ universe v u w t
 
 namespace DCAG.SheafOfModules.RingSheafProductFactor
 
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {ι : Type t}
   {factor : ι → Sheaf J CommRingCat.{w}} {R : Sheaf J CommRingCat.{w}}
 

@@ -56,7 +56,6 @@ public lemma comp {X Y Z : RingedSpace.{u}} (f : X ⟶ Y) (g : Y ⟶ Z)
   let _ : IsScalarTower R S N := ⟨fun r s n => by
     change σ (ρ r * s) • n = τ r • (σ s • n)
     simp [hmaps, map_mul, RingHom.comp_apply, mul_smul]⟩
-  change Module.Flat S N at hF
   change Module.Flat R S at hY
   exact Module.Flat.trans R S N
 

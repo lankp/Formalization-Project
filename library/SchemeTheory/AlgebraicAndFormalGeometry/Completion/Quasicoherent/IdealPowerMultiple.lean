@@ -40,7 +40,7 @@ attribute [local instance] AlgebraicGeometry.Scheme.Modules.submoduleCompleteLat
 
 namespace DCAG.Algebraization
 
-attribute [local instance] sectionsModuleΓ sectionsModuleΓSheaf sectionsSMulCommClassΓ
+attribute [local instance] sectionsModuleΓ
 
 /-- The sections `Γ(M, U)` are a module over the sections of `X.ringCatSheaf`. -/
 local instance sectionsModuleΓPresheaf {X : Scheme.{u}} (M : X.Modules) (U : X.Opens) :

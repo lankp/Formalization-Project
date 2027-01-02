@@ -279,7 +279,7 @@ private theorem decayQuotientMap_compatible {R : Type u} [CommRing R] (I : Ideal
 /-- The element of the completed direct sum whose classes modulo the powers of `I` are those of the
 truncations of `z`. -/
 private noncomputable def decayAssemble {R : Type u} [CommRing R] (I : Ideal R)
-    (A : Type v) [IsAdicComplete I R]
+    (A : Type v)
     (z : A → R) (hdecay : ∀ n, {a : A | z a ∉ I ^ n}.Finite) :
       AdicCompletion.completedDirectSum R I A :=
   AdicCompletion.lift I (decayQuotientMap I A z hdecay)
@@ -340,7 +340,7 @@ private theorem exists_preimage_smul_top {R : Type u} [CommRing R] (I : Ideal R)
     simp [map_add, hx', hy']
 
 private theorem exists_adic_preimage {R : Type u} [CommRing R] (I J : Ideal R)
-    [IsNoetherianRing R] [IsAdicComplete I R]
+    [IsAdicComplete I R]
     {M : Type*} [AddCommGroup M] [Module R M]
     (f : M →ₗ[R] R) (hfrange : LinearMap.range f = J) (c : ℕ)
     (hAR : ∀ n ≥ c,

@@ -80,7 +80,6 @@ private theorem eval₂Hom_mem_of_isHomogeneous {S T σ : Type*} [CommRing S] [C
     | insert i s his ih =>
         rw [Finset.prod_insert his, Finset.sum_insert his]
         exact SetLike.GradedMul.mul_mem (hpow i (d i)) ih
-  change MvPolynomial.IsWeightedHomogeneous (1 : Fin m → ℕ) p n at hp
   induction hp using MvPolynomial.IsWeightedHomogeneous.induction_on with
   | zero => simp
   | add p q hp hq ihp ihq => simpa [map_add] using add_mem ihp ihq
@@ -103,7 +102,6 @@ private lemma eval₂_C_mul_X_eq_monomial {m : ℕ} (x : Fin m → R) {p : MvPol
     MvPolynomial.eval₂ (C : R →+* R[X]) (fun i ↦ C (x i) * X) p =
       (monomial n) (MvPolynomial.eval x p) := by
   classical
-  change MvPolynomial.IsWeightedHomogeneous (1 : Fin m → ℕ) p n at hp
   induction hp using MvPolynomial.IsWeightedHomogeneous.induction_on with
   | zero => simp
   | add p q hp hq ihp ihq => simp [ihp, ihq]
@@ -137,7 +135,6 @@ theorem val_comp_reesPresentation {m : ℕ} (x : Fin m → R) (hx : ∀ i, x i �
   · have h1 : (reesPresentation I x hx).toRingHom (MvPolynomial.C a) =
         algebraMap R (reesAlgebra I) a := MvPolynomial.eval₂Hom_C _ _ a
     rw [RingHom.comp_apply, h1, MvPolynomial.eval₂Hom_C]
-    change ((algebraMap R (reesAlgebra I) a : reesAlgebra I) : R[X]) = C a
     simp
   · have h2 : (reesPresentation I x hx).toRingHom (MvPolynomial.X i) =
         (reesMonomial I 1 ⟨x i, by simpa using hx i⟩ : reesAlgebra I) :=

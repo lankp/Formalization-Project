@@ -41,9 +41,7 @@ namespace DCAG.Perfectness
 
 open DCAG.AlgebraicSpace
 
-attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] AlgebraicSpace.isTriangulated_dbCoh
-  Affine.isNoetherianRing_globalSections
+attribute [local instance] Affine.isNoetherianRing_globalSections
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

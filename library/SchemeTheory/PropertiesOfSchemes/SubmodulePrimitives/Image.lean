@@ -111,7 +111,7 @@ theorem imageIso_hom {A : X.Modules} (f : A ⟶ F) [Mono f] :
   rfl
 
 /-- The composite of `imageIso f` and the inclusion is `f`. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 theorem imageIso_hom_imageModuleι {A : X.Modules} (f : A ⟶ F) [Mono f] :
     (imageIso f).hom ≫ imageModuleι f = f :=
   toImageModule_imageModuleι f

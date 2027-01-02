@@ -194,7 +194,6 @@ private theorem generalIso_eq
         kFlatIso R x _ _ (kFlat_kFlatModel R E) (kFlat_kFlatModel R F) ≫
           ((stalkOfTensorD R x).map (kFlatModelIso R E).hom).app _ ≫
             ((stalkOfTensorD R x).obj E).map (kFlatModelIso R F).hom := by
-  change _ = _ ≫ _ ≫ _ ≫ (stalkD R x).map _ ≫ (stalkD R x).map _
   exact congrArg (_ ≫ _ ≫ _ ≫ ·) (Functor.map_comp (stalkD R x) _ _)
 
 /-- The isomorphism between the two bifunctors is natural. -/

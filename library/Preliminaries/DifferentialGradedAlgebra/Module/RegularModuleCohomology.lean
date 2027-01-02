@@ -91,7 +91,6 @@ theorem regularHomogeneousMul_regularValueAtOne (k : ℤ)
   refine Subtype.ext (LinearMap.ext fun b ↦ ?_)
   have h := f.2.2 b (1 : A.A)
   simp only [MulOpposite.smul_eq_mul_unop, MulOpposite.unop_op, one_mul] at h
-  change (f.1 (1 : A.A)) * b = f.1 b
   exact h.symm
 
 /-- The Hom differential of a homogeneous endomorphism of the regular module, evaluated at the
@@ -240,7 +239,7 @@ def cohomologyEquivDerivedHom (k : ℤ) :
   Equiv.ofBijective _ (cohomologyToDerivedCategory_bijective A k)
 
 /-- The bijection `H^k(A) ≃ Hom_{D(A, d)}(A, A[k])` is the canonical map. -/
-@[simp] theorem cohomologyEquivDerivedHom_apply (k : ℤ) (x : A.Cohomology k) :
+theorem cohomologyEquivDerivedHom_apply (k : ℤ) (x : A.Cohomology k) :
     cohomologyEquivDerivedHom A k x = cohomologyToDerivedCategory A k x :=
   rfl
 

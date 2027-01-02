@@ -118,7 +118,7 @@ def awayMk (n : ℕ) : ↥(gradePieceSubmodule 𝒞 (n • d)) →ₗ[↥(𝒞 0
     rfl
 
 /-- The map `awayMk` sends `y` to the fraction `y / aⁿ`. -/
-@[simp] theorem awayMk_apply (n : ℕ) (y : ↥(gradePieceSubmodule 𝒞 (n • d))) :
+theorem awayMk_apply (n : ℕ) (y : ↥(gradePieceSubmodule 𝒞 (n • d))) :
     awayMk 𝒞 ha n y = Away.mk 𝒞 ha n y (mem_of_gradePiece 𝒞 y) := rfl
 
 /-- Multiplication by `a ^ (m - n)` from the part of degree `n • d` to the part of degree `m • d`,
@@ -137,7 +137,7 @@ def mulPowPiece (n m : ℕ) (_ : n ≤ m) :
     ring)
 
 /-- The map `mulPowPiece` is multiplication by `a ^ (m - n)`. -/
-@[simp] theorem coe_mulPowPiece (n m : ℕ) (h : n ≤ m)
+theorem coe_mulPowPiece (n m : ℕ) (h : n ≤ m)
     (y : ↥(gradePieceSubmodule 𝒞 (n • d))) :
     (mulPowPiece 𝒞 ha n m h y : A) = a ^ (m - n) * y := rfl
 

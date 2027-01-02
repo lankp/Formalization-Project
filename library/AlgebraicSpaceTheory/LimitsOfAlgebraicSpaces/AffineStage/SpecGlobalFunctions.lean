@@ -147,8 +147,6 @@ theorem directedSystem_globalFunctionsModel :
       rw [Subsingleton.elim (CategoryTheory.homOfLE (le_refl i)).op (𝟙 (op i)),
         D.system.map_id]
       rfl
-    change (stageModelEquiv D i).symm
-      (globalFunctionsMap B S hS (D.transition (le_refl i)) _) = x
     rw [hid, globalFunctionsMap_id]
     exact (stageModelEquiv D i).symm_apply_apply x
   · intro k j i hij hjk x
@@ -219,9 +217,6 @@ theorem exists_isIso_specMapOfGlobalHom_of_isAffineSpace (hterminal : IsTerminal
             ((globalFunctionsChartRestriction B S hS X V).comp e.toRingHom) := by
   set M : GlobalFunctionsModel B S hS X.obj := ⟨CommRingCat.of A, hA, e⟩ with hM
   refine ⟨(affineSpaceIsoSchemePoints B S hS hterminal X M hX).hom, inferInstance, fun V ↦ ?_⟩
-  change yonedaEquiv (V.obj.hom ≫ (toSpecGlobalFunctions B S hS X M hterminal).hom ≫
-      schemePointsUnit B S hS (specGlobalFunctions B S hS X M hterminal))
-    = specMapOfGlobalHom A ((globalFunctionsChartRestriction B S hS X V).comp e.toRingHom)
   set gmap := yoneda.preimage (V.obj.hom ≫ (toSpecGlobalFunctions B S hS X M hterminal).hom)
     with hgmapdef
   have hgmapY : yoneda.map gmap

@@ -103,7 +103,7 @@ tensor complex with the shifts, both precomposed or postcomposed with `Q`. -/
 def ToTensorCommShift₂ (T : DerivedTensorProduct R) : Prop :=
   letI := T.commShift₂
   letI : (DCAG.SheafOfModules.Tensor.tensorComplex R).CommShift₂Int :=
-    Functor.map₂HomologicalComplexReg_commShift₂Int _
+    Functor.instCommShift₂IntMap₂HomologicalComplexReg _
   NatTrans.CommShift₂Int T.curriedToTensor
 
 

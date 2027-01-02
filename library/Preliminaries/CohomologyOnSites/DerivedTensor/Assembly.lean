@@ -56,8 +56,6 @@ variable (X : AlgebraicGeometry.RingedSite.{c, u, u})
   [HasDerivedCategory.{d}
     (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{c, u, u} X.O))]
 
-attribute [local instance] derivedTensorBifunctorLifting
-
 /-- The canonical map `Q K ⊗^L Q L ⟶ Q Tot(K ⊗_O L)`, `DCAG.SheafOfModules.toTensor`, as a natural
 transformation of curried bifunctors on complexes ([Stacks, Tag 0FPH]). -/
 def toTensorCurried :
@@ -108,7 +106,7 @@ def derivedTensorProductOfExact
     (her : ∀ N, letI := hcs.commShiftObj N; ((derivedTensorBifunctor X).obj N).IsTriangulated)
     (hts : letI := hcs
       letI : (DCAG.SheafOfModules.Tensor.tensorComplex X.O).CommShift₂Int :=
-        Functor.map₂HomologicalComplexReg_commShift₂Int _
+        Functor.instCommShift₂IntMap₂HomologicalComplexReg _
       NatTrans.CommShift₂Int (toTensorCurried X)) :
     DerivedTensorProduct.{c, u, u, d} X :=
   { tensor := derivedTensorBifunctor X

@@ -35,7 +35,7 @@ public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 open DCAG.Cohomology.DerivedBaseChange
-open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces
+open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces hiding derivedPullback derivedPushforward
 
 universe u
 
@@ -62,16 +62,18 @@ theorem isZero_restrict_pushforward_of_disjoint_range {V W : Scheme.{u}} (j : V 
 $f$ is zero if the images of $j$ and $f$ are disjoint. -/
 theorem isZero_derivedPullback_derivedPushforward_of_disjoint {V W : Scheme.{u}} (j : V ⟶ X)
     (f : W ⟶ X) [IsOpenImmersion j] (h : Disjoint (Set.range j) (Set.range f))
-    (E : DerivedCategory W.Modules) : IsZero ((dpull j).obj ((dpush f).obj E)) := by
+    (E : DerivedCategory W.Modules) :
+      IsZero ((derivedPullback j).obj ((derivedPushforward f).obj E)) := by
   let P := Limits.pullback f j
   have : IsEmpty ↥P := ⟨fun x ↦ by
     have h₁ := congrArg (fun q : P ⟶ X ↦ q x) (Limits.pullback.condition (f := f) (g := j))
     exact Set.disjoint_left.1 h ⟨_, h₁.symm⟩ ⟨Limits.pullback.fst f j x, rfl⟩⟩
   have sq := isPullback_toShHom_of_isOpenImmersion _ _ _ _ (IsPullback.of_hasPullback f j)
-  let e : (dpull j).obj ((dpush f).obj E) ≅
-      (dpush (Limits.pullback.snd f j)).obj ((dpull (Limits.pullback.fst f j)).obj E) :=
+  let e : (derivedPullback j).obj ((derivedPushforward f).obj E) ≅
+      (derivedPushforward (Limits.pullback.snd f j)).obj
+        ((derivedPullback (Limits.pullback.fst f j)).obj E) :=
     (derivedPushforwardRestrictIsoCanonical _ _ _ _ sq).app E
-  have h₀ : IsZero ((dpull (Limits.pullback.fst f j)).obj E) :=
+  have h₀ : IsZero ((derivedPullback (Limits.pullback.fst f j)).obj E) :=
     (DerivedCategory.isZero_iff_forall_isZero_homology _).2 fun _ ↦ isZero_of_isEmpty (Z := P) _
   let adj := derivedAdjunction (Limits.pullback.snd f j).toLRSHom.toShHom
   refine IsZero.of_iso ((IsZero.iff_id_eq_zero _).2 ?_) e
@@ -115,7 +117,8 @@ include hj hd in
 /-- If $X$ is the disjoint union of the open subschemes $U_i$, two objects of $D(X)$ with isomorphic
 restrictions to every $U_i$ are isomorphic. -/
 theorem nonempty_iso_of_forall_derivedPullback_iso {E F : DerivedCategory X.Modules}
-    (h : ∀ i, Nonempty ((dpull (j i)).obj E ≅ (dpull (j i)).obj F)) : Nonempty (E ≅ F) := by
+    (h : ∀ i, Nonempty ((derivedPullback (j i)).obj E ≅ (derivedPullback (j i)).obj F)) :
+      Nonempty (E ≅ F) := by
   have (i : I) : IsIso (derivedAdjunction (j i).toLRSHom.toShHom).counit :=
     isIso_derivedAdjunction_counit_of_isOpenImmersion _
   refine Adjunction.nonempty_iso_of_forall_nonempty_iso

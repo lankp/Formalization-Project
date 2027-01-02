@@ -50,7 +50,7 @@ a flat algebra of finite type over a valuation ring is finitely presented.
 
 ## Implementation notes
 
-Algebras are graded by `ℕ` and modules by `ℤ`.  The action of `ℕ` on `ℤ` is `natVAddInt`.  The
+Algebras are graded by `ℕ` and modules by `ℤ`.  The action of `ℕ` on `ℤ` is `Nat.instVAddInt`.  The
 theorem on valuation rings is that on graded algebras for the Rees algebra of
 `CommutativeAlgebra.GradedAlgebra.ReesModel`.
 
@@ -67,11 +67,6 @@ universe u v w
 @[expose] public section
 
 open TensorProduct
-
-attribute [local instance] natVAddInt
-
-/-- The action of `ℕ` on `ℤ` is addition. -/
-private theorem natVAdd_eq (n : ℕ) (d : ℤ) : n +ᵥ d = (n : ℤ) + d := rfl
 
 /-- The localizations of `R` at finitely many prime ideals detect its elements: the map from `R` to
 their product is injective. -/
@@ -646,8 +641,6 @@ variable {A : Type u} {B : Type v} [CommRing A] [CommRing B] [Algebra A B]
 private noncomputable def reesDehom : reesS A B gens →ₐ[A] B where
   toRingHom := (Polynomial.evalRingHom 1).comp (ReesGrad.reesPi A B gens)
   commutes' r := by
-    change ((algebraMap A (reesS A B gens) r : A × B[X]).2).eval 1 = _
-    change (Polynomial.C (algebraMap A B r)).eval 1 = _
     simp
 
 /-- The map `reesDehom` is the evaluation at `1`. -/
@@ -852,7 +845,6 @@ private theorem mem_span_of_readOff_eq_zero (y : reesNfin A B M gens)
       have := Finset.mem_range_succ_iff.1 hn
       lia
     rw [Finset.sum_congr rfl h]
-    change ∑ n ∈ Finset.range (K + 1), Finsupp.single K (g' n) = (0 : ℕ →₀ M)
     rw [← Finsupp.single_finsetSum, ← reesValSum_eq_sum_range g' hsupp]
     exact (congrArg (Finsupp.single K) hy).trans (Finsupp.single_zero K)
 
@@ -910,7 +902,7 @@ private theorem reesNfin_finitePresentation [Module.Flat A M] :
     { toAddSubmonoid := (reesBfin A B M gens n).toAddSubmonoid
       smul_mem' := fun a x hx ↦ by
         have := (reesBfin_gradedSMul A B M gens).smul_mem (hA0 a) hx
-        simpa [natVAdd_eq] using this }
+        simpa using this }
   have : SetLike.GradedSMul (reesGrading A B gens) ℳ :=
     ⟨fun {_ _ _ _} ha hb ↦ (reesBfin_gradedSMul A B M gens).smul_mem ha hb⟩
   let dec := reesFinDecomposition A B M gens
@@ -948,7 +940,6 @@ private theorem fg_ker_reesNfinReadOff [Module.Finite B M] :
     obtain ⟨c, rfl⟩ := Ideal.mem_span_singleton'.1 hr
     have h0 : l ((reesFS A B gens - 1) • y) = 0 := reesFS_sub_one_smul_mem gens y
     rw [LinearMap.mem_ker, mul_smul, map_smul, h0, smul_zero]
-  change (LinearMap.ker l).FG
   rw [h]
   have := reesNfin_finite A B M gens
   exact Submodule.FG.smul ⟨{reesFS A B gens - 1}, by simp⟩ (Module.finite_def.1 inferInstance)
@@ -1030,4 +1021,3 @@ theorem essentiallyOfFinitePresentation_and_finitePresentation_of_flat_of_valuat
       ((isLocalizedModule_iff_isBaseChange S B N.subtype).1 hN)
 
 end ValuationRing
-

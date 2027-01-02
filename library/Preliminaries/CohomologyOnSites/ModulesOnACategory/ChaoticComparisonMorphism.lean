@@ -26,8 +26,8 @@ public import Preliminaries.ModulesOnSites.GrothendieckAbelian
 * `DCAG.ModulesOnACategory.ChaoticComparison.sheafOfModules_isGrothendieckAbelian`: sheaves of
   modules on a site form a Grothendieck abelian category. The universes of the site, the rings and
   the modules are independent.
-* `DCAG.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory`: the model of their
-  derived category with morphisms in the universe of the modules.
+* `DCAG.ModulesOnACategory.ChaoticComparison.instHasDerivedCategorySheafOfModules`: the model of
+  their derived category with morphisms in the universe of the modules.
 -/
 
 @[expose] public noncomputable section
@@ -48,7 +48,7 @@ instance sheafOfModules_isGrothendieckAbelian :
   DCAG.SheafOfModules.sheafModulesGrothendieck.{u, v, r, w} J R
 
 /-- The derived category of sheaves of modules, with morphisms in the universe of the modules. -/
-instance sheafOfModules_hasDerivedCategory :
+instance instHasDerivedCategorySheafOfModules :
     HasDerivedCategory.{max u v r w} (SheafOfModules.{max u v r w} R) :=
   DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian _
 

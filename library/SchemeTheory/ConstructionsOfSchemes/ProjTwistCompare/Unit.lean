@@ -38,7 +38,6 @@ open AlgebraicGeometry.ProjectiveSpectrum.Proj
 namespace DCAG.AlgebraicGeometry.ProjTwistCompare
 
 attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
-attribute [local instance] ProjectiveSpectrum.isPrime
 attribute [local instance_reducible] ProjectiveSpectrum.top
 
 universe u w w'
@@ -57,7 +56,6 @@ def unitSection (U : (AlgebraicGeometry.Proj 𝒮).Opens)
   · simp [num.2]
   · intro y
     have hwy : r.1 (iV y) = HomogeneousLocalization.mk ⟨k, num, den, hden y⟩ := hw y
-    change (r.1 (iV y)).val = LocalizedModule.mk num.1 ⟨den.1, hden y⟩
     exact congrArg HomogeneousLocalization.val hwy
 
 /-- The unit of the graded twisting algebra on the underlying presheaves of abelian groups. -/

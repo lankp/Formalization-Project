@@ -69,12 +69,8 @@ namespace DCAG.PreferredEquivalence
 
 universe u
 
--- overrides AxiomMath's global `ChaoticComparison.sheafOfModules_hasDerivedCategory`
+-- overrides AxiomMath's global `ChaoticComparison.instHasDerivedCategorySheafOfModules`
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
-attribute [local instance] pointTopology
 
 open DCAG.AlgebraicSpace DCAG.WeakApproximability
 
@@ -103,9 +99,6 @@ theorem pec_of_isEmpty (Y : AlgebraicSpaces B S hS)
 /-! ### Every quasi-compact quasi-separated algebraic space satisfies P.E.C. -/
 
 section LemmaA9
-
-attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
-  preservesFiniteColimits_etaleModulePullback
 
 /-- **P.E.C. is invariant under isomorphisms** of quasi-compact quasi-separated algebraic spaces.
 For `e : X ≅ Y`, the empty open subspace of `Y` and `e` form an elementary distinguished square

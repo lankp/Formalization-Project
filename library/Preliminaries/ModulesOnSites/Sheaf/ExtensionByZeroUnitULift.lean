@@ -169,12 +169,6 @@ noncomputable def extensionByZeroUnitPresheafULiftIso (U : C) :
       apply ModuleCat.hom_ext
       apply Finsupp.lhom_ext
       rintro ⟨a⟩ r
-      change extensionByZeroUnitULiftSectionsEquiv.{u₁, v₁, w, t} R U Y
-          ((extensionByZeroUnitPresheaf.{u₁, v₁, w, t} R U).map f
-            (Finsupp.single (ULift.up a) r)) =
-        ULift.up ((extensionByZeroUnitPresheafBase R U).map f
-          (extensionByZeroUnitULiftSectionsEquiv.{u₁, v₁, w, t} R U X
-            (Finsupp.single (ULift.up a) r)).down)
       refine (congrArg (extensionByZeroUnitULiftSectionsEquiv.{u₁, v₁, w, t} R U Y)
         (extensionByZeroUnitPresheaf_map_single ..)).trans
           ((extensionByZeroUnitULiftSectionsEquiv_single.{u₁, v₁, w, t} ..).trans

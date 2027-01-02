@@ -88,15 +88,12 @@ noncomputable def homBicomplexMap {K K' M M' : CochainComplex C ℤ}
       intro p p' q h
       apply AddCommGrpCat.hom_ext
       ext t : 1
-      change K'.d (-p') (-p) ≫ k.f (-p) ≫ t ≫ m.f q =
-        k.f (-p') ≫ (K.d (-p') (-p) ≫ t) ≫ m.f q
       exact (k.comm_assoc (-p') (-p) (t ≫ m.f q)).symm.trans
         (congrArg (k.f (-p') ≫ ·) (Category.assoc _ _ _).symm))
     (by
       intro p q q' h
       apply AddCommGrpCat.hom_ext
       ext t : 1
-      change (k.f (-p) ≫ t ≫ m.f q) ≫ M'.d q q' = k.f (-p) ≫ (t ≫ M.d q q') ≫ m.f q'
       exact (Category.assoc _ _ _).trans (congrArg (k.f (-p) ≫ ·) ((Category.assoc _ _ _).trans
         ((congrArg (t ≫ ·) (m.comm q q')).trans (Category.assoc _ _ _).symm))))
 
@@ -568,15 +565,11 @@ noncomputable def associatedAbPresheafFunctor (A : Type u) [CommRing A] :
   map g := associatedAbPresheafMap g
   map_id M := by
     rw [associatedAbPresheafMap_eq_tilde (𝟙 M)]
-    change (AlgebraicGeometry.tilde.functor (CommRingCat.of A) ⋙
-      Scheme.Modules.toPresheaf (Spec (CommRingCat.of A))).map (𝟙 M) = _
     exact (AlgebraicGeometry.tilde.functor (CommRingCat.of A) ⋙
       Scheme.Modules.toPresheaf (Spec (CommRingCat.of A))).map_id M
   map_comp g h := by
     rw [associatedAbPresheafMap_eq_tilde (g ≫ h),
       associatedAbPresheafMap_eq_tilde g, associatedAbPresheafMap_eq_tilde h]
-    change (AlgebraicGeometry.tilde.functor (CommRingCat.of A) ⋙
-      Scheme.Modules.toPresheaf (Spec (CommRingCat.of A))).map (g ≫ h) = _
     exact (AlgebraicGeometry.tilde.functor (CommRingCat.of A) ⋙
       Scheme.Modules.toPresheaf (Spec (CommRingCat.of A))).map_comp g h
 
@@ -622,12 +615,9 @@ noncomputable def moduleKoszulHomColimitFunctor {r : ℕ} (f : Fin r → A) :
   obj M := colimit (koszulHomDiagram f M)
   map g := colim.map (koszulHomDiagramMap f g)
   map_id M := by
-    change colim.map (koszulHomDiagramMap f (𝟙 M)) = 𝟙 _
     rw [show koszulHomDiagramMap f (𝟙 M) = 𝟙 _ by ext e p t; rfl]
     exact colim.map_id _
   map_comp g h := by
-    change colim.map (koszulHomDiagramMap f (g ≫ h)) =
-      colim.map (koszulHomDiagramMap f g) ≫ colim.map (koszulHomDiagramMap f h)
     rw [show koszulHomDiagramMap f (g ≫ h) =
       koszulHomDiagramMap f g ≫ koszulHomDiagramMap f h by ext e p t; rfl]
     exact colim.map_comp _ _

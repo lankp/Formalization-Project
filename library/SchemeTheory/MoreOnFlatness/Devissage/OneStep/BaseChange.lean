@@ -222,7 +222,7 @@ def pullbackModuleIso :
         ((Scheme.Modules.pullback (pullback.fst D.π (pullback.fst D.g h))).obj D.G) :=
   have := DCAG.AlgebraicGeometry.AffineBaseChangeIso.isIso_baseChangeNatTrans_of_isAffineHom
     (D.isPullback_pullback_lift h) D.G
-  (Scheme.Modules.pullback (pullback.fst f h)).mapIso D.module_iso ≪≫
+  (Scheme.Modules.pullback (pullback.fst f h)).mapIso D.moduleIso ≪≫
     asIso ((DCAG.AlgebraicGeometry.AffinePushforward.baseChangeNatTrans
       (D.isPullback_pullback_lift h).w).app D.G)
 
@@ -258,7 +258,7 @@ def pullbackSnd {s' : S'} (hs : h s' = s) [IsAffine S']
   affine_Y := have := D.affine_S; inferInstance
   closed_immersion := MorphismProperty.of_isPullback (D.isPullback_pullback_lift h) inferInstance
   finite_presentation := D.finitePresentation_pullback_lift h
-  module_iso := D.pullbackModuleIso h
+  moduleIso := D.pullbackModuleIso h
   finite := inferInstance
   smooth := inferInstance
   geometrically_irreducible := inferInstance

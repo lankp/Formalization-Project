@@ -187,8 +187,6 @@ private lemma lTensor_residueField_localization_injective
   rw [← LinearMap.baseChange_eq_lTensor]
   have hfib : Function.Injective (LinearMap.baseChange p.ResidueField d) := by
     rwa [LinearMap.baseChange_eq_lTensor]
-  change Function.Injective
-    (LinearMap.baseChange p.ResidueField (LinearMap.baseChange A d))
   rw [LinearMap.baseChange_baseChange]
   exact ((TensorProduct.AlgebraTensorModule.cancelBaseChange R A p.ResidueField
     p.ResidueField N).symm.injective.comp hfib).comp

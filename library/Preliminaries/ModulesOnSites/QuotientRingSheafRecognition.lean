@@ -136,7 +136,7 @@ def quotientRingSheafIso (hI : ∀ V : Cᵒᵖ, RingHom.ker (α.hom.app V).hom =
   rfl
 
 /-- The composite `O ⟶ O/I ≅ R` is `α`. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 theorem toQuotientRingSheaf_comp_quotientRingSheafIso_hom
     (hI : ∀ V : Cᵒᵖ, RingHom.ker (α.hom.app V).hom = sectionIdeal I V) :
     toQuotientRingSheaf I ≫ (quotientRingSheafIso α I hI).hom = α :=

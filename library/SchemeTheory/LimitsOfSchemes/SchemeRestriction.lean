@@ -69,9 +69,6 @@ theorem toShHom_morphismRestrict {X Y : Scheme.{u}} (f : X ⟶ Y) (V : Y.Opens) 
   change ((f ∣_ V) ≫ V.ι).toLRSHom.toShHom =
     restrictedMorphism f.toLRSHom.toShHom V ≫ openSubspaceInclusion Y.toRingedSpace V
   rw [morphismRestrict_ι]
-  change openSubspaceInclusion X.toRingedSpace (preimageOpen f.toLRSHom.toShHom V) ≫
-      f.toLRSHom.toShHom =
-    restrictedMorphism f.toLRSHom.toShHom V ≫ openSubspaceInclusion Y.toRingedSpace V
   exact restrictedMorphism_comp_openSubspaceInclusion f.toLRSHom.toShHom V
 
 /-- The `p`-th higher direct image along `f ∣_ V` of the restriction of a module to `f⁻¹(V)` is the
@@ -116,8 +113,6 @@ theorem isZero_stalk_of_isZero_restrict {Y : Scheme.{u}} (V : Y.Opens) (G : Y.Mo
 end DCAG.AlgebraicGeometry.SchemeHigherDirectImage
 
 namespace DCAG.AlgebraicGeometry.TopDegreeBaseChange
-
-attribute [local instance] HasDerivedCategory.standard
 
 noncomputable section
 

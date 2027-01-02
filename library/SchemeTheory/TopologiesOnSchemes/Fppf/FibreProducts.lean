@@ -62,10 +62,8 @@ instance schemeSizeBelow_isClosedUnderLimitsOfShape_walkingCospan (κ : Cardinal
       (fun j ↦ eqToIso (by cases j <;> rfl)) (fun j ↦ by cases j <;> simp [cospan, f, g])
   let w := (WidePullbackShape.diagramIsoWideCospan F).trans w'
   have hpull : (limit (cospan f g)).size < κ := by
-    change (pullback f g).size < κ
     exact Scheme.size_pullback_lt f g (hF WalkingCospan.left)
       (hF WalkingCospan.right)
-  change (limit F).size < κ
   exact (Scheme.size_congr (HasLimit.isoOfNatIso w)).trans_lt hpull
 
 add_to_stacks 021U "closure of size-bounded schemes under fibre products"

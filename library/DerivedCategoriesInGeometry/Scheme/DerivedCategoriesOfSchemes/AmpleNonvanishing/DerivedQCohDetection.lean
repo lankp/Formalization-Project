@@ -54,12 +54,6 @@ universe w v u
 
 namespace DCAG.SectionTensorFormula
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-  DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
-  DCAG.SheafInternalHom.isMonoidal_localIso
-  DCAG.SheafInternalHom.isLocalization_sheafify DCAG.SheafInternalHom.monoidalCategory
-  DCAG.SheafInternalHom.sheafifyMonoidal DCAG.SheafInternalHom.braidedCategory
-
 section Site
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
@@ -93,8 +87,6 @@ open DCAG.Ample DCAG.SectionTensorFormula
 open DCAG.SectionExtension (resTop)
 
 attribute [local instance] DCAG.SheafInternalHom.schemeMonoidalCategory
-  DCAG.SectionRingGeometric.schemeBraidedCategory
-  DCAG.SectionRingGeometric.schemeTensorRightAdditive
 
 /-- Whiskering a morphism to the unit and then cancelling it by the right unitor commutes with a
 morphism in the first variable. -/

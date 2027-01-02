@@ -173,7 +173,6 @@ lemma mem_localImage {M N : SheafOfModules.{m} R} (φ : M ⟶ N) {X : Cᵒᵖ} (
 
 /-- On sections, the inclusion of a submodule of a sheaf of modules is the inclusion of a
 submodule. -/
-@[simp]
 lemma submodule_ι_app {N : SheafOfModules.{m} R} (K : _root_.SheafOfModules.Submodule N)
     (X : Cᵒᵖ) (y : K.toSheafOfModules.val.obj X) : Hom.app K.ι.val X y = y.val := rfl
 

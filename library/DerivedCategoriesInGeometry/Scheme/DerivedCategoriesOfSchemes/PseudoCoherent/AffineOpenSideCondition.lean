@@ -66,8 +66,6 @@ public instance pseudoCoherent_resLE {X Y : Scheme.{u}} (f : X ⟶ Y) (V : Y.Ope
   delta Scheme.Hom.resLE
   infer_instance
 
-attribute [local instance] HasDerivedCategory.standard
-
 namespace Scheme.Modules
 
 /-- Let `q : V ⟶ W` be a morphism of affine schemes such that `Γ(V)` is pseudo-coherent relative to

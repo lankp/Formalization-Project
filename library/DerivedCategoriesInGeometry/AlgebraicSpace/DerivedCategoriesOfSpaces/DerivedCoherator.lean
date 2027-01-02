@@ -50,12 +50,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] isGrothendieckAbelian_modules
-attribute [local instance] enoughInjectives_modules
-attribute [local instance] etaleModulePullback_additive
-  preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
-
 /-- An open subspace of an absolutely quasi-separated algebraic space is absolutely
 quasi-separated. -/
 theorem isAbsolutelyQuasiSeparated_of_isOpenSubspace

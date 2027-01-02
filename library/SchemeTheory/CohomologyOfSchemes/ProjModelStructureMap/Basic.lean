@@ -40,7 +40,6 @@ open DCAG.Cohomology.CechSheaf
 universe u
 
 attribute [local instance] MvPolynomial.gradedAlgebra
-attribute [local instance] HasDerivedCategory.standard
 
 namespace DCAG.ProjectiveCohomology
 

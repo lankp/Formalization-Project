@@ -33,9 +33,6 @@ subcategory of the `𝒪_X`-modules ([Stacks, Tag 06VT]).
 * [Stacks Project, Tag 06UP](https://stacks.math.columbia.edu/tag/06UP)
 -/
 
--- `D(𝒪_X)` in the locally small model, which is not a global instance.
-attribute [local instance] SheafOfModules.hasDerivedCategory
-
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits CategoryTheory.ObjectProperty

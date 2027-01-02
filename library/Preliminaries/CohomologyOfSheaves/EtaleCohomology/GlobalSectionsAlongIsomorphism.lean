@@ -142,10 +142,10 @@ theorem isEquivalence_mapHomotopyCategory (F : B ⥤ C) [F.Additive] [F.IsEquiva
 
 variable [HasDerivedCategory B] [HasDerivedCategory C]
 
-/-- For exact functors `F` and `G` with `F ⋙ G` isomorphic to the identity, the action of `F` on
-complexes followed by the action of `G` on derived categories is the localization functor. -/
+/-- For an additive functor `F` and an exact functor `G` with `F ⋙ G` isomorphic to the identity,
+the action of `F` on complexes followed by the action of `G` on derived categories is the
+localization functor. -/
 def mapDerivedCategoryCompositeIdIso (F : B ⥤ C) (G : C ⥤ B) [F.Additive] [G.Additive]
-    [PreservesFiniteLimits F] [PreservesFiniteColimits F]
     [PreservesFiniteLimits G] [PreservesFiniteColimits G]
     (e : F ⋙ G ≅ 𝟭 B) :
     (F.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q) ⋙

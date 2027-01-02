@@ -439,16 +439,6 @@ theorem torIsoTor'.oneIsoTK_hsq (M N : ModuleCat.{u} R) :
     HomologicalComplex.homologyMap (torIsoTor'.oneIsoTKS R M N).f 0
         ≫ (torIsoTor'.oneIsoTKQ R M N).hom
       = (torIsoTor'.oneIsoTKP R M N).hom ≫ torIsoTor'.oneIsoTKκ R M N := by
-  change HomologicalComplex.homologyMap (torIsoTor'.oneIsoTKS R M N).f 0 ≫
-      ((projectiveResolution N).isoLeftDerivedObj
-          (tensorLeft ((torIsoTor'.syzygySC R M).X₂)) 0).inv ≫
-        (Functor.leftDerivedZeroIsoSelf
-          (tensorLeft ((torIsoTor'.syzygySC R M).X₂))).hom.app N
-    = (((projectiveResolution N).isoLeftDerivedObj
-          (tensorLeft (torIsoTor'.syzygy R M)) 0).inv ≫
-        (Functor.leftDerivedZeroIsoSelf
-          (tensorLeft (torIsoTor'.syzygy R M))).hom.app N) ≫
-        torIsoTor'.oneIsoTKκ R M N
   let α := (tensoringLeft (ModuleCat.{u} R)).map (Limits.kernel.ι (Projective.π M))
   let P := projectiveResolution N
   have h₁ : HomologicalComplex.homologyMap (torIsoTor'.oneIsoTKS R M N).f 0 ≫

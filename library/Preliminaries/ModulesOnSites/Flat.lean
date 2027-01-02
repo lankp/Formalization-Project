@@ -65,7 +65,6 @@ noncomputable def tensorMap {O : Cᵒᵖ ⥤ CommRingCat.{w}}
 
 /-- The restriction map of the objectwise tensor product sends `x ⊗ y` to the tensor product of the
 restrictions. -/
-@[simp]
 lemma tensorMap_tmul {O : Cᵒᵖ ⥤ CommRingCat.{w}}
     (G : _root_.PresheafOfModules.{z₁} (ringPresheaf O))
     (F : _root_.PresheafOfModules.{z} (ringPresheaf O)) {X Y : Cᵒᵖ} (f : X ⟶ Y)
@@ -113,13 +112,6 @@ noncomputable def tensorRight {O : Cᵒᵖ ⥤ CommRingCat.{w}}
       apply ModuleCat.hom_ext
       apply TensorProduct.ext
       ext x y
-      change ((tensorMap G F f ≫ (ModuleCat.restrictScalars ((ringPresheaf O).map f).hom).map
-          (ModuleCat.ofHom (TensorProduct.map (φ.app Y).hom LinearMap.id)))
-            (x ⊗ₜ[(ringPresheaf O).obj X] y)) =
-        ((ModuleCat.ofHom (TensorProduct.map (φ.app X).hom LinearMap.id) ≫
-          tensorMap H F f) (x ⊗ₜ[(ringPresheaf O).obj X] y))
-      change φ.app Y (G.map f x) ⊗ₜ[(ringPresheaf O).obj Y] F.map f y =
-        H.map f (φ.app X x) ⊗ₜ[(ringPresheaf O).obj Y] F.map f y
       exact congrArg₂ (fun a b ↦ a ⊗ₜ[(ringPresheaf O).obj Y] b)
         (_root_.PresheafOfModules.naturality_apply φ f x) rfl }
   map_id G := by

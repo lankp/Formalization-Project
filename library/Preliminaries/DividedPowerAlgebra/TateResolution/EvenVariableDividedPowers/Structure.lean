@@ -78,7 +78,6 @@ private theorem evenPolynomialDPARingEquiv_symm_dp (B : Type*) [CommRing B]
   have hmap : evenPolynomialDPARingEquiv B
       (EvenVariableAlgebra.monomial n (1 : B)) =
       DividedPowerAlgebra.dp B n (Finsupp.single () (1 : B)) := by
-    change evenPolynomialDPAEquiv B _ = _
     exact evenPolynomialDPAEquiv_basis B n
   have := congrArg (evenPolynomialDPARingEquiv B).symm hmap
   simpa using this.symm

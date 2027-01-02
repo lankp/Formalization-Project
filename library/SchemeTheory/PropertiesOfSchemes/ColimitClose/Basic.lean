@@ -45,7 +45,7 @@ open DCAG.AlgebraicGeometry.SpanSubsheaf
 
 /-- A global section `t` lies in the span over `⊤` of the restrictions of `t`. -/
 theorem mem_spanRestrictFamily_top {Y : Scheme.{u}} [IsAffine Y] (M : Y.Modules)
-    [M.IsQuasicoherent] (t : Γ(M, ⊤)) :
+    (t : Γ(M, ⊤)) :
     t ∈ spanRestrictFamily M {t} ⟨⊤, isAffineOpen_top Y⟩ := by
   refine Submodule.subset_span ⟨t, rfl, ?_⟩
   simp

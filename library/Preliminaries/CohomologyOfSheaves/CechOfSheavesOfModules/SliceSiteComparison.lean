@@ -60,7 +60,6 @@ open DCAG.Cohomology.Basis (res res_id res_res res_zero res_sum res_zsmul)
 universe uX uR uM
 
 attribute [local instance] ModuleCat.hasLimitsOfSize
-attribute [local instance] AddCommGrpCat.hasLimitsOfSize
 attribute [local implicit_reducible] CechCochains.Cochain
 attribute [local implicit_reducible] DCAG.Cohomology.CechSheaf.cechComplex
 

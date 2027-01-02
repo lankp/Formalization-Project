@@ -247,7 +247,6 @@ theorem modelTermMap_app_apply (t) :
     change modelTermAdd (R := R) (A := A) (R' := R') (A' := A') (R₀ := R₀) X
         (((a ⊗ₜ[R] r) ⊗ₜ[A] x) ⊗ₜ[B₀] ((a₂ ⊗ₜ[R] r₂) ⊗ₜ[R₀] s)) = gX (Φ _)
     rw [modelTermAdd_tmul, modelUnitAddHom_tmul, modelRingMap_tmul, modelRingMap_tmul]
-    change _ = gX (modelTermSourceEquiv X _)
     rw [modelTermSourceEquiv_tmul, TensorProduct.AlgebraTensorModule.rTensor_tmul,
       Algebra.linearMap_apply, ← TensorProduct.smul_tmul, Algebra.smul_def,
       RingHom.algebraMap_toAlgebra, baseChangeTensorRingMap_tmul, Algebra.smul_def, map_one,

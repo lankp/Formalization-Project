@@ -188,9 +188,6 @@ private theorem range_ptsMap_residueField {V : BigFppfOver B S hS} {t' : V ⟶ T
     (pointsEquivScheme B S hS V).symm (ε.inv (closedPoint (ResidueField R')))
   exact Set.eq_singleton_iff_unique_mem.2 ⟨⟨s, key s⟩, by rintro _ ⟨s, rfl⟩; exact key s⟩
 
-attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] pointTopology
-
 /-! ### The equivalences -/
 
 /-- A pullback square of the site with an identity gives one of algebraic spaces. -/

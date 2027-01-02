@@ -74,7 +74,8 @@ def pushIsoMapDerivedCategory (f : Z ⟶ X) [(modulePushforward B S hS f).Additi
     [PreservesFiniteColimits (modulePushforward B S hS f)] :
     push f ≅ (modulePushforward B S hS f).mapDerivedCategory :=
   haveI := isGrothendieckAbelian_modules B S hS Z.1 Z.2
-  smallEtaleDerivedModulePushforwardIso B S hS f ≪≫ totalRightDerivedIsoMapDerivedCategoryOfExact _
+  derivedModulePushforwardIsoTotalRightDerived B S hS f ≪≫
+    totalRightDerivedIsoMapDerivedCategoryOfExact _
 
 variable (hX : HasEtaleLocalProperty B S hS X.1 fun V : Scheme.{u} ↦ IsLocallyNoetherian V)
   (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom)

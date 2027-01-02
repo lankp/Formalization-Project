@@ -94,8 +94,6 @@ section Chain
 attribute [local instance] GradedDPAlgebra.ring GradedDPAlgebra.algebra
   GradedDPAlgebra.graded GradedDPAlgebra.strict
 
-attribute [local instance] gradedLimitGradedAlgebra gradedLimitStrictlyGradedComm
-
 variable {R : Type u} [CommRing R] (B : ℕ → GradedDPAlgebra.{u, v} R)
   (step : ∀ n : ℕ, GradedDPHom (B n) (B (n + 1)))
   {Jdx : ℕ → Type w} (V : (n : ℕ) → Jdx n → (B (n + 1)).carrier)

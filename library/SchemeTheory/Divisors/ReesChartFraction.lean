@@ -91,10 +91,6 @@ theorem reesToBase_reesChartGradedHom_of {X : Scheme.{u}} (I : X.IdealSheafData)
     AlgebraicGeometry.reesToBase_of I U n ((reesSituationModel I).compare U n y)
   have h4 := (reesSituationModel I).coe_reesPieceEquiv_compare U n y
   have h5 := reesPieceAffineEquiv_coe I (n : ℤ) (Int.natCast_nonneg n) U y
-  change AlgebraicGeometry.reesToBase I U
-    ((reesSituationModel I).sectionHom U
-      (reesChartHom I ⟨U.1, U.2⟩
-        (DirectSum.of ((reesSheafGradedAlgebra I).sectionPieces U.1) n y))) = _
   refine Eq.trans (congrArg (fun z ↦ AlgebraicGeometry.reesToBase I U
     ((reesSituationModel I).sectionHom U z)) h1) ?_
   refine Eq.trans (congrArg (AlgebraicGeometry.reesToBase I U) h2) ?_

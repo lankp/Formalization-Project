@@ -244,8 +244,6 @@ private lemma surjective_internalHomMapLeft_ι_app
     DCAG.Cohomology.Localization.injective_over
       (Opens.grothendieckTopology Y.carrier) _ U K
   have hmono : Mono (I.ι.over U) := by
-    change Mono ((SheafOfModules.overFunctor
-      (SheafOfModules.Tensor.ringSheaf Y.sheaf) U).map I.ι)
     infer_instance
   let R' := (SheafOfModules.Tensor.ringSheaf Y.sheaf).over U
   let IU : SheafOfModules.{u} R' := I.toSheafOfModules.over U
@@ -371,7 +369,7 @@ vanishes at an object, then so does the map it induces on the degree-zero cohomo
 complexes of an injective resolution of that object. -/
 private lemma homologyMap_eq_zero_of_app_eq_zero
     {C : Type*} [Category* C] {D : Type*} [Category* D]
-    [Abelian C] [HasInjectiveResolutions C] [Abelian D]
+    [Abelian C] [Abelian D]
     {F G : C ⥤ D} [F.Additive] [G.Additive] [PreservesFiniteLimits F]
     (α : F ⟶ G) {X : C} (P : InjectiveResolution X) (h : α.app X = 0) :
     HomologicalComplex.homologyMap
@@ -417,7 +415,6 @@ private lemma smulSectionFamily_top
         Y.sheaf))
     (V : Opens Y.carrier) (z : M.val.obj (Opposite.op V)) :
     (smulSectionFamily Y M V z).eval (Opposite.op (Over.mk (𝟙 V))) = z := by
-  change (M.val.map (𝟙 (Opposite.op V))).hom z = z
   exact presheafOfModules_map_id_apply _ _ z
 
 /-- Multiplication by a local section. A section `z` of `M` over `V` defines the
@@ -470,15 +467,11 @@ private lemma internalHomMapLeft_ι_comp_map_pi_eq_zero :
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro x
-  change ((restrFun Y.sheaf.obj V.unop).map I.ι.val ≫ x) ≫
-      (restrFun Y.sheaf.obj V.unop).map (cokernel.π I.ι).val = 0
   apply PresheafOfModules.hom_ext
   intro W
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro b
-  change ((cokernel.π I.ι).val.app (Opposite.op W.unop.left)).hom
-      ((x.app W).hom ((I.ι.val.app (Opposite.op W.unop.left)).hom b)) = 0
   refine cokernelπ_apply_eq_zero Y I _ _ ?_
   exact mem_of_linearMap_apply
     (fun a c ↦ mul_comm (G := Y.sheaf.obj.obj (Opposite.op W.unop.left)) a c)
@@ -649,7 +642,6 @@ lemma internalHomMapLeft_idealSquareInclusion_app_quotient_eq_zero :
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro y
-  change (restrFun Y.sheaf.obj V.unop).map (idealSquareInclusion Y I).val ≫ y = 0
   apply PresheafOfModules.hom_ext
   intro W'
   apply ModuleCat.hom_ext

@@ -43,7 +43,9 @@ Fourier–Mukai partner, determinantal variety
 
 @[expose] public noncomputable section
 
-open CategoryTheory CategoryTheory.Limits AlgebraicGeometry DCAG.RelativeProj DCAG.Duality
+open AlgebraicGeometry.Scheme.Modules (derivedPushforward)
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry DCAG.RelativeProj
+open DCAG.Duality hiding derivedPushforward
 open DCAG.AlgebraicGeometry.ReflexiveModules
 open DCAG.CategoricalPreliminaries DCAG.FieldKernels
 
@@ -126,8 +128,6 @@ section Equivalence
 
 variable (h₂ : (2 : k) ≠ 0) (h₃ : (3 : k) ≠ 0)
 
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 include h₂ h₃ in
 /-- The pullback to $Y_1 \times_{\mathbf{P}^3} Y_2$ followed by the direct image to $Y_2$ is an
 equivalence of the bounded complexes with coherent cohomology. -/
@@ -161,12 +161,12 @@ attribute [local instance 10000] HasDerivedCategory.standard
 /-- The kernel $E$ of the determinantal partners: the direct image on $Y_1 \times_k Y_2$ of the
 structure sheaf of $Y_1 \times_{\mathbf{P}^3} Y_2$. -/
 def partnerKernel : DerivedCategory (pullback (firstMorphism k) (secondMorphism k)).Modules :=
-  (dpush (fibreProductInclusion k)).obj (derivedUnitObject _)
+  (derivedPushforward (fibreProductInclusion k)).obj (derivedUnitObject _)
 
 /-- The support of $E$ is $Y_1 \times_{\mathbf{P}^3} Y_2$. -/
 theorem derivedSupp_partnerKernel :
     Scheme.Modules.derivedSupp (partnerKernel k) = Set.range (fibreProductInclusion k) :=
-  derivedSupp_dpush_derivedUnitObject _
+  derivedSupp_derivedPushforward_derivedUnitObject _
 
 variable [IsAlgClosed k] (h₂ : (2 : k) ≠ 0) (h₃ : (3 : k) ≠ 0)
 include h₂
@@ -180,7 +180,7 @@ theorem isPartnerKernel_partnerKernel :
   have := LocallyOfFiniteType.isLocallyNoetherian p
   have := QuasiCompact.compactSpace_of_compactSpace p
   have : IsNoetherian (pullback (firstMorphism k) (secondMorphism k)) := {}
-  have hE := boundedCoherentDerived_dpush_derivedUnitObject (fibreProductInclusion k)
+  have hE := boundedCoherentDerived_derivedPushforward_derivedUnitObject (fibreProductInclusion k)
   exact ⟨hE, IntegralTransform.isEquivalenceOn_derivedQuasiCoherent_fourierMukai _ _ _ hE
     (IntegralTransform.isEquivalenceOn_fourierMukai_of_isClosedImmersion _ _
       (fibreProductInclusion k) (isEquivalenceOn_pull_push_fibreProductInclusion k h₂ h₃))⟩

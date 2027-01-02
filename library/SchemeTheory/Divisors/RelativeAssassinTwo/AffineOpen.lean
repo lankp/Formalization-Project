@@ -486,7 +486,6 @@ public theorem mem_relativeAssassin_of_mem_relativeAssassin_sections
   let C := Γ(X, U) ⊗[Γ(S, V)] p.asIdeal.ResidueField
   obtain ⟨Q, hQ, hcomap⟩ := relativeAssassin_exists_fiber_associatedPrimeStacks h
   obtain ⟨s, j, -, hjopen, hj, -⟩ := exists_fiberChart f U V hU hV hUV q
-  change Spec (CommRingCat.of C) ⟶ f.fiber s at j
   let := hjopen
   let G := (Scheme.Modules.pullback (f.fiberι s)).obj F
   have : G.IsQuasicoherent := DCAG.Modules.isQuasicoherent_pullback (f.fiberι s) F inferInstance
@@ -522,7 +521,6 @@ public theorem mem_relativeAssassin_sections_iff_of_locallyNoetherian_fibers
   let p := PrimeSpectrum.comap (algebraMap Γ(S, V) Γ(X, U)) q
   let C := Γ(X, U) ⊗[Γ(S, V)] p.asIdeal.ResidueField
   obtain ⟨s, j, hs, hjopen, hj, hrange⟩ := exists_fiberChart f U V hU hV hUV q
-  change Spec (CommRingCat.of C) ⟶ f.fiber s at j
   obtain ⟨t, z, hz, rfl⟩ := (DCAG.Divisors.mem_relativeAssassin f F x).mp h
   have hzt : f (f.fiberι t z) = t := (f.range_fiberι t).le ⟨z, rfl⟩
   have hst : s = t := hs.trans ((congrArg f (hU.fromSpec_primeIdealOf ⟨_, hx⟩)).trans hzt)

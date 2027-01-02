@@ -318,7 +318,6 @@ def Filtration.single [Q.IsClosedUnderIsomorphisms] [P.IsClosedUnderIsomorphisms
     · exact Q.prop_of_iso (asIso (⊤ : Subobject M).arrow).symm hQM
   quot k hk := by
     obtain rfl : k = 0 := by lia
-    change Step P (⊥ : Subobject M) ⊤
     refine ⟨bot_le, P.prop_of_iso ?_ hPM⟩
     exact (asIso (⊤ : Subobject M).arrow).symm ≪≫ (cokernelIsoOfIsZeroSrc _
       ((isZero_zero C).of_iso Subobject.botCoeIsoZero)).symm

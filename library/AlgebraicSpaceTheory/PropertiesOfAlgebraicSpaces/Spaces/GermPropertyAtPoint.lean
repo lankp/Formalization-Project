@@ -103,10 +103,6 @@ private theorem exists_restrict_comp_eq_of_pointsMap_eq
   obtain ⟨s, ⟨i, hi⟩, ⟨j, hj⟩⟩ := (FieldValuedPoint.class_eq_class_iff B S hS F
     (FieldValuedPoint.map B S hS (yoneda.obj U) a p)
     (FieldValuedPoint.map B S hS (yoneda.obj V) b q)).mp hx
-  change F.map i.op (a.app (Opposite.op (p.siteObject B S hS (yoneda.obj U))) p.value) =
-    s.value at hi
-  change F.map j.op (b.app (Opposite.op (q.siteObject B S hS (yoneda.obj V))) q.value) =
-    s.value at hj
   refine ⟨s, i, j, (yonedaEquiv (X := s.siteObject B S hS F) (F := F)).injective ?_⟩
   rw [yonedaEquiv_comp, yonedaEquiv_comp, yonedaEquiv_yoneda_map, yonedaEquiv_yoneda_map]
   exact ((a.naturality_apply i.op p.value).trans hi).trans

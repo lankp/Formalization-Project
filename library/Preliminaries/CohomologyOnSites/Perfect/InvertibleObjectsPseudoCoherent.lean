@@ -39,12 +39,6 @@ universe u
 
 namespace AlgebraicGeometry.RingedSite.InvertibleDerived
 
-attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
-  SheafOfModules.symmetricCategorySheafTensor SheafOfModules.monoidalPreadditiveSheafTensor
-  SheafOfModules.monoidalClosedSheafTensor
-  SheafOfModules.preservesColimit_tensorRight_sheafTensor
-  CochainComplex.symmetricCategory
-
 attribute [local instance 10000] HasDerivedCategory.standard
 
 /-- **The brutal truncation `σ^{≥a}` of a strictly perfect complex is strictly perfect, and

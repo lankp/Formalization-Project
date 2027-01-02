@@ -100,7 +100,7 @@ theorem hasTorAmplitudeAtPoint_Q_iff (K : CochainComplex X.Modules ℤ) (a b : �
     fun h ↦ AlgebraicGeometry.BaseChangeTorAmplitude.hasTorAmplitudeCanonical_of_iso
       (relativeStalkComplexDerivedIso f K x) a b h⟩
 
-attribute [local instance] commRing_stalk_inverseImage
+attribute [local instance] instCommRingStalkInverseImage
 
 /-- Restriction of scalars along `(f^{-1}𝒪_S)_x ≅ 𝒪_{S, f x}` is additive. -/
 local instance additive_restrictScalars_inverseImageStalkRingEquiv :

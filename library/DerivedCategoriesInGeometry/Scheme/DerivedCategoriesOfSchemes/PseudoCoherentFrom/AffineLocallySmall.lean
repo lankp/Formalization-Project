@@ -48,9 +48,6 @@ sheaves.
 * [Stacks Project, Tag 08E7](https://stacks.math.columbia.edu/tag/08E7)
 -/
 
--- The locally small derived categories of sheaves of modules.
-attribute [local instance] SheafOfModules.hasDerivedCategory
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace

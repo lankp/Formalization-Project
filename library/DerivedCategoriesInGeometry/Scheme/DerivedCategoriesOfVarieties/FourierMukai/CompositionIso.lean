@@ -40,8 +40,10 @@ formula `AlgebraicGeometry.projectionFormulaIsIsoOnQuasicoherent` [Stacks, Tag 0
 
 @[expose] public noncomputable section
 
+open AlgebraicGeometry.Scheme.Modules
+  (derivedPullback derivedPullbackTensorIso derivedPushforward derivedTensor)
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
-open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces
+open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces hiding derivedPullback derivedPushforward
 open DCAG.DerivedTensor.RingedSite
 
 universe u
@@ -62,8 +64,10 @@ private abbrev dtenL (W : Scheme.{u}) (A : DerivedCategory W.Modules) :
 /-- **[Stacks, Tag 079W] for schemes**, at two factorizations of one morphism:
 `R p_* ⋙ R q_* ≅ R p'_* ⋙ R q'_*` when `p ≫ q = p' ≫ q'`, both sides being the derived direct
 image along that common composite. -/
-private def dpushCompIsoEq {U V V' W : Scheme.{u}} (p : U ⟶ V) (q : V ⟶ W) (p' : U ⟶ V')
-    (q' : V' ⟶ W) (hpq : p ≫ q = p' ≫ q') : dpush p ⋙ dpush q ≅ dpush p' ⋙ dpush q' := by
+private def derivedPushforwardCompIsoEq {U V V' W : Scheme.{u}} (p : U ⟶ V) (q : V ⟶ W) (p' : U ⟶
+    V')
+    (q' : V' ⟶ W) (hpq : p ≫ q = p' ≫ q') : derivedPushforward p ⋙ derivedPushforward q ≅
+      derivedPushforward p' ⋙ derivedPushforward q' := by
   refine derivedPushforwardCompIso p.toLRSHom.toShHom q.toLRSHom.toShHom ≪≫ ?_ ≪≫
     (derivedPushforwardCompIso p'.toLRSHom.toShHom q'.toLRSHom.toShHom).symm
   exact eqToIso (by rw [shHom_comp_eq hpq])
@@ -71,7 +75,8 @@ private def dpushCompIsoEq {U V V' W : Scheme.{u}} (p : U ⟶ V) (q : V ⟶ W) (
 /-- The map `(R p_* E) ⊗^𝐋 A ⟶ R p_*(E ⊗^𝐋 L p^* A)` of the projection formula ([Stacks, Tag 0B53]),
 as a natural transformation in `E`. -/
 private def dprojectionLeft (p : V ⟶ W) (A : DerivedCategory W.Modules) :
-    dpush p ⋙ dtenR W A ⟶ dtenR V ((dpull p).obj A) ⋙ dpush p where
+    derivedPushforward p ⋙ (derivedTensor W).flip.obj A ⟶
+      (derivedTensor V).flip.obj ((derivedPullback p).obj A) ⋙ derivedPushforward p where
   app E := DCAG.Cohomology.DerivedProjectionFormula.projectionFormulaMap
     p.toLRSHom.toShHom E A
   naturality _ _ e := DCAG.Cohomology.DerivedProjectionFormula.projectionFormulaMap_natural_left
@@ -80,7 +85,8 @@ private def dprojectionLeft (p : V ⟶ W) (A : DerivedCategory W.Modules) :
 /-- The map `(R p_* E) ⊗^𝐋 A ⟶ R p_*(E ⊗^𝐋 L p^* A)` of the projection formula ([Stacks, Tag 0B53]),
 as a natural transformation in `A`. -/
 private def dprojectionRight (p : V ⟶ W) (E : DerivedCategory V.Modules) :
-    dtenL W ((dpush p).obj E) ⟶ dpull p ⋙ dtenL V E ⋙ dpush p where
+    dtenL W ((derivedPushforward p).obj E) ⟶
+      derivedPullback p ⋙ dtenL V E ⋙ derivedPushforward p where
   app A := DCAG.Cohomology.DerivedProjectionFormula.projectionFormulaMap
     p.toLRSHom.toShHom E A
   naturality _ _ a :=
@@ -106,14 +112,16 @@ private abbrev dsymmetric :
 
 /-- **Associativity of the derived tensor product**, as an isomorphism of functors
 `(- ⊗^𝐋 A) ⋙ (- ⊗^𝐋 B) ≅ - ⊗^𝐋 (A ⊗^𝐋 B)`.  Only naturality of the associator is used. -/
-private def dtenRCompIso (A B : DerivedCategory W.Modules) :
-    dtenR W A ⋙ dtenR W B ≅ dtenR W ((dtenR W B).obj A) :=
+private def derivedTensorCompIso (A B : DerivedCategory W.Modules) :
+    (derivedTensor W).flip.obj A ⋙ (derivedTensor W).flip.obj B ≅
+      (derivedTensor W).flip.obj (((derivedTensor W).flip.obj B).obj A) :=
   letI := dmonoidal W
   (tensorRightTensor A B).symm
 
 /-- **Commutativity of the derived tensor product**, as an isomorphism of functors
 `- ⊗^𝐋 A ≅ A ⊗^𝐋 -`.  Only naturality of the braiding is used. -/
-private def dtenSwapIso (A : DerivedCategory W.Modules) : dtenR W A ≅ dtenL W A :=
+private def dtenSwapIso (A : DerivedCategory W.Modules) : (derivedTensor W).flip.obj A ≅
+    dtenL W A :=
   letI := dmonoidal W
   letI := dsymmetric W
   (BraidedCategory.tensorLeftIsoTensorRight A).symm
@@ -144,13 +152,14 @@ commutativity constraint. For a functor `F` whose values have quasi-coherent coh
 private def dprojectionRightIso {C : Type*} [Category C] {V W : Scheme.{u}} (p : V ⟶ W)
     [QuasiCompact p] [QuasiSeparated p] (F : C ⥤ DerivedCategory W.Modules)
     (hF : ∀ M, IsQCohAll (F.obj M)) {E : DerivedCategory V.Modules} (hE : IsQCohAll E) :
-    F ⋙ dpull p ⋙ dtenR V E ⋙ dpush p ≅ F ⋙ dtenR W ((dpush p).obj E) := by
+    F ⋙ derivedPullback p ⋙ (derivedTensor V).flip.obj E ⋙ derivedPushforward p ≅
+      F ⋙ (derivedTensor W).flip.obj ((derivedPushforward p).obj E) := by
   haveI := isIso_whiskerLeft_of_isIso_app F (dprojectionRight p E) fun M =>
     projectionFormulaIsIsoOnQuasicoherent p inferInstance inferInstance E (F.obj M) hE (hF M)
-  exact (Functor.isoWhiskerLeft F (dtenSwapIso W ((dpush p).obj E)) ≪≫
+  exact (Functor.isoWhiskerLeft F (dtenSwapIso W ((derivedPushforward p).obj E)) ≪≫
     asIso (Functor.whiskerLeft F (dprojectionRight p E)) ≪≫
-    Functor.isoWhiskerLeft (F ⋙ dpull p)
-      (Functor.isoWhiskerRight (dtenSwapIso V E).symm (dpush p))).symm
+    Functor.isoWhiskerLeft (F ⋙ derivedPullback p)
+      (Functor.isoWhiskerRight (dtenSwapIso V E).symm (derivedPushforward p))).symm
 
 variable {S X Y Z : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S) (h : Z ⟶ S)
   [QuasiCompact f] [QuasiSeparated f] [QuasiCompact g] [QuasiSeparated g]
@@ -160,8 +169,9 @@ variable {S X Y Z : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S) (h : Z ⟶ S)
 cohomology. -/
 private abbrev pullbackTensorKernel (K : DerivedCategory (pullback f g).Modules) :
     QuasicoherentDerivedCategory X ⥤ DerivedCategory (fourierMukaiTripleProduct f g h).Modules :=
-  qcohι X ⋙ dpull (pullback.fst f g) ⋙ dpull (fourierMukaiPr12 f g h) ⋙
-    dtenR (fourierMukaiTripleProduct f g h) ((dpull (fourierMukaiPr12 f g h)).obj K)
+  qcohι X ⋙ derivedPullback (pullback.fst f g) ⋙ derivedPullback (fourierMukaiPr12 f g h) ⋙
+    (derivedTensor (fourierMukaiTripleProduct f g h)).flip.obj
+      ((derivedPullback (fourierMukaiPr12 f g h)).obj K)
 
 /-- Derived base change along the cartesian square `X ×_S Y ×_S Z ⟶ Y ×_S Z` over
 `X ×_S Y ⟶ Y`, [Stacks, Tag 08IB]. -/
@@ -169,86 +179,93 @@ private def fourierMukaiCompBaseChange [Flat g] (htor : TorIndependent f h)
     {K : DerivedCategory (pullback f g).Modules} (hK : IsQCohAll K)
     (K' : DerivedCategory (pullback g h).Modules) :
     qcohι X ⋙ fourierMukai f g K ⋙ fourierMukai g h K' ≅
-      (qcohι X ⋙ dpull (pullback.fst f g) ⋙ dtenR (pullback f g) K) ⋙
-        (dpull (fourierMukaiPr12 f g h) ⋙ dpush (fourierMukaiPr23 f g h)) ⋙
-        dtenR (pullback g h) K' ⋙ dpush (pullback.snd g h) := by
+      (qcohι X ⋙ derivedPullback (pullback.fst f g) ⋙ (derivedTensor (pullback f g)).flip.obj K) ⋙
+        (derivedPullback (fourierMukaiPr12 f g h) ⋙ derivedPushforward (fourierMukaiPr23 f g h)) ⋙
+        (derivedTensor (pullback g h)).flip.obj K' ⋙ derivedPushforward (pullback.snd g h) := by
   have hsq := shHom_comp_eq (isPullback_fourierMukaiPr12_pr23 f g h).w
-  haveI := isIso_whiskerLeft_of_isIso_app (qcohι X ⋙ dpull (pullback.fst f g) ⋙
-      dtenR (pullback f g) K)
+  haveI := isIso_whiskerLeft_of_isIso_app (qcohι X ⋙ derivedPullback (pullback.fst f g) ⋙
+      (derivedTensor (pullback f g)).flip.obj K)
       (dbaseChange (fourierMukaiPr12 f g h) (fourierMukaiPr23 f g h) (pullback.snd f g)
         (pullback.fst g h) hsq) fun M =>
     derivedBaseChangeIsIsoOnQuasicoherent (fourierMukaiPr12 f g h) (fourierMukaiPr23 f g h)
       (pullback.snd f g) (pullback.fst g h) (isPullback_fourierMukaiPr12_pr23 f g h)
       inferInstance inferInstance (torIndependent_fourierMukaiMiddle f g h htor) hsq _
-      (isQCohAll_dtenR (isQCohAll_dpull _ M.property) hK)
+      (isQCohAll_derivedTensor (isQCohAll_derivedPullback _ M.property) hK)
   exact Functor.isoWhiskerRight (asIso (Functor.whiskerLeft
-    (qcohι X ⋙ dpull (pullback.fst f g) ⋙ dtenR (pullback f g) K)
+    (qcohι X ⋙ derivedPullback (pullback.fst f g) ⋙ (derivedTensor (pullback f g)).flip.obj K)
     (dbaseChange (fourierMukaiPr12 f g h) (fourierMukaiPr23 f g h) (pullback.snd f g)
       (pullback.fst g h) hsq)))
-    (dtenR (pullback g h) K' ⋙ dpush (pullback.snd g h))
+    ((derivedTensor (pullback g h)).flip.obj K' ⋙ derivedPushforward (pullback.snd g h))
 
 /-- The monoidality of the derived pullback along `pr_{12}`. -/
 private def fourierMukaiCompPullback (K : DerivedCategory (pullback f g).Modules)
     (K' : DerivedCategory (pullback g h).Modules) :
-    (qcohι X ⋙ dpull (pullback.fst f g) ⋙ dtenR (pullback f g) K) ⋙
-        (dpull (fourierMukaiPr12 f g h) ⋙ dpush (fourierMukaiPr23 f g h)) ⋙
-        dtenR (pullback g h) K' ⋙ dpush (pullback.snd g h) ≅
-      pullbackTensorKernel f g h K ⋙ dpush (fourierMukaiPr23 f g h) ⋙
-        dtenR (pullback g h) K' ⋙ dpush (pullback.snd g h) :=
-  Functor.isoWhiskerLeft (qcohι X ⋙ dpull (pullback.fst f g))
-    (Functor.isoWhiskerRight (dpullTensorIso (fourierMukaiPr12 f g h) K)
-      (dpush (fourierMukaiPr23 f g h) ⋙ dtenR (pullback g h) K' ⋙ dpush (pullback.snd g h)))
+    (qcohι X ⋙ derivedPullback (pullback.fst f g) ⋙ (derivedTensor (pullback f g)).flip.obj K) ⋙
+        (derivedPullback (fourierMukaiPr12 f g h) ⋙ derivedPushforward (fourierMukaiPr23 f g h)) ⋙
+        (derivedTensor (pullback g h)).flip.obj K' ⋙ derivedPushforward (pullback.snd g h) ≅
+      pullbackTensorKernel f g h K ⋙ derivedPushforward (fourierMukaiPr23 f g h) ⋙
+        (derivedTensor (pullback g h)).flip.obj K' ⋙ derivedPushforward (pullback.snd g h) :=
+  Functor.isoWhiskerLeft (qcohι X ⋙ derivedPullback (pullback.fst f g))
+    (Functor.isoWhiskerRight (derivedPullbackTensorIso (fourierMukaiPr12 f g h) K)
+      (derivedPushforward (fourierMukaiPr23 f g h) ⋙ (derivedTensor (pullback g h)).flip.obj K' ⋙
+        derivedPushforward (pullback.snd g h)))
 
 /-- The projection formula at `pr_{23}`, [Stacks, Tag 08EU]. -/
 private def fourierMukaiCompProjection {K : DerivedCategory (pullback f g).Modules}
     (hK : IsQCohAll K) {K' : DerivedCategory (pullback g h).Modules} (hK' : IsQCohAll K') :
-    pullbackTensorKernel f g h K ⋙ dpush (fourierMukaiPr23 f g h) ⋙
-        dtenR (pullback g h) K' ⋙ dpush (pullback.snd g h) ≅
+    pullbackTensorKernel f g h K ⋙ derivedPushforward (fourierMukaiPr23 f g h) ⋙
+        (derivedTensor (pullback g h)).flip.obj K' ⋙ derivedPushforward (pullback.snd g h) ≅
       pullbackTensorKernel f g h K ⋙
-        dtenR (fourierMukaiTripleProduct f g h) ((dpull (fourierMukaiPr23 f g h)).obj K') ⋙
-        dpush (fourierMukaiPr23 f g h) ⋙ dpush (pullback.snd g h) := by
+        (derivedTensor (fourierMukaiTripleProduct f g h)).flip.obj
+          ((derivedPullback (fourierMukaiPr23 f g h)).obj K') ⋙
+        derivedPushforward (fourierMukaiPr23 f g h) ⋙ derivedPushforward (pullback.snd g h) := by
   haveI := isIso_whiskerLeft_of_isIso_app (pullbackTensorKernel f g h K)
       (dprojectionLeft (fourierMukaiPr23 f g h) K') fun M =>
     projectionFormulaIsIsoOnQuasicoherent (fourierMukaiPr23 f g h) inferInstance inferInstance _ K'
-      (isQCohAll_dtenR (isQCohAll_dpull _ (isQCohAll_dpull _ M.property))
-        (isQCohAll_dpull _ hK)) hK'
+      (isQCohAll_derivedTensor
+        (isQCohAll_derivedPullback _ (isQCohAll_derivedPullback _ M.property))
+        (isQCohAll_derivedPullback _ hK)) hK'
   exact Functor.isoWhiskerRight (asIso (Functor.whiskerLeft (pullbackTensorKernel f g h K)
-    (dprojectionLeft (fourierMukaiPr23 f g h) K'))) (dpush (pullback.snd g h))
+    (dprojectionLeft (fourierMukaiPr23 f g h) K'))) (derivedPushforward (pullback.snd g h))
 
 /-- The associativity of the derived tensor product on `X ×_S Y ×_S Z`. -/
 private def fourierMukaiCompAssoc (K : DerivedCategory (pullback f g).Modules)
     (K' : DerivedCategory (pullback g h).Modules) :
     pullbackTensorKernel f g h K ⋙
-        dtenR (fourierMukaiTripleProduct f g h) ((dpull (fourierMukaiPr23 f g h)).obj K') ⋙
-        dpush (fourierMukaiPr23 f g h) ⋙ dpush (pullback.snd g h) ≅
-      qcohι X ⋙ dpull (pullback.fst f g) ⋙ dpull (fourierMukaiPr12 f g h) ⋙
-        dtenR (fourierMukaiTripleProduct f g h) (fourierMukaiConvolutionTensor f g h K K') ⋙
-        dpush (fourierMukaiPr23 f g h) ⋙ dpush (pullback.snd g h) :=
+        (derivedTensor (fourierMukaiTripleProduct f g h)).flip.obj
+          ((derivedPullback (fourierMukaiPr23 f g h)).obj K') ⋙
+        derivedPushforward (fourierMukaiPr23 f g h) ⋙ derivedPushforward (pullback.snd g h) ≅
+      qcohι X ⋙ derivedPullback (pullback.fst f g) ⋙ derivedPullback (fourierMukaiPr12 f g h) ⋙
+        (derivedTensor (fourierMukaiTripleProduct f g h)).flip.obj
+          (fourierMukaiConvolutionTensor f g h K K') ⋙
+        derivedPushforward (fourierMukaiPr23 f g h) ⋙ derivedPushforward (pullback.snd g h) :=
   Functor.isoWhiskerLeft
-    (qcohι X ⋙ dpull (pullback.fst f g) ⋙ dpull (fourierMukaiPr12 f g h))
+    (qcohι X ⋙ derivedPullback (pullback.fst f g) ⋙ derivedPullback (fourierMukaiPr12 f g h))
     (Functor.isoWhiskerRight
-      (dtenRCompIso (fourierMukaiTripleProduct f g h)
-        ((dpull (fourierMukaiPr12 f g h)).obj K) ((dpull (fourierMukaiPr23 f g h)).obj K'))
-      (dpush (fourierMukaiPr23 f g h) ⋙ dpush (pullback.snd g h)))
+      (derivedTensorCompIso (fourierMukaiTripleProduct f g h)
+        ((derivedPullback (fourierMukaiPr12 f g h)).obj K)
+          ((derivedPullback (fourierMukaiPr23 f g h)).obj K'))
+      (derivedPushforward (fourierMukaiPr23 f g h) ⋙ derivedPushforward (pullback.snd g h)))
 
 /-- The composition isomorphisms `L pr_1^* ≅ L pr_{12}^* L p_X^*` and
 `R pr_{3,*} ≅ R p_{Z,*} R pr_{23,*}`, for a complex `E` on `X ×_S Y ×_S Z`. -/
 private def fourierMukaiCompOuter
     (E : DerivedCategory (fourierMukaiTripleProduct f g h).Modules) :
-    qcohι X ⋙ dpull (pullback.fst f g) ⋙ dpull (fourierMukaiPr12 f g h) ⋙
-        dtenR (fourierMukaiTripleProduct f g h) E ⋙
-        dpush (fourierMukaiPr23 f g h) ⋙ dpush (pullback.snd g h) ≅
-      (qcohι X ⋙ dpull (pullback.fst f h)) ⋙ dpull (fourierMukaiPr13 f g h) ⋙
-        dtenR (fourierMukaiTripleProduct f g h) E ⋙
-        dpush (fourierMukaiPr13 f g h) ⋙ dpush (pullback.snd f h) :=
+    qcohι X ⋙ derivedPullback (pullback.fst f g) ⋙ derivedPullback (fourierMukaiPr12 f g h) ⋙
+        (derivedTensor (fourierMukaiTripleProduct f g h)).flip.obj E ⋙
+        derivedPushforward (fourierMukaiPr23 f g h) ⋙ derivedPushforward (pullback.snd g h) ≅
+      (qcohι X ⋙ derivedPullback (pullback.fst f h)) ⋙ derivedPullback (fourierMukaiPr13 f g h) ⋙
+        (derivedTensor (fourierMukaiTripleProduct f g h)).flip.obj E ⋙
+        derivedPushforward (fourierMukaiPr13 f g h) ⋙ derivedPushforward (pullback.snd f h) :=
   Functor.isoWhiskerLeft (qcohι X) (Functor.isoWhiskerRight
-      (dpullCompIsoEq (fourierMukaiPr12 f g h) (pullback.fst f g)
+      (derivedPullbackCompIsoEq (fourierMukaiPr12 f g h) (pullback.fst f g)
         (fourierMukaiPr13 f g h) (pullback.fst f h) (fourierMukaiPr13_fst f g h).symm)
-      (dtenR (fourierMukaiTripleProduct f g h) E ⋙
-        dpush (fourierMukaiPr23 f g h) ⋙ dpush (pullback.snd g h))) ≪≫
-    Functor.isoWhiskerLeft (qcohι X ⋙ dpull (pullback.fst f h) ⋙
-        dpull (fourierMukaiPr13 f g h) ⋙ dtenR (fourierMukaiTripleProduct f g h) E)
-      (dpushCompIsoEq (fourierMukaiPr23 f g h) (pullback.snd g h)
+      ((derivedTensor (fourierMukaiTripleProduct f g h)).flip.obj E ⋙
+        derivedPushforward (fourierMukaiPr23 f g h) ⋙ derivedPushforward (pullback.snd g h))) ≪≫
+    Functor.isoWhiskerLeft (qcohι X ⋙ derivedPullback (pullback.fst f h) ⋙
+        derivedPullback (fourierMukaiPr13 f g h) ⋙
+          (derivedTensor (fourierMukaiTripleProduct f g h)).flip.obj E)
+      (derivedPushforwardCompIsoEq (fourierMukaiPr23 f g h) (pullback.snd g h)
         (fourierMukaiPr13 f g h) (pullback.snd f h)
         ((fourierMukaiPr23_snd f g h).trans (fourierMukaiPr13_snd f g h).symm))
 
@@ -271,10 +288,10 @@ private def fourierMukaiCompIsoAux [Flat g] (htor : TorIndependent f h)
     fourierMukaiCompProjection f g h hK hK' ≪≫ fourierMukaiCompAssoc f g h K K' ≪≫
     fourierMukaiCompOuter f g h (fourierMukaiConvolutionTensor f g h K K') ≪≫
     Functor.isoWhiskerRight
-      (dprojectionRightIso (fourierMukaiPr13 f g h) (qcohι X ⋙ dpull (pullback.fst f h))
-        (fun M => isQCohAll_dpull _ M.property)
+      (dprojectionRightIso (fourierMukaiPr13 f g h) (qcohι X ⋙ derivedPullback (pullback.fst f h))
+        (fun M => isQCohAll_derivedPullback _ M.property)
         (isQCohAll_fourierMukaiConvolutionTensor f g h hK hK'))
-      (dpush (pullback.snd f h))
+      (derivedPushforward (pullback.snd f h))
 
 /-- **[Stacks, Tag 0FYS].**  Let `S` be a scheme and let `X`, `Y`, `Z` be schemes over `S`
 with `f : X ⟶ S`, `g : Y ⟶ S` and `h : Z ⟶ S` quasi-compact and quasi-separated.  Let `K` on

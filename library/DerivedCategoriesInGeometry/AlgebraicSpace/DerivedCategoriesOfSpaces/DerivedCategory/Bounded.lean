@@ -118,7 +118,7 @@ theorem isGE_push (f : X ⟶ Y) (E : D B S hS X) (a : ℤ)
       DerivedCategory.Qh (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ))) E a ha
   rw [DerivedCategory.isGE_iff] at h ⊢
   exact fun q hq ↦ (h q hq).of_iso ((DerivedCategory.homologyFunctor _ q).mapIso
-    ((smallEtaleDerivedModulePushforwardIso B S hS f).app E))
+    ((derivedModulePushforwardIsoTotalRightDerived B S hS f).app E))
 
 /-- `Rf_*` preserves upper bounds on `D_qc(X)` for `f` affine (Stacks 08D5 (2), 073H). -/
 theorem isLE_push_of_isAffineHom (f : X ⟶ Y)
@@ -131,7 +131,7 @@ theorem isLE_push_of_isAffineHom (f : X ⟶ Y)
       DerivedCategory.Qh (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ))) E (fun i ↦ hE i) b hb
   rw [DerivedCategory.isLE_iff] at h ⊢
   exact fun q hq ↦ (h q hq).of_iso ((DerivedCategory.homologyFunctor _ q).mapIso
-    ((smallEtaleDerivedModulePushforwardIso B S hS f).app E))
+    ((derivedModulePushforwardIsoTotalRightDerived B S hS f).app E))
 
 /-- `Rf_*` maps `D_qc(X)` into `D_qc(Y)` for `f` affine (Stacks 08FA). -/
 theorem dqc_push_of_isAffineHom (f : X ⟶ Y)

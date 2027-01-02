@@ -47,12 +47,6 @@ lemma mono_comp' {A : Type*} [Category* A] {X Y Z : A} (f : X ⟶ Y) (g : Y ⟶ 
   have := hg
   exact mono_comp f g
 
-/-- If `f ≫ g = h` is a monomorphism, then so is `f`. -/
-lemma mono_of_fac {A : Type*} [Category* A] [Abelian A] {X Y Z : A}
-    (f : X ⟶ Y) (g : Y ⟶ Z) (h : X ⟶ Z) (hf : f ≫ g = h) (hh : Mono h) : Mono f := by
-  have : Mono (f ≫ g) := by rwa [hf]
-  exact mono_of_mono f g
-
 variable {C : Type u} [SmallCategory.{u} C] {J : GrothendieckTopology C}
   [HasWeakSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   (R : Sheaf J CommRingCat.{u})

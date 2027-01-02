@@ -141,7 +141,7 @@ def F.algebraTransportNat : F.functor B ⟶ F.functor A where
     F.algebraTransport_pullback Φ h φ.unop ξ)
 
 /-- The components of this natural transformation are the maps given by `Φ`. -/
-@[simp] theorem F.algebraTransportNat_app (T : Scheme.{u}ᵒᵖ) (ξ : F B T.unop) :
+theorem F.algebraTransportNat_app (T : Scheme.{u}ᵒᵖ) (ξ : F B T.unop) :
     (F.algebraTransportNat Φ h).app T ξ = F.algebraTransport Φ h ξ := rfl
 
 /-- This natural transformation is an isomorphism. -/

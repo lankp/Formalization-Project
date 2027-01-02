@@ -129,7 +129,7 @@ private def moduleHigherPushforwardIso {X Y : AlgebraicSpaces B S hS} (f : Y ⟶
         ((push f).obj ((DerivedCategory.singleFunctor _ 0).obj F)) :=
   (homologyDerivedModulePushforwardSingleIso B S hS f F 0 i i (sub_zero _)).symm ≪≫
     (DerivedCategory.homologyFunctor _ _).mapIso
-      ((smallEtaleDerivedModulePushforwardIso B S hS f).app _).symm
+      ((derivedModulePushforwardIsoTotalRightDerived B S hS f).app _).symm
 
 /-- Let `q : W ⟶ Spec A` be a quasi-compact and quasi-separated morphism.  Then `R^i q_*𝒪_W = 0`
 if and only if `H^i(W, 𝒪_W) = 0`: the module `R^i q_*𝒪_W` is quasi-coherent with global sections

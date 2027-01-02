@@ -53,8 +53,6 @@ namespace DCAG.Duality
 
 universe u
 
-attribute [local instance] HasDerivedCategory.standard
-
 /-- The kernel of a morphism out of a zero object is zero. -/
 private theorem isZero_kernel_of_isZero {C : Type*} [Category C] [Abelian C] {A B : C}
     (f : A ⟶ B) (hA : IsZero A) : IsZero (kernel f) := by

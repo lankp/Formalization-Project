@@ -445,9 +445,6 @@ private lemma tilde_map_smul_id {R : CommRingCat.{u}} (a : R) (M : ModuleCat.{u}
   simp only [Functor.comp_map, Functor.id_map] at hn
   rw [← hn]
   ext x
-  change (tilde.adjunction (R := R)).unit.app M (a • x) =
-    (specScalar a ((tilde.functor R).obj M)).val.app (op ⊤)
-      ((tilde.adjunction (R := R)).unit.app M x)
   exact (((tilde.adjunction (R := R)).unit.app M).hom.map_smul a x).trans
     (specScalar_app a ((tilde.functor R).obj M) ⊤ _).symm
 

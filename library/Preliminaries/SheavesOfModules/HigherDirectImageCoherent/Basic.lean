@@ -70,8 +70,6 @@ open CategoryTheory SheafOfModules Limits TopologicalSpace
 
 universe u v' u'
 
-attribute [local instance] HasDerivedCategory.standard
-
 namespace DCAG.AlgebraicGeometry.HigherDirectImageCoherent
 
 /-! ### Transport of finite type along isomorphisms, on an arbitrary site -/

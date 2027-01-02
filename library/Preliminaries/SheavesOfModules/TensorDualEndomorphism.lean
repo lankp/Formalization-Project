@@ -153,10 +153,6 @@ noncomputable def rankOne
       exact F.val.map_comp_apply _ _ f
     have hsmul := PresheafOfModules.map_smul F.val k.unop.left.op
       (dualValue X F lam V g) ((F.val.map V.unop.hom.op).hom f)
-    change dualValue X F lam W ((F.val.map k.unop.left.op).hom g) •
-        (F.val.map W.unop.hom.op).hom f =
-      (F.val.map k.unop.left.op).hom
-        (dualValue X F lam V g • (F.val.map V.unop.hom.op).hom f)
     refine Eq.trans ?_ hsmul.symm
     exact congrArg₂ (fun (r : X.presheaf.obj (op W.unop.left))
       (y : F.val.obj (op W.unop.left)) => r • y) hval hres
@@ -203,8 +199,6 @@ noncomputable def rankOneBilinear
         ext g
         let av : X.presheaf.obj (op V.unop.left) := (a.app V).hom g
         let bv : X.presheaf.obj (op V.unop.left) := (b.app V).hom g
-        change (av + bv) • (F.val.map V.unop.hom.op).hom f =
-          av • (F.val.map V.unop.hom.op).hom f + bv • (F.val.map V.unop.hom.op).hom f
         exact add_smul _ _ _
       map_smul' := by
         intro r a
@@ -213,8 +207,6 @@ noncomputable def rankOneBilinear
         ext g
         let av : X.presheaf.obj (op V.unop.left) := (a.app V).hom g
         let rv : X.presheaf.obj (op V.unop.left) := (X.presheaf.map V.unop.hom.op).hom r
-        change (rv * av) • (F.val.map V.unop.hom.op).hom f =
-          rv • (av • (F.val.map V.unop.hom.op).hom f)
         exact mul_smul _ _ _ }
   map_add' a b := LinearMap.ext fun l ↦ rankOne_add_left X F U a b l
   map_smul' r a := LinearMap.ext fun l ↦ rankOne_smul_left X F U r a l
@@ -280,7 +272,6 @@ theorem sum_desc_comp_ιFree (U : TopologicalSpace.Opens X.carrier) {I : Type u}
     Limits.Sigma.desc (fun j ↦ if j = i then 𝟙 _ else 0)
   have hp (i j : I) : SheafOfModules.ιFree j ≫ p i = if j = i then 𝟙 _ else 0 :=
     Limits.Sigma.ι_comp_desc _ _
-  change ∑ i, p i ≫ SheafOfModules.ιFree i = 𝟙 (SheafOfModules.free (R := R) I)
   apply Limits.Sigma.hom_ext
   intro j
   change SheafOfModules.ιFree (R := R) j ≫ (∑ i, p i ≫ SheafOfModules.ιFree i) =
@@ -457,7 +448,6 @@ theorem dualBasis_sum_dualEval_smul
       (X.presheaf.map V.unop.hom.op).hom (dualEval X F l (e i)) :=
     PresheafOfModules.naturality_apply l
       (Over.homMk V.unop.hom : V.unop ⟶ Over.mk (𝟙 U)).op (e i)
-  change dualValue X F (∑ i, dualEval X F l (e i) • lam i) V g = dualValue X F l V g
   refine (sheafHom_sum_apply X F _ U Finset.univ _ V g).trans (Eq.trans ?_
     (sum_dualValue_smul_homApp X F (SheafOfModules.unit (structureSheafRing X)) U e lam hb l V g))
   refine Finset.sum_congr rfl fun i _ ↦ ?_
@@ -492,9 +482,6 @@ theorem tensorEndPresheafMap_app_sum_homValue_tmul
       homApp X F F (B (homValue X F F a (e i) ⊗ₜ[X.presheaf.obj (op U)] lam i)) V g =
         dualValue X F (lam i) V g • resSection X F V (homValue X F F a (e i)) :=
     congrArg (fun q ↦ homApp X F F q V g) (TensorProduct.lift.tmul _ _)
-  change (∑ i, homApp X F F
-    (B (homValue X F F a (e i) ⊗ₜ[X.presheaf.obj (op U)] lam i)) V g) =
-      homApp X F F a V g
   calc
     _ = ∑ i, dualValue X F (lam i) V g • homApp X F F a V (resSection X F V (e i)) :=
       Finset.sum_congr rfl fun i _ ↦ (hterm i).trans

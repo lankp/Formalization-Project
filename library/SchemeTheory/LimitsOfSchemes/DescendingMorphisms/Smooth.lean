@@ -346,11 +346,7 @@ theorem exists_smooth_baseChange_of_smooth_limitBaseChange
     (X₀ Y₀ : Over (D.obj i₀)) (f₀ : X₀ ⟶ Y₀)
     [IsCofiltered I]
     [∀ {i j : I} (g : i ⟶ j), IsAffineHom (D.map g)]
-    [CompactSpace (D.obj i₀)] [QuasiSeparatedSpace (D.obj i₀)]
-    [CompactSpace X₀.left] [QuasiSeparatedSpace X₀.left]
-    [CompactSpace Y₀.left] [QuasiSeparatedSpace Y₀.left]
-    [LocallyOfFinitePresentation f₀.left]
-    (hc : IsLimit c)
+    [CompactSpace X₀.left] [LocallyOfFinitePresentation f₀.left] (hc : IsLimit c)
     [Smooth ((Over.pullback (c.π.app i₀)).map f₀).left] :
     ∃ (i : I) (g : i ⟶ i₀),
       Smooth ((Over.pullback (D.map g)).map f₀).left := by

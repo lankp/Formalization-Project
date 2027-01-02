@@ -323,7 +323,6 @@ theorem presheaf_of_affine {P : MorphismProperty Scheme.{u}}
   have : (MorphismProperty.inverseImage P (BigFppfOver.toScheme B S hS)).RespectsIso :=
     MorphismProperty.RespectsIso.inverseImage _ _
   refine MorphismProperty.relative_of_snd hu (fun a g ↦ ?_)
-  change P ((BigFppfOver.toScheme B S hS).map (hu.snd g))
   refine AlgebraicGeometry.IsZariskiLocalAtTarget.of_openCover
     ((BigFppfOver.toScheme B S hS).obj a).affineCover fun j ↦ ?_
   refine pullback_snd_of_snd_yoneda_map B S hS hu (openObjHom B S hS a

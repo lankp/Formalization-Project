@@ -62,8 +62,7 @@ namespace AlgebraicGeometry.Space.SpacesEtale
 
 open DCAG.OverProducts
 
-attribute [local instance] CategoryTheory.Over.ConstructProducts.over_binaryProduct_of_pullback
-  CategoryTheory.Over.over_hasTerminal hasFiniteProducts_of_has_binary_and_terminal
+attribute [local instance] hasFiniteProducts_of_has_binary_and_terminal
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS)

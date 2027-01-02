@@ -251,10 +251,10 @@ lemma toTensor_eq_kFlatComparison
 
 variable {X} in
 /-- The K-flat comparison `Q P ⊗^L Q N ≅ Q Tot(P ⊗ N)` as an isomorphism of functors of `V`, for a
-functor `ι'` to complexes commuting with the shift whose values are K-flat. -/
-noncomputable def kFlatComparisonFlipIsoOf {V : Type*} [Category V] [HasShift V ℤ]
+functor `ι'` to complexes whose values are K-flat. -/
+noncomputable def kFlatComparisonFlipIsoOf {V : Type*} [Category V]
     (ι' : V ⥤ CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
-    [ι'.CommShift ℤ] (hι' : ∀ P, IsKFlat X.O (ι'.obj P))
+    (hι' : ∀ P, IsKFlat X.O (ι'.obj P))
     (N : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ) :
     ι' ⋙ DerivedCategory.Q ⋙ (derivedTensorBifunctor X).flip.obj (DerivedCategory.Q.obj N) ≅
       ι' ⋙ (DCAG.SheafOfModules.Tensor.sheafTensor X.O).map₂CochainComplex.flip.obj N ⋙
@@ -285,9 +285,9 @@ instance kFlatComparisonFlipIsoOf_commShift {V : Type*} [Category V] [HasShift V
 variable {X} in
 /-- The component of `kFlatComparisonFlipIsoOf ι' hι' N` at `P` is the K-flat comparison of
 `ι'.obj P` and `N`. -/
-lemma kFlatComparisonFlipIsoOf_hom_app {V : Type*} [Category V] [HasShift V ℤ]
+lemma kFlatComparisonFlipIsoOf_hom_app {V : Type*} [Category V]
     (ι' : V ⥤ CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
-    [ι'.CommShift ℤ] (hι' : ∀ P, IsKFlat X.O (ι'.obj P))
+    (hι' : ∀ P, IsKFlat X.O (ι'.obj P))
     (N : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
     (P : V) :
     (kFlatComparisonFlipIsoOf ι' hι' N).hom.app P =
@@ -359,8 +359,6 @@ variable (X : AlgebraicGeometry.RingedSite.{c, u, u})
       (ComplexShape.up ℤ)]
   [HasDerivedCategory.{d}
     (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{c, u, u} X.O))]
-
-attribute [local instance] derivedTensorBifunctorLifting
 
 /-- The unit law of the derived tensor product of
 `DCAG.SheafOfModules.derivedTensorProductOfExact` commutes with the shift. -/

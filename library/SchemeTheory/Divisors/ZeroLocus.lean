@@ -28,7 +28,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-attribute [local instance] schemeModulesMonoidal schemeModulesSymmetric
+attribute [local instance] schemeModulesMonoidal
 
 /-- The pullback along a composition is zero if and only if the iterated pullback is. -/
 theorem pullback_comp_map_eq_zero_iff {T Y X : Scheme.{u}} (f : T ⟶ Y) (g : Y ⟶ X)

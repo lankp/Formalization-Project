@@ -227,12 +227,12 @@ private theorem eval₂_mem_integralClosure {R S : Type*} [CommRing R] [CommRing
   exact Algebra.adjoin_singleton_le (show x ∈ integralClosure R S from hx)
     (Polynomial.aeval_mem_adjoin_singleton R x)
 
-/-- On a quasi-compact connected reduced scheme locally of finite type over two fields, a global
-section integral over the first field is integral over the second. -/
+/-- On a quasi-compact connected reduced scheme over two fields, locally of finite type over the
+second, a global section integral over the first field is integral over the second. -/
 private theorem isIntegralElem_of_isIntegralElem_of_compactSpace
     (k₁ k₂ : Type u) [Field k₁] [Field k₂] (X : Scheme.{u})
     (a : X ⟶ Spec (.of k₁)) (b : X ⟶ Spec (.of k₂))
-    [LocallyOfFiniteType a] [LocallyOfFiniteType b] [IsReduced X] [ConnectedSpace X]
+    [LocallyOfFiniteType b] [IsReduced X] [ConnectedSpace X]
     [CompactSpace X] (s : Γ(X, ⊤))
     (hs : ((Scheme.ΓSpecIso (.of k₁)).inv ≫ a.appTop).hom.IsIntegralElem s) :
     ((Scheme.ΓSpecIso (.of k₂)).inv ≫ b.appTop).hom.IsIntegralElem s := by
@@ -302,12 +302,12 @@ private theorem appTop_opens_eval₂ {k : Type u} [CommRing k] {X : Scheme.{u}}
   rw [appTop_opens_structureMap]
   exact Polynomial.hom_eval₂ P _ V.ι.appTop.hom s
 
-/-- On a reduced scheme locally of finite type over `k₁` and `k₂`, the restriction to a
+/-- On a reduced scheme over `k₁` and `k₂`, locally of finite type over `k₂`, the restriction to a
 quasi-compact connected open of a global section integral over `k₁` is integral over `k₂`. -/
 private theorem isIntegralElem_restrict
     (k₁ k₂ : Type u) [Field k₁] [Field k₂] (X : Scheme.{u})
     (a : X ⟶ Spec (.of k₁)) (b : X ⟶ Spec (.of k₂))
-    [LocallyOfFiniteType a] [LocallyOfFiniteType b] [IsReduced X]
+    [LocallyOfFiniteType b] [IsReduced X]
     (V : X.Opens) (hVc : IsCompact (V : Set X)) (hVconn : _root_.IsConnected (V : Set X))
     (s : Γ(X, ⊤))
     (hs : ((Scheme.ΓSpecIso (.of k₁)).inv ≫ a.appTop).hom.IsIntegralElem s) :
@@ -325,7 +325,7 @@ section integral over `k₁` is zero or a unit. -/
 private theorem eval₂_restrict_eq_zero_or_isUnit
     (k₁ k₂ : Type u) [Field k₁] [Field k₂] (X : Scheme.{u})
     (a : X ⟶ Spec (.of k₁)) (b : X ⟶ Spec (.of k₂))
-    [LocallyOfFiniteType a] [LocallyOfFiniteType b] [IsReduced X]
+    [LocallyOfFiniteType b] [IsReduced X]
     (V : X.Opens) (hVc : IsCompact (V : Set X)) (hVconn : _root_.IsConnected (V : Set X))
     (s : Γ(X, ⊤))
     (hs : ((Scheme.ΓSpecIso (.of k₁)).inv ≫ a.appTop).hom.IsIntegralElem s)

@@ -49,8 +49,6 @@ namespace DCAG.SheafOfModules
 
 namespace KFlatResolution
 
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   (R : Sheaf J CommRingCat.{w})

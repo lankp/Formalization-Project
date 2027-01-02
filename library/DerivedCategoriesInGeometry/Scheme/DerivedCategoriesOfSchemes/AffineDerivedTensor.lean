@@ -53,18 +53,12 @@ associated with the tensor product `M ⊗_R K` is the tensor product of the asso
 * [Stacks Project, Tag 01I8](https://stacks.math.columbia.edu/tag/01I8)
 -/
 
--- The locally small derived categories of sheaves of modules and of `𝒪_X`-modules.
-attribute [local instance] SheafOfModules.hasDerivedCategory
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
 open CategoryTheory.Functor DCAG.SheafOfModules.Tensor
 
 universe u
-
-attribute [local instance] DCAG.AffineTilde.preservesFiniteColimits_tildeFunctor
 
 namespace AlgebraicGeometry
 

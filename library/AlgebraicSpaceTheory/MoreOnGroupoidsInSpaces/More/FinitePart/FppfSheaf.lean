@@ -151,11 +151,6 @@ private lemma pullbackBaseMap_isPullback {C : Type u} [Category.{v} C]
   pullback_map_isPullback a b f g _ hb
     (pullbackBaseMap_fst a b f g hb) (pullbackBaseMap_snd a b f g hb)
 
-private theorem finitePartSchemeBelowPreservesCospan (B : BigFppfSite.{u}) :
-    PreservesLimitsOfShape WalkingCospan B.inclusion := inferInstance
-
-attribute [local instance] finitePartSchemeBelowPreservesCospan
-
 private theorem finitePartBigFppfOverHasPullbacks (B : BigFppfSite.{u})
     (S : Scheme.{u}) (hS : B.Contains S) :
     HasPullbacks (BigFppfOver B S hS) := inferInstance

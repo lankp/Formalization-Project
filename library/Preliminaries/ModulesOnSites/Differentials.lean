@@ -98,7 +98,6 @@ theorem liftedDiffHom_ext
   have hk : LinearMap.ker (α' - β') = ⊤ := by
     rw [← top_le_iff, ← hspan, Submodule.span_le]
     rintro _ ⟨b, rfl⟩
-    change (α' - β') (CommRingCat.KaehlerDifferential.d b) = 0
     change α (ULift.up (CommRingCat.KaehlerDifferential.d b)) -
       β (ULift.up (CommRingCat.KaehlerDifferential.d b)) = 0
     rw [h b]
@@ -249,7 +248,6 @@ instance derivationAddCommGroup {C : Type u₁} [Category.{v₁} C]
 `DCAG.SheafOfModules.Tensor.ringSheaf O₂` form an additive commutative group. -/
 instance derivationAddCommGroupSheaf {C : Type u₁} [Category.{v₁} C]
     {J : GrothendieckTopology C}
-    [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
     {O₁ O₂ : Sheaf J CommRingCat.{u}} (φ : O₁ ⟶ O₂)
     (F : _root_.SheafOfModules (DCAG.SheafOfModules.Tensor.ringSheaf O₂)) :
     AddCommGroup (PresheafOfModulesOfCommRing.Derivation' F.val φ.hom) :=
@@ -260,7 +258,6 @@ instance derivationAddCommGroupSheaf {C : Type u₁} [Category.{v₁} C]
 @[ega "0 20.2.1" "Clause 20.2.1.1"]
 noncomputable def derivationsAddCommGrpFunctor {C : Type u₁} [Category.{v₁} C]
     {J : GrothendieckTopology C}
-    [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
     (O₁ O₂ : Sheaf J CommRingCat.{u}) (φ : O₁ ⟶ O₂) :
     _root_.SheafOfModules.{max u u₁ v₁ v} (DCAG.SheafOfModules.Tensor.ringSheaf O₂) ⥤
       AddCommGrpCat.{max u u₁ v₁ v} where
@@ -281,7 +278,6 @@ noncomputable def derivationsAddCommGrpFunctor {C : Type u₁} [Category.{v₁} 
 /-- The underlying type-valued functor of `derivationsAddCommGrpFunctor`. -/
 noncomputable abbrev derivationsFunctor {C : Type u₁} [Category.{v₁} C]
     {J : GrothendieckTopology C}
-    [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
     (O₁ O₂ : Sheaf J CommRingCat.{u}) (φ : O₁ ⟶ O₂) :=
   derivationsAddCommGrpFunctor.{v} O₁ O₂ φ ⋙ forget AddCommGrpCat
 
@@ -297,7 +293,6 @@ theorem siteWEqualsLocallyBijective {C : Type u₁} [Category.{v₁} C]
 functor. -/
 noncomputable def universalDerivationCorepresentableBy
     {C : Type u₁} [Category.{v₁} C] {J : GrothendieckTopology C}
-    [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
     (O₁ O₂ : Sheaf J CommRingCat.{u}) (φ : O₁ ⟶ O₂)
     {Ω : _root_.SheafOfModules.{max u u₁ v₁ v} (DCAG.SheafOfModules.Tensor.ringSheaf O₂)}
     (d : PresheafOfModulesOfCommRing.Derivation' Ω.val φ.hom)
@@ -351,7 +346,6 @@ of modules. -/
 @[stacks 04BL]
 instance derivationsFunctor_isCorepresentable {C : Type u₁} [Category.{v₁} C]
     {J : GrothendieckTopology C}
-    [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
     (O₁ O₂ : Sheaf J CommRingCat.{u}) (φ : O₁ ⟶ O₂) :
     (derivationsFunctor.{v} O₁ O₂ φ).IsCorepresentable := by
   let : EssentiallySmall.{max u u₁ v₁ v} C := inferInstance

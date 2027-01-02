@@ -35,9 +35,10 @@ $\mathcal{L}$ and a locally constant function $\varsigma$.
 
 @[expose] public noncomputable section
 
+open AlgebraicGeometry.Scheme.Modules (derivedPullback derivedPushforward)
 open AlgebraicGeometry CategoryTheory Limits
 open DCAG.CategoricalPreliminaries DCAG.IntegralTransform
-open DCAG.Duality
+open DCAG.Duality hiding derivedPullback derivedPushforward
 open DCAG.KunnethLowDegree (flat_of_spec_field)
 open DCAG.Cohomology.DerivedBaseChange
 open DCAG.AlgebraicGeometry.ProperSupportCoherent
@@ -58,20 +59,22 @@ variable {P V W Z : Scheme.{u}} (c : V ⟶ P) (t : W ⟶ V) [IsOpenImmersion t] 
 /-- The restriction to an open subscheme $W$ of the derived direct image along a morphism $h$ with
 image in $W$ is the derived direct image along the morphism to $W$ ([Stacks, Tag 08IB]). -/
 def derivedPushforwardRestrictOpenIso (w : h' ≫ t = h) (M : DerivedCategory Z.Modules) :
-    (dpull t).obj ((dpush h).obj M) ≅ (dpush h').obj M :=
+    (derivedPullback t).obj ((derivedPushforward h).obj M) ≅ (derivedPushforward h').obj M :=
   have sq : IsPullback (𝟙 Z) h' h t := by
     simpa [w] using (IsPullback.of_vert_isIso (fst := h') (snd := 𝟙 Z) (f := 𝟙 W) (g := h')
       ⟨by simp⟩).flip.paste_vert (IsKernelPair.id_of_mono t)
   (derivedPushforwardRestrictIsoCanonical _ _ _ _
       (isPullback_toShHom_of_isOpenImmersion _ _ _ _ sq)).app M ≪≫
-    (dpush h').mapIso ((dpullIdIso Z).app M)
+    (derivedPushforward h').mapIso ((AlgebraicGeometry.derivedPullbackIdIso Z).app M)
 
 /-- If the restriction of $E$ to $V$ is the direct image along $h$, then so is its restriction to
 an open subscheme $W$ of $V$ which contains the image of $h$. -/
 def derivedPullbackIsoOfOpenImmersion {c' : W ⟶ P} (hc : t ≫ c = c') (w : h' ≫ t = h)
     {E : DerivedCategory P.Modules} {M : DerivedCategory Z.Modules}
-    (e : (dpull c).obj E ≅ (dpush h).obj M) : (dpull c').obj E ≅ (dpush h').obj M :=
-  ((Scheme.Modules.derivedPullbackFactorIso t c c' hc).app E).symm ≪≫ (dpull t).mapIso e ≪≫
+    (e : (derivedPullback c).obj E ≅ (derivedPushforward h).obj M) : (derivedPullback c').obj E ≅
+      (derivedPushforward h').obj M :=
+  ((Scheme.Modules.derivedPullbackFactorIso t c c' hc).app E).symm ≪≫
+    (derivedPullback t).mapIso e ≪≫
     derivedPushforwardRestrictOpenIso t h h' w M
 
 /-- If the restriction of $E$ to an open subscheme $V$ is the direct image of
@@ -81,7 +84,8 @@ theorem derivedSupp_inter_range_eq [IsOpenImmersion c] [IsClosedImmersion h]
     {E : DerivedCategory P.Modules} (L : Z.Modules)
     [DCAG.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 L]
       (s : LocallyConstant Z ℤ)
-    (e : (dpull c).obj E ≅ (dpush h).obj (Scheme.Modules.locallyConstantShift L s)) :
+    (e : (derivedPullback c).obj E ≅
+      (derivedPushforward h).obj (Scheme.Modules.locallyConstantShift L s)) :
     Scheme.Modules.derivedSupp E ∩ Set.range c = Set.range (h ≫ c) := by
   rw [← Set.image_preimage_eq_inter_range, Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp,
     ← Set.image_univ, ← Scheme.Modules.derivedSupp_locallyConstantShift L s]
@@ -119,8 +123,9 @@ theorem derivedSupp_inter_preimage_fst_eq_range {k : Type u} [Field k]
     (L : U.toScheme.Modules)
     [DCAG.SheafOfModules.IsInvertible U.toScheme.presheaf U.toScheme.ringCatSheaf.2 L]
     (s : LocallyConstant U.toScheme ℤ)
-    (e : (dpull (baseChangeInclusion f₁ f₂ U.ι)).obj E ≅
-      (dpush (pullback.lift (𝟙 _) g w')).obj (Scheme.Modules.locallyConstantShift L s)) :
+    (e : (derivedPullback (baseChangeInclusion f₁ f₂ U.ι)).obj E ≅
+      (derivedPushforward (pullback.lift (𝟙 _) g w')).obj
+        (Scheme.Modules.locallyConstantShift L s)) :
     Scheme.Modules.derivedSupp E ∩ pullback.fst f₁ f₂ ⁻¹' U =
       Set.range (pullback.lift U.ι g w) := by
   have := isClosedImmersion_lift_id (U.ι ≫ f₁) f₂ g w'
@@ -137,9 +142,10 @@ theorem isAnnihilatedByFunction_relativeDual {X Y W : Scheme.{u}}
     [AlgebraicGeometry.IsNoetherian X] [AlgebraicGeometry.IsNoetherian Y] (q : X ⟶ Y) (j : W ⟶ X)
     [IsOpenImmersion j] {A : DerivedCategory X.Modules} (hA : boundedCoherentDerived _ A)
     {U : W.Opens} {c : Γ(U.toScheme, ⊤)}
-    (h : Scheme.Modules.IsAnnihilatedByFunction c ((dpull U.ι).obj ((dpull j).obj A))) :
+    (h : Scheme.Modules.IsAnnihilatedByFunction c
+      ((derivedPullback U.ι).obj ((derivedPullback j).obj A))) :
     Scheme.Modules.IsAnnihilatedByFunction c
-      ((dpull U.ι).obj ((dpull j).obj (q.relativeDual A))) := by
+      ((derivedPullback U.ι).obj ((derivedPullback j).obj (q.relativeDual A))) := by
   let p := Scheme.Modules.derivedPullbackFactorIso U.ι j (U.ι ≫ j) rfl
   exact ((h.of_iso (p.app A)).derivedSheafHom _).of_iso
     ((Scheme.Modules.derivedPullbackDerivedSheafHomIso (U.ι ≫ j) A q.twistedStructureSheaf.obj
@@ -160,19 +166,21 @@ theorem ker_le_ker_of_relativeDual_iso {X Y W Z₁ Z₂ : Scheme.{u}}
     [IsClosedImmersion i₂] (L₁ : Z₁.Modules)
     [DCAG.SheafOfModules.IsInvertible Z₁.presheaf Z₁.ringCatSheaf.2 L₁]
       (s₁ : LocallyConstant Z₁ ℤ)
-    (e₁ : (dpull j).obj A ≅ (dpush i₁).obj (Scheme.Modules.locallyConstantShift L₁ s₁))
+    (e₁ : (derivedPullback j).obj A ≅
+      (derivedPushforward i₁).obj (Scheme.Modules.locallyConstantShift L₁ s₁))
     (L₂ : Z₂.Modules)
       [DCAG.SheafOfModules.IsInvertible Z₂.presheaf Z₂.ringCatSheaf.2 L₂]
     (s₂ : LocallyConstant Z₂ ℤ)
-    (e₂ : (dpull j).obj B ≅ (dpush i₂).obj (Scheme.Modules.locallyConstantShift L₂ s₂)) :
+    (e₂ : (derivedPullback j).obj B ≅
+      (derivedPushforward i₂).obj (Scheme.Modules.locallyConstantShift L₂ s₂)) :
     i₁.ker ≤ i₂.ker := by
   refine Scheme.IdealSheafData.le_def.2 fun U c hc ↦ ?_
   rw [Scheme.Hom.ker_apply, RingHom.mem_ker] at hc ⊢
   refine (IsClosedImmersion.isAnnihilatedByFunction_iff_app_eq_zero i₂ L₂ s₂ c).1 ?_
   exact (isAnnihilatedByFunction_relativeDual q j hA
     (((IsClosedImmersion.isAnnihilatedByFunction_iff_app_eq_zero i₁ L₁ s₁ c).2 hc).of_iso
-      ((dpull U.1.ι).mapIso e₁.symm))).of_iso
-        ((dpull U.1.ι).mapIso ((dpull j).mapIso e ≪≫ e₂))
+      ((derivedPullback U.1.ι).mapIso e₁.symm))).of_iso
+        ((derivedPullback U.1.ι).mapIso ((derivedPullback j).mapIso e ≪≫ e₂))
 
 /-- If the graphs of $\phi \colon U \to V$ and $\psi \colon V \to U$ define the same closed
 subscheme of $U \times V$, then $\phi$ and $\psi$ are inverse to each other. -/
@@ -230,8 +238,9 @@ theorem exists_graph {U : Y₁.Opens} (hU : U = hE.pointLocusFst) {V : Y₂.Open
         ∧
       (∀ y, IsClosed ({y} : Set U.toScheme) → Nonempty ((fourierMukai f₁ f₂ E).obj
         (skyscraperObj Y₁ (U.ι y)) ≅ (skyscraperObj Y₂ (V.ι (φ y)))⟦s y⟧)) ∧
-      Nonempty ((dpull (baseChangeInclusion f₁ f₂ U.ι)).obj E ≅
-        (dpush (pullback.lift (f := U.ι ≫ f₁) (g := f₂) (𝟙 _) (φ ≫ V.ι) (by simp [w]))).obj
+      Nonempty ((derivedPullback (baseChangeInclusion f₁ f₂ U.ι)).obj E ≅
+        (derivedPushforward (pullback.lift (f := U.ι ≫ f₁) (g :=
+          f₂) (𝟙 _) (φ ≫ V.ι) (by simp [w]))).obj
           (Scheme.Modules.locallyConstantShift L s)) := by
   obtain ⟨_, _, _⟩ := isNoetherian_of_isProper f₁ f₂
   have hcl (z : {z : U.toScheme // IsClosed ({z} : Set U.toScheme)}) :=
@@ -272,11 +281,13 @@ variable {U : Y₁.Opens} {V : Y₂.Opens} (φ : U.toScheme ⟶ V.toScheme) (ψ 
   [hL' : DCAG.SheafOfModules.IsInvertible V.toScheme.presheaf V.toScheme.ringCatSheaf.2
     L']
   (s : LocallyConstant U.toScheme ℤ) (s' : LocallyConstant V.toScheme ℤ)
-  (e : (dpull (baseChangeInclusion f₁ f₂ U.ι)).obj E ≅
-    (dpush (pullback.lift (f := U.ι ≫ f₁) (g := f₂) (𝟙 _) (φ ≫ V.ι) (by simp [w]))).obj
+  (e : (derivedPullback (baseChangeInclusion f₁ f₂ U.ι)).obj E ≅
+    (derivedPushforward (pullback.lift (f := U.ι ≫ f₁) (g := f₂) (𝟙 _) (φ ≫ V.ι) (by simp [w]))).obj
       (Scheme.Modules.locallyConstantShift L s))
-  (e' : (dpull (baseChangeInclusion f₂ f₁ V.ι)).obj (swapKernel f₁ f₂ (rightKernel f₁ f₂ E)) ≅
-    (dpush (pullback.lift (f := V.ι ≫ f₂) (g := f₁) (𝟙 _) (ψ ≫ U.ι) (by simp [w']))).obj
+  (e' : (derivedPullback (baseChangeInclusion f₂ f₁ V.ι)).obj
+    (swapKernel f₁ f₂ (rightKernel f₁ f₂ E)) ≅
+    (derivedPushforward (pullback.lift (f := V.ι ≫ f₂) (g :=
+      f₁) (𝟙 _) (ψ ≫ U.ι) (by simp [w']))).obj
       (Scheme.Modules.locallyConstantShift L' s'))
 
 omit [IsAlgClosed k] in
@@ -298,11 +309,12 @@ theorem comp_eq_id_of_graph_iso : φ ≫ ψ = 𝟙 _ ∧ ψ ≫ φ = 𝟙 _ := b
     apply pullback.hom_ext <;> simp [j, t, t', baseChangeInclusion, pullback.map]
   have : IsClosedImmersion g₁ := isClosedImmersion_lift_id _ _ φ _
   have : IsClosedImmersion g₂ := isClosedImmersion_lift_id_right _ _ ψ _
-  let e₁ : (dpull j).obj E ≅ (dpush g₁).obj (Scheme.Modules.locallyConstantShift L s) :=
+  let e₁ : (derivedPullback j).obj E ≅
+      (derivedPushforward g₁).obj (Scheme.Modules.locallyConstantShift L s) :=
     derivedPullbackIsoOfOpenImmersion _ t _ g₁ rfl
       (by apply pullback.hom_ext <;> simp [g₁, t, pullback.map]) e
-  let e₂ : (dpull j).obj (rightKernel f₁ f₂ E) ≅
-      (dpush g₂).obj (Scheme.Modules.locallyConstantShift L' s') :=
+  let e₂ : (derivedPullback j).obj (rightKernel f₁ f₂ E) ≅
+      (derivedPushforward g₂).obj (Scheme.Modules.locallyConstantShift L' s') :=
     ((Scheme.Modules.derivedPullbackFactorIso _ _ _ hj).app _).symm ≪≫
       derivedPullbackIsoOfOpenImmersion _ t' _ g₂ rfl
         (by apply pullback.hom_ext <;> simp [g₂, t', pullback.map]) e'
@@ -350,8 +362,8 @@ theorem exists_iso_pointLocus :
       (s : LocallyConstant hE.pointLocusFst.toScheme ℤ),
       DCAG.SheafOfModules.IsInvertible hE.pointLocusFst.toScheme.presheaf
         hE.pointLocusFst.toScheme.ringCatSheaf.2 L ∧
-      Nonempty ((dpull (baseChangeInclusion f₁ f₂ hE.pointLocusFst.ι)).obj E ≅
-        (dpush (pullback.lift (f := hE.pointLocusFst.ι ≫ f₁) (g := f₂) (𝟙 _)
+      Nonempty ((derivedPullback (baseChangeInclusion f₁ f₂ hE.pointLocusFst.ι)).obj E ≅
+        (derivedPushforward (pullback.lift (f := hE.pointLocusFst.ι ≫ f₁) (g := f₂) (𝟙 _)
           (φ.hom ≫ hE.pointLocusSnd.ι) (by simp [w]))).obj
             (Scheme.Modules.locallyConstantShift L s)) ∧
       (∀ y, IsClosed ({y} : Set hE.pointLocusFst.toScheme) →

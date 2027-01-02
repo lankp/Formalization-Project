@@ -52,7 +52,6 @@ universe u
 namespace AlgebraicGeometry
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
 
 variable {X S : Scheme.{u}} (f : X ⟶ S)
 
@@ -116,7 +115,6 @@ theorem isPerfect_derivedPushforwardModules_single_of_isNoetherian [IsNoetherian
       inferInstance
   let E := (DerivedCategory.singleFunctor X.Modules 0).obj F
   have hproper : ∀ T : Closeds X, IsProperOver f T := fun T ↦ by
-    change IsProper ((Scheme.IdealSheafData.vanishingIdeal T).subschemeι ≫ f)
     infer_instance
   have hpc : RingedSpace.IsPseudoCoherent (X := S.toRingedSpace)
       ((derivedPushforwardModules f).obj E) :=

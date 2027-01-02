@@ -63,8 +63,6 @@ attribute [local implicit_reducible] ModuleCat.restrictScalars
   ModuleCat.RestrictScalars.obj' TensorSheafification.structureSheaf
   DCAG.SheafOfModules.Tensor.ringSheaf
 
-attribute [local instance] monoidalCategoryPresheafOfModules symmetricCategoryPresheafOfModules
-
 open MonoidalCategory
 
 variable (X : Scheme.{u})
@@ -72,13 +70,7 @@ variable (X : Scheme.{u})
   [IsInvertible X.toRingedSpace.presheaf
     (structureSheafRing X.toRingedSpace).property L]
 
-attribute [local instance] DCAG.SheafOfModules.tensorRightEquiv
-  DCAG.SchemeModulesSpelling.sectionRingGradedRing
-  DCAG.SchemeModulesSpelling.sectionRingGradingGradedRing
-
 variable (H : SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
-
-attribute [local instance] moduleOfSections
 
 /-- Let `A` be quasi-coherent and `U` an affine open inside an open that trivializes `P`. A section
 of `A ⊗ P` over `U` that vanishes on the basic open of `r` is killed by a power of `r`. -/
@@ -155,10 +147,6 @@ variable (X : Scheme.{u})
   (L : SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
   [IsInvertible X.toRingedSpace.presheaf
     (structureSheafRing X.toRingedSpace).property L]
-
-attribute [local instance] DCAG.SheafOfModules.tensorRightEquiv
-  DCAG.SchemeModulesSpelling.sectionRingGradedRing
-  DCAG.SchemeModulesSpelling.sectionRingGradingGradedRing
 
 variable (H : SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
 
@@ -412,8 +400,6 @@ def HasTwistedCompactAnnihilation (s : L.sections) : Prop :=
       twistSectionByPower X L H s n N W a = twistSectionByPower X L H s n N W b
 
 section ChartAnnihilation
-
-attribute [local instance] moduleOfSections
 
 /-- If `g` generates `L` over `U`, then `s = r • g` on `U` for a function `r`, and `U ∩ X_s` is the
 basic open of `r`. -/

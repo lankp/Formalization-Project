@@ -50,10 +50,6 @@ torsion for all `i`, then every morphism `𝒪_{Spec R} ⟶ F` factors through t
 * [Stacks, Tag 0BKC](https://stacks.math.columbia.edu/tag/0BKC)
 -/
 
--- The locally small models of the derived categories.
-attribute [local instance] ModuleCat.hasDerivedCategory
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry

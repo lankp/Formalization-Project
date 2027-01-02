@@ -99,11 +99,9 @@ theorem exists_isContentIdeal_of_projective {A : Type*} [CommRing A] {M : Type*}
       rintro c ⟨i, rfl⟩
       refine Submodule.smul_induction_on hx ?_ ?_
       · intro r hr y _
-        change (s (r • y)) i ∈ J
         rw [map_smul, Finsupp.smul_apply, smul_eq_mul]
         exact Ideal.mul_mem_right ((s y) i) J hr
       · intro y z hy hz
-        change (s (y + z)) i ∈ J
         rw [map_add, Finsupp.add_apply]
         exact J.add_mem hy hz
   exact ⟨_, hcontent.fg, hcontent⟩

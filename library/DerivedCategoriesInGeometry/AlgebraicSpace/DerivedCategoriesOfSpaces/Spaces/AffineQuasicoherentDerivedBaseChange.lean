@@ -250,9 +250,6 @@ def representedAffineAssociatedPullbackIso :
     Functor.associator _ _ _)
     (representedAffinePullbackUnitIso B S hS g)
 
-attribute [local instance] hasProductsOfShape_nat_modules_ringUniverse
-  enoughInjectives_modules_ringUniverse isGrothendieckAbelian_modules_ringUniverse
-
 /-- The functor `R' ⊗_R -` is additive. -/
 local instance additive_extendScalars_representedAffineRingHom :
     (ModuleCat.extendScalars.{u, u, u} (representedAffineCommRingCatHom B S hS g).hom).Additive :=

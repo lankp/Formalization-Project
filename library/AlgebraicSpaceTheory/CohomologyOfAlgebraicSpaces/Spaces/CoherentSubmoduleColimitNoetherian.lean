@@ -355,8 +355,6 @@ theorem chartSpanSieve_map (F : Modules.{u, u} B S hS X hX) {V₀ : SmallEtale B
     (b : Q ⟶ V₀) :
     chartSpanSieve F M' (chartRes F g f) a b = chartSpanSieve F M' f (a ≫ g) b := by
   ext Y c
-  change chartRes F (c ≫ a) (chartRes F g f) ∈ chartSpan F (c ≫ b) M' ↔
-    chartRes F (c ≫ a ≫ g) f ∈ chartSpan F (c ≫ b) M'
   have h : chartRes F (c ≫ a) (chartRes F g f) = chartRes F (c ≫ a ≫ g) f :=
     chartRes_chartRes_of_comp_eq F (Category.assoc c a g) f
   exact ⟨fun hx ↦ mem_of_eq_of_mem h.symm hx, fun hx ↦ mem_of_eq_of_mem h hx⟩
@@ -366,7 +364,6 @@ def chartSpanSubmodule (F : Modules.{u, u} B S hS X hX) {V₀ : SmallEtale B S h
     (M' : Submodule (chartRing B S hS X hX V₀) (F.val.obj (op V₀))) : F.Submodule where
   obj W := chartSpanSections F M' W.unop
   map {W W'} g f hf Q a b := by
-    change chartSpanSieve F M' (chartRes F g.unop f) a b ∈ _
     exact (chartSpanSieve_map F M' f g.unop a b).symm ▸ hf Q (a ≫ g.unop) b
   isSheaf W s hs Q a b := by
     have hpb := (SmallEtale.topology B S hS X).pullback_stable a hs
@@ -377,7 +374,6 @@ def chartSpanSubmodule (F : Modules.{u, u} B S hS X hX) {V₀ : SmallEtale B S h
     intro Y' c hc
     have hc' : chartRes F (c ≫ 𝟙 Y) (chartRes F (d ≫ a) s) ∈
         chartSpan F (c ≫ d ≫ b) M' := hc
-    change chartRes F ((c ≫ d) ≫ a) s ∈ chartSpan F ((c ≫ d) ≫ b) M'
     refine (chartSpan_congr F (Category.assoc c d b).symm M').le ?_
     refine mem_of_eq_of_mem ?_ hc'
     refine (modules_map_congr F (Category.assoc c d a) s).trans ?_
@@ -467,7 +463,6 @@ theorem mem_chartSpanSections_of_cover (F : Modules.{u, u} B S hS X hX)
     rw [← Category.assoc, ← he, Category.assoc, prod.lift_fst]
   have hb : e ≫ q i ≫ prod.snd = d ≫ b := by
     rw [← Category.assoc, ← he, Category.assoc, prod.lift_snd]
-  change chartRes F (d ≫ a) x ∈ chartSpan F (d ≫ b) M'
   refine (chartSpan_congr F hb M').le ?_
   refine mem_of_eq_of_mem (chartRes_chartRes_of_comp_eq F ha x).symm ?_
   exact map_mem_chartSpan F _ e M' (hx i)
@@ -823,8 +818,6 @@ theorem isFiniteType_chartSpanSubmodule (F : Modules.{u, u} B S hS X hX)
     refine ⟨fun j ↦ chartRestrict (hF := hX) l (c j), ?_⟩
     refine (chartSpanSections F M' W).injective_subtype ?_
     refine ((map_sum _ _ _).trans (Finset.sum_congr rfl fun j _ ↦ map_smul _ _ _)).trans ?_
-    change ∑ j, chartRestrict (hF := hX) l (c j) • chartRes F ((l ≫ m) ≫ f) (s j) =
-      chartRes F (l ≫ m) ((chartSpanSections F M' V).subtype t)
     refine Eq.trans ?_ ((modules_map_map F m l _).symm.trans (congrArg (chartRes F l) hc.symm)).symm
     refine Eq.trans ?_ (map_sum (chartRes F l) _ _).symm
     refine Finset.sum_congr rfl fun j _ ↦ ?_

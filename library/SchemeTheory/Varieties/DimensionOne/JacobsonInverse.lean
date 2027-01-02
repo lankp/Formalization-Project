@@ -79,14 +79,15 @@ private lemma exists_pow_inv_mem_jacobson (h_dim : ringKrullDim B = 1)
 
 end
 
-/-- Let `A` and finitely many Noetherian one-dimensional semilocal domains `B i` be subrings of a
-common fraction field `K`. If the multiplication maps `A ⊗[ℤ] B i → K` are surjective, then some
-nonzero element of `A` has its inverse in the Jacobson radical of every `B i`. -/
+/-- Let `A` and finitely many `B i` be subrings of a field `K`, where the `B i` are Noetherian
+one-dimensional semilocal domains with fraction field `K`. If the multiplication maps
+`A ⊗[ℤ] B i → K` are surjective, then some nonzero element of `A` has its inverse in the Jacobson
+radical of every `B i`. -/
 @[stacks 09N5]
 theorem exists_ne_zero_inverse_mem_jacobson_of_tensorProduct_surjective
     {K : Type u} [Field K] {ι : Type v} [Finite ι]
     (A : Subring K) (B : ι → Subring K)
-    [IsFractionRing A K] [∀ i, IsFractionRing (B i) K]
+    [∀ i, IsFractionRing (B i) K]
     [∀ i, IsNoetherianRing (B i)] [∀ i, Finite (MaximalSpectrum (B i))]
     (h_dim : ∀ i, ringKrullDim (B i) = 1)
     (h_surj : ∀ i, Function.Surjective
@@ -108,7 +109,6 @@ theorem exists_ne_zero_inverse_mem_jacobson_of_tensorProduct_surjective
       (fun b ↦ j.2.valuation_le_one (algebraMap (B j.1) (C j.1) b)) (h_surj j.1)
     obtain ⟨z, hz⟩ := j.2.valuation_surjective K (WithZero.exp (1 : ℤ))
     refine ⟨z, ?_⟩
-    change 1 < j.2.valuation K z
     rw [hz]
     exact WithZero.exp_lt_exp.mpr (by decide : (0 : ℤ) < 1)
   let _ := Fintype.ofFinite J

@@ -308,7 +308,7 @@ def incl (p : ℕ) : (stage M (p + 1)).obj ⟶ (stage M p).obj :=
   GradedSub.incl (stage_carrier_le M p)
 
 /-- The inclusions of the filtration are compatible with the embeddings into `I`. -/
-@[simp] theorem incl_ι (p : ℕ) (x : (stage M (p + 1)).obj.M) :
+theorem incl_ι (p : ℕ) (x : (stage M (p + 1)).obj.M) :
     ((stage M p).ι).toFun ((incl M p).toFun x) = ((stage M (p + 1)).ι).toFun x :=
   GradedSub.incl_ι (stage_carrier_le M p) x
 

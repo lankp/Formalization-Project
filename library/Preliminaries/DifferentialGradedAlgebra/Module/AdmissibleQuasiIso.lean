@@ -56,7 +56,6 @@ variable {R : Type u} [CommRing R] (A : DifferentialGradedAlgebra.{u, u} R)
 theorem comp_eq_zero_of_isAdmissibleShortExact {X Y Z : DifferentialGradedModule.{u, u, u} A}
     (i : X ⟶ Y) (p : Y ⟶ Z) (h : IsAdmissibleShortExact i p) : i ≫ p = 0 := by
   refine Hom.ext (LinearMap.ext fun x ↦ ?_)
-  change p.toFun (i.toFun x) = 0
   have hx : i.toFun x ∈ LinearMap.range i.toFun := ⟨x, rfl⟩
   rw [h.exact] at hx
   exact hx
@@ -95,7 +94,6 @@ theorem admissibleCochainShortComplex_shortExact
   · rw [ShortComplex.ShortExact.moduleCat_exact_iff_function_exact]
     exact gradedMap_exact_of_isAdmissibleShortExact A h n
   · rw [ModuleCat.mono_iff_injective]
-    change Function.Injective (i.gradedMap n)
     intro x y hxy
     exact Subtype.ext (h.injective (congrArg Subtype.val hxy))
   · rw [ModuleCat.epi_iff_surjective]

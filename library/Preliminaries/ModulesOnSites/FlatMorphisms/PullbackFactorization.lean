@@ -77,8 +77,6 @@ universe u
 
 namespace DCAG.PullbackFactorization
 
-attribute [local instance] SheafOfModules.isRightAdjoint_sheafPushforwardContinuous_commRingCat
-
 variable {X Y : RingedTopos.{u, u, u}} (f : RingedToposSiteHom X Y)
 
 /-- The sheaf of rings `f⁻¹ O_Y` on `X`. -/

@@ -27,8 +27,6 @@ universe u
 
 namespace AlgebraicGeometry
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {S X Y Z W : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S) (h : Z ⟶ S) (k : W ⟶ S)
   [QuasiCompact f] [QuasiSeparated f] [QuasiCompact g] [QuasiSeparated g]
   [QuasiCompact h] [QuasiSeparated h] [QuasiCompact k] [QuasiSeparated k]

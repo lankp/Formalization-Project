@@ -47,7 +47,6 @@ theorem chartRingEquiv_C {n : ℕ} (j : Fin (n + 1)) (r : R) :
     chartRingEquiv R j (MvPolynomial.C r) = algebraMap R (ChartRing R n j) r := by
   rw [chartRingEquiv, RingEquiv.trans_apply, MvPolynomial.mapEquiv_apply, MvPolynomial.map_C]
   simp only [RingEquiv.coe_toRingHom, degreeZeroEquiv_symm_eq_algebraMap]
-  change (chartHom R j) (MvPolynomial.C (algebraMap R (Deg0 R n) r)) = _
   exact MvPolynomial.aeval_C _ _
 
 /-- The isomorphism `R[Y₁, …, Yₙ] ≅ Γ(D₊(Tⱼ), 𝒪)` sends a constant `r` to the pullback of `r` along

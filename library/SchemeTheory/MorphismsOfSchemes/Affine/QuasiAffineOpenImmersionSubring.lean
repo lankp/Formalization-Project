@@ -93,7 +93,6 @@ theorem bijective_awayMap_of_adjoin {R C A : Type u} [CommRing R] [CommRing C] [
       obtain ⟨N, rfl⟩ := (Submonoid.mem_powers_iff _ _).1 hy
       refine ⟨IsLocalization.mk' (Localization.Away c) h
         ⟨c ^ N, (Submonoid.mem_powers_iff _ _).2 ⟨N, rfl⟩⟩, ?_⟩
-      change Localization.awayMap φ c _ = _
       rw [Localization.awayMap, IsLocalization.Away.map, IsLocalization.map_mk']
       congr 1
       exact Subtype.ext (map_pow φ c N)

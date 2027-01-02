@@ -167,10 +167,6 @@ pullbacks along `a`, `a'` of `L(g')^*(E ⊗ᴸ K) ≅ L(g')^*E ⊗ᴸ L(g')^*K �
 exactly when the one for `L(g₀')^*(a^*E ⊗ᴸ a^*K) ≅ L(g₀')^*a^*E ⊗ᴸ L(g₀')^*a^*K ⟶ L(g₀')^*a^*E ⊗ᴸ
 (a')^*K'` is. -/
 theorem isIso_smallEtaleDerivedBaseChangeComp_pullback_tensor_iff {U V V' U' : BigFppfOver B S hS}
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj V)]
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj V')]
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj U')]
     (a : (⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩ : AlgebraicSpaces B S hS) ⟶ X)
     (a' : (⟨yoneda.obj U', isAlgebraicSpace_yoneda B S hS U'⟩ : AlgebraicSpaces B S hS) ⟶ X')
     (f₀ : U ⟶ V) (g₀ : V' ⟶ V) (f₀' : U' ⟶ V') (g₀' : U' ⟶ U) (w₀ : g₀' ≫ f₀ = f₀' ≫ g₀)

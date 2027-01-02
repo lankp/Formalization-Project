@@ -61,7 +61,7 @@ def pushQIso {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (M : CochainComplex (Space.Modules.{u, u} B S hS Y.1 Y.2) ℤ) :
     (push f).obj (DerivedCategory.Q.obj M) ≅
       DerivedCategory.Q.obj (((modulePushforward B S hS f).mapHomologicalComplex _).obj M) :=
-  (smallEtaleDerivedModulePushforwardIso B S hS f).app _ ≪≫
+  (derivedModulePushforwardIsoTotalRightDerived B S hS f).app _ ≪≫
     (have := DCAG.Homology.DerivedSquare.isIso_totalRightDerivedUnit_app_of_exact
       (modulePushforward B S hS f) M
     (DCAG.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).mapIso

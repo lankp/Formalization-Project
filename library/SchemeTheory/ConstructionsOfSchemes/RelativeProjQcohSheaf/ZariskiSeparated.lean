@@ -60,8 +60,6 @@ namespace DCAG.AlgebraicGeometry.RelativeProjQcohSheaf
 open DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.LaurentPullback
 open DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.LaurentAlgebraCongr
 
-attribute [local instance] DCAG.PullbackGradedAlgebra.monoidalCategory modulesAbelian
-
 variable {T' T S : Scheme.{u}}
 
 /-! ### Two epimorphisms whose kernels kill each other -/

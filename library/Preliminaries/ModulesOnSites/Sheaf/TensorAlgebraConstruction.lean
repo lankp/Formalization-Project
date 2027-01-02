@@ -203,7 +203,6 @@ noncomputable def restrictUnitalHom
 
 /-- In degree `n`, `A.restrictUnitalHom α h` sends a section `s` to the image under `h.app n` of
 its image in the sheafification. -/
-@[simp]
 theorem restrictUnitalHom_app_apply
     (h : SheafOfModules.GradedAlgebra.UnitalHom (A.sheafify α) B) (n : ℤ) (X : Cᵒᵖ)
     (s : (P n).obj X) :

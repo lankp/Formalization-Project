@@ -457,8 +457,8 @@ needs the full build.
 #print axioms DCAG.FieldKernels.isPullback_left
 #print axioms DCAG.FieldKernels.isPullback_translate
 #print axioms DCAG.FieldKernels.isRelativelyPerfectOver_familySnd
-#print axioms DCAG.FieldKernels.nonempty_dpull_dpush_iso
-#print axioms DCAG.FieldKernels.nonempty_dpush_tensor_iso
+#print axioms DCAG.FieldKernels.nonempty_derivedPullback_derivedPushforward_iso_of_torIndependent
+#print axioms DCAG.FieldKernels.nonempty_derivedPushforward_tensor_iso
 #print axioms DCAG.FieldKernels.nonempty_fibre_iso
 #print axioms DCAG.FieldKernels.translationKernel
 -- Translations transported by a Fourier–Mukai equivalence
@@ -477,7 +477,7 @@ needs the full build.
 #print axioms DCAG.FieldKernels.translateHom
 #print axioms DCAG.FieldKernels.translationTransform
 -- Integral transforms whose kernel is the structure sheaf of a closed subscheme
-#print axioms DCAG.IntegralTransform.isEquivalenceOn_dpull_comp_dpush
+#print axioms DCAG.IntegralTransform.isEquivalenceOn_derivedPullback_comp_derivedPushforward
 #print axioms DCAG.IntegralTransform.isEquivalenceOn_fourierMukai_of_isClosedImmersion
 #print axioms DCAG.IntegralTransform.isEquivalenceOn_of_fullyFaithful
 #print axioms DCAG.Equivalence.isEquivalenceOn_of_natIso

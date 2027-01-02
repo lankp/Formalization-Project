@@ -553,7 +553,6 @@ private theorem isCompactObject_and_isZero_of_triangEnvelope_sigma {σ : Type u}
   have hle' : (ObjectProperty.singleton (∐ K)).triangEnvelope ≤
       kerProp (restrictedDerivedRestrict j) := by
     rw [triangEnvelope_le_iff, singleton_le_iff]
-    change IsZero ((restrictedDerivedRestrict j).obj _)
     refine IsZero.of_iso ?_ (PreservesCoproduct.iso (restrictedDerivedRestrict j) _)
     rw [IsZero.iff_id_eq_zero]
     exact Sigma.hom_ext _ _ fun i ↦ (hK i).eq_of_src _ _

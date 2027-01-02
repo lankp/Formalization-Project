@@ -311,7 +311,7 @@ private theorem exists_isClosedImmersion_morphismRestrict_of_isAffine [Quiver.Is
 
 /-- Over an affine open of the base, the structure morphism of some stage is a closed immersion. -/
 private theorem exists_isClosedImmersion_morphismRestrict [Quiver.IsThin I] (hc : IsLimit c)
-    [CompactSpace S] [QuasiSeparatedSpace S]
+    [QuasiSeparatedSpace S]
     [∀ i, CompactSpace (D.obj i)] [∀ i, QuasiSeparatedSpace (D.obj i)]
     [∀ {i j : I} (g : i ⟶ j), IsClosedImmersion (D.map g)]
     [∀ i, LocallyOfFiniteType (t.app i)]

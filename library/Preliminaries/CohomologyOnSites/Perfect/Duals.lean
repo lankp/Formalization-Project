@@ -91,8 +91,7 @@ variable (X : RingedSite.{u, u, u})
   [HasWeakSheafify X.J AddCommGrpCat.{u}]
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-attribute [local instance] _root_.SheafOfModules.monoidalCategory
-  _root_.SheafOfModules.symmetricCategory SheafOfModules.monoidalClosed
+attribute [local instance] _root_.SheafOfModules.monoidalCategory SheafOfModules.monoidalClosed
 
 /-- The dual `Hom_O(-, O)` of sheaves of `O`-modules on a ringed site, as a contravariant
 functor: the internal hom of the monoidal closed structure, in its first variable, evaluated

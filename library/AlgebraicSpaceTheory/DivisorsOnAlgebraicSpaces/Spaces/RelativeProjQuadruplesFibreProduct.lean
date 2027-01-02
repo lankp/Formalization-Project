@@ -165,7 +165,7 @@ def projObj {Z : BigFppfOver B S hS} (g : yoneda.obj Z ⟶ X)
   siteObject B S hS hc ((relativeProj (Â Z g)).toBase ≫ B.inclusion.map Z.hom)
 
 /-- The scheme of `projObj Â g hc` is the relative Proj of `g^*𝒜`. -/
-@[simp] theorem toScheme_obj_projObj {Z : BigFppfOver B S hS} (g : yoneda.obj Z ⟶ X)
+theorem toScheme_obj_projObj {Z : BigFppfOver B S hS} (g : yoneda.obj Z ⟶ X)
     (hc : B.Contains (relativeProj (Â Z g)).scheme) :
     (BigFppfOver.toScheme B S hS).obj (projObj Â g hc) = (relativeProj (Â Z g)).scheme := rfl
 
@@ -176,7 +176,7 @@ def projHom {Z : BigFppfOver B S hS} (g : yoneda.obj Z ⟶ X)
     (by apply ObjectProperty.hom_ext; rfl)
 
 /-- The morphism of schemes of `projHom Â g hc` is the structure morphism of the relative Proj. -/
-@[simp] theorem toScheme_map_projHom {Z : BigFppfOver B S hS} (g : yoneda.obj Z ⟶ X)
+theorem toScheme_map_projHom {Z : BigFppfOver B S hS} (g : yoneda.obj Z ⟶ X)
     (hc : B.Contains (relativeProj (Â Z g)).scheme) :
     (BigFppfOver.toScheme B S hS).map (projHom Â g hc) = (relativeProj (Â Z g)).toBase := rfl
 

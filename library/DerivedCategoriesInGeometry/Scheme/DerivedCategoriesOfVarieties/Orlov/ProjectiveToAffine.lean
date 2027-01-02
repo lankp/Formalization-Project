@@ -48,12 +48,6 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.DerivedVarieties.Orlov
 
-attribute [local instance 100000] HasDerivedCategory.standard
-
--- Two abelian structures on `Coh(𝒪_X)` are in scope; `D^b_Coh` and the sibling relation are
--- stated with the one of `AlgebraicGeometry.CoherentAbelian`, so it is the one selected here.
-attribute [local instance 100000] CoherentAbelian.coherentModulesAbelian
-
 /-- A projective morphism to an affine scheme is proper, and its source carries an ample invertible
 module ([Stacks, Tag 0B45], (1) ⟹ (5), at an affine base). -/
 @[ega "III 7.7.9", sga "6 VII 3.3" "special case", sga "6 VIII 3.1" "special case"]

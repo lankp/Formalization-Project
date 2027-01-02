@@ -168,7 +168,6 @@ theorem algebraMap_stalk_apply (x : X) :
     ∀ c : k, algebraMap k (X.presheaf.stalk x) c
       = X.presheaf.germ ⊤ x trivial (algebraMap k Γ(X, ⊤) c) := by
   intro c
-  change (f.stalkMap x) (StructureSheaf.toStalk k (f.base x) c) = _
   exact ConcreteCategory.congr_hom
     (Scheme.Hom.germ_stalkMap f (⊤ : (Spec (.of k)).Opens) x trivial)
     ((Scheme.ΓSpecIso (.of k)).inv c)

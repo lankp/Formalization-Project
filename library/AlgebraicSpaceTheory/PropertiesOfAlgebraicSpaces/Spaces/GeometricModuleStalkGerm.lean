@@ -74,8 +74,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u m v w t
 
-attribute [local instance] FinallySmall.preservesColimitsOfShape_of_isFiltered
-
 namespace DCAG
 
 variable {C : Type t} [Category.{v} C] [LocallySmall.{w} C]

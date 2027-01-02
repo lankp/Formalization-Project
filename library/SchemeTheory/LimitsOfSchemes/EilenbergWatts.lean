@@ -89,7 +89,6 @@ noncomputable def isColimitFinsuppCofan (ι : Type u) : IsColimit (finsuppCofan 
       refine h.trans ?_
       apply LinearMap.ext
       intro r
-      change (t.inj i).hom r = Finsupp.lsum R (fun j ↦ (t.inj j).hom) (Finsupp.single i r)
       simp)
 
 /-- The map from the free module on the elements of a module to it: `Finsupp.single m r ↦ r • m`. -/
@@ -223,7 +222,6 @@ noncomputable def trans : tensorLeft (F.obj (ModuleCat.of R R)) ⟶ F where
     rw [map_tmul, map_tmul, h, F.map_comp, ModuleCat.comp_apply]
 
 /-- The component of `trans F` at `M` sends `x ⊗ m` to `F(r ↦ r • m)` applied to `x`. -/
-@[simp]
 lemma trans_app_tmul (M : ModuleCat.{u} R) (x : F.obj (ModuleCat.of R R)) (m : M) :
     ((trans F).app M).hom (x ⊗ₜ m) =
       (F.map (ModuleCat.ofHom (LinearMap.toSpanSingleton R M m))).hom x :=

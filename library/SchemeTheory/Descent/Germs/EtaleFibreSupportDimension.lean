@@ -91,9 +91,6 @@ theorem isPullback_fiberMapComp {X Y S : Scheme.{u}} (u : X ⟶ Y) (g : Y ⟶ S)
     IsPullback ((u ≫ g).fiberι s) (Scheme.Hom.fiberMapComp u g s) u (g.fiberι s) := by
   refine IsPullback.of_iso_pullback ⟨(Scheme.Hom.fiberMapComp_fiberι u g s).symm⟩
     (pullbackRightPullbackFstIso g (S.fromSpecResidueField s) u).symm ?_ rfl
-  change (pullbackRightPullbackFstIso g (S.fromSpecResidueField s) u).inv ≫
-    pullback.fst u (pullback.fst g (S.fromSpecResidueField s)) =
-      pullback.fst (u ≫ g) (S.fromSpecResidueField s)
   exact pullbackRightPullbackFstIso_inv_fst _ _ _
 
 /-- The comparison morphism from the fibre of `u ≫ g` to the fibre of `g` is étale when `u`
@@ -166,8 +163,6 @@ theorem exists_mem_supp_fiber_dimension_of_etale {X Y S : Scheme.{u}} (u : X ⟶
     dsimp only [C]
     rw [DCAG.Modules.supp_pullback, DCAG.Modules.supp_pullback, hN]
     ext p
-    change u ((u ≫ g).fiberι _ p) ∈ SheafOfModules.supp F ↔
-      g.fiberι _ (a p) ∈ SheafOfModules.supp F
     have hh : g.fiberι (g (u x)) (a p) = u ((u ≫ g).fiberι (g (u x)) p) :=
       congrArg (fun k ↦ k p) (Scheme.Hom.fiberMapComp_fiberι u g (g (u x)))
     exact (congrArg (fun y ↦ y ∈ SheafOfModules.supp F) hh.symm).to_iff

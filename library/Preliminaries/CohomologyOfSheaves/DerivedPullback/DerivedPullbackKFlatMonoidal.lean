@@ -50,8 +50,7 @@ universe w₁ w₂ u
 namespace DCAG.Cohomology.DerivedPullbackTensor
 
 attribute [local instance] abelianModulesSheafTensor monoidalModules symmetricModules
-  monoidalPreadditiveModules
-  monoidalClosedModules hasTensorModules monoidalComplexes
+  monoidalPreadditiveModules monoidalClosedModules hasTensorModules
   modulePullback_preservesAntidiagonalCoproducts liftMonoidal CochainComplex.symmetricCategory
 
 /-- The category of sheaves of modules over the structure sheaf of a ringed space `Z` is

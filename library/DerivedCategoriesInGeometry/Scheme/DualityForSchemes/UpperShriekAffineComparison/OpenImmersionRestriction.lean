@@ -26,9 +26,6 @@ an open immersion.  Then `j^!` is the restriction `D_QCoh(𝒪_Y) ⥤ D_QCoh(�
 * [Stacks Project, Tag 0AU0](https://stacks.math.columbia.edu/tag/0AU0)
 -/
 
--- The locally small derived categories, which are not global instances.
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory

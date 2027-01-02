@@ -103,7 +103,6 @@ def smallPullbackClassHom (f : X ⟶ Y) : smallOfRingedSpace Y →+ smallOfRinge
     (pullbackClassHom f)).comp (smallPicardGroupAddEquiv Y.presheaf (structureIsSheaf Y))
 
 /-- The isomorphism `smallPicardGroupAddEquiv` commutes with the pullback. -/
-@[simp]
 theorem smallPicardGroupAddEquiv_smallPullbackClassHom (f : X ⟶ Y) (x : smallOfRingedSpace Y) :
     smallPicardGroupAddEquiv X.presheaf (structureIsSheaf X) (smallPullbackClassHom f x) =
       pullbackClass f (smallPicardGroupAddEquiv Y.presheaf (structureIsSheaf Y) x) :=

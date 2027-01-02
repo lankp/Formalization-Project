@@ -46,8 +46,6 @@ open DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.LaurentCongr
 open DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.LaurentAlgebraCongr
 open DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.LaurentPullback
 
-attribute [local instance] DCAG.PullbackGradedAlgebra.monoidalCategory
-
 /-- The isomorphisms of the inverse images along equal morphisms compose. -/
 theorem pullbackCongr_hom_app_trans {X Y : Scheme.{u}} {g₁ g₂ g₃ : X ⟶ Y} (h : g₁ = g₂)
     (h' : g₂ = g₃) (M : Y.Modules) :

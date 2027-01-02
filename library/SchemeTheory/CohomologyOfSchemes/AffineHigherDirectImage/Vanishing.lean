@@ -43,11 +43,6 @@ namespace DCAG.AffineHigherDirectImage
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
 
-attribute [local instance]
-  CategoryTheory.Limits.preservesBinaryBiproducts_of_preservesBinaryProducts
-
-attribute [local instance] RingedSpaceModuleAdjunction.modulePushforward_isRightAdjoint
-
 variable {X S : Scheme.{u}} (f : X ⟶ S)
 
 /-- A quasi-coherent module is right acyclic for the direct image along an affine morphism. -/

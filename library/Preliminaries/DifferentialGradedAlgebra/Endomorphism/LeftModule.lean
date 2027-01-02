@@ -67,7 +67,6 @@ def actionLinear (L : LeftModule A) (n p q : ℤ) (h : p + n = q) (a : A.grading
     exact h ▸ hx'⟩
   map_add' x y := Subtype.ext (smul_add _ _ _)
   map_smul' r x := Subtype.ext (by
-    change (a : A.A) • (r • (x : L.M)) = r • ((a : A.A) • (x : L.M))
     exact (smul_comm r (a : A.A) (x : L.M)).symm)
 
 /-- Left multiplication by a homogeneous element of `A`, between terms of the underlying complex. -/
@@ -213,9 +212,6 @@ noncomputable def oppositeCochainIso (L : LeftModule A) :
   ext x
   simp only [LinearMap.comp_apply]
   simp only [LinearEquiv.toModuleIso_hom, ModuleCat.hom_ofHom, CochainComplex.of_d]
-  change (E.equivalence.functor.obj L).d
-      ((oppositeGradingEquiv A L i x : (E.equivalence.functor.obj L).M)) =
-    (E.underlying L).symm (L.d (x : L.M))
   have h := E.differential L ((E.underlying L).symm (x : L.M))
   simpa [E, oppositeGradingEquiv, gradedDifferential] using congrArg (E.underlying L).symm h
 

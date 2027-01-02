@@ -92,12 +92,6 @@ instance isClosedUnderIsomorphisms_derivedCategoryB_isQuasicoherentOnSite
   DerivedCategoryB.derivedCategoryB_isClosedUnderIsomorphisms _
     (isWeakSerre_isQuasicoherentOnSite_of_isAlgebraicSpace B S hS F hF)
 
-attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] isGrothendieckAbelian_modules
-attribute [local instance] enoughInjectives_modules
-attribute [local instance] etaleModulePullback_additive
-  preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
-
 /-! ### Arbitrary quasi-compact quasi-separated targets -/
 
 end AlgebraicGeometry.Space

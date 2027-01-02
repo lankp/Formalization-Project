@@ -19,9 +19,8 @@ public import SchemeTheory.MorphismsOfSchemes.PseudoCoherentFrom
 
 * `AlgebraicGeometry.AffineSpace.isClosedImmersion_homOfVector`: a morphism to an affine space over
   an affine base given by global sections that generate the algebra is a closed immersion.
-* `AlgebraicGeometry.AffineSpace.exists_isClosedImmersion_sum`: two closed immersions of an affine
-  scheme into affine spaces over an affine base are dominated by closed immersions of these into a
-  third.
+* `AlgebraicGeometry.AffineSpace.exists_isClosedImmersion_sum`: two closed immersions of a scheme
+  into affine spaces over an affine base are dominated by closed immersions of these into a third.
 * `AlgebraicGeometry.AffineSpace.exists_isClosedImmersion_fin_add`: this for `𝔸ⁿ`, `𝔸ᵐ` and `𝔸ⁿ⁺ᵐ`.
 * `AlgebraicGeometry.Scheme.Modules.exists_isPseudoCoherentFromAfterPushforward_of_forall`: if the
   pushforwards of `E` along all closed immersions into affine spaces are `m`-pseudo-coherent, so is
@@ -121,10 +120,10 @@ public instance isIso_reindex {ι κ : Type u} (S : Scheme.{u}) (e : ι ≃ κ) 
       AffineSpace.reindex_appTop_coord, Scheme.Hom.id_appTop, CommRingCat.id_apply,
       Equiv.symm_apply_apply]
 
-/-- Let `X` and `S` be affine, and let `i : X ⟶ 𝔸(ι; S)` and `j : X ⟶ 𝔸(κ; S)` be closed immersions
-over `S`.  Then there are closed immersions `k` and `l` over `S` of these affine spaces into `𝔸(ι ⊕
-κ; S)` with `i ≫ k = j ≫ l`. -/
-public theorem exists_isClosedImmersion_sum {X S : Scheme.{u}} [IsAffine X] [IsAffine S]
+/-- Let `S` be affine, and let `i : X ⟶ 𝔸(ι; S)` and `j : X ⟶ 𝔸(κ; S)` be closed immersions over
+`S`. Then there are closed immersions `k` and `l` over `S` of these affine spaces into `𝔸(ι ⊕ κ; S)`
+with `i ≫ k = j ≫ l`. -/
+public theorem exists_isClosedImmersion_sum {X S : Scheme.{u}} [IsAffine S]
     {ι κ : Type u} {f : X ⟶ S}
     (i : X ⟶ AffineSpace ι S) [IsClosedImmersion i]
     (hi : i ≫ (AffineSpace.over ι S).hom = f)
@@ -160,7 +159,7 @@ public theorem exists_isClosedImmersion_sum {X S : Scheme.{u}} [IsAffine X] [IsA
     | inr b => exact hF b
 
 /-- The statement of `exists_isClosedImmersion_sum` with an index set `ν ≃ ι ⊕ κ`. -/
-public theorem exists_isClosedImmersion_sum_of_equiv {X S : Scheme.{u}} [IsAffine X] [IsAffine S]
+public theorem exists_isClosedImmersion_sum_of_equiv {X S : Scheme.{u}} [IsAffine S]
     {ι κ ν : Type u} (e : ν ≃ ι ⊕ κ) {f : X ⟶ S}
     (i : X ⟶ AffineSpace ι S) [IsClosedImmersion i]
     (hi : i ≫ (AffineSpace.over ι S).hom = f)
@@ -180,10 +179,10 @@ public theorem exists_isClosedImmersion_sum_of_equiv {X S : Scheme.{u}} [IsAffin
   · rw [Category.assoc, over_hom_eq, AffineSpace.reindex_over, ← over_hom_eq, hlo]
   · rw [← Category.assoc, ← Category.assoc, hkl]
 
-/-- Let `X` and `S` be affine, and let `i : X ⟶ 𝔸ⁿ_S` and `j : X ⟶ 𝔸ᵐ_S` be closed immersions over
-`S`.  Then there are closed immersions `k` and `l` over `S` of these affine spaces into `𝔸ⁿ⁺ᵐ_S`
-with `i ≫ k = j ≫ l`. -/
-public theorem exists_isClosedImmersion_fin_add {X S : Scheme.{u}} [IsAffine X] [IsAffine S]
+/-- Let `S` be affine, and let `i : X ⟶ 𝔸ⁿ_S` and `j : X ⟶ 𝔸ᵐ_S` be closed immersions over `S`. Then
+there are closed immersions `k` and `l` over `S` of these affine spaces into `𝔸ⁿ⁺ᵐ_S` with
+`i ≫ k = j ≫ l`. -/
+public theorem exists_isClosedImmersion_fin_add {X S : Scheme.{u}} [IsAffine S]
     {n m : ℕ} {f : X ⟶ S}
     (i : X ⟶ AffineSpace (ULift.{u} (Fin n)) S) [IsClosedImmersion i]
     (hi : i ≫ (AffineSpace.over (ULift.{u} (Fin n)) S).hom = f)

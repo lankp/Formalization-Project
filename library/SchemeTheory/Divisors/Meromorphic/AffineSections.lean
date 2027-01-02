@@ -100,7 +100,6 @@ lemma affineSectionsIso_germ {X : Scheme.{u}} (F : X.Modules) {U : X.Opens}
   let f := hU.fromSpec
   have he : f ''ᵁ ⊤ = U := by
     rw [Scheme.Hom.image_top_eq_opensRange, hU.opensRange_fromSpec]
-  change _ = F.presheaf.germ U (f y) _ (F.presheaf.map (eqToHom he.symm).op t)
   exact (ConcreteCategory.congr_hom
       (Scheme.Modules.germ_restrictStalkNatIso_hom_app f y F (U := ⊤) trivial) t).trans
     (F.presheaf.germ_res_apply (eqToHom he.symm) (f y) (hU.isoSpec.inv y).2 t).symm

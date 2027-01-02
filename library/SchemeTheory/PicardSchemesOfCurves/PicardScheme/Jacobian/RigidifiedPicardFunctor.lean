@@ -56,7 +56,6 @@ abbrev smallEquiv (Y : Scheme.{u}) : DCAG.Picard.smallOfScheme Y ≃+ DCAG.Picar
   DCAG.Picard.smallPicardGroupAddEquiv Y.presheaf (DCAG.RingedSpace.structureIsSheaf _)
 
 /-- The isomorphism `smallEquiv` commutes with the pullback of Picard classes. -/
-@[simp]
 theorem smallEquiv_smallSchemePullbackClassHom {Y Z : Scheme.{u}} (g : Y ⟶ Z)
     (x : DCAG.Picard.smallOfScheme Z) :
     smallEquiv Y (DCAG.Picard.smallSchemePullbackClassHom g x) =

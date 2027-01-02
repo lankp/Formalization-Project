@@ -47,8 +47,6 @@ namespace DCAG.Duality
 
 universe u
 
-attribute [local instance] pointTopology
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **The closures of `V` in `P` and in `P₀`**, for quasi-compact immersions `m : V ⟶ P` and

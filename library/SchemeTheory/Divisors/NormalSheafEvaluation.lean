@@ -43,8 +43,6 @@ universe v u
 
 namespace DCAG.SheafOfModules
 
-attribute [local instance] monoidalCategoryPresheafOfModules symmetricCategoryPresheafOfModules
-
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (𝒪 : Cᵒᵖ ⥤ CommRingCat.{max u v})
   (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))

@@ -152,8 +152,6 @@ private theorem isEtale_of_openImmersion
     (AlgebraicGeometry.BigFppfOver.toScheme C S hS)
   have hle : Popen ≤ Petale := by
     intro X Y g hg
-    change AlgebraicGeometry.IsOpenImmersion
-      ((AlgebraicGeometry.BigFppfOver.toScheme C S hS).map g) at hg
     let : AlgebraicGeometry.IsOpenImmersion
         ((AlgebraicGeometry.BigFppfOver.toScheme C S hS).map g) := hg
     change Etale ((AlgebraicGeometry.BigFppfOver.toScheme C S hS).map g)
@@ -311,7 +309,6 @@ private theorem containsSection_of_range_le_aux3 {C : BigFppfSite} {S : Scheme}
   have h := congrArg (fun f => f.app V (𝟙 U)) hmap
   change ((w ≫ j).app V (𝟙 U)).val = iUnit.app V (g.hom.app V (𝟙 U)) at h
   have hg' : (ConcreteCategory.hom (g.hom.app V)) (𝟙 U) = x := by
-    change yonedaEquiv g.hom = x
     exact hg
   rw [hg'] at h
   simpa only [Functor.map_id] using h
@@ -351,7 +348,6 @@ private theorem containsSection_of_range_le_aux4 {C : BigFppfSite} {S : Scheme}
     containsSection_of_range_le_aux2 hS hσ g w hbaseV j hpb hj hval
   have hpoint : ((w ≫ j).app V (𝟙 U)).val = iUnit.app V x :=
     containsSection_of_range_le_aux3 hS g hg w j hmap
-  change iUnit.app V x ∈ pair.subspace.obj V
   rw [← hpoint]
   exact ((w ≫ j).app V (𝟙 U)).property
 
@@ -380,10 +376,6 @@ private theorem containsSection_of_range_le_aux5 {C : AlgebraicGeometry.BigFppfS
   rcases ((finitePartWithSection C S hS f σ hσ).mem_iff U xP).1 hxP with ⟨w, hw⟩
   have hspec := (finiteOpenSubspaceEquiv C S hS f T).2 v U g.hom
   have hbaseV : p.toBase.hom = g.hom ≫ pair.toBase.hom := by
-    change ((AlgebraicGeometry.Space.finiteOpenSubspacePresheaf C S hS f).sections U
-        (v.app V (yonedaEquiv g.hom))).toBase.hom =
-      g.hom ≫
-        ((finiteOpenSubspaceEquiv C S hS f T).1 v).toBase.hom
     exact hspec.1
   have hspec2 : ∃ j : p.subspace.toFunctor ⟶ pair.subspace.toFunctor,
         IsPullback (p.subspace.ι ≫ pullback.fst p.toBase.hom f.hom) j g.hom

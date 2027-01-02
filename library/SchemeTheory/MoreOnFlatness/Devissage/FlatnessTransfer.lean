@@ -50,10 +50,9 @@ universe u
 namespace AlgebraicGeometry
 
 /-- Let `i : X ⟶ Y` be a finite morphism over `S` such that `x` is the only point over `i x`. A
-quasi-coherent module on `X` is flat over `S` at `x` if and only if its direct image is flat over
-`S` at `i x`. -/
+module on `X` is flat over `S` at `x` if and only if its direct image is flat over `S` at `i x`. -/
 theorem isFlatOverAt_pushforward_iff {X Y S : Scheme.{u}} (i : X ⟶ Y) (p : Y ⟶ S)
-    (f : X ⟶ S) (hcomp : i ≫ p = f) [IsFinite i] (F : X.Modules) [F.IsQuasicoherent] (x : X)
+    (f : X ⟶ S) (hcomp : i ≫ p = f) [IsFinite i] (F : X.Modules) (x : X)
     (hfiber : i ⁻¹' ({i x} : Set Y) = {x}) :
     IsFlatOverAt f.toLRSHom.toShHom F x ↔
       IsFlatOverAt p.toLRSHom.toShHom ((Scheme.Modules.pushforward i).obj F) (i x) := by
@@ -76,7 +75,6 @@ theorem isFlatOverAt_pushforward_iff {X Y S : Scheme.{u}} (i : X ⟶ Y) (p : Y �
   let : Module R Mx := Module.compHom _ ((i ≫ p).stalkMap x).hom
   let : Module R My := Module.compHom _ α
   have : IsScalarTower R A Mx := IsScalarTower.of_algebraMap_smul fun r z => by
-    change β (α r) • z = ((i ≫ p).stalkMap x).hom r • z
     exact congrArg (fun φ ↦ φ.hom r • z) (Scheme.Hom.stalkMap_comp i p x).symm
   have : IsScalarTower R A My := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
   have : LinearMap.CompatibleSMul Mx My R A := ⟨fun g r z => by

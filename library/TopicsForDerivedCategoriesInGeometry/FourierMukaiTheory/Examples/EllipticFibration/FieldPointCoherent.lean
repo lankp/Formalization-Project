@@ -55,9 +55,6 @@ open DCAG.AlgebraicSpace
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 6000] hasInjectiveResolutions_modules
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- **A coherent module on an affine `U` with `Γ(U, 𝒪)` a field is a finite sum of copies of

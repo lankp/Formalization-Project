@@ -46,9 +46,6 @@ attribute [local instance] AlgebraicGeometry.Scheme.Modules.submoduleCompleteLat
 
 namespace DCAG.Coherent
 
-attribute [local instance] DCAG.Algebraization.sectionsModuleΓ
-  DCAG.Algebraization.sectionsModuleΓSheaf DCAG.Algebraization.sectionsModuleRingCatSheaf
-
 /-- The `Γ(X, U)`-module of sections of `M`, for the functor `SheafOfModules.evaluation`. -/
 local instance moduleEvaluationΓ {X : Scheme.{u}} (M : X.Modules) (U : (Opens X)ᵒᵖ) :
     Module (X.presheaf.obj U) ((SheafOfModules.evaluation X.ringCatSheaf U).obj M) :=
@@ -61,8 +58,6 @@ local instance moduleRestrictScalarsSections {X : Scheme.{u}} (M : X.Modules)
       ((ModuleCat.restrictScalars (X.ringCatSheaf.obj.map i).hom).obj (M.val.obj V)) :=
   inferInstanceAs (Module (X.ringCatSheaf.obj.obj V)
     ((ModuleCat.restrictScalars (X.ringCatSheaf.obj.map i).hom).obj (M.val.obj V)))
-
-attribute [local instance] DCAG.Algebraization.sectionsSMulCommClassΓ
 
 /-- Let `f : M ⟶ N` be a morphism such that `I ^ n` annihilates `N`. Then `I ^ n M` is in the kernel
 of `f`. -/

@@ -37,8 +37,6 @@ universe uR uA uM
 
 namespace DCAG.DerivedHom.BaseChange
 
-attribute [local instance] Dualizing.extendScalarsAdditiveOfRingHom
-
 /-- The uncurried inverse component of [stacks 0E1W] at a K-flat pair, with the
 chain-level map localized and nothing around it. -/
 theorem homEquiv_derivedHomRestrictScalarsNatIso_inv_app_tensorKFlat_q_map

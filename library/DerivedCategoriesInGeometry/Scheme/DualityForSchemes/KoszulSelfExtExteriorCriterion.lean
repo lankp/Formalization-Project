@@ -43,8 +43,6 @@ namespace DCAG.RegularSequence.KoszulChainData
 
 open DCAG.Sites DCAG.SheafOfModules DCAG.RegularSequence
 
-attribute [local instance] HasDerivedCategory.standard
-
 variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
   [HasSheafify (Opens.grothendieckTopology ↥X) AddCommGrpCat.{u}]
   [(Opens.grothendieckTopology ↥X).WEqualsLocallyBijective AddCommGrpCat.{u}]

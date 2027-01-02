@@ -53,9 +53,6 @@ theorem geometricPointFiber_exists_lift_of_mem_precoverage
     BigEtaleSite.IsCovering.etale hB
   have hcov := (Scheme.ofArrows_mem_precoverage_iff (P := @Etale)).mp hEt
   obtain ⟨i, y, hy⟩ := hcov.1 (x.1 default)
-  change E.I₀ at i
-  change (SmallEtale.toScheme B S hS).obj (E.X i) at y
-  change ((SmallEtale.toScheme B S hS).map (E.f i)) y = x.1 default at hy
   have hfi : Etale ((SmallEtale.toScheme B S hS).map (E.f i)) := hcov.2 i
   obtain ⟨l, hl, _⟩ := Scheme.exists_fac_of_etale_of_isSepClosed
     ((SmallEtale.toScheme B S hS).map (E.f i)) x.1 y hy

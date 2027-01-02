@@ -63,11 +63,8 @@ namespace DividedPowers.TateResolution
 universe u v w z
 
 attribute [local instance] GradedDPAlgebra.ring GradedDPAlgebra.algebra
-  GradedDPAlgebra.graded GradedDPAlgebra.strict
 
 attribute [local instance] gradedLimitGradedAlgebra gradedLimitStrictlyGradedComm
-
-attribute [local instance] TateDatum.dga TateDatum.compatible
 
 /-! ### The base of the tower and the polynomial ring -/
 
@@ -435,7 +432,7 @@ noncomputable def cycleTowerResolution (hφ : Function.Surjective φ)
     exact exists_cycleTowerDifferential_eq_of_isHomologyGenerated (cycleTowerBase t) x₀ next hnext m
       ha hda
 
-attribute [local instance] Resolution.ring Resolution.algebra Resolution.graded Resolution.strict
+attribute [local instance] Resolution.ring Resolution.algebra
 
 /-- **The resolution of a tower killing irredundant families of cycles is an acyclic closure.**
 If the family of cycles killed after each stage of the tower is irredundant modulo boundaries,

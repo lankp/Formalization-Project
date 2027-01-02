@@ -358,14 +358,14 @@ private theorem exists_mem_genericPoints_inter {A : Type*} [TopologicalSpace A] 
   have : QuasiSober ↥(O ∩ C) := QuasiSober.inter_of_isClosed_of_quasiSober_left _ hC
   exact genericPoints_nonempty ⟨_, h.some_mem⟩
 
-/-- Let `f : X ⟶ Y` be of finite type with `Y` irreducible, `F` a quasi-coherent module of finite
-type on `X`, and `U` an open of `X`.  If the associated points of `F` in the generic fibre are not
-all in `U`, then the same holds in the fibres over a nonempty open of `Y`. -/
+/-- Let `f : X ⟶ Y` be locally of finite type with `Y` irreducible, `F` a quasi-coherent module of
+finite type on `X`, and `U` an open of `X`. If the associated points of `F` in the generic fibre are
+not all in `U`, then the same holds in the fibres over a nonempty open of `Y`. -/
 @[stacks 05KN, ega "IV 1.8.6" "second assertion"]
 public theorem exists_open_forall_not_associatedPoints_fibre_subset {X Y : Scheme.{u}}
-    (f : X ⟶ Y) [LocallyOfFiniteType f] [QuasiCompact f]
+    (f : X ⟶ Y) [LocallyOfFiniteType f]
     (F : X.Modules) [F.IsQuasicoherent] [F.IsFiniteType] (U : X.Opens)
-    [IrreducibleSpace Y] (η : Y) (hη : IsGenericPoint η Set.univ)
+    (η : Y) (hη : IsGenericPoint η Set.univ)
     (hηU : ¬ DCAG.Divisors.associatedPoints
         ((Scheme.Modules.pullback (f.fiberι η)).obj F) ⊆ f.fiberι η ⁻¹' (U : Set X)) :
     ∃ V : Y.Opens, (V : Set Y).Nonempty ∧ ∀ y ∈ V,

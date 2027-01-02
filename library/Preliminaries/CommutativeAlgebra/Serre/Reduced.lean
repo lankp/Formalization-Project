@@ -215,9 +215,9 @@ private theorem one_le_depth_exists {A : Type*} [CommRing A] (I : Ideal A) (M : 
       exact hcon r (hmem r (by simp)) hreg.left
   exact absurd (le_trans h hle) (by simp)
 
-/-- If a Noetherian ring satisfies `(R_0)` and `(S_1)`, then its localizations at associated primes
-are reduced. -/
-private theorem isReduced_localization_of_associated {R : Type*} [CommRing R] [IsNoetherianRing R]
+/-- If a ring satisfies `(R_0)` and `(S_1)`, then its localizations at associated primes are
+reduced. -/
+private theorem isReduced_localization_of_associated {R : Type*} [CommRing R]
     (hR0 : HasPropertyRk R 0) (hS1 : HasS1 R) (q : Ideal R) [hq : q.IsPrime] (y : R)
     (hy : q = (⊥ : Submodule R R).colon {y}) :
     IsReduced (Localization.AtPrime q) := by

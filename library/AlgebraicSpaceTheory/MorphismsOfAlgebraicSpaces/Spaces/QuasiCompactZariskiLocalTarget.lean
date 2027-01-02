@@ -40,8 +40,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] pointTopology
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- Let `k : F ⟶ G` be a monomorphism of presheaves. The points of its image are the images of the

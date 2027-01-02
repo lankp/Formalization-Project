@@ -48,10 +48,6 @@ universe w u
 
 namespace DCAG.AlgebraicGeometry.ProjTwistPowers
 
-attribute [local instance] DCAG.SheafInternalHom.schemeMonoidalCategory
-  DCAG.SectionRingGeometric.schemeBraidedCategory
-  DCAG.SectionRingGeometric.schemeTensorRightAdditive
-
 variable {S : Type u} [CommRing S] {σ : Type w} [SetLike σ S] [AddSubgroupClass σ S]
 variable (𝒜 : ℕ → σ) [GradedRing 𝒜]
 variable [DCAG.Ample.IsInvertibleModule (AlgebraicGeometry.Proj 𝒜) (twistingSheaf 𝒜 1)]

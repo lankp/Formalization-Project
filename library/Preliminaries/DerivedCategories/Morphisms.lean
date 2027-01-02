@@ -213,7 +213,6 @@ private noncomputable def transportCocone (s : X ⟶ Y) (F : C ⥤ H)
         have h2 : transportι s F d a = F.map (u.right ≫ f) ≫ coprj d b :=
           transportι_eq s F d a b (u.right ≫ f) (by
             rw [← Category.assoc, MorphismProperty.Under.w, hf])
-        change F.map u.right ≫ transportι s F d a' = transportι s F d a ≫ 𝟙 d.pt
         rw [h1, h2]
         simp }
 
@@ -260,7 +259,6 @@ private def restrictCocone (hs : W s) (F : C ⥤ H)
       naturality := fun b b' p ↦ by
         have h : F.map p.right ≫ coprjPrecomp hs c b' = coprjPrecomp hs c b :=
           map_comp_coprjPrecomp hs F c p.right (MorphismProperty.Under.w p)
-        change F.map p.right ≫ coprjPrecomp hs c b' = coprjPrecomp hs c b ≫ 𝟙 c.pt
         simpa using h }
 
 /-- Let `s : X ⟶ Y` be in `W`, let `a₀ ⟶ t` be a morphism below `X`, and let `f₀ : a₀ ⟶ b₀` and

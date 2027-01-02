@@ -257,7 +257,6 @@ theorem toChartGlueData_sheaf (i : ι) : G.toChartGlueData.sheaf i = G.sheaf i :
 
 /-- The comparison map of `G.toChartGlueData` from chart `i` to chart `j` over `V` is `G.trans i j`.
 -/
-@[simp]
 theorem toChartGlueData_trans (i j : ι) {V : X.Opens} (hi : V ≤ U i) (hj : V ≤ U j)
     (s : (pushforwardVal (G.hom i) (G.sheaf i)).obj (op V)) :
     G.toChartGlueData.trans i j hi hj s = G.trans i j hi hj s := rfl

@@ -32,9 +32,6 @@ V)`.
 * `AlgebraicGeometry.BaseChangeChart.torIndependent`: this statement.
 -/
 
--- The locally small derived categories, which are not global instances.
-attribute [local instance] ModuleCat.hasDerivedCategory
-
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace

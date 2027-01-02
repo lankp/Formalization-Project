@@ -38,7 +38,7 @@ variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
   [HasShift C ℤ] [HasShift D ℤ]
   [∀ n : ℤ, (shiftFunctor C n).Additive] [∀ n : ℤ, (shiftFunctor D n).Additive]
   [Pretriangulated C] [Pretriangulated D] [HasCoproducts.{w} C] [HasCoproducts.{w} D]
-  {L : D ⥤ C} {R : C ⥤ D} [L.Additive] [R.Additive] [L.CommShift ℤ]
+  {L : D ⥤ C} {R : C ⥤ D} [L.Additive] [L.CommShift ℤ]
 
 /-- Let `L ⊣ R` be an adjunction, where `L` is compatible with the shifts, and let `E` be a compact
 weak generator of the source of `L`. If `L(E)` is compact, then `R` preserves coproducts. -/

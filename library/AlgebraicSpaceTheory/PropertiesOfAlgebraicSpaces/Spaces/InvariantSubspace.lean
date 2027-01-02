@@ -186,7 +186,6 @@ noncomputable def subschemeι : subschemeObject B S hS Z hZ ⟶ U :=
 
 /-- The morphism of schemes of `AlgebraicGeometry.Space.subschemeι` is the arrow of the subobject.
 -/
-@[simp]
 theorem toScheme_map_subschemeι :
     (BigFppfOver.toScheme B S hS).map (subschemeι B S hS Z hZ) = Z.arrow := rfl
 

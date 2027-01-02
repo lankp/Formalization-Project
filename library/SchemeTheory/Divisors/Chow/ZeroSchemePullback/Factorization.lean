@@ -126,19 +126,6 @@ public theorem pullbackGlobalSections_unit_appTop {X Y : Scheme.{u}}
     f.toRingCatSheafHom
   rw [adj.homEquiv_unit] at hη
   have h' := congrArg (fun ψ => (ψ.val.app (Opposite.op ⊤)) s) hη
-  change ((((adj.unit.app (SheafOfModules.unit Y.ringCatSheaf)).val.app (Opposite.op ⊤)) ≫
-      (((SheafOfModules.pushforward f.toRingCatSheafHom).map η).val.app
-        (Opposite.op ⊤))) s) = _ at h'
-  change (((PresheafOfModules.pushforward f.toRingCatSheafHom.hom).map η.val).app
-      (Opposite.op ⊤)).hom
-      ((((adj.unit.app (SheafOfModules.unit Y.ringCatSheaf)).val.app
-        (Opposite.op ⊤)).hom) s) =
-    (((SheafOfModules.unitToPushforwardObjUnit f.toRingCatSheafHom).val.app
-      (Opposite.op ⊤)).hom) s at h'
-  change ((η.val.app (Opposite.op ((TopologicalSpace.Opens.map f.base).obj
-      (⊤ : Y.Opens)))).hom
-        ((((adj.unit.app (SheafOfModules.unit Y.ringCatSheaf)).val.app
-          (Opposite.op ⊤)).hom) s)) = f.app (⊤ : Y.Opens) s at h'
   have hbridge : (η.val.app (Opposite.op ⊤))
         (pullbackGlobalSections f (SheafOfModules.unit Y.ringCatSheaf) s) =
       (η.val.app (Opposite.op ⊤))
@@ -309,8 +296,6 @@ private theorem pullbackGlobalSections_local_frame_iff
     (L.presheaf.map (homOfLE le_top).op s)) ?_
   refine Iff.trans (pullbackGlobalSections_eq_zero_iff_frame_appTop g (L.restrict U.ι) e
     (L.presheaf.map (homOfLE le_top).op s)) ?_
-  change g.app ⊤ (e.hom.app ⊤ (L.presheaf.map (homOfLE le_top).op s)) = 0 ↔
-    f.app (U.ι ''ᵁ ⊤) (e.hom.app ⊤ (L.presheaf.map (homOfLE le_top).op s)) = 0
   dsimp only [g]
   rw [morphismRestrict_app]
   exact map_eq_zero_iff _
@@ -362,7 +347,6 @@ private theorem ideal_le_ker_of_locally
   classical
   apply Scheme.IdealSheafData.le_ofIdeals_iff.mpr
   intro W a ha
-  change f.app W.1 a = 0
   have hlocal (y : f ⁻¹ᵁ W.1) := h W (f y.1) y.2
   choose U hy hUW hker using hlocal
   let V (y : f ⁻¹ᵁ W.1) : Y.Opens := f ⁻¹ᵁ (U y).1
@@ -372,7 +356,6 @@ private theorem ideal_le_ker_of_locally
   apply Y.sheaf.eq_of_locally_eq' V (f ⁻¹ᵁ W.1) (fun y => homOfLE (hV y)) hcover
   intro y
   have hz := hker y (I.ideal_le_comap_ideal (hUW y) ha)
-  change f.app (U y).1 (X.presheaf.map (homOfLE (hUW y)).op a) = 0 at hz
   have hn := congrArg (fun φ => φ a) (f.naturality (homOfLE (hUW y)).op)
   change (Y.presheaf.map (homOfLE (hV y)).op) (f.app W.1 a) =
     (Y.presheaf.map (homOfLE (hV y)).op) 0

@@ -44,7 +44,7 @@ inverse image at some later stage is already affine. -/
 private lemma exists_isAffine_preimage {J : Type v} [Category.{w} J] [IsCofiltered J]
     [EssentiallySmall.{u} J] (E : J ⥤ Scheme.{u}) (d : Cone E) (hd : IsLimit d)
     [∀ {j k : J} (g : j ⟶ k), IsAffineHom (E.map g)]
-    [∀ j, CompactSpace (E.obj j)] [∀ j, QuasiSeparatedSpace (E.obj j)]
+    [∀ j, QuasiSeparatedSpace (E.obj j)]
     (j₀ : J) (U : (E.obj j₀).Opens) (hU : IsCompact (U : Set (E.obj j₀)))
     (hlim : IsAffineOpen (d.π.app j₀ ⁻¹ᵁ U)) :
     ∃ (j : J) (h : j ⟶ j₀), IsAffineOpen (E.map h ⁻¹ᵁ U) := by
@@ -108,8 +108,7 @@ theorem exists_isAffineHom_of_isLimit
     [∀ {i j : I} (g : i ⟶ j), IsAffineHom (D.map g)]
     (c : Cone D) (hc : IsLimit c) (i₀ : I)
     (X₀ Y₀ : Over (D.obj i₀)) (f₀ : X₀ ⟶ Y₀)
-    [CompactSpace (D.obj i₀)] [QuasiSeparatedSpace (D.obj i₀)]
-    [CompactSpace X₀.left] [QuasiSeparatedSpace X₀.left]
+    [QuasiSeparatedSpace (D.obj i₀)] [CompactSpace X₀.left] [QuasiSeparatedSpace X₀.left]
     [CompactSpace Y₀.left] [QuasiSeparatedSpace Y₀.left]
     [IsAffineHom ((Over.pullback (c.π.app i₀)).map f₀).left] :
     ∃ (i : I) (hi : i ⟶ i₀),
@@ -149,8 +148,7 @@ theorem exists_prop_overPullback_of_le_isAffineHom (P Q : MorphismProperty Schem
       Q f.left → P ((Over.pullback (c.π.app i)).map f).left →
         ∃ (k : I) (g : k ⟶ i), P ((Over.pullback (D.map g)).map f).left)
     (i₀ : I) (X₀ Y₀ : Over (D.obj i₀)) (f₀ : X₀ ⟶ Y₀)
-    [CompactSpace (D.obj i₀)] [QuasiSeparatedSpace (D.obj i₀)]
-    [CompactSpace X₀.left] [QuasiSeparatedSpace X₀.left]
+    [QuasiSeparatedSpace (D.obj i₀)] [CompactSpace X₀.left] [QuasiSeparatedSpace X₀.left]
     [CompactSpace Y₀.left] [QuasiSeparatedSpace Y₀.left]
     (hQ : Q f₀.left) (hf : P ((Over.pullback (c.π.app i₀)).map f₀).left) :
     ∃ (i : I) (g : i ⟶ i₀), P ((Over.pullback (D.map g)).map f₀).left := by
@@ -222,9 +220,9 @@ lemma isPushout_sections_baseChangeDiagramMap {I : Type v} [Category.{w} I] (D :
   exact isPushout_appTop_of_isPullback (baseChangeTransition_isPullback (D.map a.unop.hom)
     (D.map b.unop.hom) (D.map h.unop.left) (by rw [← D.map_comp, h.unop.w]) X Y f)
 
-/-- Elements of a filtered colimit of rings come from a stage. -/
-lemma ring_colimit_surjective {ι : Type v} [PartialOrder ι] [Nonempty ι]
-    [IsDirected ι (· ≤ ·)] (F : ι ⥤ CommRingCat.{u})
+/-- Elements of a colimit of rings that is a colimit of sets come from a stage. -/
+lemma ring_colimit_surjective {ι : Type v} [PartialOrder ι]
+    (F : ι ⥤ CommRingCat.{u})
     [PreservesColimit F (forget CommRingCat)] (c : Cocone F) (hc : IsColimit c) :
     ∀ r : c.pt, ∃ i, ∃ x : F.obj i, (c.ι.app i).hom x = r := fun r ↦
   Types.jointly_surjective _ (isColimitOfPreserves (forget CommRingCat) hc) r
@@ -257,7 +255,6 @@ lemma adjoin_image_eq_top_of_isPushout {R A B X : CommRingCat.{u}} {f : R ⟶ A}
   let : Algebra B X := b.hom.toAlgebra
   have hcomm : a.hom.comp f.hom = b.hom.comp g.hom := congrArg (fun h : R ⟶ X ↦ h.hom) H.w
   let : IsScalarTower R B X := IsScalarTower.of_algebraMap_eq fun r ↦ by
-    change (a.hom.comp f.hom) r = (b.hom.comp g.hom) r
     exact DFunLike.congr_fun hcomm r
   let C := Algebra.adjoin B (a.hom '' (s : Set A))
   have ha : Set.range a.hom ⊆ C := by

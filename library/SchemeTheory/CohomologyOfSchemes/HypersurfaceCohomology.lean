@@ -67,7 +67,6 @@ open DCAG.AlgebraicGeometry.ProjTwistDegreeOneCover (twistMultiplicationIso)
 universe u w
 
 attribute [local instance] MvPolynomial.gradedAlgebra
-attribute [local instance] HasDerivedCategory.standard
 
 /-- The tensor product of modules on a scheme as a monoidal structure. -/
 local instance DCAG.ProjectiveSpace.Cohomology.hypersurfaceModulesMonoidal

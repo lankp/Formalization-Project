@@ -93,8 +93,6 @@ enough injective objects.
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-attribute [local instance] HasDerivedCategory.standard
-
 universe t u v r w w'
 
 namespace DCAG.Cohomology.SiteModules
@@ -194,7 +192,7 @@ def globalSectionEval (X : Cᵒᵖ) : GlobalSectionRing O →+* O.obj.obj X wher
   map_add' _ _ := rfl
 
 /-- The ring `Γ(C, O)` acts on global sections by its values at each object. -/
-@[simp] theorem globalSections_smul_apply (M : SheafOfModules.{w} O)
+theorem globalSections_smul_apply (M : SheafOfModules.{w} O)
     (a : GlobalSectionRing O) (s : GlobalSections O M) (X : Cᵒᵖ) :
     (a • s).eval X = globalSectionEval O X a • s.eval X := rfl
 

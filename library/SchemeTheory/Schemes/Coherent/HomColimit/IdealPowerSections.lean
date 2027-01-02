@@ -177,8 +177,7 @@ theorem idealPowerMultiple_eq_sheafSubmodule (I : X.IdealSheafData) (n : ℕ) (M
     intro U
     rw [obj_sheafSubmodule]
     exact le_rfl
-  · change sheafSubmodule M (idealPowSections I n M) _ ≤ sInf _
-    refine le_sInf fun Q hQ W s hs ↦ ?_
+  · refine le_sInf fun Q hQ W s hs ↦ ?_
     obtain ⟨W, rfl⟩ : ∃ W' : X.Opens, op W' = W := ⟨W.unop, rfl⟩
     exact mem_of_forall_affineOpens Q s fun V hV ↦ hQ V (hs V hV)
 

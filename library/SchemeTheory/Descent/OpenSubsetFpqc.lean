@@ -154,7 +154,6 @@ theorem existsUnique_isOpen_preimage_eq_of_mem_fpqcPrecoverage {I : Type v} {T :
     exact isOpen_sigma_iff.mpr fun i ↦ (W i).2
   refine ⟨⟨q '' W', hopen⟩, fun i ↦ TopologicalSpace.Opens.ext
     (Set.ext fun x ↦ Set.ext_iff.mp hpre ⟨i, x⟩), fun V hV ↦ TopologicalSpace.Opens.ext ?_⟩
-  change (V : Set T) = q '' W'
   rw [← Set.image_preimage_eq (V : Set T) hq.surjective]
   exact congrArg (q '' ·) (Set.ext fun p ↦ SetLike.ext_iff.mp (hV p.1) p.2)
 

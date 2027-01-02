@@ -33,9 +33,6 @@ for the derived tensor product ([Stacks, Tag 0FPT]).
 * [Stacks Project, Tag 0FPT](https://stacks.math.columbia.edu/tag/0FPT)
 -/
 
--- `D(𝒪_X)` in the locally small model, which is not a global instance.
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory

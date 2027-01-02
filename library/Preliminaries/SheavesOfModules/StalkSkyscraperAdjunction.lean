@@ -41,8 +41,6 @@ namespace AlgebraicGeometry.SheafOfModules
 variable {X : TopCat.{u}}
   (O : CategoryTheory.Sheaf (Opens.grothendieckTopology X) RingCat.{u}) (x : X)
 
-attribute [local instance] skyscraperModule
-
 section Key
 
 variable (N : ModuleCat.{u} (TopCat.Presheaf.stalk (C := RingCat.{u}) (X := X) O.obj x))

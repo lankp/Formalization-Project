@@ -114,7 +114,7 @@ def _root_.AlgebraicGeometry.Scheme.tensorRightQc {X : Scheme.{u}} {E : DerivedC
     quasiCoherentDerivedCategory X ⥤ quasiCoherentDerivedCategory X :=
   (derivedQuasiCoherent X).lift ((derivedQuasiCoherent X).ι ⋙
     (DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor
-      X.toRingedSpace.sheaf).flip.obj E) fun M ↦ isQCohAll_dtenR M.property hE
+      X.toRingedSpace.sheaf).flip.obj E) fun M ↦ isQCohAll_derivedTensor M.property hE
 
 /-- The functor $M \mapsto \mathbf{R}g_*(M \otimes^{\mathbf{L}} E)$ on the complexes with
 quasi-coherent cohomology. -/

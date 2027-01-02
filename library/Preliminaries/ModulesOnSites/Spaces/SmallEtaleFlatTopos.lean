@@ -225,8 +225,6 @@ noncomputable def ringMapAsModuleColimitLinearEquiv :
         have hψ : ψ ((cR.ι.app U).hom a) = _ := presheafFiber_map_germ Φ g U a
         rw [PresheafOfModules.ModuleColimit.smul_eq, ringMapAsModuleColimitAddEquiv_ιM,
           ringMapAsModuleColimitAddEquiv_ιM, hψ]
-        change (cT.ι.app U).hom (((g.hom.app _).hom a) *
-          (show O'.obj.obj ((Functor.Elements.π Φ.fiber).op.obj U) from x)) = _
         exact map_mul _ _ _ }
 
 /-- The two stalk maps of a morphism of sheaves of commutative rings agree. -/

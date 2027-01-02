@@ -117,8 +117,6 @@ theorem idealQuotientMapOfLE_comp {A : AlgebraSheaf.{u, u} B S hS F hF}
 theorem idealQuotientMapOfLE_refl {A : AlgebraSheaf.{u, u} B S hS F hF} (I : A.IdealSheaf)
     (h : I ≤ I) : idealQuotientMapOfLE h = 𝟙 (A.idealQuotient I) := by
   refine Hom.ext ?_
-  change DCAG.Sites.quotientRingSheafMapOfLE.{u, u + 1, u} h =
-    𝟙 (DCAG.Sites.quotientRingSheaf.{u, u + 1, u} I)
   have e : DCAG.Sites.quotientPresheafMapOfLE.{u, u + 1, u} h =
       𝟙 (DCAG.Sites.quotientPresheaf.{u, u + 1, u} I) := by
     ext U : 2

@@ -61,9 +61,9 @@ theorem isIso_counit_app_of_prop {P : ObjectProperty D} {R : D ⥤ P.FullSubcate
     (adj : P.ι ⊣ R) {A : D} (hA : P A) : IsIso (adj.counit.app A) :=
   adj.isIso_counit_app_of_iso (Y := ⟨A, hA⟩) (Iso.refl A)
 
-/-- Let `ι : C ⥤ D` be fully faithful with right adjoint `R` and let `g : A ⟶ B` be a morphism of
-`D`.  If `R(g)` and the counits at `A` and `B` are isomorphisms, then `g` is an isomorphism. -/
-theorem isIso_of_isIso_rightAdjoint_map {ι : C ⥤ D} [ι.Full] [ι.Faithful] {R : D ⥤ C}
+/-- Let `ι : C ⥤ D` have a right adjoint `R` and let `g : A ⟶ B` be a morphism of `D`. If `R(g)` and
+the counits at `A` and `B` are isomorphisms, then `g` is an isomorphism. -/
+theorem isIso_of_isIso_rightAdjoint_map {ι : C ⥤ D} {R : D ⥤ C}
     (adj : ι ⊣ R) {A B : D} (g : A ⟶ B) (hA : IsIso (adj.counit.app A))
     (hB : IsIso (adj.counit.app B)) (hg : IsIso (R.map g)) : IsIso g := by
   have := hA

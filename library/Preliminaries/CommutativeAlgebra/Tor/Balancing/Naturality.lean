@@ -181,10 +181,8 @@ theorem torIsoTor'.hsTau_rel (M : ModuleCat.{u} R) (n : ℕ) :
           ≫ torIsoTor'.hsTau R M n) := by
   cases n with
   | zero =>
-    change (torIsoTor'.hsTauAux R M 0).fst ≫ _ = _
     exact (torIsoTor'.hsSC0_exact R M).liftFromProjective_comp _ _
   | succ m =>
-    change (torIsoTor'.hsTauAux R M (m + 1)).fst ≫ _ = _
     exact (torIsoTor'.hsSCsucc_exact R M m).liftFromProjective_comp _ _
 
 /-- If `t' ≫ d = RHS_n(t)`, then `RHS_{n+1}(t') ≫ d = 0`, so `t'` can be lifted through `d`. -/
@@ -243,7 +241,6 @@ theorem torIsoTor'.hsbAux_fst {M M' : ModuleCat.{u} R} (f : M ⟶ M') (n : ℕ) 
 theorem torIsoTor'.hsbT_rel {M M' : ModuleCat.{u} R} (f : M ⟶ M') (n : ℕ) :
     torIsoTor'.hsbT R f (n + 1) ≫ (torIsoTor'.hsResK R M').complex.d (n + 1) n
       = torIsoTor'.hsbRHS R f n (torIsoTor'.hsbT R f n) := by
-  change (torIsoTor'.hsbAux R f n).snd.fst ≫ _ = _
   rw [← torIsoTor'.hsbAux_fst R f n]
   exact (torIsoTor'.hsbAux R f n).snd.snd
 

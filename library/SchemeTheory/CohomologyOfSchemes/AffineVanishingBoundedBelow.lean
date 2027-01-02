@@ -32,10 +32,6 @@ modules, the complex of global sections `Γ(X, K)` computes `RΓ(X, K)` in `D(A)
 * [Stacks Project, Tag 08D4](https://stacks.math.columbia.edu/tag/08D4)
 -/
 
--- The locally small models of the derived categories, which are not global instances.
-attribute [local instance] ModuleCat.hasDerivedCategory
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace

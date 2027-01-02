@@ -112,8 +112,6 @@ instance quasiIso_kFlatResMap
 variable [HasDerivedCategory.{d}
   (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{c, u, u} X.O))]
 
-attribute [local instance] derivedTensorBifunctorLifting
-
 section Comparison
 
 /-- The comparison isomorphism is natural in the K-flat variable alone. -/

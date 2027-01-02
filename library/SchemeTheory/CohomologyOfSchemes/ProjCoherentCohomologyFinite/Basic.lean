@@ -47,9 +47,6 @@ open DCAG.AlgebraicGeometry.ProperCohomologyFinite
 
 universe u v
 
-attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] CategoryTheory.Abelian.hasFiniteBiproducts
-
 namespace DCAG.ProjCoherentCohomologyFinite
 
 /-! ### Projective space over a Noetherian ring -/

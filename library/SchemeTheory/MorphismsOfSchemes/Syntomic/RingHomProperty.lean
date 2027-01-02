@@ -171,7 +171,6 @@ instance Syntomic.hasRingHomProperty :
     HasRingHomProperty.locally_of_iff hlocal.localizationAwayPreserves
       RingHom.syntomic_stableUnderCompositionWithLocalizationAway (by
         intro X S f
-        change (∀ x, SyntomicAt f x) ↔ _
         constructor
         · intro hf x
           obtain ⟨U, hxU, V, hUV, hsyn⟩ := hf x

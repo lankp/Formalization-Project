@@ -181,7 +181,6 @@ public theorem exists_nat_topologicalKrullDimAt_fiber {X S : Scheme.{u}} (f : X 
     ∃ n : ℕ,
       topologicalKrullDimAt (f.fiber (f x)) (f.asFiber x) = (n : WithBot ℕ∞) := by
   have : LocallyOfFiniteType (f.fiberToSpecResidueField (f x)) := by
-    change LocallyOfFiniteType (Limits.pullback.snd f (S.fromSpecResidueField (f x)))
     infer_instance
   exact DCAG.RelativeAssassin.exists_nat_eq_topologicalKrullDimAt
     (f.fiber (f x)) (S.residueField (f x)) (f.fiberToSpecResidueField (f x)) (f.asFiber x)

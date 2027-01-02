@@ -78,10 +78,10 @@ def homSingleUnitPushforwardEquiv {V W : Scheme.{u}} (p : V ⟶ W)
     ((DerivedCategory.singleFunctor V.Modules 0).obj
           (SheafOfModules.unit V.ringCatSheaf) ⟶ B⟦i⟧) ≃
       ((DerivedCategory.singleFunctor W.Modules 0).obj (SheafOfModules.unit W.ringCatSheaf) ⟶
-        ((dpush p).obj B)⟦i⟧) :=
+        ((Scheme.Modules.derivedPushforward p).obj B)⟦i⟧) :=
   letI := DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforwardCommShift
     p.toLRSHom.toShHom
-  (Iso.homCongr (dpullStructureSheafIso p) (Iso.refl (B⟦i⟧))).symm.trans
+  (Iso.homCongr (derivedPullbackStructureSheafIso p) (Iso.refl (B⟦i⟧))).symm.trans
     (((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedAdjunction
           p.toLRSHom.toShHom).homEquiv _ _).trans
       (Iso.homToEquiv

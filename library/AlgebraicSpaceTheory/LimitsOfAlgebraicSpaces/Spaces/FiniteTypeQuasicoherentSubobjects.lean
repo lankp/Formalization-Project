@@ -101,8 +101,6 @@ private theorem overFunctor_preservesLimit_pair {M N : SheafOfModules.{u} R} (U 
     have h := isLimitOfPreserves (SheafOfModules.evaluation R V') hc
     have h' := isLimitOfPreserves
       (ModuleCat.restrictScalars (RingHom.id ((R.obj).obj V'))) h
-    change IsLimit ((ModuleCat.restrictScalars (RingHom.id ((R.obj).obj V'))).mapCone
-      ((SheafOfModules.evaluation R V').mapCone c))
     exact h'
   exact ⟨isLimitOfReflects (SheafOfModules.forget (R.over U)) hforget⟩
 
@@ -289,8 +287,6 @@ private theorem exists_le_of_finiteTypeQuasicoherentSubobjectProperty
     ∃ K, finiteTypeQuasicoherentSubobjectProperty B S hS X hX F K ∧ G ≤ K ∧ H ≤ K := by
   have hsh : ∀ U : (smallEtaleRingedSite B S hS X hX).C,
       HasSheafify ((smallEtaleRingedSite B S hS X hX).J.over U) AddCommGrpCat.{u} := by
-    change ∀ U : SmallEtale B S hS X,
-      HasSheafify ((SmallEtale.topology B S hS X).over U) AddCommGrpCat.{u}
     infer_instance
   have := hG.2
   have := hH.2

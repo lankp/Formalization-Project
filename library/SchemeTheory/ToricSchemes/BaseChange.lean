@@ -76,7 +76,6 @@ theorem isArithmeticToric_self_iff {Z : Over (Spec (.of k))} :
     rw [h]
     infer_instance
   let e : (fieldExtension k).obj Z ≅ Z := Over.isoMk (asIso (pullback.fst _ _)) (by
-    change pullback.fst _ _ ≫ Z.hom = pullback.snd _ _
     exact pullback.condition.trans ((congrArg (pullback.snd _ _ ≫ ·) h).trans (Category.comp_id _)))
   refine ⟨fun hZ ↦ hZ.isToric.of_iso e, fun hZ ↦ ?_⟩
   obtain ⟨T, _, _, _, i, hi⟩ := id hZ

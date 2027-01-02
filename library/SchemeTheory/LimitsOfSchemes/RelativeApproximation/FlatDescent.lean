@@ -69,14 +69,13 @@ private lemma isFinitePresentation_scheme {X : Scheme.{u}}
       (R := structureSheafRing X.toRingedSpace) F] :
     SheafOfModules.IsFinitePresentation.{u, u, u} (R := X.ringCatSheaf) F := hF
 
-/-- The pullback of a quasi-coherent module flat over the base is flat over the new base (compare
+/-- The pullback of a module flat over the base is flat over the new base (compare
 [Stacks, Tag 01U8]). -/
 private lemma pullback_isFlatOver {X S S' X' : Scheme.{u}} {f : X ⟶ S} {g : S' ⟶ S}
     {g' : X' ⟶ X} {f' : X' ⟶ S'} (h : IsPullback g' f' f g)
-    (F : X.Modules) [hF : F.IsQuasicoherent]
-    (hflat : IsFlatOver f.toLRSHom.toShHom F) :
+    (F : X.Modules) (hflat : IsFlatOver f.toLRSHom.toShHom F) :
     IsFlatOver f'.toLRSHom.toShHom ((Scheme.Modules.pullback g').obj F) :=
-  @modulePullback_isFlatOver _ _ _ _ f g g' f' h F hF hflat
+  modulePullback_isFlatOver h F hflat
 
 /-- A colimit of a directed diagram of rings, with compatible algebra structures, is a directed
 colimit of algebras. -/
@@ -180,7 +179,6 @@ private theorem rTensor_of_isDirectedColimit
 
 /-! ### Flatness in the tensor module colimit -/
 
-attribute [local instance] Algebra.TensorProduct.rightAlgebra in
 /-- Let `R ⟶ S` be a directed colimit of ring maps `A i ⟶ B i` of finite presentation that are base
 changes of each other. If the module `S ⊗ M₀`, with `M₀` of finite presentation, is flat over `R`,
 then `B j ⊗ M₀` is flat over `A j` for all large `j`. -/
@@ -433,7 +431,6 @@ private theorem isFlatOver_baseChangeNatTrans_iff
     (isFlatOverAt_chart_iff a b f' ((Over.pullback g).map f).left hp F' x).mpr (h (a x)),
     fun h y ↦ ?_⟩
   have hy := apply_inv_apply_of_isIso a y
-  change IsFlatOverAt f'.toLRSHom.toShHom F' y
   have ht := (isFlatOverAt_chart_iff a b f' ((Over.pullback g).map f).left hp F'
     (inv a y)).mp (h (inv a y))
   rw [hy] at ht
@@ -514,15 +511,11 @@ private theorem flatOver_iff_flat_affineSections
       Module.compHom M f.appTop.hom := by
     apply Module.ext'
     intro r m
-    change ((X.isoSpec.inv ≫ f).appLE ⊤ ⊤ (by simp)).hom r • m = _
     have h : (X.isoSpec.inv ≫ f).appLE ⊤ ⊤ (by simp) =
         f.appTop ≫ (Scheme.ΓSpecIso Γ(X, ⊤)).inv := by
       change (X.isoSpec.inv ≫ f).appTop = _
       rw [Scheme.Hom.comp_appTop, DCAG.RelativeSpec.isoSpec_inv_appTop]
     exact congrArg (fun k ↦ k.hom r • m) h
-  change @Module.Flat _ _ _ _ (Module.compHom Γ(G, ⊤)
-      ((X.isoSpec.inv ≫ f).appLE ⊤ ⊤ (by simp)).hom) ↔
-    @Module.Flat _ _ _ _ (Module.compHom M f.appTop.hom)
   exact hm ▸ Iff.rfl
 
 private theorem flatOver_pullback_iff_flat_tensor
@@ -560,7 +553,6 @@ private theorem flatOver_pullback_iff_flat_tensor
       right_inv := e.right_inv
       map_add' := e.map_add
       map_smul' := fun c x ↦ by
-        change e (f.appTop.hom c • x) = f.appTop.hom c • e x
         exact e.map_smul _ _ }
   exact Module.Flat.equiv_iff e'
 
@@ -714,9 +706,7 @@ theorem eventually_isFlatOver_modulePullback
     {I : Type v} [Category.{w} I] [IsCofiltered I] [EssentiallySmall.{u} I]
     (D : I ⥤ Scheme.{u}) (c : Cone D) (hc : IsLimit c)
     [∀ {i j : I} (e : i ⟶ j), IsAffineHom (D.map e)]
-    [∀ i : I, CompactSpace (D.obj i)]
-    [∀ i : I, QuasiSeparatedSpace (D.obj i)]
-    (i : I) (X Y : Over (D.obj i))
+    [∀ i : I, CompactSpace (D.obj i)] (i : I) (X Y : Over (D.obj i))
     (hX : FinitePresentation X.hom) (hY : FinitePresentation Y.hom)
     (f : X ⟶ Y)
     (F : SheafOfModules.{u} (structureSheafRing X.left.toRingedSpace))

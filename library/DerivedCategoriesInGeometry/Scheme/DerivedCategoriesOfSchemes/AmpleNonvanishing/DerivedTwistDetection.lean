@@ -32,8 +32,6 @@ Let `X` be a scheme with an ample invertible `𝒪_X`-module `L`. A bounded-belo
 
 @[expose] public noncomputable section
 
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Category TopologicalSpace Opposite
 open MonoidalCategory AlgebraicGeometry
 open DCAG.Ample
@@ -43,8 +41,6 @@ universe u
 namespace DCAG.AmpleNonvanishingChart
 
 attribute [local instance] DCAG.SheafInternalHom.schemeMonoidalCategory
-  DCAG.SectionRingGeometric.schemeBraidedCategory
-  DCAG.SectionRingGeometric.schemeTensorRightAdditive
 
 /-! ### Untwisting a morphism out of `𝒪_X` -/
 

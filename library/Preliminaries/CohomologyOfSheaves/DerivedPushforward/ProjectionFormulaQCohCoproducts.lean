@@ -321,9 +321,6 @@ theorem isIso_sigmaComparison_rhsFunctor {X Y : Scheme.{u}} (f : X ⟶ Y)
         (DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor
           X.toRingedSpace.sheaf).obj E).obj (Z i)) :=
     DCAG.Duality.DerivedPushforward.isIso_sigmaComparison_of_isQuasicoherent f _ hqc
-  change IsIso (sigmaComparison ((derivedPullback f.toLRSHom.toShHom ⋙
-      (DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor
-        X.toRingedSpace.sheaf).obj E) ⋙ derivedPushforward f.toLRSHom.toShHom) Z)
   rw [sigmaComparison_comp]
   infer_instance
 

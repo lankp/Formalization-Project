@@ -44,8 +44,6 @@ open CategoryTheory Limits
 
 namespace CategoryTheory.Functor
 
-attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
-
 variable {A : Type u} {B : Type u'} {C : Type u''}
   [Category.{v} A] [Category.{v'} B] [Category.{v''} C]
   [Abelian A] [Abelian B] [Abelian C]

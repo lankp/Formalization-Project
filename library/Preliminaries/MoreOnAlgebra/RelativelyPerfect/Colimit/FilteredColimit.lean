@@ -263,6 +263,46 @@ private abbrev strictLimitEquivalence :
   (limitEquivalence _ _ (objectDescent_relativelyPerfect F c hc A₀ D Dlim)).trans
     AsSmall.equiv.{max uR uA uM + 1, max uR uA uM + 1, max uI uJ}.symm
 
+/-- On morphisms, `strictLimitEquivalence` is the evaluation functor of the strict colimit.
+At default transparency this comparison unfolds `limitEquivalence`, at great cost. -/
+private theorem strictLimitEquivalence_map
+    {X Y : (strictLimit.{uI, uJ, uR, uA, uM} F c A₀ D Dlim).pt} (g : X ⟶ Y) :
+    ((strictLimitEquivalence.{uI, uJ, uR, uA, uM} F c hc A₀ D Dlim).functor ⋙
+        ObjectProperty.ι (limitPerfect.{uI, uJ, uR, uA, uM} F c A₀ Dlim)).map g =
+      ((smallTerminalEvaluation (relativelyPerfectLimitPseudofunctor.{uI, uJ, uR, uA, uM} F c A₀ D
+        Dlim)).map g).hom :=
+  rfl
+
+/-- Along `f`, the transition functor of `strictStages` is the derived extension of scalars. It is
+an abbreviation, since the coherence conditions of Tag 0DHX unfold it. -/
+private abbrev strictStagesTransitionIso {i j : I} (f : i ⟶ j) :
+    (smallTerminalStageEquivalence
+          (relativelyPerfectLimitPseudofunctor.{uI, uJ, uR, uA, uM} F c A₀ D Dlim) i).inverse ⋙
+        ((strictStages.{uI, uJ, uR, uA, uM} F c A₀ D Dlim).map f).toFunctor ⋙
+        (smallTerminalStageEquivalence
+          (relativelyPerfectLimitPseudofunctor.{uI, uJ, uR, uA, uM} F c A₀ D Dlim) j).functor ⋙
+        ObjectProperty.ι (stagePerfect.{uI, uJ, uR, uA, uM} F A₀ D j) ≅
+      ObjectProperty.ι (stagePerfect.{uI, uJ, uR, uA, uM} F A₀ D i) ⋙
+        (totalDerivedExtensionScalars.{max uR uA, max uR uA, uM} (stageMap F A₀ f)).functor :=
+  Functor.isoWhiskerRight (smallTerminalTransitionIso
+    (relativelyPerfectLimitPseudofunctor.{uI, uJ, uR, uA, uM} F c A₀ D Dlim) f)
+    (ObjectProperty.ι (stagePerfect.{uI, uJ, uR, uA, uM} F A₀ D j))
+
+/-- The leg of `strictLimit` at `i` is the derived extension of scalars from `A_i` to `A`. It is
+an abbreviation, since the compatibility of the legs unfolds it. -/
+private abbrev strictLimitLegIso (i : I) :
+    (smallTerminalStageEquivalence
+          (relativelyPerfectLimitPseudofunctor.{uI, uJ, uR, uA, uM} F c A₀ D Dlim) i).inverse ⋙
+        ((strictLimit.{uI, uJ, uR, uA, uM} F c A₀ D Dlim).ι.app i).toFunctor ⋙
+        (strictLimitEquivalence.{uI, uJ, uR, uA, uM} F c hc A₀ D Dlim).functor ⋙
+        ObjectProperty.ι (limitPerfect.{uI, uJ, uR, uA, uM} F c A₀ Dlim) ≅
+      ObjectProperty.ι (stagePerfect.{uI, uJ, uR, uA, uM} F A₀ D i) ⋙
+        (totalDerivedExtensionScalars.{max uR uA, max uR uA, uM}
+          (stageToLimitMap c A₀ i)).functor :=
+  Functor.isoWhiskerRight (smallTerminalLegIso
+    (relativelyPerfectLimitPseudofunctor.{uI, uJ, uR, uA, uM} F c A₀ D Dlim) i)
+    (ObjectProperty.ι (limitPerfect.{uI, uJ, uR, uA, uM} F c A₀ Dlim))
+
 /-- The morphisms between the derived extensions of scalars of two complexes of `A₀`-modules, for
 algebras over the copy of `A₀` in a larger universe. -/
 private abbrev uliftDerivedHomFunctor (K L : DerivedCategory (ModuleCat.{max uR uA uM} A₀)) :=
@@ -272,8 +312,6 @@ private abbrev uliftDerivedHomFunctor (K L : DerivedCategory (ModuleCat.{max uR 
 
 end Descent
 
-set_option maxHeartbeats 800000 in
--- the statement compares composed functors on twelve categories
 /-- Relatively perfect complexes descend through filtered colimits, derived Hom from a
 pseudo-coherent complex to a complex of finite Tor-dimension commutes with such a colimit, and
 the category of relatively perfect complexes over the limit is the categorical colimit of the
@@ -447,13 +485,11 @@ theorem relativelyPerfectComplexes_filteredColimit
     isTriangulated_stagePerfect.{uI, uJ, uR, uA, uM} F A₀ D,
     isTriangulated_limitPerfect.{uI, uJ, uR, uA, uM} F c A₀ Dlim,
     strictStages.{uI, uJ, uR, uA, uM} F c A₀ D Dlim, smallTerminalStageEquivalence original,
-    fun {_ j} f ↦ Functor.isoWhiskerRight (smallTerminalTransitionIso original f)
-      (ObjectProperty.ι (stagePerfect.{uI, uJ, uR, uA, uM} F A₀ D j)), fun i X ↦ ?_,
-    fun f g X ↦ ?_, strictLimit.{uI, uJ, uR, uA, uM} F c A₀ D Dlim,
+    strictStagesTransitionIso.{uI, uJ, uR, uA, uM} F c A₀ D Dlim, fun i X ↦ ?_, fun f g X ↦ ?_,
+    strictLimit.{uI, uJ, uR, uA, uM} F c A₀ D Dlim,
     isColimitStrictLimit.{uI, uJ, uR, uA, uM} F c hc A₀ D Dlim,
     strictLimitEquivalence.{uI, uJ, uR, uA, uM} F c hc A₀ D Dlim,
-    fun i ↦ Functor.isoWhiskerRight (smallTerminalLegIso original i)
-      (ObjectProperty.ι (limitPerfect.{uI, uJ, uR, uA, uM} F c A₀ Dlim)), fun f X ↦ ?_⟩
+    strictLimitLegIso.{uI, uJ, uR, uA, uM} F c hc A₀ D Dlim, fun f X ↦ ?_⟩
   · let U := CategoryTheory.uliftFunctor.{max uI uJ, max uR uA uM + 1}
     let H := uliftDerivedHomFunctor.{uR, uA, uM} A₀ K₀ L₀
     exact ⟨stageUnderFunctor F A₀ ⋙ H ⋙ U, fun _ ↦ Equiv.ulift,
@@ -462,11 +498,13 @@ theorem relativelyPerfectComplexes_filteredColimit
       fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩
   · exact (congrArg (_ ≫ ·) (congrArg (_ ≫ ·) (mapId_inv_app_hom_relativelyPerfect F c A₀ D Dlim i
       X _).symm)).trans (congrArg (·.hom) (smallTerminalTransition_id original i X))
-  · exact (congrArg (_ ≫ ·) (congrArg (_ ≫ ·) (congrArg (_ ≫ ·) (congrArg (_ ≫ ·)
-      (mapComp_inv_app_hom_relativelyPerfect_stage F c A₀ D Dlim f g X _).symm)))).trans
-        (congrArg (·.hom) (smallTerminalTransition_comp original f g X))
+  · refine .trans (congrArg (_ ≫ ·) (congrArg (_ ≫ ·) (congrArg (_ ≫ ·) (congrArg (_ ≫ ·)
+      (mapComp_inv_app_hom_relativelyPerfect_stage F c A₀ D Dlim f g X _).symm)))) ?_
+    exact congrArg (·.hom) (smallTerminalTransition_comp original f g X)
   · refine .trans ?_ (congrArg (_ ≫ ·) (congrArg (_ ≫ ·) (congrArg (_ ≫ ·)
       (mapComp_inv_app_hom_relativelyPerfect_limit F c A₀ D Dlim f X _))))
-    exact congrArg (·.hom) (smallTerminalLeg_compatibility original f X)
+    exact .trans (congrArg₂ (· ≫ ·) (by with_reducible_and_instances
+      exact strictLimitEquivalence_map F c hc A₀ D Dlim _) rfl)
+      (congrArg (·.hom) (smallTerminalLeg_compatibility original f X))
 
 end PseudoCoherence

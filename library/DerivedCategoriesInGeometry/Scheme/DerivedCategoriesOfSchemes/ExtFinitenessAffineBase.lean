@@ -32,8 +32,8 @@ public import SchemeTheory.PropertiesOfSchemes.TildeFiniteness
 /-!
 # Finiteness of derived global sections over an affine Noetherian base
 
-Let `A` be a Noetherian ring and `N` an object of `D(𝒪_{Spec A})` with quasi-coherent cohomology
-sheaves whose sheaf `H⁰(N)` is coherent. Then `H⁰(RΓ(Spec A, N))` is a finite `A`-module.
+Let `A` be a ring and `N` an object of `D(𝒪_{Spec A})` with quasi-coherent cohomology sheaves whose
+sheaf `H⁰(N)` is coherent. Then `H⁰(RΓ(Spec A, N))` is a finite `A`-module.
 
 ## Main results
 
@@ -123,9 +123,9 @@ end Affine
 
 /-! ### Finiteness over the base ring -/
 
-/-- The global sections of a coherent module on the spectrum of a Noetherian ring `A` are a finite
-`A`-module. -/
-theorem moduleFinite_moduleSpecΓ_of_isCoherent {A : Type u} [CommRing A] [IsNoetherianRing A]
+/-- The global sections of a coherent module on the spectrum of a ring `A` are a finite `A`-module.
+-/
+theorem moduleFinite_moduleSpecΓ_of_isCoherent {A : Type u} [CommRing A]
     (M : (Spec (CommRingCat.of A)).Modules) (hM : M.IsCoherent) :
     Module.Finite A (AlgebraicGeometry.moduleSpecΓFunctor.obj M) := by
   obtain ⟨hqc, hft⟩ := CoherentTFAE.isQuasicoherent_isFiniteType_of_isCoherent M
@@ -133,10 +133,10 @@ theorem moduleFinite_moduleSpecΓ_of_isCoherent {A : Type u} [CommRing A] [IsNoe
       (AlgebraicGeometry.moduleSpecΓFunctor.obj M)).mp
     (hft.of_iso (asIso M.fromTildeΓ).symm)
 
-/-- Let `A` be a Noetherian ring and `N ∈ D(𝒪_{Spec A})` with quasi-coherent cohomology sheaves. If
-`H⁰(N)` is coherent, then `H⁰(RΓ(Spec A, N))` is a finite `A`-module. -/
+/-- Let `A` be a ring and `N ∈ D(𝒪_{Spec A})` with quasi-coherent cohomology sheaves. If `H⁰(N)` is
+coherent, then `H⁰(RΓ(Spec A, N))` is a finite `A`-module. -/
 theorem moduleFinite_homologyZero_derivedGlobalSections
-    {A : Type u} [CommRing A] [IsNoetherianRing A]
+    {A : Type u} [CommRing A]
     (N : DerivedCategory (Spec (CommRingCat.of A)).Modules)
     (hqc : ∀ i : ℤ, ((DerivedCategory.homologyFunctor (Spec (CommRingCat.of A)).Modules i).obj
       N).IsQuasicoherent)

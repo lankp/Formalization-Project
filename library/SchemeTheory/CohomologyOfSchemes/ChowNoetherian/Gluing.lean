@@ -18,9 +18,9 @@ Proper morphisms that are isomorphisms over one dense open glue.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_chart_of_image`: let a dense open `U` of `X` be immersed into a proper
-  scheme `P` over `S`. The scheme-theoretic image of `U` contains a scheme proper over a given open
-  `V` that contains `U`.
+* `AlgebraicGeometry.exists_chart_of_image`: let `U` be an open of `X` with a quasi-compact morphism
+  to a proper scheme `P` over `S`. The scheme-theoretic image of `U` in `P` contains a scheme proper
+  over a given open `V` that contains `U`.
 * `AlgebraicGeometry.exists_modification_of_dense_charts`: proper morphisms to the members of an
   open covering of `X`, all isomorphisms over a common dense open `U`, glue to a proper morphism to
   `X` which is an isomorphism over `U`.
@@ -38,11 +38,11 @@ namespace AlgebraicGeometry
 
 universe u v
 
-/-- Let `U ⊆ V` be opens of `X` and let `U` be immersed into a proper scheme `P` over `S`.  An open
-subscheme of the scheme-theoretic image of `U` in `P` is proper over `V` and contains the inverse
-image of `U`. -/
+/-- Let `U ⊆ V` be opens of `X` and let `U ⟶ P` be a quasi-compact morphism to a proper scheme `P`
+over `S`. An open subscheme of the scheme-theoretic image of `U` in `P` is proper over `V` and
+contains the inverse image of `U`. -/
 theorem exists_chart_of_image {X S P : Scheme.{u}} (f : X ⟶ S) (q : P ⟶ S) [IsProper q]
-    (U V : X.Opens) (hUV : U ≤ V) (a : U.toScheme ⟶ P) [IsImmersion a] [QuasiCompact a] (n : ℕ)
+    (U V : X.Opens) (hUV : U ≤ V) (a : U.toScheme ⟶ P) [QuasiCompact a] (n : ℕ)
     (j : V.toScheme ⟶ ProjectiveSpace n S) [IsImmersion j] [QuasiCompact j]
     (hj : j ≫ (ProjectiveSpace n S ↘ S) = V.ι ≫ f) (r : P ⟶ ProjectiveSpace n S)
     (hr : r ≫ (ProjectiveSpace n S ↘ S) = q) (har : a ≫ r = X.homOfLE hUV ≫ j) :
@@ -130,7 +130,6 @@ private theorem exists_isProper_of_dense_charts {X S O : Scheme.{u}} (f : X ⟶ 
   let π : O ⟶ X := C.glueMorphisms (fun i => p i ≫ (V i).ι) hcompat
   have hkπ (i : I) : k i ≫ π = p i ≫ (V i).ι := C.ι_glueMorphisms _ hcompat i
   have hπ : r = π ≫ f := C.hom_ext _ _ fun i => by
-    change k i ≫ r = k i ≫ π ≫ f
     rw [hbase, reassoc_of% hkπ i]
   have htπ : t ≫ π = U.ι := by
     let i : I := Classical.choice inferInstance

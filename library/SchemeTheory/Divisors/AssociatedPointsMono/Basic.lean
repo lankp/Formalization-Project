@@ -12,8 +12,8 @@ import Mathlib.Algebra.Category.ModuleCat.Presheaf.EpiMono
 /-!
 # Monomorphisms detected at associated points
 
-Let `φ : F ⟶ G` be a map of quasi-coherent modules on a locally Noetherian scheme such that at each
-point either the map on stalks is injective or the point is not associated to `F`.
+Let `φ : F ⟶ G` be a map of modules on a locally Noetherian scheme, with `F` quasi-coherent, such
+that at each point either the map on stalks is injective or the point is not associated to `F`.
 
 ## Main results
 
@@ -84,7 +84,7 @@ private theorem exists_associatedPoint_germ_ne_zero [IsLocallyNoetherian X] [F.I
 /-- If at every point the map on stalks is injective or the point is not associated to the source,
 then the map on sections over an affine open is injective ([Stacks, Tag 0AVL]). -/
 theorem injective_app_of_isAffineOpen [IsLocallyNoetherian X]
-    [F.IsQuasicoherent] [G.IsQuasicoherent] (f : F ⟶ G)
+    [F.IsQuasicoherent] (f : F ⟶ G)
     (hf : ∀ y : X, Function.Injective (ConcreteCategory.hom
         ((TopCat.Presheaf.stalkFunctor Ab.{u} y).map f.mapPresheaf)) ∨
       y ∉ associatedPoints F)
@@ -107,7 +107,7 @@ theorem injective_app_of_isAffineOpen [IsLocallyNoetherian X]
 /-- If at every point the map on stalks is injective or the point is not associated to the source,
 then the map on stalks is injective at every point ([Stacks, Tag 0AVL]). -/
 theorem injective_stalkFunctor_map [IsLocallyNoetherian X]
-    [F.IsQuasicoherent] [G.IsQuasicoherent] (f : F ⟶ G)
+    [F.IsQuasicoherent] (f : F ⟶ G)
     (hf : ∀ y : X, Function.Injective (ConcreteCategory.hom
         ((TopCat.Presheaf.stalkFunctor Ab.{u} y).map f.mapPresheaf)) ∨
       y ∉ associatedPoints F)
@@ -142,12 +142,12 @@ theorem injective_stalkFunctor_map [IsLocallyNoetherian X]
   rw [← F.presheaf.germ_res_apply (homOfLE hUV) x hxU s, hs0]
   exact map_zero _
 
-/-- A morphism of quasi-coherent modules on a locally Noetherian scheme is a monomorphism if it is
-injective on the stalk at every associated point of its source. -/
+/-- A morphism of modules on a locally Noetherian scheme with quasi-coherent source is a
+monomorphism if it is injective on the stalk at every associated point of its source. -/
 @[stacks 0AVL]
 theorem mono_of_stalk_injective_on_associatedPoints
     {X : Scheme.{u}} [IsLocallyNoetherian X] {F G : X.Modules}
-    [F.IsQuasicoherent] [G.IsQuasicoherent] (f : F ⟶ G)
+    [F.IsQuasicoherent] (f : F ⟶ G)
     (hf : ∀ x : X,
       Function.Injective
         ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map

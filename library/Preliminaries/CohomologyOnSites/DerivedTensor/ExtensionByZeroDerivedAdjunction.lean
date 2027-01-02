@@ -96,8 +96,6 @@ namespace DCAG.DerivedTensor.ExtensionByZero
 
 universe d u
 
-attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
-
 variable (X : RingedSite.{u, u, u}) (U : X.C)
   [HasSheafify X.J AddCommGrpCat.{u}]
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]

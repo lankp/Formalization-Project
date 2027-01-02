@@ -58,8 +58,6 @@ open DCAG.AlgebraicSpace DCAG.IntegralTransform
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {Y : AlgebraicSpaces B S hS}
   {U : BigFppfOver B S hS}
 
@@ -134,7 +132,6 @@ section LocalRing
 
 variable [IsLocalRing Γ((toScheme B S hS).obj U, ⊤)]
 
-attribute [local instance] pointTopology in
 /-- A closed point of `Spec R` corresponds to the maximal ideal. -/
 private theorem isoSpec_hom_eq_closedPoint {x : Pts (Affine.space U)} (hx : IsClosedPt x) :
     ((toScheme B S hS).obj U).isoSpec.hom (schemePointsHomeomorph B S hS U x) =

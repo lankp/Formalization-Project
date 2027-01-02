@@ -95,8 +95,6 @@ theorem AlgebraicGeometry.irreducibleSpace_proj_of_isDomain {A : Type u} {σ : T
 
 namespace DCAG.Curves.InseparableGenus
 
-attribute [local instance] MvPolynomial.gradedAlgebra
-
 /-! ### The dimension of the charts -/
 
 /-- For `T₀ = 1` and for `T₁ = 1` the polynomial `T₁²T₀ - T₂³ + aT₀³` is neither zero nor a unit:

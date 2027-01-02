@@ -181,9 +181,7 @@ noncomputable def isColimitCokernelCocone (f : L ⟶ N) (hl : IsColimit l) (hn :
     { desc := fun s ↦ cokernel.desc g (hn.desc (liftToTarget f s)) (kill s)
       fac := fun s k ↦ ?_
       uniq := fun s m hm ↦ ?_ }
-  · change cokernelCoconeApp f g hfg k ≫
-      cokernel.desc g (hn.desc (liftToTarget f s)) (kill s) = s.ι.app k
-    apply diagram_hom_ext
+  · apply diagram_hom_ext
     have e : diagramπ f k ≫ cokernelCoconeApp f g hfg k ≫
         cokernel.desc g (hn.desc (liftToTarget f s)) (kill s) =
           n.ι.app k ≫ hn.desc (liftToTarget f s) := by

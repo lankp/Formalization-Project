@@ -40,10 +40,11 @@ $g_0$ fixes the closed points by the statement on the support, and $g_0 = \opera
 
 @[expose] public section
 
+open AlgebraicGeometry.Scheme.Modules (derivedPullback derivedPushforward derivedTensor)
 open AlgebraicGeometry CategoryTheory Limits
 open DCAG.AlgebraicGeometry.ProperSupportCoherent
   (isPseudoCoherent_of_derivedCategoryBBounded_isCoherent)
-open DCAG.Duality
+open DCAG.Duality hiding derivedPullback derivedPushforward derivedTensor
 open DCAG.CompleteIntersection (derivedPushforwardStructureSheaf skyscraperObj)
 
 universe u
@@ -71,12 +72,12 @@ theorem snd_eq_of_mem_derivedSupp {z : Z} (hz : IsClosed ({z} : Set Z))
   have : IsFinite (i ≫ pullback.snd b b) := isFinite_baseChangeInclusion_snd b b hz
   have : IsNoetherian (pullback (Z.fromSpecResidueField z ≫ b) b : Scheme.{u}) :=
     isNoetherian_of_locallyOfFiniteType i
-  let K := (dpull i).obj E
+  let K := (derivedPullback i).obj E
   have hK (j : ℤ) : ((DerivedCategory.homologyFunctor _ j).obj K).IsQuasicoherent :=
     isQuasicoherentDerived_of_isPseudoCoherent _ K
       (DerivedFibreBetti.isPseudoCoherent_derivedPullback i E
         (isPseudoCoherent_of_derivedCategoryBBounded_isCoherent _ E hE)) j
-  have h₁ : Scheme.Modules.derivedSupp ((dpush (i ≫ pullback.snd b b)).obj K) = {z} :=
+  have h₁ : Scheme.Modules.derivedSupp ((derivedPushforward (i ≫ pullback.snd b b)).obj K) = {z} :=
     (Scheme.Modules.derivedSupp_eq_of_iso
       ((integralTransformSkyscraperIso b b hz E).symm ≪≫ e)).trans
         (CompleteIntersection.derivedSupp_skyscraperObj hz)
@@ -125,7 +126,7 @@ theorem isFinite_annihilatorIdeal_cohomologySum_snd (c d : ℤ) :
 /-- If moreover $R(p_2)_*E \cong \mathcal{O}_Z$, then the cohomology sheaves of $E$ in degrees
 $i \neq 0$ are zero, and $(p_2)_*\mathcal{H}^0(E) \cong \mathcal{O}_Z$. -/
 theorem isZero_homology_and_nonempty_pushforward_snd_homology_iso
-    (e : (dpush (pullback.snd b b)).obj E ≅ derivedUnitObject Z) :
+    (e : (derivedPushforward (pullback.snd b b)).obj E ≅ derivedUnitObject Z) :
     (∀ i : ℤ, i ≠ 0 → IsZero ((DerivedCategory.homologyFunctor _ i).obj E)) ∧
       Nonempty ((Scheme.Modules.pushforward (pullback.snd b b)).obj
         ((DerivedCategory.homologyFunctor _ 0).obj E) ≅ SheafOfModules.unit Z.ringCatSheaf) := by
@@ -147,9 +148,9 @@ theorem isZero_homology_and_nonempty_pushforward_snd_homology_iso
 /-- If moreover $R(p_2)_*E \cong \mathcal{O}_Z$, then $E$ is the direct image of $\mathcal{O}_Z$
 along a section of the second projection ([Stacks, Tag 0FZP]). -/
 theorem exists_section_iso_of_pushforward_snd
-    (e : (dpush (pullback.snd b b)).obj E ≅ derivedUnitObject Z) :
+    (e : (derivedPushforward (pullback.snd b b)).obj E ≅ derivedUnitObject Z) :
     ∃ s : Z ⟶ pullback b b, s ≫ pullback.snd b b = 𝟙 Z ∧
-      Nonempty (E ≅ (dpush s).obj (derivedUnitObject Z)) := by
+      Nonempty (E ≅ (derivedPushforward s).obj (derivedUnitObject Z)) := by
   obtain ⟨hzero, ⟨u⟩⟩ := isZero_homology_and_nonempty_pushforward_snd_homology_iso b hE hId e
   -- the direct sum of the cohomology sheaves is the one in degree `0`
   let F := Scheme.Modules.cohomologySum E 0 0
@@ -181,7 +182,8 @@ theorem exists_section_iso_of_pushforward_snd
 $p_1(s(z)) = z$ for every closed point $z$: the point $s(z)$ is a closed point of the support of $E$
 with image $z$ under $p_2$. -/
 theorem fst_section_eq (s : Z ⟶ pullback b b) (hs : s ≫ pullback.snd b b = 𝟙 Z)
-    (e : E ≅ (dpush s).obj (derivedUnitObject Z)) {z : Z} (hz : IsClosed ({z} : Set Z)) :
+    (e : E ≅ (derivedPushforward s).obj (derivedUnitObject Z)) {z : Z} (hz :
+      IsClosed ({z} : Set Z)) :
     (s ≫ pullback.fst b b).base z = z := by
   have : IsClosedImmersion (s ≫ pullback.snd b b) := hs ▸ inferInstance
   have : IsClosedImmersion s := IsClosedImmersion.of_comp s (pullback.snd b b)
@@ -189,14 +191,14 @@ theorem fst_section_eq (s : Z ⟶ pullback b b) (hs : s ≫ pullback.snd b b = �
     (Scheme.Hom.comp_apply ..).symm.trans congr($hs z)
   have hv : s z ∈ Scheme.Modules.derivedSupp E :=
     ((Scheme.Modules.derivedSupp_eq_of_iso e).trans
-      (derivedSupp_dpush_derivedUnitObject s)).superset ⟨z, rfl⟩
+      (derivedSupp_derivedPushforward_derivedUnitObject s)).superset ⟨z, rfl⟩
   exact derivedSupp_inter_preimage_snd_subset b hE hId hz ⟨hv, h₂⟩
 
 omit [IsProper b] hE hId in
 /-- A natural isomorphism $Lg^* \cong \operatorname{id}$ on $D^b_{\mathrm{coh}}(Z)$ gives a natural
 isomorphism $g^* \cong \operatorname{id}$ on coherent sheaves. -/
 theorem nonempty_natIso_pullback_of_derivedPullback (g : Z ⟶ Z)
-    (ν : (boundedCoherentDerived Z).ι ⋙ dpull g ≅ (boundedCoherentDerived Z).ι) :
+    (ν : (boundedCoherentDerived Z).ι ⋙ derivedPullback g ≅ (boundedCoherentDerived Z).ι) :
     Nonempty ((coherentObjects Z).ι ⋙ Scheme.Modules.pullback g ≅ (coherentObjects Z).ι) := by
   let σ := DerivedCategory.singleFunctor Z.Modules 0
   let H := DerivedCategory.homologyFunctor Z.Modules 0
@@ -206,14 +208,14 @@ theorem nonempty_natIso_pullback_of_derivedPullback (g : Z ⟶ Z)
   let l : S ⋙ (boundedCoherentDerived Z).ι ≅ (coherentObjects Z).ι ⋙ σ :=
     (boundedCoherentDerived Z).liftCompιIso _ _
   let e₁ : (coherentObjects Z).ι ⋙ Scheme.Modules.pullback g ≅
-      ((coherentObjects Z).ι ⋙ σ) ⋙ (dpull g ⋙ H) :=
+      ((coherentObjects Z).ι ⋙ σ) ⋙ (derivedPullback g ⋙ H) :=
     Functor.isoWhiskerLeft (coherentObjects Z).ι
       (DCAG.AlgebraicGeometry.TopDegreeBaseChange.homologyDerivedPullbackSingleNatIso
         g.toLRSHom.toShHom 0).symm
-  let e₂ : ((coherentObjects Z).ι ⋙ σ) ⋙ (dpull g ⋙ H) ≅
-      (S ⋙ ((boundedCoherentDerived Z).ι ⋙ dpull g)) ⋙ H :=
-    Functor.isoWhiskerRight l.symm (dpull g ⋙ H)
-  let e₃ : (S ⋙ ((boundedCoherentDerived Z).ι ⋙ dpull g)) ⋙ H ≅
+  let e₂ : ((coherentObjects Z).ι ⋙ σ) ⋙ (derivedPullback g ⋙ H) ≅
+      (S ⋙ ((boundedCoherentDerived Z).ι ⋙ derivedPullback g)) ⋙ H :=
+    Functor.isoWhiskerRight l.symm (derivedPullback g ⋙ H)
+  let e₃ : (S ⋙ ((boundedCoherentDerived Z).ι ⋙ derivedPullback g)) ⋙ H ≅
       (S ⋙ (boundedCoherentDerived Z).ι) ⋙ H :=
     Functor.isoWhiskerRight (Functor.isoWhiskerLeft S ν) H
   let e₄ : (S ⋙ (boundedCoherentDerived Z).ι) ⋙ H ≅ (coherentObjects Z).ι ⋙ (σ ⋙ H) :=
@@ -250,13 +252,13 @@ theorem nonempty_iso_diagonal_of_iso_id
     ⟨θ.app ⟨_, CompleteIntersection.derivedCategoryBBounded_isCoherent_skyscraperObj z hz⟩⟩
   have hO : boundedCoherentDerived Z (derivedUnitObject Z) := boundedCoherentDerived_single
     (DCAG.AlgebraicGeometry.CoherenceCriteria.structureSheaf_isCoherent _)
-  let e : (dpush (pullback.snd b b)).obj E ≅ derivedUnitObject Z :=
-    (dpush (pullback.snd b b)).mapIso (((dtenLeftUnitIso (pullback b b)).app E).symm ≪≫
-      (dtenR (pullback b b) E).mapIso
+  let e : (derivedPushforward (pullback.snd b b)).obj E ≅ derivedUnitObject Z :=
+    (derivedPushforward (pullback.snd b b)).mapIso (((dtenLeftUnitIso (pullback b b)).app E).symm ≪≫
+      ((derivedTensor (pullback b b)).flip.obj E).mapIso
         (DCAG.Cohomology.DerivedProjectionFormula.derivedPullbackUnitIso
           (pullback.fst b b).toLRSHom.toShHom).symm) ≪≫ θ.app ⟨_, hO⟩
   obtain ⟨s, hs, ⟨es⟩⟩ := exists_section_iso_of_pushforward_snd b hE hp e
-  let ν : (boundedCoherentDerived Z).ι ⋙ dpull (s ≫ pullback.fst b b) ≅
+  let ν : (boundedCoherentDerived Z).ι ⋙ derivedPullback (s ≫ pullback.fst b b) ≅
       (boundedCoherentDerived Z).ι :=
     Functor.isoWhiskerLeft (boundedCoherentDerived Z).ι
       ((fourierMukaiIsoDerivedPullbackOfCompSndEqId b b s hs).symm ≪≫

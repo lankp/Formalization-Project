@@ -43,9 +43,6 @@ universe u v w z
 
 section OneVariableBundles
 
-attribute [local instance] GradedDPAlgebra.ring GradedDPAlgebra.algebra
-  GradedDPAlgebra.graded GradedDPAlgebra.strict
-
 variable {R : Type u} {A : Type v} [CommRing R] [Ring A] [Algebra R A]
   (Aᵢ : ℕ → Submodule R A) [GradedAlgebra Aᵢ] [IsStrictlyGradedComm Aᵢ]
   (γ : DividedPowerStructure Aᵢ)

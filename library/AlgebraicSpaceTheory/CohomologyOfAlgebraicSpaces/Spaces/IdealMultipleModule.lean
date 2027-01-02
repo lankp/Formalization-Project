@@ -194,7 +194,7 @@ instance epi_idealQuotientπ : Epi (idealQuotientπ φ F J) :=
   inferInstanceAs (Epi (cokernel.π (idealMultipleι φ F J)))
 
 /-- The composite `J F ⟶ F ⟶ F / J F` is zero. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 theorem idealMultipleι_idealQuotientπ :
     idealMultipleι φ F J ≫ idealQuotientπ φ F J = 0 :=
   cokernel.condition _
@@ -314,8 +314,6 @@ theorem span_idealMultipleFactor_sections (hF : F.IsQuasicoherentOnSite)
       (R := ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X hX).O)).obj.obj
         (op U)), h]
     refine Submodule.subset_span ⟨a.1, a.2, s, ?_⟩
-    change ((Sigma.ι (fun _ : ↥J ↦ F) a ≫
-      Abelian.factorThruImage (idealMultipleHom φ F J)).val.app (op U)) s = _
     rfl
   | add z z' hz hz' => rw [map_add, map_add]; exact Submodule.add_mem _ hz hz'
 

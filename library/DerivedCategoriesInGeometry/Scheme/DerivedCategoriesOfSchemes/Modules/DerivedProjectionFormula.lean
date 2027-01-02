@@ -59,19 +59,19 @@ attribute [local instance 10000] HasDerivedCategory.standard
 variable {X Y : Scheme.{u}}
 
 /-- The derived tensor product with a fixed first factor commutes with the shifts. -/
-instance instCommShiftDerivedTensorObj (K : DerivedCategory (Sheaves X)) :
+instance instCommShiftDerivedTensorObj (K : DerivedCategory X.Modules) :
     ((derivedTensor X).obj K).CommShift ℤ :=
   (instCommShift₂DerivedTensor X).commShiftObj K
 
 /-- The isomorphism $\mathbf Lf^*(K \otimes^{\mathbf L} L) \cong \mathbf Lf^*K \otimes^{\mathbf L}
 \mathbf Lf^*L$, natural in `L` (AxiomMath, Stacks 079U). -/
-def derivedPullbackTensorRightHom (f : X ⟶ Y) (K : DerivedCategory (Sheaves Y)) :
+def derivedPullbackTensorRightHom (f : X ⟶ Y) (K : DerivedCategory Y.Modules) :
     (derivedTensor Y).obj K ⋙ derivedPullback f ⟶
       derivedPullback f ⋙ (derivedTensor X).obj ((derivedPullback f).obj K) :=
   Functor.bifunctorComparisonRight (DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackTensorIso
     f.toLRSHom.toShHom).hom K
 
-private lemma commShift_derivedPullbackTensorRightHom (f : X ⟶ Y) (K : DerivedCategory (Sheaves Y))
+private lemma commShift_derivedPullbackTensorRightHom (f : X ⟶ Y) (K : DerivedCategory Y.Modules)
     (dY : (derivedTensor Y).CommShift₂Int) (dX : (derivedTensor X).CommShift₂Int)
     (hY : dY = DCAG.SheafOfModules.DerivedMonoidal.canonicalTensorCommShift₂Int
       Y.toRingedSpace.sheaf)
@@ -85,7 +85,7 @@ private lemma commShift_derivedPullbackTensorRightHom (f : X ⟶ Y) (K : Derived
     f.toLRSHom.toShHom K
 
 instance instCommShiftDerivedPullbackTensorRightHom (f : X ⟶ Y)
-    (K : DerivedCategory (Sheaves Y)) :
+    (K : DerivedCategory Y.Modules) :
     NatTrans.CommShift (derivedPullbackTensorRightHom f K) ℤ :=
   commShift_derivedPullbackTensorRightHom f K _ _
     (DCAG.SheafOfModules.DerivedMonoidal.canonicalDerivedTensorProduct_commShift₂_eq
@@ -96,13 +96,13 @@ instance instCommShiftDerivedPullbackTensorRightHom (f : X ⟶ Y)
 /-! ### The structure sheaf -/
 
 /-- The structure sheaf $\mathcal O_X$ in degree `0` of the derived category. -/
-def structureSheaf (X : Scheme.{u}) : DerivedCategory (Sheaves X) :=
-  (DerivedCategory.singleFunctor (Sheaves X) 0).obj (SheafOfModules.unit _)
+def structureSheaf (X : Scheme.{u}) : DerivedCategory X.Modules :=
+  (DerivedCategory.singleFunctor X.Modules 0).obj (SheafOfModules.unit _)
 
 /-- The unit isomorphism $\mathcal O_X \otimes^{\mathbf L} K \cong K$, natural in `K` (AxiomMath,
 Stacks 0FPT). -/
 def derivedTensorUnitHom (X : Scheme.{u}) :
-    (derivedTensor X).obj (structureSheaf X) ⟶ 𝟭 (DerivedCategory (Sheaves X)) :=
+    (derivedTensor X).obj (structureSheaf X) ⟶ 𝟭 (DerivedCategory X.Modules) :=
   DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.leftUnitTrans
     (AlgebraicGeometry.RingedSpace.toRingedSite X.toRingedSpace)
     (DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct X.toRingedSpace.sheaf)
@@ -130,7 +130,7 @@ instance instCommShiftDerivedTensorUnitHom : NatTrans.CommShift (derivedTensorUn
 
 /-- The cohomology modules of the complex $\mathcal O_X[0]$ are quasi-coherent. -/
 lemma isQuasicoherent_homology_structureSheaf (X : Scheme.{u}) (j : ℤ) :
-    ((DerivedCategory.homologyFunctor (Sheaves X) j).obj (structureSheaf X)).IsQuasicoherent :=
+    ((DerivedCategory.homologyFunctor X.Modules j).obj (structureSheaf X)).IsQuasicoherent :=
   DCAG.AlgebraicGeometry.AffinePushforwardTExactness.isQuasicoherent_homology_singleFunctor_obj
     (X := X) 0 _ (DCAG.AlgebraicGeometry.AffineQcohPushforward.isQuasicoherent_unit X) j
 
@@ -138,7 +138,7 @@ lemma isQuasicoherent_homology_structureSheaf (X : Scheme.{u}) (j : ℤ) :
 
 /-- The projection formula morphism $\mathbf Rf_*E \otimes^{\mathbf L} K \to
 \mathbf Rf_*(E \otimes^{\mathbf L} \mathbf Lf^*K)$, natural in `K`. -/
-def projectionFormulaHom (f : X ⟶ Y) (E : DerivedCategory (Sheaves X)) :
+def projectionFormulaHom (f : X ⟶ Y) (E : DerivedCategory X.Modules) :
     (derivedTensor Y).obj ((derivedPushforward f).obj E) ⟶
       derivedPullback f ⋙ (derivedTensor X).obj E ⋙ derivedPushforward f :=
   (Functor.rightUnitor _).inv ≫
@@ -149,7 +149,7 @@ def projectionFormulaHom (f : X ⟶ Y) (E : DerivedCategory (Sheaves X)) :
         ((derivedPullbackPushforwardAdjunction f).counit.app E))) (derivedPushforward f) ≫
     (Functor.associator _ _ _).hom
 
-instance instCommShiftProjectionFormulaHom (f : X ⟶ Y) (E : DerivedCategory (Sheaves X)) :
+instance instCommShiftProjectionFormulaHom (f : X ⟶ Y) (E : DerivedCategory X.Modules) :
     NatTrans.CommShift (projectionFormulaHom f E) ℤ := by
   dsimp only [projectionFormulaHom]
   infer_instance
@@ -170,8 +170,8 @@ private lemma projectionFormula_app_diagram {C D : Type*} [Category* C] [Categor
 
 /-- The component at `K` of the projection formula morphism is AxiomMath's morphism $\mathbf Rf_*E
 \otimes^{\mathbf L} K \to \mathbf Rf_*(E \otimes^{\mathbf L} \mathbf Lf^*K)$. -/
-lemma projectionFormulaHom_app (f : X ⟶ Y) (E : DerivedCategory (Sheaves X))
-    (K : DerivedCategory (Sheaves Y)) :
+lemma projectionFormulaHom_app (f : X ⟶ Y) (E : DerivedCategory X.Modules)
+    (K : DerivedCategory Y.Modules) :
     (projectionFormulaHom f E).app K =
       DCAG.Cohomology.DerivedProjectionFormula.projectionFormulaMap f.toLRSHom.toShHom E K :=
   projectionFormula_app_diagram (derivedPullbackPushforwardAdjunction f)
@@ -181,10 +181,10 @@ lemma projectionFormulaHom_app (f : X ⟶ Y) (E : DerivedCategory (Sheaves X))
 isomorphism on complexes with quasi-coherent cohomology, for `f` quasi-compact and
 quasi-separated. -/
 theorem isIso_projectionFormulaHom_app (f : X ⟶ Y) [QuasiCompact f] [QuasiSeparated f]
-    (E : DerivedCategory (Sheaves X))
-    (hE : ∀ j : ℤ, ((DerivedCategory.homologyFunctor (Sheaves X) j).obj E).IsQuasicoherent)
-    (K : DerivedCategory (Sheaves Y))
-    (hK : ∀ j : ℤ, ((DerivedCategory.homologyFunctor (Sheaves Y) j).obj K).IsQuasicoherent) :
+    (E : DerivedCategory X.Modules)
+    (hE : ∀ j : ℤ, ((DerivedCategory.homologyFunctor X.Modules j).obj E).IsQuasicoherent)
+    (K : DerivedCategory Y.Modules)
+    (hK : ∀ j : ℤ, ((DerivedCategory.homologyFunctor Y.Modules j).obj K).IsQuasicoherent) :
     IsIso ((projectionFormulaHom f E).app K) := by
   rw [projectionFormulaHom_app]
   exact DCAG.Cohomology.DerivedProjectionFormula.isIso_projectionFormulaMap_quasiCoherent
@@ -209,8 +209,8 @@ instance instCommShiftPushforwardStructureSheafTensorHom (s : X ⟶ Y) :
 /-- The morphism `pushforwardStructureSheafTensorHom` is an isomorphism on complexes with
 quasi-coherent cohomology, for `s` quasi-compact and quasi-separated. -/
 theorem isIso_pushforwardStructureSheafTensorHom_app (s : X ⟶ Y) [QuasiCompact s]
-    [QuasiSeparated s] (K : DerivedCategory (Sheaves Y))
-    (hK : ∀ j : ℤ, ((DerivedCategory.homologyFunctor (Sheaves Y) j).obj K).IsQuasicoherent) :
+    [QuasiSeparated s] (K : DerivedCategory Y.Modules)
+    (hK : ∀ j : ℤ, ((DerivedCategory.homologyFunctor Y.Modules j).obj K).IsQuasicoherent) :
     IsIso ((pushforwardStructureSheafTensorHom s).app K) := by
   have := isIso_projectionFormulaHom_app s (structureSheaf X)
     (isQuasicoherent_homology_structureSheaf X) K hK
@@ -225,7 +225,7 @@ variable (s : X ⟶ Y) {p₁ p₂ : Y ⟶ X} (w₁ : s ≫ p₁ = 𝟙 X) (w₂ 
 $\mathbf R(p_1)_*\mathbf Rs_*\mathbf Ls^*\mathbf L(p_2)^*N \cong N$. -/
 def pullbackPushforwardSectionIso :
     (derivedPullback p₂ ⋙ derivedPullback s) ⋙ derivedPushforward s ⋙ derivedPushforward p₁ ≅
-      𝟭 (DerivedCategory (Sheaves X)) :=
+      𝟭 (DerivedCategory X.Modules) :=
   Functor.isoWhiskerRight (derivedPullbackFactorIso s p₂ (𝟙 X) w₂) _ ≪≫
     Functor.isoWhiskerLeft _ (derivedPushforwardFactorIso s p₁ (𝟙 X) w₁) ≪≫
       (derivedUnitIso (𝟙 X)).symm
@@ -242,7 +242,7 @@ $\mathbf R(p_1)_*(\mathbf Rs_*\mathcal O_X \otimes^{\mathbf L} \mathbf L(p_2)^*N
 `s ≫ p₂ = 𝟙`. -/
 def sectionTransformHom :
     derivedPullback p₂ ⋙ (derivedTensor Y).obj ((derivedPushforward s).obj (structureSheaf X)) ⋙
-      derivedPushforward p₁ ⟶ 𝟭 (DerivedCategory (Sheaves X)) :=
+      derivedPushforward p₁ ⟶ 𝟭 (DerivedCategory X.Modules) :=
   Functor.whiskerLeft (derivedPullback p₂)
       (Functor.whiskerRight (pushforwardStructureSheafTensorHom s) (derivedPushforward p₁) ≫
         (Functor.associator _ _ _).hom) ≫
@@ -258,8 +258,8 @@ morphism `sectionTransformHom` is an isomorphism on complexes with quasi-coheren
 projection formula, AxiomMath, Stacks 08EU; the derived pullback preserves quasi-coherence of the
 cohomology, AxiomMath, Stacks 08DW). -/
 theorem isIso_sectionTransformHom_app [QuasiCompact s] [QuasiSeparated s]
-    (N : DerivedCategory (Sheaves X))
-    (hN : ∀ j : ℤ, ((DerivedCategory.homologyFunctor (Sheaves X) j).obj N).IsQuasicoherent) :
+    (N : DerivedCategory X.Modules)
+    (hN : ∀ j : ℤ, ((DerivedCategory.homologyFunctor X.Modules j).obj N).IsQuasicoherent) :
     IsIso ((sectionTransformHom s w₁ w₂).app N) := by
   have := isIso_pushforwardStructureSheafTensorHom_app s ((derivedPullback p₂).obj N)
     (DCAG.Duality.isQuasicoherent_homology_derivedPullback_anyModel p₂ N hN)

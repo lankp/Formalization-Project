@@ -54,12 +54,6 @@ open DCAG.AlgebraicSpace
 
 universe u
 
-attribute [local instance] HasDerivedCategory.standard
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
-attribute [local instance] pointTopology
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **Compact generators of `D_qc(X)` exist** for `X` quasi-compact and quasi-separated

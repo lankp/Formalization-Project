@@ -155,8 +155,6 @@ theorem relativeSpecPointsEquiv_toRelativeSpecPoints_app (T : BigFppfOver B S hS
 theorem toRelativeSpecPoints_comp_π :
     toRelativeSpecPoints B S hS f ≫ relativeSpecPointsπ B S hS _ = f.hom := by
   refine NatTrans.ext (funext fun T ↦ ConcreteCategory.hom_ext _ _ fun x ↦ ?_)
-  change (relativeSpecPointsπ B S hS _).app T ((toRelativeSpecPoints B S hS f).app T x) =
-    f.hom.app T x
   exact congrArg (·.pt) (relativeSpecPointsEquiv_toRelativeSpecPoints_app B S hS f T.unop x)
 
 /-- For `X` affine over `Y`, a morphism over `Y` into `X` is determined by its direct-image map. -/

@@ -142,7 +142,6 @@ lemma t_ι (i j : D.J) : D.t i j ≫ (D.overlap j i).ι ≫ D.ι j = (D.overlap 
 def toBase : D.glued ⟶ S :=
   Multicoequalizer.desc D.toGlueData.diagram S D.proj <| by
     rintro ⟨i, j⟩
-    change (D.overlap i j).ι ≫ D.proj i = D.t i j ≫ (D.overlap j i).ι ≫ D.proj j
     exact (D.t_over i j).symm
 
 /-- The structure morphism of the glued scheme restricts on the `i`-th chart to that of the `i`-th

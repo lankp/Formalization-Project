@@ -183,7 +183,7 @@ end TwistedModule
 /-- The odd-variable extension `A⟨T⟩`.  Its elements are pairs `(a, b)`, written
 mathematically as `a + bT`. -/
 @[stacks 09PH "odd_variable_extension"]
-abbrev OddVariableExtension (Aᵢ : ℕ → Submodule R A) [GradedAlgebra Aᵢ] (d : ℕ) :=
+abbrev OddVariableExtension (Aᵢ : ℕ → Submodule R A) (d : ℕ) :=
   TrivSqZeroExt A (TwistedModule Aᵢ d)
 
 namespace OddVariableExtension
@@ -203,8 +203,7 @@ noncomputable instance (Aᵢ : ℕ → Submodule R A) [GradedAlgebra Aᵢ] (d : 
   smul := (· • ·)
   commutes' r x := by
     apply TrivSqZeroExt.ext
-    · change algebraMap R A r * x.fst = x.fst * algebraMap R A r
-      exact Algebra.commutes _ _
+    · exact Algebra.commutes _ _
     · rw [TrivSqZeroExt.snd_mul, TrivSqZeroExt.snd_mul]
       simp only [inclusion, RingHom.comp_apply, TrivSqZeroExt.inlHom_apply,
         TrivSqZeroExt.fst_inl, TrivSqZeroExt.snd_inl, smul_zero,
@@ -213,11 +212,8 @@ noncomputable instance (Aᵢ : ℕ → Submodule R A) [GradedAlgebra Aᵢ] (d : 
         (show A from x.snd) * signRingEquiv Aᵢ d (algebraMap R A r)
       rw [signRingEquiv_algebraMap, Algebra.commutes]
   smul_def' r x := by
-    change (r • x.fst, r • x.snd) =
-      ((inclusion Aᵢ d).comp (algebraMap R A)) r * x
     apply TrivSqZeroExt.ext
-    · change r • x.fst = algebraMap R A r * x.fst
-      exact Algebra.smul_def _ _
+    · exact Algebra.smul_def _ _
     · rw [TrivSqZeroExt.snd_mul]
       simp only [inclusion, RingHom.comp_apply, TrivSqZeroExt.inlHom_apply,
         TrivSqZeroExt.fst_inl, TrivSqZeroExt.snd_inl, smul_zero, add_zero]
@@ -225,7 +221,7 @@ noncomputable instance (Aᵢ : ℕ → Submodule R A) [GradedAlgebra Aᵢ] (d : 
       exact Algebra.smul_def _ _
 
 /-- The adjoined variable. -/
-noncomputable def generator (Aᵢ : ℕ → Submodule R A) [GradedAlgebra Aᵢ] (d : ℕ) :
+noncomputable def generator (Aᵢ : ℕ → Submodule R A) (d : ℕ) :
     OddVariableExtension Aᵢ d :=
   TrivSqZeroExt.inr (show TwistedModule Aᵢ d from (1 : A))
 
@@ -236,7 +232,7 @@ def shiftedGrade (Aᵢ : ℕ → Submodule R A) (d m : ℕ) :
 
 /-- The degree-`m` piece `A_m ⊕ A_{m-d}T` of the odd-variable extension. -/
 @[stacks 09PH "odd_variable_extension"]
-def grade (Aᵢ : ℕ → Submodule R A) [GradedAlgebra Aᵢ] (d m : ℕ) :
+def grade (Aᵢ : ℕ → Submodule R A) (d m : ℕ) :
     Submodule R (OddVariableExtension Aᵢ d) where
   carrier := {x | x.fst ∈ Aᵢ m ∧ x.snd ∈ shiftedGrade Aᵢ d m}
   zero_mem' := ⟨(Aᵢ m).zero_mem, (shiftedGrade Aᵢ d m).zero_mem⟩
@@ -248,7 +244,7 @@ def grade (Aᵢ : ℕ → Submodule R A) [GradedAlgebra Aᵢ] (d m : ℕ) :
 /-- An element `a + bT` has degree `m` exactly when `a ∈ Aᵢ m` and `b ∈ Aᵢ (m - d)`, with `b = 0`
 when `m < d`. -/
 @[simp]
-theorem mem_grade_iff (Aᵢ : ℕ → Submodule R A) [GradedAlgebra Aᵢ]
+theorem mem_grade_iff (Aᵢ : ℕ → Submodule R A)
     (d m : ℕ) (x : OddVariableExtension Aᵢ d) :
     x ∈ grade Aᵢ d m ↔
       x.fst ∈ Aᵢ m ∧ (show A from x.snd) ∈ (if d ≤ m then Aᵢ (m - d) else ⊥) := Iff.rfl
@@ -263,7 +259,6 @@ theorem inclusion_mem_grade (Aᵢ : ℕ → Submodule R A) [GradedAlgebra Aᵢ]
 theorem generator_mem_grade (Aᵢ : ℕ → Submodule R A) [GradedAlgebra Aᵢ]
     (d : ℕ) : generator Aᵢ d ∈ grade Aᵢ d d := by
   rw [mem_grade_iff]; simp only [generator, ite_eq_left le_rfl, Nat.sub_self]
-  change (0 : A) ∈ Aᵢ d ∧ (1 : A) ∈ Aᵢ 0
   exact ⟨(Aᵢ d).zero_mem, SetLike.one_mem_graded Aᵢ⟩
 
 /-- The Koszul commutation rule for the adjoined variable and a homogeneous coefficient. -/
@@ -279,7 +274,6 @@ theorem generator_mul_inclusion (Aᵢ : ℕ → Submodule R A) [GradedAlgebra A�
   · simp
   · rw [TrivSqZeroExt.snd_smul, TrivSqZeroExt.snd_inr, TrivSqZeroExt.snd_inr,
       TwistedModule.op_smul, TwistedModule.smul_eq_mul, one_mul, mul_one]
-    change signRingEquiv Aᵢ d a = (-1 : R) ^ (d * m) • a
     exact signRingEquiv_of_mem Aᵢ d m ha
 
 variable (Aᵢ : ℕ → Submodule R A) [GradedAlgebra Aᵢ] (d : ℕ)
@@ -306,18 +300,20 @@ theorem inclusion_fst_add_inclusion_snd_mul_generator (x : OddVariableExtension 
   · change x.fst + (show A from x.snd) * 0 = x.fst; simp
   · change 0 + ((show A from x.snd) * 1 + 0 * signRingEquiv Aᵢ d 0) = x.snd; simp
 
+omit [GradedAlgebra Aᵢ] in
 /-- The coefficient of the variable is homogeneous in the shifted degree. -/
 theorem inr_mem_grade {m : ℕ} {a : A} (ha : a ∈ Aᵢ m) :
     TrivSqZeroExt.inr (show TwistedModule Aᵢ d from a) ∈ grade Aᵢ d (m + d) := by
   rw [mem_grade_iff]
-  change (0 : A) ∈ Aᵢ (m + d) ∧ a ∈ (if d ≤ m + d then Aᵢ (m + d - d) else ⊥)
   simp [ha]
 
+omit [GradedAlgebra Aᵢ] in
 /-- The coefficient of `T` in a degree-`m` element lies in `Aᵢ (m - d)` once `d ≤ m`. -/
 private theorem snd_mem_of_mem_grade {m : ℕ} {x : OddVariableExtension Aᵢ d}
     (hx : x ∈ grade Aᵢ d m) (h : d ≤ m) : (show A from x.snd) ∈ Aᵢ (m - d) := by
   simpa [h] using ((mem_grade_iff Aᵢ d m x).mp hx).2
 
+omit [GradedAlgebra Aᵢ] in
 /-- The coefficient of `T` in a degree-`m` element vanishes when `m < d`. -/
 private theorem snd_eq_zero_of_mem_grade {m : ℕ} {x : OddVariableExtension Aᵢ d}
     (hx : x ∈ grade Aᵢ d m) (h : ¬ d ≤ m) : (show A from x.snd) = 0 := by
@@ -469,7 +465,6 @@ theorem mul_mem_grade {i j : ℕ} {x y : OddVariableExtension Aᵢ d}
 /-- The unit has degree zero and multiplication adds degrees. -/
 instance instGradedMonoid : SetLike.GradedMonoid (grade Aᵢ d) where
   one_mem := by
-    change (1 : A) ∈ Aᵢ 0 ∧ (0 : TwistedModule Aᵢ d) ∈ shiftedGrade Aᵢ d 0
     exact ⟨SetLike.one_mem_graded Aᵢ, Submodule.zero_mem _⟩
   mul_mem := fun _ _ _ _ hx hy ↦ mul_mem_grade Aᵢ d hx hy
 
@@ -492,6 +487,7 @@ def coefficients : OddVariableExtension Aᵢ d ≃ₗ[R] A × A where
 theorem coefficients_inclusion (a : A) :
     coefficients Aᵢ d (inclusion Aᵢ d a) = (a, 0) := rfl
 
+omit [GradedAlgebra Aᵢ] in
 /-- The coefficients of the adjoined variable are `(0, 1)`. -/
 @[simp]
 theorem coefficients_generator :
@@ -510,6 +506,7 @@ theorem coefficients_inclusion_add_mul_generator (a b : A) :
     coefficients Aᵢ d (inclusion Aᵢ d a + inclusion Aᵢ d b * generator Aᵢ d) = (a, b) := by
   simp
 
+omit [GradedAlgebra Aᵢ] in
 /-- The grading can be read directly from the two coefficients. -/
 theorem mem_grade_coefficients_iff (m : ℕ) (x : OddVariableExtension Aᵢ d) :
     x ∈ grade Aᵢ d m ↔ (coefficients Aᵢ d x).1 ∈ Aᵢ m ∧

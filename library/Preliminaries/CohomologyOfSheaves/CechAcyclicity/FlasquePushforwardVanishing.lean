@@ -81,10 +81,9 @@ namespace DCAG.Cohomology.FlasquePushforward
 universe u
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] preservesBinaryBiproducts_of_preservesBinaryProducts
 
 -- Without this shortcut the search for `HasRightDerivedFunctor` runs out of heartbeats.
-attribute [local instance] DCAG.Cohomology.PushforwardAcyclic.sheafOfModules_abelian
+attribute [local instance] DCAG.Cohomology.PushforwardAcyclic.instAbelianSheafOfModules
 
 /-- An object acyclic for `E` is acyclic for the composite of `E` with an exact functor. -/
 private lemma isIso_rightDerivedFunctorPlusUnit_comp_app
@@ -195,14 +194,6 @@ private lemma isZero_preimageHypercohomologyPresheaf_of_isFlasque
       IsZero.of_iso (isZero_sectionsDerivedPlus_of_isFlasque F U i hi)
         ((preimageHypercohomologyPresheafEvaluationIso f V.unop i).app K)
     have hgroups' : IsZero (G.obj (P.obj V)) := by
-      change IsZero (((PresheafOfModules.toPresheaf
-        (structureSheafRing Y).obj).obj
-          ((DerivedCategory.Plus.homologyFunctor
-            (PresheafOfModules (structureSheafRing Y).obj) i).obj
-            ((RingedSpaceModuleAdjunction.modulePushforward f ⋙
-                SheafOfModules.forget
-                  (structureSheafRing Y)).rightDerivedFunctorPlus.obj
-              K))).obj V)
       exact hgroups
     exact (IsZero.iff_id_eq_zero _).mpr
       (G.map_injective (by simpa using (IsZero.iff_id_eq_zero _).mp hgroups'))

@@ -61,12 +61,11 @@ lemma associatedPoints_subset_weaklyAssociatedPoints {X : Scheme.{u}} (F : X.Mod
     DCAG.Divisors.associatedPoints F ⊆ DCAG.Divisors.weaklyAssociatedPoints F :=
   DCAG.Divisors.associatedPoints_subset F
 
-/-- In a short exact sequence of quasi-coherent modules on a scheme, the weakly associated points of
-the first module are weakly associated points of the middle module. -/
+/-- In a short exact sequence of modules on a scheme, the weakly associated points of the first
+module are weakly associated points of the middle module. -/
 @[stacks 05AN "subsheaf_inclusion"]
 theorem weaklyAssociatedPoints_subset_of_shortExact {X : Scheme.{u}}
-    (S : ShortComplex X.Modules) [S.X₁.IsQuasicoherent] [S.X₂.IsQuasicoherent]
-    [S.X₃.IsQuasicoherent] (hS : S.ShortExact) :
+    (S : ShortComplex X.Modules) (hS : S.ShortExact) :
     DCAG.Divisors.weaklyAssociatedPoints S.X₁ ⊆ DCAG.Divisors.weaklyAssociatedPoints S.X₂ := by
   intro x hx
   let g : TopCat.Presheaf.stalk (C := Ab.{u}) S.X₁.val.presheaf x →ₗ[X.presheaf.stalk x]

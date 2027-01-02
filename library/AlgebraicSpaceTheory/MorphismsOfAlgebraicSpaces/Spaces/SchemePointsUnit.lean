@@ -70,7 +70,6 @@ def schemePointsUnit (Z : BigFppfOver B S hS) :
   yonedaEquiv.symm (𝟙 ((BigFppfOver.toScheme B S hS).obj Z))
 
 /-- The map `schemePointsUnit` sends a morphism of the site to its morphism of schemes. -/
-@[simp]
 theorem schemePointsUnit_app (Z : BigFppfOver B S hS) (T : (BigFppfOver B S hS)ᵒᵖ)
     (t : (yoneda.obj Z).obj T) :
     (schemePointsUnit B S hS Z).app T t = (BigFppfOver.toScheme B S hS).map t := by
@@ -84,7 +83,6 @@ theorem schemePoints_map {T : Scheme.{u}} {U V : (BigFppfOver B S hS)ᵒᵖ} (k 
   rfl
 
 /-- The point that corresponds to `schemePointsUnit` is the identity. -/
-@[simp]
 theorem yonedaEquiv_schemePointsUnit (Z : BigFppfOver B S hS) :
     yonedaEquiv (schemePointsUnit B S hS Z) = 𝟙 ((BigFppfOver.toScheme B S hS).obj Z) :=
   Equiv.apply_symm_apply _ _

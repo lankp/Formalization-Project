@@ -49,8 +49,6 @@ universe v u
 
 namespace DCAG.ProjectiveCohomology
 
-attribute [local instance] MvPolynomial.gradedAlgebra
-
 /-! ### The coordinate-pinned comparison is the model comparison -/
 
 section PolynomialComparison

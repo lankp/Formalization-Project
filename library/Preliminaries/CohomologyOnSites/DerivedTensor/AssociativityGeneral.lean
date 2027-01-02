@@ -69,16 +69,11 @@ variable {Y : AlgebraicGeometry.RingedSite.{w, u, u}}
   (T : DerivedTensorProduct.{w, u, u, d} Y)
 
 attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
-  SheafOfModules.symmetricCategorySheafTensor SheafOfModules.monoidalPreadditiveSheafTensor
-  CochainComplex.symmetricCategory DerivedMonoidal.kFlatQ_isLocalization
-  DerivedMonoidal.kFlatQLeft_isLocalization
+  SheafOfModules.monoidalPreadditiveSheafTensor
 
-attribute [local instance] CochainComplex.KFlatMonoidal.homotopyMonoidal
-  CochainComplex.KFlatMonoidal.homotopyBraided DerivedMonoidal.derivedMonoidal
-  DerivedMonoidal.derivedSymmetric
+attribute [local instance] DerivedMonoidal.derivedMonoidal
 
-attribute [local instance] DerivedMonoidal.kFlatComplexQMonoidal
-  DerivedMonoidal.kFlatComplexQLaxBraided
+attribute [local instance] DerivedMonoidal.kFlatComplexQLaxBraided
 
 /-- The tensor product of the monoidal structure `DerivedMonoidal.derivedMonoidal` descends the
 total tensor product of K-flat complexes, the lifting isomorphism being the K-flat comparison
@@ -97,9 +92,6 @@ def monoidalTensorLifting :
     (fun {_ _} f ↦ by
       ext B
       exact Functor.LaxMonoidal.μ_natural_left (DerivedMonoidal.kFlatComplexQ Y.O) f B)
-
-attribute [local instance] monoidalTensorLifting
-  DerivedMonoidal.interfaceTensorLifting
 
 attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
 

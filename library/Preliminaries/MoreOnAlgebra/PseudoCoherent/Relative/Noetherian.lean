@@ -51,7 +51,6 @@ private lemma finite_restrict_iff_of_finite
   let : Algebra S T := f.toAlgebra
   let : Module S N := Module.compHom N f
   have : IsScalarTower S T N := ⟨fun s t n ↦ by
-    change (f s * t) • n = f s • t • n
     exact mul_smul _ _ _⟩
   have : Module.Finite S T := hf
   exact ⟨fun _ ↦ Module.Finite.of_restrictScalars_finite S T N, fun _ ↦ Module.Finite.trans T N⟩

@@ -58,8 +58,6 @@ open DCAG.AlgebraicSpace
 
 open CategoryTheory.ObjectProperty
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- On an affine algebraic space every perfect object lies in the thick envelope of `𝒪_X` in

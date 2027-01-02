@@ -34,14 +34,12 @@ an isomorphism.
 
 open CategoryTheory TopologicalSpace Opposite TopCat DirectSum
 open AlgebraicGeometry AlgebraicGeometry.ProjectiveSpectrum.Proj
-open DCAG.GradedLocalization
 open DCAG.AlgebraicGeometry.ProjSheafFunctoriality
 
 namespace DCAG.AlgebraicGeometry.ProjStalkGlobalSections
 
 universe u w
 
-attribute [local instance] ProjectiveSpectrum.isPrime
 attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 attribute [local instance_reducible] ProjectiveSpectrum.top
 

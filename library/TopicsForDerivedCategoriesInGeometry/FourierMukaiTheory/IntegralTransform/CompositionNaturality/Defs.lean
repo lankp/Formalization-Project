@@ -18,6 +18,7 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Modu
 
 @[expose] public section
 
+open AlgebraicGeometry.Scheme.Modules (derivedPullback derivedPushforward)
 open CategoryTheory CategoryTheory.Limits
 open DCAG.DerivedTensor.RingedSite
 
@@ -34,6 +35,7 @@ $u \colon K \to L$ induce. -/
 noncomputable def fourierMukaiMap {M N : DerivedCategory X.Modules} (m : M ⟶ N)
     {K L : DerivedCategory (pullback f g).Modules} (u : K ⟶ L) :
     (fourierMukai f g K).obj M ⟶ (fourierMukai f g L).obj N :=
-  (dpush (pullback.snd f g)).map (dtenMap ((dpull (pullback.fst f g)).map m) u)
+  (derivedPushforward (pullback.snd f g)).map
+    (dtenMap ((derivedPullback (pullback.fst f g)).map m) u)
 
 end AlgebraicGeometry

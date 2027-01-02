@@ -901,7 +901,6 @@ theorem exists_lift_acyclic_complex
   have hacR : ∀ i, ER.ExactAt i := by
     intro i
     rw [HomologicalComplex.exactAt_iff]
-    change ((E.sc i).map F).Exact
     exact ModuleCat.restrictScalars_map_exact (Ideal.Quotient.mk I) (E.sc i)
       ((HomologicalComplex.exactAt_iff E i).mp (hac i))
   have htermsR : HasTermsForm I P ER := by

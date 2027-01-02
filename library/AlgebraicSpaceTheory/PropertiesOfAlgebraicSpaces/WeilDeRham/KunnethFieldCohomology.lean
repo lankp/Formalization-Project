@@ -77,8 +77,6 @@ variable {R : Type u} [CommRing R]
 theorem tensorObj_d_eq_zero (C D : CochainComplex (ModuleCat.{u} R) ℤ)
     (hC : ∀ i j, C.d i j = 0) (hD : ∀ i j, D.d i j = 0) (i j : ℤ) :
     (HomologicalComplex.tensorObj C D).d i j = 0 := by
-  change (HomologicalComplex.mapBifunctor C D
-      (MonoidalCategory.curriedTensor (ModuleCat.{u} R)) (ComplexShape.up ℤ)).d i j = 0
   rw [HomologicalComplex.mapBifunctor.d_eq]
   have h₁ : HomologicalComplex.mapBifunctor.D₁ C D
       (MonoidalCategory.curriedTensor (ModuleCat.{u} R)) (ComplexShape.up ℤ) i j = 0 := by

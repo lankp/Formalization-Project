@@ -45,11 +45,11 @@ variable {X₁ X₂ Y Y' : Scheme.{u}}
 /-- The integral transform $(N, K) \mapsto \mathbf R(p_1)_*(K \otimes^{\mathbf L}
 \mathbf L(p_2)^* N)$ along morphisms `p₁ : Y ⟶ X₁` and `p₂ : Y ⟶ X₂` of schemes. -/
 def derivedIntegralTransform (p₁ : Y ⟶ X₁) (p₂ : Y ⟶ X₂) :
-    DerivedCategory (Sheaves X₂) ⥤ DerivedCategory (Sheaves Y) ⥤ DerivedCategory (Sheaves X₁) :=
+    DerivedCategory X₂.Modules ⥤ DerivedCategory Y.Modules ⥤ DerivedCategory X₁.Modules :=
   Functor.bifunctorTransform (derivedPullback p₂) (derivedTensor Y) (derivedPushforward p₁)
 
 instance instCommShiftDerivedIntegralTransformObj (p₁ : Y ⟶ X₁) (p₂ : Y ⟶ X₂)
-    (N : DerivedCategory (Sheaves X₂)) :
+    (N : DerivedCategory X₂.Modules) :
     ((derivedIntegralTransform p₁ p₂).obj N).CommShift ℤ :=
   inferInstanceAs (((derivedTensor Y).flip.obj ((derivedPullback p₂).obj N) ⋙
     derivedPushforward p₁).CommShift ℤ)
@@ -75,13 +75,13 @@ instance instCommShiftDerivedPushforwardIsoPullbackHom :
 
 /-- For an isomorphism `e : Y ⟶ Y'` over `X₁` and `X₂`, the transform of `N` with kernel `K` on
 `Y'` is the transform of `N` with kernel $\mathbf Le^*K$ on `Y`, naturally in `K`. -/
-def derivedIntegralTransformIso (N : DerivedCategory (Sheaves X₂)) :
+def derivedIntegralTransformIso (N : DerivedCategory X₂.Modules) :
     (derivedIntegralTransform q₁ q₂).obj N ≅
       derivedPullback e ⋙ (derivedIntegralTransform p₁ p₂).obj N :=
   Functor.bifunctorTransformIso (derivedPushforwardIsoPullback e w₁) (derivedPullbackTensorIso e)
     (derivedPullbackFactorIso e q₂ p₂ w₂) N
 
-instance instCommShiftDerivedIntegralTransformIsoHom (N : DerivedCategory (Sheaves X₂)) :
+instance instCommShiftDerivedIntegralTransformIsoHom (N : DerivedCategory X₂.Modules) :
     NatTrans.CommShift (derivedIntegralTransformIso e w₁ w₂ N).hom ℤ :=
   inferInstanceAs (NatTrans.CommShift
     (Functor.whiskerLeft ((derivedTensor Y').flip.obj ((derivedPullback q₂).obj N))
@@ -93,7 +93,7 @@ instance instCommShiftDerivedIntegralTransformIsoHom (N : DerivedCategory (Sheav
           (Functor.associator _ _ _).hom) ℤ)
 
 /-- The isomorphism `derivedIntegralTransformIso` is natural in `N`. -/
-lemma derivedIntegralTransformIso_naturality {N N' : DerivedCategory (Sheaves X₂)} (g : N ⟶ N') :
+lemma derivedIntegralTransformIso_naturality {N N' : DerivedCategory X₂.Modules} (g : N ⟶ N') :
     (derivedIntegralTransform q₁ q₂).map g ≫ (derivedIntegralTransformIso e w₁ w₂ N').hom =
       (derivedIntegralTransformIso e w₁ w₂ N).hom ≫ Functor.whiskerLeft (derivedPullback e)
         ((derivedIntegralTransform p₁ p₂).map g) :=

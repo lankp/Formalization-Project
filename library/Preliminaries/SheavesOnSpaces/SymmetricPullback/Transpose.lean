@@ -54,8 +54,6 @@ def bilinPostcomp (β : SheafOfModules.BilinearMap M N P) (φ : P ⟶ P') :
   app U := AddMonoidHom.mk'
     (fun x ↦ AddMonoidHom.mk' (fun y ↦ φ.val.app U (β.app U x y))
       (fun y y' ↦ by
-        change φ.val.app U (β.app U x (y + y')) =
-          φ.val.app U (β.app U x y) + φ.val.app U (β.app U x y')
         rw [map_add (β.app U x) y y', map_add]))
     (fun x x' ↦ by
       ext y

@@ -102,9 +102,6 @@ theorem chartRingEquiv_dehomCoeff {n : ℕ} (i : Fin (n + 1)) (d : ℕ)
     exact (MvPolynomial.mapEquiv (Fin n) (degreeZeroEquiv R n)).symm_apply_apply x
   rw [show chartRingEquiv R i (dehomCoeff R i F)
       = chartRingEquivDeg0 R i (dehomPolynomial R i F) by
-    change chartRingEquivDeg0 R i (MvPolynomial.mapEquiv (Fin n) (degreeZeroEquiv R n).symm
-        (MvPolynomial.mapEquiv (Fin n) (degreeZeroEquiv R n) (dehomPolynomial R i F)))
-      = chartRingEquivDeg0 R i (dehomPolynomial R i F)
     exact congrArg (chartRingEquivDeg0 R i) (hmm _)]
   rw [← h, RingEquiv.apply_symm_apply]
 

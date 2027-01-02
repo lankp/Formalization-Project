@@ -45,8 +45,7 @@ universe u
 
 namespace AlgebraicGeometry.RingedSite
 
-attribute [local instance] ringSheafSectionsCommRing presheafOfModulesMonoidalCategory
-  curriedTensorPreservesZeroMorphisms curriedTensorObjPreservesZeroMorphisms
+attribute [local instance] presheafOfModulesMonoidalCategory curriedTensorPreservesZeroMorphisms
 
 variable (X : RingedSite.{u, u, u})
 

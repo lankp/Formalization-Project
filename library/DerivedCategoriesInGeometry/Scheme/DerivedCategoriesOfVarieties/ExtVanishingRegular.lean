@@ -74,7 +74,6 @@ theorem isZero_of_isZero_stalk (E : Sheaf (Opens.grothendieckTopology X) AddComm
   rw [IsZero.iff_id_eq_zero]
   apply Sheaf.hom_ext
   ext V s
-  change s = 0
   refine TopCat.Presheaf.section_ext (C := AddCommGrpCat.{u}) (X := X.toTopCat) E V.unop s 0
     fun x hx ↦ ?_
   have := AddCommGrpCat.isZero_iff_subsingleton.1 (h x)

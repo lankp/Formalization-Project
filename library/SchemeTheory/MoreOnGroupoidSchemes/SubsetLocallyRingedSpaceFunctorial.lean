@@ -72,7 +72,6 @@ lemma stalkMap_subsetPresheafedSpaceMap {X Y : Scheme.{u}} (g : X ⟶ Y) (E : Se
   have H := PresheafedSpace.stalkMap.congr_hom _ _
     (subsetPresheafedSpaceMap_comp_ofSubset g E E' h) x
   refine H1.symm.trans (H.trans ?_)
-  change (𝟙 _ : _ ⟶ _) ≫ _ = _
   exact (Category.id_comp _).trans H2
 
 /-- The homomorphisms of stalks of `subsetPresheafedSpaceMap` are local. -/

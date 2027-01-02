@@ -61,8 +61,6 @@ open DCAG.AlgebraicSpace DCAG.BaseChange DCAG.Examples.Elliptic
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **The unit is invertible if it is at the structure sheaf**: let `g : X' ⟶ X` be quasi-compact

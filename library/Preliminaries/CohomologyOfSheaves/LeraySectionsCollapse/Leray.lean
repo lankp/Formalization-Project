@@ -51,7 +51,7 @@ attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDeriv
 section RingedSpaces
 
 -- Instance search finds this too slowly for the statements below.
-attribute [local instance] _root_.DCAG.Cohomology.PushforwardAcyclic.sheafOfModules_abelian
+attribute [local instance] _root_.DCAG.Cohomology.PushforwardAcyclic.instAbelianSheafOfModules
 
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 
@@ -99,10 +99,6 @@ def cohomologyIsoOfVanishingHigherDirectImages
 end RingedSpaces
 
 section Schemes
-
--- Instance search finds these too slowly for the statement below.
-attribute [local instance] _root_.DCAG.SchemeCohomology.sheafOfModules_abelian
-  _root_.DCAG.Cohomology.enoughInjectives_sheafOfModules_ringCatSheaf
 
 /-- If $f : X \to Y$ is a morphism of schemes and $R^qf_*F = 0$ for every $q > 0$, then
 $H^p(X, F) \cong H^p(Y, f_*F)$. -/

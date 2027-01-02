@@ -43,13 +43,8 @@ namespace DCAG.Cohomology.DerivedPullbackOfToposHom
 
 universe u c c'
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
-attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy
-
 attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
-  SheafOfModules.symmetricCategorySheafTensor SheafOfModules.monoidalPreadditiveSheafTensor
-  CochainComplex.symmetricCategory
+  SheafOfModules.monoidalPreadditiveSheafTensor
 
 variable {X : RingedTopos.{u, c, u}} {Y : RingedTopos.{u, c', u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]

@@ -37,8 +37,6 @@ open CategoryTheory MonoidalCategory
 open AlgebraicGeometry DCAG.RingedSpace DCAG.PullbackTensorCoherence
 open DCAG.SheafOfModules.TensorPower
 
-attribute [local instance] DCAG.PullbackGradedAlgebra.monoidalCategory
-
 universe u
 
 namespace DCAG.AlgebraicGeometry.RelativeProjQcohSheaf

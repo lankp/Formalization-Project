@@ -110,8 +110,6 @@ private lemma exists_isLocalization_of_specMap_comp_eq {T : Type u} [CommRing T]
     have h' : IsIso (Scheme.stalkClosedPointTo (Spec.map φ ≫ w)) := by
       rw [h, Scheme.stalkClosedPointTo_fromSpecStalk]
       infer_instance
-    change IsIso (w.stalkMap ((Spec.map φ) (IsLocalRing.closedPoint (P.presheaf.stalk x))) ≫
-      Scheme.stalkClosedPointTo (Spec.map φ))
     rwa [← Scheme.stalkClosedPointTo_comp]
   have : IsIso ρ := (isIso_comp_left_iff _ _).mp hρcomp
   have hmap : StructureSheaf.toStalk T q ≫ ρ = φ := by

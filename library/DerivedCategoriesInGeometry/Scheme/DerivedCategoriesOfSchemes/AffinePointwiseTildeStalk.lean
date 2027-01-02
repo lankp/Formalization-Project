@@ -119,8 +119,6 @@ def tildeStalkMap (M : CochainComplex (ModuleCat.{u} R) ℤ) (y : PrimeSpectrum 
       map_smul' := (tilde.toStalk (M.X p) y).hom.map_smul }
   comm' p q _ := by
     ext m
-    change ((DCAG.ModuleSkyscraper.modulesStalkFunctor (Spec R) y).map (tilde.map (M.d p q))).hom
-        ((tilde.toStalk (M.X p) y).hom m) = (tilde.toStalk (M.X q) y).hom ((M.d p q).hom m)
     exact (DCAG.ModuleSkyscraper.stalkMapLinear_germ
       ((SheafOfModules.forget _).map (tilde.map (M.d p q))) y ⊤ trivial
         ((tilde.toOpen (M.X p) ⊤).hom m)).trans

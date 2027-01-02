@@ -289,7 +289,6 @@ noncomputable def smulSelf
         { toFun := fun z ↦ resROver R V.unop a • z
           map_add' := fun z z' ↦ smul_add _ z z'
           map_smul' := fun r z ↦ by
-            change resROver R V.unop a • (r • z) = r • (resROver R V.unop a • z)
             rw [smul_smul, smul_smul]
             exact congrArg (fun b ↦ b • z) (hR V.unop.left (resROver R V.unop a) r) }
       naturality := fun {V V'} g ↦ by
@@ -313,7 +312,7 @@ lemma smulSelf_val_app_apply
 sections of the sheaf of rings. -/
 noncomputable def sigmaMatrix
     (hR : ∀ (W : Opens X) (b c : ToType (R.obj.obj (op W))), b * c = c * b)
-    {U : Opens X} {Gen Rel : Type u} [DecidableEq Gen] [Fintype Gen] [DecidableEq Rel]
+    {U : Opens X} {Gen Rel : Type u} [DecidableEq Gen] [Fintype Gen]
     [Fintype Rel] (rel : Rel → Gen → ToType (R.obj.obj (op U)))
     (N : SheafOfModules.{u} (R.over U)) [HasCoproduct (fun _ : Gen ↦ N)]
     [HasCoproduct (fun _ : Rel ↦ N)] :
@@ -355,13 +354,14 @@ lemma sigmaProj_sigmaMatrix_app
 of the matrix. -/
 lemma sum_resROver_smul_sigmaProj_eq_zero
     (hR : ∀ (W : Opens X) (b c : ToType (R.obj.obj (op W))), b * c = c * b)
-    {U : Opens X} {Gen Rel : Type u} [DecidableEq Gen] [Fintype Gen] [DecidableEq Rel]
+    {U : Opens X} {Gen Rel : Type u} [DecidableEq Gen] [Fintype Gen]
     [Fintype Rel] (rel : Rel → Gen → ToType (R.obj.obj (op U)))
     (N : SheafOfModules.{u} (R.over U)) [HasCoproduct (fun _ : Gen ↦ N)]
     [HasCoproduct (fun _ : Rel ↦ N)] (V : (Over U)ᵒᵖ)
     (z : ToType ((∐ fun _ : Gen ↦ N).val.obj V))
     (hz : (sigmaMatrix hR rel N).val.app V z = 0) (l : Rel) :
     ∑ k : Gen, resROver R V.unop (rel l k) • (sigmaProj N k).val.app V z = 0 := by
+  classical
   rw [← sigmaProj_sigmaMatrix_app hR rel N V z l, hz]
   exact map_zero _
 
@@ -552,9 +552,6 @@ noncomputable def evalAt (U : Opens X) (s : ToType (F.val.obj (op U))) :
         have hy : res F V'.unop.hom s = res F g.unop.left (res F V.unop.hom s) := by
           rw [res_res]
           exact congrArg (fun k : V'.unop.left ⟶ U ↦ res F k s) (Subsingleton.elim _ _)
-        change evalSection 𝒪 F.val G.val (op V'.unop.left)
-            (ConcreteCategory.hom ((internalHom 𝒪 F.val G.val).map
-              (Over.Hom.left g.unop).op) α) (res F V'.unop.hom s) = _
         rw [hy]
         exact evalSection_naturality 𝒪 F.val G.val (Over.Hom.left g.unop).op α
           (res F V.unop.hom s)) }
@@ -592,7 +589,7 @@ lemma evalSection_sum' {ι : Type*} (V : (Opens (X : Type u))ᵒᵖ)
   map_sum (α.app (op (Over.mk (𝟙 V.unop)))).hom y t
 
 /-- The comparison of the internal hom with the kernel. -/
-noncomputable def sheafHomToSigma (U : Opens X) {ι : Type u} [DecidableEq ι] [Fintype ι]
+noncomputable def sheafHomToSigma (U : Opens X) {ι : Type u} [Fintype ι]
     (s : ι → ToType (F.val.obj (op U))) :
     (sheafHom 𝒪 h𝒪 F G).over U ⟶ ∐ fun _ : ι ↦ G.over U :=
   ∑ k : ι, evalAt 𝒪 h𝒪 F G U (s k) ≫ Sigma.ι (fun _ : ι ↦ G.over U) k
@@ -640,10 +637,11 @@ lemma sum_evalAt_comp_smulSelf_eq_zero (U : Opens X) {ι : Type u} [Fintype ι]
     (zero_app_apply (N := (sheafHom 𝒪 h𝒪 F G).over U) (P := G.over U) V α).symm
 
 /-- The comparison is injective on sections. -/
-lemma sheafHomToSigma_app_injective (U : Opens X) {ι : Type u} [DecidableEq ι] [Fintype ι]
+lemma sheafHomToSigma_app_injective (U : Opens X) {ι : Type u} [Fintype ι]
     (s : ι → ToType (F.val.obj (op U))) (V : (Over U)ᵒᵖ)
     [Epi (freeToOver F fun i ↦ res F V.unop.hom (s i))] :
     Function.Injective ((sheafHomToSigma 𝒪 h𝒪 F G U s).val.app V) := by
+  classical
   intro α α' h1
   have h2 : homCoords F G V.unop.hom s (sheafHomOverEquiv 𝒪 h𝒪 F G U V.unop α) =
       homCoords F G V.unop.hom s (sheafHomOverEquiv 𝒪 h𝒪 F G U V.unop α') :=
@@ -683,9 +681,10 @@ lemma exists_sheafHomToSigma_app_eq (U : Opens X) {Gen Rel : Type u} [DecidableE
 
 /-- The values of a homomorphism on generators satisfy the relations between them. -/
 private theorem sheafHomToSigma_comp_sigmaMatrix (x : X) (P : LocalPresentation F x)
-    [DecidableEq P.Gen] [DecidableEq P.Rel] :
+    [DecidableEq P.Gen] :
     sheafHomToSigma 𝒪 h𝒪 F G P.nhd P.gens ≫
       sigmaMatrix (mul_comm_structureSheaf 𝒪 h𝒪) P.rel (G.over P.nhd) = 0 := by
+  classical
   refine eq_zero_of_comp_sigmaProj _ _ fun l ↦ ?_
   have hterm : ∀ k : P.Gen,
       sheafHomToSigma 𝒪 h𝒪 F G P.nhd P.gens ≫
@@ -702,7 +701,7 @@ private theorem sheafHomToSigma_comp_sigmaMatrix (x : X) (P : LocalPresentation 
 /-- The internal hom out of a module with a finite presentation is the kernel of a morphism between
 finite sums. -/
 theorem nonempty_sheafHomOver_iso_kernel (x : X) (P : LocalPresentation F x)
-    [DecidableEq P.Gen] [DecidableEq P.Rel] :
+    [DecidableEq P.Gen] :
     Nonempty ((sheafHom 𝒪 h𝒪 F G).over P.nhd ≅
       kernel (sigmaMatrix (mul_comm_structureSheaf 𝒪 h𝒪) P.rel (G.over P.nhd))) := by
   have hzero := sheafHomToSigma_comp_sigmaMatrix 𝒪 h𝒪 F G x P

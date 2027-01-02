@@ -58,7 +58,7 @@ universe u
 /-- Let `X` be proper over a field and let `F` be a coherent module on `X` whose support has
 dimension at most zero. Then the scheme-theoretic support of `F` is an affine scheme. -/
 theorem isAffine_subscheme_annihilatorIdeal_of_topologicalKrullDim_supp_le_zero (k : Type u)
-    [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f] [IsLocallyNoetherian X]
+    [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f]
     (F : X.Modules) [F.IsCoherent]
     (hF : topologicalKrullDim (_root_.SheafOfModules.supp F) ≤ 0) :
     IsAffine (annihilatorIdeal F).subscheme := by

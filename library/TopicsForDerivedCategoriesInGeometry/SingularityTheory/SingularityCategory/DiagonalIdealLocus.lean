@@ -95,8 +95,6 @@ open AlgebraicSpace DCAG.BaseChange DCAG.Examples.Elliptic
   DCAG.RelativelyPerfect
 open DCAG.BaseChange (dbCoh_le_dqc)
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 /-- Isomorphic kernels induce isomorphic functors on singularity categories. -/
 def transformSgIso {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
     (hS' : IsNoetherianSpace S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)

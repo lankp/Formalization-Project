@@ -269,8 +269,7 @@ private theorem exists_notMem_forall_X_mem {K ι : Type*} [CommRing K]
   · change φ g ∉ t.asIdeal
     rw [hφ]
     exact htg
-  · change φ (MvPolynomial.X i) ∈ t.asIdeal
-    simp [φ, hi]
+  · simp [φ, hi]
 
 /-- Let `P` be covered by quasi-compact open subsets `C i`, and let `T` be the affine space over a
 field with one coordinate for each `i`. Let `Q` map to `P` and to `T` such that every pair of points

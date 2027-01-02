@@ -283,9 +283,6 @@ end Invertible
 
 /-! ### The implication `(3) ⟹ (2)` -/
 
-attribute [local instance] DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteLimits
-  DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits
-
 private theorem goodSieve_mem_of_hasLocalInvertibleDegree
     [∀ V : X.C, HasSheafify (X.J.over V) AddCommGrpCat.{u}]
     [∀ V : X.C, (X.J.over V).WEqualsLocallyBijective AddCommGrpCat.{u}]

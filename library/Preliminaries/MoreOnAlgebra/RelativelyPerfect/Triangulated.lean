@@ -48,7 +48,6 @@ namespace PseudoCoherence
 universe u v w
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] preservesBinaryBiproducts_of_preservesBinaryProducts
 
 open DCAG.PseudoCoherence DCAG.TorAmplitude
 

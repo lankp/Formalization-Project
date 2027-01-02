@@ -70,8 +70,8 @@ open DCAG.AlgebraicSpace DCAG.IntegralTransform
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
-  preservesFiniteColimits_etaleModulePullback isClosedUnderIsomorphisms_dbCohSupported
+attribute [local instance] preservesFiniteColimits_etaleModulePullback
+  isClosedUnderIsomorphisms_dbCohSupported
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {W V : AlgebraicSpaces B S hS} {j : V ⟶ W} {U : Subfunctor W.1}

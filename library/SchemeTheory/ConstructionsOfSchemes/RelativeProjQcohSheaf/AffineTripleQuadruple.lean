@@ -57,20 +57,6 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.AffineTripleSections
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-  DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
-  DCAG.SheafInternalHom.isMonoidal_localIso
-  DCAG.SheafInternalHom.isLocalization_sheafify DCAG.SheafInternalHom.monoidalCategory
-  DCAG.SheafInternalHom.sheafifyMonoidal DCAG.SheafInternalHom.braidedCategory
-  DCAG.SheafInternalHom.schemeMonoidalCategory
-  DCAG.SectionRingGeometric.schemeBraidedCategory
-
-attribute [local instance] DCAG.Algebraization.sectionsModuleΓ
-  DCAG.Algebraization.sectionsModuleΓSheaf DCAG.Algebraization.sectionsSMulCommClassΓ
-  DCAG.Algebraization.sectionsModuleΓPresheaf
-  DCAG.Algebraization.sectionsModuleΓSheafPresheaf
-  DCAG.Algebraization.sectionsModuleΓSheafVal
-
 variable {T S : Scheme.{u}} (B : SheafGradedAlgebra S) {d : ℕ}
   {L : SheafOfModules.{u} (DCAG.RingedSpace.structureRingSheaf T.toRingedSpace)}
   [DCAG.Ample.IsInvertibleModule T L]
@@ -95,10 +81,6 @@ theorem globalSectionHom_twisting [IsAffine S] (hd : 0 < d) (i : ℤ)
     (x : Γ(AffineTwisting.pieceMod (situationAlgebra B) (i * (d : ℤ)), ⊤)) :
     Twisting.globalSectionHom (twisting B ψ hgen hd) i x
       = sectionsMapInt B ψ hgen i x := by
-  change ((laurent L).piece i).val.restrictₛₗ
-      (eqToHom (congrArg op (Twisting.preimage_top (structureHom B ψ hgen))))
-      (Twisting.sectionHom (twisting B ψ hgen hd) i
-        (op (⊤ : Opens S.toRingedSpace.carrier)) x) = _
   exact (congrArg (((laurent L).piece i).val.restrictₛₗ
         (eqToHom (congrArg op (Twisting.preimage_top (structureHom B ψ hgen)))))
       (twisting_app_pullbackUnit B ψ hgen hd i x)).trans

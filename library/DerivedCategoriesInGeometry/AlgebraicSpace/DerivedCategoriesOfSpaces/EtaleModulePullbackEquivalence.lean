@@ -24,9 +24,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-attribute [local instance] smallEtaleRingedSite_hasSheafify
-  smallEtaleRingedSite_wEqualsLocallyBijective
-
 /-- Étale restriction along an isomorphism of algebraic spaces is an equivalence of the module
 categories, with quasi-inverse the restriction along the inverse. -/
 def etaleModulePullbackEquivalence {Y Y' : AlgebraicSpaces B S hS} (e : Y ≅ Y') :

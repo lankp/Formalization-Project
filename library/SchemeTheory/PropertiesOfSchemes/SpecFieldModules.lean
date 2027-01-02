@@ -45,7 +45,6 @@ universe u
 /-- The spectrum of a field has at most one point. -/
 theorem subsingleton_carrier {R : CommRingCat.{u}} (hR : IsField R) :
     Subsingleton (Spec R) := by
-  change Subsingleton (PrimeSpectrum R)
   let : Field R := hR.toField
   exact Ring.KrullDimLE.subsingleton_primeSpectrum _
 
@@ -60,8 +59,7 @@ theorem isIso_fromTildeΓ {R : CommRingCat.{u}} (hR : IsField R)
     rw [NatTrans.isIso_iff_isIso_app]
     rintro ⟨U⟩
     rcases U.eq_bot_or_top with rfl | rfl
-    · change IsIso ((modulesSpecToSheaf.map M.fromTildeΓ).hom.app (.op ⊥))
-      have hF := TopCat.Sheaf.isTerminalOfEmpty (modulesSpecToSheaf.obj M)
+    · have hF := TopCat.Sheaf.isTerminalOfEmpty (modulesSpecToSheaf.obj M)
       have hT := TopCat.Sheaf.isTerminalOfEmpty (modulesSpecToSheaf.obj (tilde ΓM))
       exact ⟨⟨hT.from _, hT.hom_ext _ _, hF.hom_ext _ _⟩⟩
     · change IsIso ((modulesSpecToSheaf.map M.fromTildeΓ).hom.app (.op ⊤))
@@ -150,7 +148,6 @@ theorem finrank_extendScalars (M : ModuleCat R) :
   let := (CommRingCat.Hom.hom φ).toAlgebra
   let : Field R := hR.toField
   let : Field S := hS.toField
-  change Module.finrank S (TensorProduct R S M) = Module.finrank R M
   exact Module.finrank_baseChange
 
 end Pullback

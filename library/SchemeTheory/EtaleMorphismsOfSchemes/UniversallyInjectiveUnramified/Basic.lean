@@ -107,8 +107,6 @@ private theorem unramified_of_isEmpty_or_isIso_fiber {X S : Scheme.{u}} (f : X �
           apply Sigma.hom_ext
           intro i
           simp [unitSigmaSpecIso]
-        change (asIso (f.fiberToSpecResidueField s) ≪≫
-          (unitSigmaSpecIso (S.residueField s)).symm).hom ≫ Limits.Sigma.desc _ = _
         rw [hdesc]
         simp
 

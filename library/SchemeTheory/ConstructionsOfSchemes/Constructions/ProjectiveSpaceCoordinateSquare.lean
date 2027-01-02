@@ -50,16 +50,6 @@ namespace DCAG.AlgebraicGeometry.ProjectiveSpaceCoordinateSquare
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-  DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
-  DCAG.SheafInternalHom.isMonoidal_localIso
-  DCAG.SheafInternalHom.isLocalization_sheafify DCAG.SheafInternalHom.monoidalCategory
-  DCAG.SheafInternalHom.sheafifyMonoidal DCAG.SheafInternalHom.braidedCategory
-  DCAG.SheafInternalHom.schemeMonoidalCategory
-  DCAG.SectionRingGeometric.schemeBraidedCategory
-  DCAG.SectionRingGeometric.schemePreadditive
-  DCAG.SectionRingGeometric.schemeTensorRightAdditive
-
 variable {n : ℕ} {X : Scheme.{u}} {L : X.Modules} [DCAG.Ample.IsInvertibleModule X L]
 
 /-- The preimage of `D₊(Tᵢ)` under the morphism `X ⟶ ℙⁿ` that generating global sections `s₀, …, sₙ`

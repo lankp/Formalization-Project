@@ -53,9 +53,6 @@ universe u
 
 namespace DCAG.SheafOfModules.Invertible
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategory
-  DCAG.SheafOfModules.monoidalPreadditive DCAG.SheafOfModules.braidedCategory
-
 section Helpers
 
 variable {X : RingedSpace.{u, u}}

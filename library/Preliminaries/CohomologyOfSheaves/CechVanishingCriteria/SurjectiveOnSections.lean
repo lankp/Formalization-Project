@@ -35,8 +35,6 @@ universe u w
 
 namespace DCAG.Cohomology.Basis
 
-attribute [local instance] hasProductsAddCommGrpCat
-
 variable {X : Type u} [TopologicalSpace X]
   (R : Sheaf (Opens.grothendieckTopology X) RingCat)
   [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{max u w}]

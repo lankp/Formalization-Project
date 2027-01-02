@@ -19,7 +19,7 @@ and commutes with direct sums indexed by the universe of `X`.
 
 ## Main results
 
-* `DCAG.Duality.commShift_quasiCoherentDerivedTensorFlipObj`,
+* `DCAG.Duality.instCommShiftQuasiCoherentDerivedTensorFlipObj`,
   `DCAG.Duality.isTriangulated_quasiCoherentDerivedTensorFlipObj`,
   `DCAG.Duality.preservesColimitsOfShape_quasiCoherentDerivedTensorFlipObj`: the three facts.
 
@@ -73,7 +73,7 @@ theorem isTriangulated_derivedTensorFlipObj (L : DerivedCategory X.Modules) :
   (DCAG.Cohomology.TorAmplitude.derTensor X.toRingedSpace).exact_left L
 
 /-- Tensoring on the right in `D_QCoh(𝒪_X)` commutes with the shift. -/
-instance commShift_quasiCoherentDerivedTensorFlipObj :
+instance instCommShiftQuasiCoherentDerivedTensorFlipObj :
     ((quasiCoherentDerivedTensor X).flip.obj M).CommShift ℤ :=
   letI := commShiftDerivedTensorFlipObj X M.obj
   Functor.CommShift.ofComp (quasiCoherentDerivedTensorFlipObjCompιIso X M) ℤ
@@ -120,9 +120,9 @@ instance preservesColimitsOfShape_quasiCoherentDerivedTensorFlipObj (J : Type u)
 /-! ### The same, for `tensorRight M` of the monoidal category `D_QCoh(𝒪_X)` -/
 
 /-- `tensorRight M` in the monoidal category `D_QCoh(𝒪_X)` commutes with the shift. -/
-instance commShift_tensorRight_quasiCoherentDerivedMonoidal :
+instance instCommShiftTensorRightQuasiCoherentDerivedMonoidal :
     (@MonoidalCategory.tensorRight _ _ (quasiCoherentDerivedMonoidal X) M).CommShift ℤ :=
-  commShift_quasiCoherentDerivedTensorFlipObj X M
+  instCommShiftQuasiCoherentDerivedTensorFlipObj X M
 
 /-- `tensorRight M` in the monoidal category `D_QCoh(𝒪_X)` is exact. -/
 instance isTriangulated_tensorRight_quasiCoherentDerivedMonoidal :

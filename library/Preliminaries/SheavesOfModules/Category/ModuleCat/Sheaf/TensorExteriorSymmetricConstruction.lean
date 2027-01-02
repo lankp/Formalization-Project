@@ -135,7 +135,6 @@ noncomputable def exteriorAlgebraPieceZeroEquiv (X : Cᵒᵖ) :
   toFun x := ExteriorAlgebra.algebraMapInv (exteriorAlgebraPieceVal (0 : ℤ) F X x)
   map_add' x y := map_add _ _ _
   map_smul' r x := by
-    change ExteriorAlgebra.algebraMapInv (r • exteriorAlgebraPieceVal (0 : ℤ) F X x) = _
     exact map_smul _ _ _
   invFun r := ⟨algebraMap _ _ r, ExteriorAlgebra.algebraMap_mem_intPiece_zero _ _ r⟩
   left_inv x := Subtype.ext
@@ -225,8 +224,7 @@ theorem IsUniversal.ofIso (e : N ≅ M)
   refine ⟨g, ?_, fun h hh ↦ hgu h ?_⟩
   · change (e.hom ≫ ι) ≫ g.app 1 = κ'
     rw [Category.assoc, hg, Iso.hom_inv_id_assoc]
-  · change ι ≫ h.app 1 = e.inv ≫ κ'
-    have hh' : (e.hom ≫ ι) ≫ h.app 1 = κ' := hh
+  · have hh' : (e.hom ≫ ι) ≫ h.app 1 = κ' := hh
     rw [← hh', Category.assoc, Iso.inv_hom_id_assoc]
 
 /-- An exterior algebra of `F` is one of `G` for `G ≅ F`. -/

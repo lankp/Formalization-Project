@@ -45,8 +45,6 @@ variable (X : AlgebraicGeometry.RingedSite.{c, u, u})
   [HasDerivedCategory.{d}
     (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{c, u, u} X.O))]
 
-attribute [local instance] derivedTensorBifunctorLifting
-
 omit [HasDerivedCategory.{d}
   (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{c, u, u} X.O))] in
 /-- The quasi-isomorphisms between K-flat objects of the homotopy category admit a left

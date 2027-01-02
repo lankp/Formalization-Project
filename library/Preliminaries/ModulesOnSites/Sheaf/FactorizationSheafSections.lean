@@ -75,7 +75,6 @@ lemma map_factorizationCoeff_factorizationAmbientMk
     map_piπ_piObjMk]
 
 /-- The `k`-th generator of `factorizationAmbientMk a t B` is `t k`. -/
-@[simp]
 lemma map_factorizationGen_factorizationAmbientMk
     (a : Fin n → (sectionsFunctor J X).obj (ringSheaf R))
     (t : Fin l → (sectionsFunctor J X).obj (moduleSheaf R M))

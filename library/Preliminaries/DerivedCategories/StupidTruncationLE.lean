@@ -215,7 +215,6 @@ lemma stupidTruncLEShortComplex_shortExact (p p' : ℤ) (hp : p' + 1 = p) :
   apply shortExact_of_degreewise_shortExact
   intro n
   let S := (stupidTruncLEShortComplex K p p' hp).map (eval C (.up ℤ) n)
-  change S.ShortExact
   by_cases hn : n = p
   · subst n
     apply (ShortComplex.Splitting.ofIsIsoOfIsZero S ?_ ?_).shortExact

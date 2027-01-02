@@ -69,8 +69,6 @@ open DCAG.SheafOfModules.Invertible (tensorPowerModule)
 
 universe u
 
-attribute [local instance] MvPolynomial.gradedAlgebra
-
 namespace AlgebraicGeometry
 
 variable {k : Type u} [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))

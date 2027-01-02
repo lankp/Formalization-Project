@@ -37,9 +37,6 @@ namespace DCAG.AlgebraicGeometry.ProjectiveBundleCohomology
 
 section Dual
 
-attribute [local instance] DCAG.SheafOfModules.Strict.monoidalCategory
-  DCAG.SheafOfModules.Strict.braidedCategory
-
 variable {X : Scheme.{u}}
 
 /-- **An object whose tensor product with an invertible module is the structure sheaf is the

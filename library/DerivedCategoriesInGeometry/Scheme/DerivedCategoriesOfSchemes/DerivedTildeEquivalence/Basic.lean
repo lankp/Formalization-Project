@@ -59,7 +59,7 @@ variable {A : Type u} [CommRing A] {X : Scheme.{u}} (f : X ⟶ Spec (.of A))
 
 /-- Derived global sections `RΓ(X, -) : D(𝒪_X) ⥤ D(A)` commute with the shift, by the structure of a
 right derived functor. -/
-instance derivedGlobalSectionsOver_commShift : (derivedGlobalSectionsOver f).CommShift ℤ :=
+instance instCommShiftDerivedGlobalSectionsOver : (derivedGlobalSectionsOver f).CommShift ℤ :=
   Functor.IsRightDerivedFunctor.commShift (derivedGlobalSectionsOver f)
     (derivedGlobalSectionsOverUnit f)
     (HomotopyCategory.quasiIso X.Modules (ComplexShape.up ℤ)) ℤ
@@ -158,7 +158,7 @@ def derivedGlobalSectionsQuasicoherent :
       derivedGlobalSectionsOver (𝟙 (Spec R))
 
 /-- Derived global sections on `D_QCoh(𝒪_{Spec R})` commute with the shift. -/
-instance derivedGlobalSectionsQuasicoherent_commShift :
+instance instCommShiftDerivedGlobalSectionsQuasicoherent :
     (derivedGlobalSectionsQuasicoherent R).CommShift ℤ :=
   inferInstanceAs (((DerivedCategoryB.derivedCategoryB (A := (Spec R).Modules)
     (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf)).ι ⋙

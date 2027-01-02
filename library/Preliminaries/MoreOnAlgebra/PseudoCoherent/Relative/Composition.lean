@@ -65,8 +65,6 @@ noncomputable def extendScalarsAlgebraMapObjIso
   let l : (ModuleCat.extendScalars (algebraMap R S)).obj M ≃ₗ[S] TensorProduct R S M :=
     { e' with
       map_smul' := by
-        change ∀ (s : S) (z : (ModuleCat.extendScalars (algebraMap R S)).obj M),
-          e' (s • z) = s • e' z
         intro s z
         induction z using TensorProduct.inductionOn with
         | tmul t m => rfl
@@ -89,7 +87,6 @@ private noncomputable def mvPolynomialTensorProductLinearEquiv
       intro p z
       induction z using TensorProduct.inductionOn with
       | tmul q a =>
-        change e ((p * q) ⊗ₜ[P] a) = _
         have hp : algebraMap (MvPolynomial σ P) (MvPolynomial σ A) p =
             MvPolynomial.map (algebraMap P A) p := rfl
         simp [e, Algebra.smul_def, mul_left_comm, hp]
@@ -126,10 +123,6 @@ private lemma isRelativelyPseudoCoherentFrom_iff_polynomialPresentation
         (((ModuleCat.restrictScalars f.toRingHom).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj K)) m := by
   let F := ModuleCat.restrictScalars.{u} f.toRingHom
-  change (∀ (n : ℕ) (f : MvPolynomial (Fin n) P →ₐ[P] T), Function.Surjective f →
-    IsPseudoCoherentFrom
-    ((ModuleCat.restrictScalars f.toRingHom).mapDerivedCategory.obj
-      (DerivedCategory.Q.obj K)) m) ↔ _
   exact ⟨fun h ↦ IsPseudoCoherentFrom.of_iso (h n f hf) (F.mapDerivedCategoryFactors.app K),
     fun h ↦ (isPseudoCoherentFrom_polynomialPresentation_independent
       (DerivedCategory.Q.obj K) m).1.mp ⟨n, f, hf,

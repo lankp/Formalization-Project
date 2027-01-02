@@ -75,9 +75,6 @@ variable {X : RingedSpace.{u, u}} [HasDerivedCategory.{d} (OXMod.{u} X)]
 variable [∀ U : Opens X.carrier,
   HasDerivedCategory.{d'} (OXMod.{u} (X.restrict U.isOpenEmbedding))]
 
-attribute [local instance] AlgebraicGeometry.RingedSpace.restrictModules_preservesFiniteLimits
-  AlgebraicGeometry.RingedSpace.restrictModules_preservesFiniteColimits
-
 omit [∀ U : Opens X.carrier,
   HasDerivedCategory.{d'} (OXMod.{u} (X.restrict U.isOpenEmbedding))] in
 /-- A perfect object of `D(O_X)` is pseudo-coherent. See also [SGA 6, Expose I, 5.8.1]. -/
@@ -125,9 +122,6 @@ open DCAG.Cohomology.PerfectFromTorAmplitude
 variable {X : RingedSpace.{u, u}} [HasDerivedCategory.{d} (OXMod.{u} X)]
 
 attribute [local instance] HasDerivedCategory.standard
-
-attribute [local instance] AlgebraicGeometry.RingedSpace.restrictModules_preservesFiniteLimits
-  AlgebraicGeometry.RingedSpace.restrictModules_preservesFiniteColimits
 
 /-- A pseudo-coherent object of `D(O_X)` of locally finite Tor dimension is perfect. -/
 @[stacks 08CQ "(2) implies (1)"]

@@ -99,13 +99,6 @@ theorem pullbackStalk_tildeMap_germ (M : CochainComplex (ModuleCat.{u} A) ℤ)
       Functor.mapHomologicalComplex_map_f]
     rfl
   rw [hθ]
-  change (tilde (N.X p)).presheaf.germ ⊤ q trivial
-    ((((pullbackTildeIso A A' c).hom.app (M.X p)).val.app (Opposite.op ⊤) ≫
-        (tilde.map (ψ₀.f p)).val.app (Opposite.op ⊤)).hom
-        ((((Scheme.Modules.pullbackPushforwardAdjunction (Spec.map c)).unit.app
-          (tilde (M.X p))).val.app (Opposite.op ⊤)) (tilde.toOpen (M.X p) ⊤ m))) =
-    (tilde (N.X p)).presheaf.germ ⊤ q trivial (tilde.toOpen (N.X p) ⊤ ((ψ₀.f p).hom
-      ((1 : A') ⊗ₜ[A,c.hom] m)))
   exact congrArg (fun z ↦ (tilde (N.X p)).presheaf.germ ⊤ q trivial z)
     ((congrArg (fun z ↦ ((tilde.map (ψ₀.f p)).val.app (Opposite.op ⊤)).hom z)
       (pullbackTildeIso_hom_app_unit_toOpen A A' c (M.X p) m)).trans

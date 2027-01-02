@@ -56,7 +56,7 @@ attribute [local implicit_reducible] structureSheafRing CategoryTheory.sheafComp
 
 /-- The derived pullback commutes with the shift. -/
 private instance : (derivedPullbackFunctor h).CommShift ℤ :=
-  DCAG.Cohomology.KFlatDerivedPullback.derivedPullback_commShift h
+  DCAG.Cohomology.KFlatDerivedPullback.instCommShiftDerivedPullback h
 
 /-- The derived pullback is an exact functor. -/
 private instance : (derivedPullbackFunctor h).IsTriangulated :=

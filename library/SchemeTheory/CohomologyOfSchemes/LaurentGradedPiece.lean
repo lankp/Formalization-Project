@@ -90,10 +90,6 @@ universe u
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 
-/-- The action of `ℕ` on `ℤ` by addition. -/
-local instance instVAddNatIntLaurentGradedPiece : VAdd ℕ ℤ where
-  vadd n z := (n : ℤ) + z
-
 namespace DCAG.ProjectiveSpace.Cohomology
 
 variable (R : Type u) [CommRing R] {n : ℕ}
@@ -109,8 +105,6 @@ instance instGradedSMulIntegerGradingMvPolynomial (R : Type u) [CommRing R] (n :
       (integerGrading (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)) where
   smul_mem := by
     intro i j a b ha hb
-    change a * b ∈ integerGrading (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)
-      ((i : ℤ) + j)
     rcases le_or_gt 0 j with hj | hj
     · have hb' : b ∈ MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R j.toNat := by
         simpa [integerGrading, hj] using hb

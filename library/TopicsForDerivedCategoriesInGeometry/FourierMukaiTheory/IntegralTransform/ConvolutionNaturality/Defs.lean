@@ -19,6 +19,7 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Modu
 
 @[expose] public section
 
+open AlgebraicGeometry.Scheme.Modules (derivedPullback derivedPushforward)
 open CategoryTheory CategoryTheory.Limits
 open DCAG.DerivedTensor.RingedSite
 
@@ -39,13 +40,14 @@ variable {K L M : DerivedCategory (pullback f g).Modules}
 $X \times_S Y \times_S Z$. -/
 noncomputable def fourierMukaiConvolutionTensorMap (u : K ⟶ L) (u' : K' ⟶ L') :
     fourierMukaiConvolutionTensor f g h K K' ⟶ fourierMukaiConvolutionTensor f g h L L' :=
-  dtenMap ((dpull (fourierMukaiPr12 f g h)).map u) ((dpull (fourierMukaiPr23 f g h)).map u')
+  dtenMap ((derivedPullback (fourierMukaiPr12 f g h)).map u)
+    ((derivedPullback (fourierMukaiPr23 f g h)).map u')
 
 /-- The morphism of convolutions $\mathbf R(p_{13})_*(\mathbf Lp_{12}^*u \otimes^{\mathbf L}
 \mathbf Lp_{23}^*u')$ which morphisms $u$ and $u'$ of kernels induce. -/
 noncomputable def fourierMukaiConvolutionMap (u : K ⟶ L) (u' : K' ⟶ L') :
     fourierMukaiConvolution f g h K K' ⟶ fourierMukaiConvolution f g h L L' :=
-  (dpush (fourierMukaiPr13 f g h)).map (fourierMukaiConvolutionTensorMap f g h u u')
+  (derivedPushforward (fourierMukaiPr13 f g h)).map (fourierMukaiConvolutionTensorMap f g h u u')
 
 end Map
 

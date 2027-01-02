@@ -25,8 +25,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] enoughInjectives_modules
-
 attribute [local instance] chartwiseLocalityHasDerivedCategory
 
 attribute [local instance] chartwiseReductionPreservesFiniteLimits

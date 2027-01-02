@@ -61,8 +61,7 @@ section Leray
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [local instance] DCAG.Cohomology.PushforwardAcyclic.sheafOfModules_abelian
-  LerayModules.evaluationAdditive
+attribute [local instance] DCAG.Cohomology.PushforwardAcyclic.instAbelianSheafOfModules
 
 /-- The right derived functor `RF : D⁺(A) ⥤ D⁺(D)` commutes with the shift. -/
 noncomputable local instance commShiftRightDerivedFunctorPlus {A : Type u} {D : Type u'}

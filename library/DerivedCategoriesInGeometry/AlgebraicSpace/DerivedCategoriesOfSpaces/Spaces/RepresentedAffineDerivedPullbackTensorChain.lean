@@ -96,7 +96,6 @@ theorem pullbackTensorChain_eq {ι : Type*} {c : ComplexShape ι} {_ : TotalComp
     {_ : Preadditive V} {_ : Preadditive W} {_ : Preadditive W'} {_ : Preadditive V'}
     {G : V ⥤ W} {pb : W ⥤ W'} {ext : V ⥤ V'} {G' : V' ⥤ W'}
     [G.Additive] [pb.Additive] [ext.Additive] [G'.Additive]
-    [(ext ⋙ G').Additive]
     {TV : V ⥤ V ⥤ V} {TW : W ⥤ W ⥤ W} {TW' : W' ⥤ W' ⥤ W'} {TV' : V' ⥤ V' ⥤ V'}
     {_ : TV.PreservesZeroMorphisms} {_ : ∀ X, (TV.obj X).PreservesZeroMorphisms}
     {_ : TW.PreservesZeroMorphisms} {_ : ∀ X, (TW.obj X).PreservesZeroMorphisms}
@@ -287,8 +286,7 @@ def pullbackTensorTotalChain {V : Type uV} {V' : Type uV'} {_ : Category.{vV} V}
     {_ : Preadditive V'}
     {G : V ⥤ SheafOfModules.{w'} ((DCAG.SheafOfModules.Tensor.ringSheaf Y.O))} {ext : V ⥤ V'}
     {G' : V' ⥤ SheafOfModules.{w} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O))}
-    [G.Additive] [ext.Additive] [G'.Additive] [(ext ⋙ G').Additive]
-    {TV : V ⥤ V ⥤ V} {TV' : V' ⥤ V' ⥤ V'}
+    [G.Additive] [ext.Additive] [G'.Additive] {TV : V ⥤ V ⥤ V} {TV' : V' ⥤ V' ⥤ V'}
     [TV.PreservesZeroMorphisms] [∀ X, (TV.obj X).PreservesZeroMorphisms]
     [TV'.PreservesZeroMorphisms] [∀ X, (TV'.obj X).PreservesZeroMorphisms]
     {P N : HomologicalComplex V (ComplexShape.up ℤ)}
@@ -338,8 +336,7 @@ def pullbackExtensionTotalChain {V : Type uV} {V' : Type uV'} {_ : Category.{vV}
     {_ : Preadditive V'}
     {G : V ⥤ SheafOfModules.{w'} ((DCAG.SheafOfModules.Tensor.ringSheaf Y.O))} {ext : V ⥤ V'}
     {G' : V' ⥤ SheafOfModules.{w} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O))}
-    [G.Additive] [ext.Additive] [G'.Additive] [(ext ⋙ G').Additive]
-    {TV : V ⥤ V ⥤ V} {TV' : V' ⥤ V' ⥤ V'}
+    [G.Additive] [ext.Additive] [G'.Additive] {TV : V ⥤ V ⥤ V} {TV' : V' ⥤ V' ⥤ V'}
     [TV.PreservesZeroMorphisms] [∀ X, (TV.obj X).PreservesZeroMorphisms]
     [TV'.PreservesZeroMorphisms] [∀ X, (TV'.obj X).PreservesZeroMorphisms]
     {P N : HomologicalComplex V (ComplexShape.up ℤ)}
@@ -373,8 +370,7 @@ theorem pullbackTensorTotalChain_eq {V : Type uV} {V' : Type uV'} {_ : Category.
     {_ : Preadditive V'}
     {G : V ⥤ SheafOfModules.{w'} ((DCAG.SheafOfModules.Tensor.ringSheaf Y.O))} {ext : V ⥤ V'}
     {G' : V' ⥤ SheafOfModules.{w} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O))}
-    [G.Additive] [ext.Additive] [G'.Additive] [(ext ⋙ G').Additive]
-    {TV : V ⥤ V ⥤ V} {TV' : V' ⥤ V' ⥤ V'}
+    [G.Additive] [ext.Additive] [G'.Additive] {TV : V ⥤ V ⥤ V} {TV' : V' ⥤ V' ⥤ V'}
     [TV.PreservesZeroMorphisms] [∀ X, (TV.obj X).PreservesZeroMorphisms]
     [TV'.PreservesZeroMorphisms] [∀ X, (TV'.obj X).PreservesZeroMorphisms]
     {P N : HomologicalComplex V (ComplexShape.up ℤ)}
@@ -942,7 +938,7 @@ theorem exists_pullbackTensorTotalChain_eq {A A' : Type uA} [CommRing A] [CommRi
     (φ : A →+* A')
     {G : ModuleCat.{uA} A ⥤ SheafOfModules.{w'} ((DCAG.SheafOfModules.Tensor.ringSheaf Y.O))}
     {G' : ModuleCat.{uA} A' ⥤ SheafOfModules.{w} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O))}
-    [G.Additive] [G'.Additive] [((ModuleCat.extendScalars.{uA, uA, uA} φ) ⋙ G').Additive]
+    [G.Additive] [G'.Additive]
     (r : G ⋙ (f.toModulesHom.pullbackModules) ≅ (ModuleCat.extendScalars.{uA, uA, uA} φ) ⋙ G')
     (τ : ∀ M N : ModuleCat.{uA} A, G.obj (M ⊗ N) ≅
         ((DCAG.SheafOfModules.Tensor.sheafTensor Y.O).obj (G.obj M)).obj (G.obj N))

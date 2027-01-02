@@ -289,7 +289,6 @@ instance flat_cubeProj₃ : Flat (cubeProj₃ A).left := by
 
 /-- The structure map `P' ⟶ T` is flat. -/
 instance flat_cubeBase : Flat (cubeBase A φ) := by
-  change Flat (pullback.snd (cubeProj₃ A).left φ)
   infer_instance
 
 /-- The structure map `F ⟶ T` is flat. -/
@@ -306,7 +305,6 @@ instance isProper_cubeBase [IsProper A.hom] : IsProper (cubeBase A φ) := by
   have : IsProper (cubeProj₃ A).left := by
     change IsProper (pullback.snd (A ⊗ A).hom A.hom)
     infer_instance
-  change IsProper (pullback.snd (cubeProj₃ A).left φ)
   infer_instance
 
 omit [GrpObj A] in

@@ -38,8 +38,6 @@ namespace AlgebraicGeometry.Space
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance]
-  _root_.AlgebraicGeometry.SmallEtale.preservesFiniteLimits_associatedModule
 
 /-- The equivalence `D_QCoh(𝒪_T) ≌ D_QCoh(𝒪_{h_T})` ([Stacks, Tag 071Q]) is given on objects by the
 pullback `ε^*` to the small étale site. -/

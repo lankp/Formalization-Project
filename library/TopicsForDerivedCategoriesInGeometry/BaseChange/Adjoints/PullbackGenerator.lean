@@ -64,10 +64,6 @@ namespace DCAG.BaseChange
 
 universe u
 
-attribute [local instance] HasDerivedCategory.standard
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-attribute [local instance] pointTopology
-
 open DCAG.AlgebraicSpace
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}

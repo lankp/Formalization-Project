@@ -41,24 +41,19 @@ namespace DCAG.SheafOfModules.FlatTwoOutOfThree
 
 section Sheaf
 
--- The sections universe `w` is independent of the two site universes, so Mathlib's
--- size-restricted instances do not supply the sheaf-condition composition through which
--- `DCAG.SheafOfModules.Tensor.ringSheaf` and `IsFlat` are stated.
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   (R : Sheaf J CommRingCat.{w})
 
 /-- If `T(f, A)` is a monomorphism and `T(Y, -)` preserves the monomorphism `ι`, then
 `T(X, -)` preserves `ι` too, by the naturality square of `T(f, -)`. -/
-private theorem mono_map_obj_of_mono_app {D E : Type*} [Category D] [Category E] [Abelian E]
+private theorem mono_map_obj_of_mono_app {D E : Type*} [Category D] [Category E]
     (T : D ⥤ D ⥤ E) {X Y A B : D} (f : X ⟶ Y) (ι : A ⟶ B) [Mono ι]
     [PreservesFiniteLimits (T.obj Y)] (hf : Mono ((T.map f).app A)) :
     Mono ((T.obj X).map ι) :=
-  DCAG.SheafOfModules.FlatTensorShortExact.mono_of_fac _ ((T.map f).app B)
-    ((T.map f).app A ≫ (T.obj Y).map ι) ((T.map f).naturality ι)
-    (DCAG.SheafOfModules.FlatTensorShortExact.mono_comp' _ _ hf inferInstance)
+  have : Mono ((T.map f).app A ≫ (T.obj Y).map ι) :=
+    DCAG.SheafOfModules.FlatTensorShortExact.mono_comp' _ _ hf inferInstance
+  mono_of_mono_fac ((T.map f).naturality ι)
 
 /-- Tensoring on the left with a flat sheaf of modules preserves finite limits. -/
 private lemma preservesFiniteLimits_sheafTensorObj

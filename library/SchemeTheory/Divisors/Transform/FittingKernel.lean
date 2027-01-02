@@ -237,8 +237,7 @@ private lemma exists_le_lift_sections (f : M ⟶ N) [Epi f] {ι : Type u} [Finit
   have hZV (i : ι) : W ⊓ ⨅ j, V j ≤ V i := inf_le_right.trans (iInf_le _ i)
   refine ⟨W ⊓ ⨅ j, V j, inf_le_left, ⟨hy, ?_⟩,
     fun i ↦ M.val.map (homOfLE (hZV i)).op (s i), fun i ↦ ?_⟩
-  · change y ∈ ((⨅ j, V j : Y.Opens) : Set Y)
-    rw [TopologicalSpace.Opens.coe_iInf, Set.mem_iInter]
+  · rw [TopologicalSpace.Opens.coe_iInf, Set.mem_iInter]
     exact hyV
   · refine Eq.trans (PresheafOfModules.naturality_apply f.val (homOfLE (hZV i)).op (s i)) ?_
     rw [hs i]

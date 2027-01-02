@@ -86,12 +86,12 @@ abbrev pushforwardDbCoh [IsNoetherian Y] [IsProper j] :
 variable [IsNoetherian Y] [IsProper j]
 
 instance : (pushforwardDbCoh j).CommShift ℤ :=
-  let := commShift_derivedPushforward j.toLRSHom.toShHom
+  let := instCommShiftDerivedPushforward j.toLRSHom.toShHom
   inferInstanceAs (((boundedCoherentDerived Y).lift ((boundedCoherentDerived X).ι ⋙
     derivedPushforwardModules j) _).CommShift ℤ)
 
 instance : (pushforwardDbCoh j).IsTriangulated :=
-  let := commShift_derivedPushforward j.toLRSHom.toShHom
+  let := instCommShiftDerivedPushforward j.toLRSHom.toShHom
   have := isTriangulated_derivedPushforward j.toLRSHom.toShHom
   inferInstanceAs (((boundedCoherentDerived Y).lift ((boundedCoherentDerived X).ι ⋙
     derivedPushforwardModules j) _).IsTriangulated)

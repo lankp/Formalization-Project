@@ -37,6 +37,7 @@ morphisms between finite direct sums of copies of `𝒪_{Spec k}[0]`. This is th
 
 @[expose] public noncomputable section
 
+open AlgebraicGeometry.Scheme.Modules (derivedPullback)
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
 open DCAG.DerivedTensor.RingedSite
 open DCAG.Cohomology.PerfectComplexes (IsPerfect)
@@ -59,48 +60,52 @@ def perfectTwist (V : PerfectDerivedCategory (Spec (.of k))) :
     PerfectDerivedCategory X ⥤ PerfectDerivedCategory X :=
   ObjectProperty.lift _
     (ObjectProperty.ι _ ⋙ (derivedTensorProductFunctor X.toRingedSpace.sheaf).obj
-      ((dpull f).obj V.obj))
-    (fun G ↦ isPerfect_dtenR _ _
+      ((derivedPullback f).obj V.obj))
+    (fun G ↦ isPerfect_derivedTensor _ _
       (RingedSpace.KFlatDerivedPullback.isPerfect_derivedPullback.{u} _ _ V.property) G.property)
 
 /-- The morphism of twists induced by a morphism of perfect complexes on `Spec k`. -/
 def perfectTwistMap {V V' : PerfectDerivedCategory (Spec (.of k))} (φ : V ⟶ V') :
     perfectTwist f V ⟶ perfectTwist f V' where
   app G := ObjectProperty.homMk
-    (((derivedTensorProductFunctor X.toRingedSpace.sheaf).map ((dpull f).map φ.hom)).app G.obj)
+    (((derivedTensorProductFunctor X.toRingedSpace.sheaf).map ((derivedPullback f).map φ.hom)).app
+      G.obj)
   naturality G G' γ := by
     ext
     exact ((derivedTensorProductFunctor X.toRingedSpace.sheaf).map
-      ((dpull f).map φ.hom)).naturality γ.hom
+      ((derivedPullback f).map φ.hom)).naturality γ.hom
 
 /-- The twist `L f^* V ⊗^𝐋 -` induced by the identity of `V` is the identity. -/
-theorem tensorMap_dpullMap_id (V : PerfectDerivedCategory (Spec (.of k))) :
-    (derivedTensorProductFunctor X.toRingedSpace.sheaf).map ((dpull f).map (𝟙 V : V ⟶ V).hom) =
+theorem tensorMap_derivedPullbackMap_id (V : PerfectDerivedCategory (Spec (.of k))) :
+    (derivedTensorProductFunctor X.toRingedSpace.sheaf).map
+      ((derivedPullback f).map (𝟙 V : V ⟶ V).hom) =
       𝟙 _ :=
   (congrArg (derivedTensorProductFunctor X.toRingedSpace.sheaf).map
-    ((dpull f).map_id V.obj)).trans ((derivedTensorProductFunctor X.toRingedSpace.sheaf).map_id _)
+    ((derivedPullback f).map_id V.obj)).trans
+      ((derivedTensorProductFunctor X.toRingedSpace.sheaf).map_id _)
 
 /-- The twist `L f^* (-) ⊗^𝐋 -` sends a composite `φ ≫ ψ` to the composite of the twists. -/
-theorem tensorMap_dpullMap_comp {V V' V'' : PerfectDerivedCategory (Spec (.of k))} (φ : V ⟶ V')
+theorem tensorMap_derivedPullbackMap_comp {V V' V'' : PerfectDerivedCategory (Spec (.of k))} (φ :
+    V ⟶ V')
     (ψ : V' ⟶ V'') :
-    (derivedTensorProductFunctor X.toRingedSpace.sheaf).map ((dpull f).map (φ ≫ ψ).hom) =
-      (derivedTensorProductFunctor X.toRingedSpace.sheaf).map ((dpull f).map φ.hom) ≫
-        (derivedTensorProductFunctor X.toRingedSpace.sheaf).map ((dpull f).map ψ.hom) :=
+    (derivedTensorProductFunctor X.toRingedSpace.sheaf).map ((derivedPullback f).map (φ ≫ ψ).hom) =
+      (derivedTensorProductFunctor X.toRingedSpace.sheaf).map ((derivedPullback f).map φ.hom) ≫
+        (derivedTensorProductFunctor X.toRingedSpace.sheaf).map ((derivedPullback f).map ψ.hom) :=
   (congrArg (derivedTensorProductFunctor X.toRingedSpace.sheaf).map
-    ((dpull f).map_comp φ.hom ψ.hom)).trans
+    ((derivedPullback f).map_comp φ.hom ψ.hom)).trans
       ((derivedTensorProductFunctor X.toRingedSpace.sheaf).map_comp _ _)
 
 /-- `perfectTwistMap` sends the identity of `V` to the identity of `perfectTwist f V`. -/
 theorem perfectTwistMap_id (V : PerfectDerivedCategory (Spec (.of k))) :
     perfectTwistMap f (𝟙 V) = 𝟙 _ := by
   ext G
-  exact NatTrans.congr_app (tensorMap_dpullMap_id f V) G.obj
+  exact NatTrans.congr_app (tensorMap_derivedPullbackMap_id f V) G.obj
 
 /-- `perfectTwistMap` sends a composite `φ ≫ ψ` to the composite of the induced morphisms. -/
 theorem perfectTwistMap_comp {V V' V'' : PerfectDerivedCategory (Spec (.of k))} (φ : V ⟶ V')
     (ψ : V' ⟶ V'') : perfectTwistMap f (φ ≫ ψ) = perfectTwistMap f φ ≫ perfectTwistMap f ψ := by
   ext G
-  exact NatTrans.congr_app (tensorMap_dpullMap_comp f φ ψ) G.obj
+  exact NatTrans.congr_app (tensorMap_derivedPullbackMap_comp f φ ψ) G.obj
 
 end Twist
 
@@ -113,15 +118,16 @@ def toSpecFieldOver : Z ⟶ specFieldOver k := Over.homMk Z.hom (by simp)
 
 /-- For `r : k`, `L p^*(r • φ) ⊗^𝐋 C = r • (L p^* φ ⊗^𝐋 C)`, where `p` is the structure morphism
 of `Z`. -/
-theorem tensorMap_dpullMap_app_smul (r : k) {V V' : DerivedCategory (Spec (.of k)).Modules}
+theorem tensorMap_derivedPullbackMap_app_smul (r : k) {V V' :
+    DerivedCategory (Spec (.of k)).Modules}
     (φ : V ⟶ V') (C : DerivedCategory Z.left.Modules) :
     letI : Linear k (Spec (.of k)).Modules := modulesLinear k (specFieldOver k)
     letI : Linear k (DCAG.DerivedTensor.RingedSite.Modules Z.left.toRingedSpace.sheaf) :=
       modulesLinear k Z
     ((derivedTensorProductFunctor Z.left.toRingedSpace.sheaf).map
-        ((dpull Z.hom).map (r • φ))).app C =
+        ((derivedPullback Z.hom).map (r • φ))).app C =
       r • ((derivedTensorProductFunctor Z.left.toRingedSpace.sheaf).map
-        ((dpull Z.hom).map φ)).app C := by
+        ((derivedPullback Z.hom).map φ)).app C := by
   let : Linear k (Spec (.of k)).Modules := modulesLinear k (specFieldOver k)
   let : Linear k (SheafOfModules (structureSheafRing (Spec (.of k)).toRingedSpace)) :=
     modulesLinear k (specFieldOver k)
@@ -129,26 +135,21 @@ theorem tensorMap_dpullMap_app_smul (r : k) {V V' : DerivedCategory (Spec (.of k
   let : Linear k (SheafOfModules (structureSheafRing Z.left.toRingedSpace)) := modulesLinear k Z
   let : Linear k (DCAG.DerivedTensor.RingedSite.Modules Z.left.toRingedSpace.sheaf) :=
     modulesLinear k Z
-  have h₁ : (dpull Z.hom).Linear k := derivedPullback_linear k (toSpecFieldOver Z)
+  have h₁ : (derivedPullback Z.hom).Linear k := derivedPullback_linear k (toSpecFieldOver Z)
   have h₂ := derivedTensor_flip_obj_linear k Z C
-  change ((derivedTensorProductFunctor Z.left.toRingedSpace.sheaf).flip.obj C).map
-      ((dpull Z.hom).map (r • φ)) =
-    r • ((derivedTensorProductFunctor Z.left.toRingedSpace.sheaf).flip.obj C).map
-      ((dpull Z.hom).map φ)
   rw [h₁.map_smul]
   exact h₂.map_smul _ _
 
 /-- `L p^*(φ + ψ) ⊗^𝐋 C = L p^* φ ⊗^𝐋 C + L p^* ψ ⊗^𝐋 C`, where `p` is the structure morphism
 of `Z`. -/
-theorem tensorMap_dpullMap_app_add {V V' : DerivedCategory (Spec (.of k)).Modules}
+theorem tensorMap_derivedPullbackMap_app_add {V V' : DerivedCategory (Spec (.of k)).Modules}
     (φ ψ : V ⟶ V') (C : DerivedCategory Z.left.Modules) :
     ((derivedTensorProductFunctor Z.left.toRingedSpace.sheaf).map
-        ((dpull Z.hom).map (φ + ψ))).app C =
-      ((derivedTensorProductFunctor Z.left.toRingedSpace.sheaf).map ((dpull Z.hom).map φ)).app C +
+        ((derivedPullback Z.hom).map (φ + ψ))).app C =
       ((derivedTensorProductFunctor Z.left.toRingedSpace.sheaf).map
-        ((dpull Z.hom).map ψ)).app C := by
-  change ((derivedTensorProductFunctor Z.left.toRingedSpace.sheaf).flip.obj C).map
-      ((dpull Z.hom).map (φ + ψ)) = _
+        ((derivedPullback Z.hom).map φ)).app C +
+      ((derivedTensorProductFunctor Z.left.toRingedSpace.sheaf).map
+        ((derivedPullback Z.hom).map ψ)).app C := by
   rw [Functor.map_add]
   exact (derivedTensorFlipAdditive Z.left C).map_add
 
@@ -175,14 +176,14 @@ def applyThenTwist :
     PerfectDerivedCategory (Spec (.of k)) ⥤ (PerfectDerivedCategory X ⥤ DerivedCategory Y.Modules)
     where
   obj V := F ⋙ ObjectProperty.ι _ ⋙ (derivedTensorProductFunctor Y.toRingedSpace.sheaf).obj
-    ((dpull g).obj V.obj)
+    ((derivedPullback g).obj V.obj)
   map φ := Functor.whiskerLeft (F ⋙ ObjectProperty.ι _)
-    ((derivedTensorProductFunctor Y.toRingedSpace.sheaf).map ((dpull g).map φ.hom))
+    ((derivedTensorProductFunctor Y.toRingedSpace.sheaf).map ((derivedPullback g).map φ.hom))
   map_id V := by
-    rw [tensorMap_dpullMap_id g V]
+    rw [tensorMap_derivedPullbackMap_id g V]
     exact Functor.whiskerLeft_id' _
   map_comp φ ψ := by
-    rw [tensorMap_dpullMap_comp g φ ψ]
+    rw [tensorMap_derivedPullbackMap_comp g φ ψ]
     exact Functor.whiskerLeft_comp _ _ _
 
 end Functors
@@ -196,7 +197,7 @@ variable (A B : Over (Spec (.of k)))
 instance applyThenTwist_additive : (applyThenTwist B.hom F).Additive where
   map_add {_ _ φ ψ} := by
     ext G
-    exact tensorMap_dpullMap_app_add B φ.hom ψ.hom _
+    exact tensorMap_derivedPullbackMap_app_add B φ.hom ψ.hom _
 
 /-- The functor `applyThenTwist B.hom F` is `k`-linear. -/
 theorem applyThenTwist_linear :
@@ -207,7 +208,7 @@ theorem applyThenTwist_linear :
   let : Linear k B.left.Modules := modulesLinear k B
   exact ⟨fun φ r ↦ by
     ext G
-    exact tensorMap_dpullMap_app_smul B r φ.hom _⟩
+    exact tensorMap_derivedPullbackMap_app_smul B r φ.hom _⟩
 
 /-- For additive `F`, the functor `twistThenApply A.hom F` is additive. -/
 instance twistThenApply_additive [F.Additive] : (twistThenApply A.hom F).Additive where
@@ -218,10 +219,10 @@ instance twistThenApply_additive [F.Additive] : (twistThenApply A.hom F).Additiv
     rw [← F.map_add]
     congr 2
     ext
-    exact tensorMap_dpullMap_app_add A φ.hom ψ.hom _
+    exact tensorMap_derivedPullbackMap_app_add A φ.hom ψ.hom _
 
 /-- For `k`-linear `F`, the functor `twistThenApply A.hom F` is `k`-linear. -/
-theorem twistThenApply_linear [F.Additive]
+theorem twistThenApply_linear
     (hF : letI := modulesLinear k A; letI := modulesLinear k B; F.Linear k) :
     letI : Linear k (Spec (.of k)).Modules := modulesLinear k (specFieldOver k)
     letI : Linear k B.left.Modules := modulesLinear k B
@@ -235,7 +236,7 @@ theorem twistThenApply_linear [F.Additive]
     rw [← hF.map_smul]
     congr 2
     ext
-    exact tensorMap_dpullMap_app_smul A r φ.hom _⟩
+    exact tensorMap_derivedPullbackMap_app_smul A r φ.hom _⟩
 
 end Instances
 
@@ -243,7 +244,7 @@ section Unit
 
 /-- `L p^*(𝒪[0]) ⊗^𝐋 - ≅ 𝟭`: twisting by the pulled back structure sheaf is the identity. -/
 def unitTwistIso {Z S : Scheme.{u}} (p : Z ⟶ S) :
-    (derivedTensorProductFunctor Z.toRingedSpace.sheaf).obj ((dpull p).obj
+    (derivedTensorProductFunctor Z.toRingedSpace.sheaf).obj ((derivedPullback p).obj
       ((DerivedCategory.singleFunctor S.Modules 0).obj (SheafOfModules.unit S.ringCatSheaf))) ≅
       𝟭 _ :=
   letI := DCAG.SheafOfModules.DerivedMonoidal.canonicalDerivedMonoidal Z.toRingedSpace.sheaf

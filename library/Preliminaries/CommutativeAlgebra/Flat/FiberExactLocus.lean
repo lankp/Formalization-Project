@@ -173,23 +173,6 @@ private lemma map_under_le_maximalIdeal {R S : Type*} [CommRing R] [CommRing S] 
   rw [Ideal.mem_comap, IsScalarTower.algebraMap_apply R S (Localization.AtPrime q)]
   exact (IsLocalization.AtPrime.to_map_mem_maximal_iff (Localization.AtPrime q) q _).mpr hx
 
-/-- The ideal `𝔭S_𝔮` is proper. -/
-private lemma map_under_ne_top {R S : Type*} [CommRing R] [CommRing S] [Algebra R S] (q : Ideal S)
-    [q.IsPrime] : (q.under R).map (algebraMap R (Localization.AtPrime q)) ≠ ⊤ :=
-  ne_top_of_le_ne_top (IsLocalRing.maximalIdeal.isMaximal _).ne_top (map_under_le_maximalIdeal q)
-
-/-- The fibre local ring `S_𝔮/𝔭S_𝔮` is nonzero: the fibre through `𝔮` is nonempty. -/
-private lemma nontrivial_fiberLocalRing (R : Type*) {S : Type*} [CommRing R] [CommRing S]
-    [Algebra R S] (q : Ideal S) [q.IsPrime] : Nontrivial (fiberLocalRing R q) := by
-  refine nontrivial_of_ne (0 : fiberLocalRing R q) 1 fun h ↦ map_under_ne_top (R := R) q ?_
-  rw [Ideal.eq_top_iff_one]
-  exact
-    Ideal.Quotient.eq_zero_iff_mem.mp
-      (by
-        rw [map_one]; exact h.symm)
-
-attribute [local instance] nontrivial_fiberLocalRing
-
 attribute [local instance] DCAG.RegularSequence.FibrewiseLocus.isLocalRing_fiberLocalRing
 
 /-- The fibre local ring `S_𝔮/𝔭S_𝔮` is Noetherian when `S` is: it is a quotient of a
@@ -200,12 +183,6 @@ private lemma isNoetherianRing_fiberLocalRing (R : Type*) {S : Type*} [CommRing 
   have : IsNoetherianRing (Localization.AtPrime q) :=
     IsLocalization.isNoetherianRing q.primeCompl _ inferInstance
   infer_instance
-
-attribute [local instance] isNoetherianRing_fiberLocalRing
-
-attribute [local instance] Ideal.algebraLocalizationAtPrimeUnder
-  Ideal.isScalarTower_localizationAtPrimeUnder
-  Ideal.isLocalHom_algebraMap_localizationAtPrimeUnder
 
 /-- The depth of an ideal containing a unit is `⊤`. -/
 private lemma depth_eq_top_of_isUnit_mem {T : Type*} [CommRing T] {I : Ideal T} {u : T}
@@ -375,7 +352,7 @@ private lemma injective_of_injective_baseChange_quotient {R A : Type*} [CommRing
 /-- If the fibre complex `(S_𝔮/𝔭S_𝔮) ⊗_S F_•` is exact, then so is the localization
 `S_𝔮 ⊗_S F_•`. -/
 public theorem baseChangeExact_localization_of_baseChangeExact_fiber {R S : Type*} [CommRing R]
-    [CommRing S] [Algebra R S] [IsNoetherianRing R] [IsNoetherianRing S] [Module.Flat R S] (e : ℕ)
+    [CommRing S] [Algebra R S] [IsNoetherianRing S] [Module.Flat R S] (e : ℕ)
     {F : ℕ → Type*} [∀ i, AddCommGroup (F i)] [∀ i, Module S (F i)] [∀ i, Module.Free S (F i)]
     [∀ i, Module.Finite S (F i)] (φ : ∀ i, F (i + 1) →ₗ[S] F i)
     (hφ : ∀ k < e, φ k ∘ₗ φ (k + 1) = 0) (q : Ideal S) [q.IsPrime]
@@ -551,7 +528,7 @@ private lemma exteriorPower_map_ne_zero_of_matBaseChange {S : Type*} [CommRing S
 the expected rank `r_k` of `φ_k` is a natural number and the ideal of its `r_k × r_k` minors has
 depth at least `k + 1` in `S_𝔮/𝔭S_𝔮`. -/
 private theorem baseChangeExact_fiber_iff_forall_le_depth {R S : Type*} [CommRing R] [CommRing S]
-    [Algebra R S] [IsNoetherianRing R] [IsNoetherianRing S] (e : ℕ) (n : ℕ → ℕ)
+    [Algebra R S] [IsNoetherianRing S] (e : ℕ) (n : ℕ → ℕ)
     (φ : ∀ i, (Fin (n (i + 1)) → S) →ₗ[S] (Fin (n i) → S)) (hφ : ∀ k < e, φ k ∘ₗ φ (k + 1) = 0)
     (q : Ideal S) [q.IsPrime]
     (hloc : BaseChangeExact (F := fun i ↦ Fin (n i) → S) (Localization.AtPrime q) e φ) :
@@ -775,10 +752,11 @@ private theorem exists_basicOpen_isRegular_fiberLocalRing {R S : Type*} [CommRin
   obtain ⟨g, hgq, hg⟩ := exists_basicOpen_subset_of_isOpen hV ((hiff q hq).mpr hxs)
   exact ⟨g, hgq, fun q' hq' h ↦ (hiff q' h).mp (hg hq')⟩
 
-/-- Let `I` be an ideal of `S`. If the depth of `S_𝔮/𝔭S_𝔮` along `I` is at least `k`, then the same
-holds at all primes of a basic open neighbourhood of `𝔮`. -/
+/-- Let `S` be of finite type over a Noetherian ring `R`, with nonzero fibres Cohen--Macaulay and
+equidimensional of dimension `d`, and let `I` be an ideal of `S`. If the depth of `S_𝔮/𝔭S_𝔮` along
+`I` is at least `k`, then the same holds at all primes of a basic open neighbourhood of `𝔮`. -/
 private theorem exists_basicOpen_le_depth_map_fiberLocalRing {R S : Type*} [CommRing R]
-    [CommRing S] [Algebra R S] [IsNoetherianRing R] [Algebra.FiniteType R S] [Module.Flat R S]
+    [CommRing S] [Algebra R S] [IsNoetherianRing R] [Algebra.FiniteType R S]
     (d : ℕ)
     (hfib :
       ∀ (p : Ideal R) [p.IsPrime],

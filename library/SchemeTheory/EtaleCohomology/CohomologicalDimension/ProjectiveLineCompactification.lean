@@ -71,7 +71,6 @@ theorem projectiveLineYChart_mem_range_xChart_iff (p : Spec (.of A[X])) :
 theorem topologicalKrullDim_fiber_projectiveLine_le_one (t : Spec (.of A)) :
     topologicalKrullDim ((projectiveLine A ↘ Spec (.of A)).fiber t) ≤ 1 := by
   let g := projectiveLine A ↘ Spec (.of A)
-  change topologicalKrullDim (g.fiber t) ≤ 1
   rw [TopologicalSpace.topologicalKrullDim_eq_iSup_topologicalKrullDimAt]
   refine iSup_le fun z ↦ ?_
   obtain ⟨c, _, hc, hz⟩ : ∃ (c : Spec (.of A[X]) ⟶ projectiveLine A) (_ : IsOpenImmersion c),

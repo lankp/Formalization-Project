@@ -105,7 +105,6 @@ private theorem exists_algEquiv_tmul_jacobian_eq :
   let q := Ideal.quotientEquivAlgOfEq Q.Ring (ker_baseChange_liftPresentation P hf)
   refine ⟨(Q.quotientEquiv.symm.restrictScalars (R ⧸ I)).trans ((q.restrictScalars (R ⧸ I)).trans
     (P.toPresentation.quotientEquiv.restrictScalars (R ⧸ I))), ?_⟩
-  change P.toPresentation.quotientEquiv (q (Q.quotientEquiv.symm _)) = _
   rw [← Algebra.PreSubmersivePresentation.baseChange_jacobian,
     Algebra.PreSubmersivePresentation.jacobian_eq_jacobiMatrix_det,
     jacobiMatrix_baseChange_liftPresentation P hf]

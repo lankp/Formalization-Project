@@ -92,7 +92,7 @@ attribute [local instance] Algebra.TensorProduct.rightAlgebra
 smooth at `Q`. See also [SGA, 3 VIB 3.10]. -/
 theorem isSmoothAt_iff_isSmoothAt_fiber (R A : Type*) [CommRing R] [CommRing A] [Algebra R A]
     [Algebra.FinitePresentation R A] [Module.Flat R A]
-    (p : Ideal R) [p.IsPrime] (q : Ideal A) [q.IsPrime] [q.LiesOver p]
+    (p : Ideal R) [p.IsPrime] (q : Ideal A) [q.IsPrime]
     (Q : Ideal (p.Fiber A)) [Q.IsPrime]
     (hQ : Q.comap (Algebra.TensorProduct.includeRight : A →ₐ[R] p.Fiber A) = q) :
     Algebra.IsSmoothAt R q ↔ Algebra.IsSmoothAt p.ResidueField Q := by

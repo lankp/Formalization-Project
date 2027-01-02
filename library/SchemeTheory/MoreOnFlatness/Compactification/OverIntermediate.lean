@@ -14,8 +14,7 @@ public import SchemeTheory.MoreOnFlatness.Compactification.QuasiAffineSource
 ## Main results
 
 * `AlgebraicGeometry.exists_quasiCompact_compactification_over`: if `X ⟶ Y ⟶ S` has a
-  compactification and `Y` is separated and of finite type over `S`, then `X ⟶ Y` has a
-  compactification.
+  compactification and `Y` is separated over `S`, then `X ⟶ Y` has a compactification.
 
 ## References
 
@@ -31,13 +30,12 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- Let `Y` be separated and of finite type over a quasi-compact and quasi-separated scheme `S`.  If
-a scheme `X` over `Y` has a compactification over `S`, then it has one over `Y`. -/
+/-- Let `Y` be separated over a scheme `S`. If a scheme `X` over `Y` has a compactification over
+`S`, then it has one over `Y`. -/
 @[stacks 0A9Z, sga "4 XVII 3.2.2" "(v)"]
 theorem exists_quasiCompact_compactification_over
     {X Y S : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ S)
-    [CompactSpace S] [QuasiSeparatedSpace S]
-    [IsSeparated g] [LocallyOfFiniteType g] [QuasiCompact g]
+    [IsSeparated g]
     (hX : ∃ j : CompactificationOf (Over.mk (f ≫ g)),
       QuasiCompact j.immersion) :
     ∃ j : CompactificationOf (Over.mk f),

@@ -56,8 +56,6 @@ variable (A : Type u) [Category.{v} A] [Abelian A] [MonoidalCategory A]
   [∀ X₁ X₂ X₃ : GradedObject ℤ A, GradedObject.HasGoodTensor₁₂Tensor X₁ X₂ X₃]
   [∀ X₁ X₂ X₃ : GradedObject ℤ A, GradedObject.HasGoodTensorTensor₂₃ X₁ X₂ X₃]
 
-attribute [local instance] homotopyMonoidal homotopyBraided
-
 section Braided
 
 variable [HasDerivedCategory.{w} A] [BraidedCategory (CochainComplex A ℤ)]
@@ -118,8 +116,6 @@ namespace DCAG.SheafOfModules.DerivedMonoidal
 
 attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
   SheafOfModules.symmetricCategorySheafTensor SheafOfModules.monoidalPreadditiveSheafTensor
-  SheafOfModules.monoidalClosedSheafTensor
-  SheafOfModules.preservesColimit_tensorRight_sheafTensor
   CochainComplex.symmetricCategory
 
 variable {C : Type u} [SmallCategory.{u} C] {J : GrothendieckTopology C}

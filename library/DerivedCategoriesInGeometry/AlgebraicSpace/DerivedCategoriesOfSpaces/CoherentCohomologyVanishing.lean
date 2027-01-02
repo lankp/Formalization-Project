@@ -58,8 +58,6 @@ attribute [local instance] HasDerivedCategory.standard
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F)
 
-attribute [local instance high] modules_over_abelian
-
 /-- Let `S` be a scheme, let `F` be a Noetherian algebraic space over `S` and let `E` be an
 object of `D_QCoh(𝒪_F)`.  If `E` is `m`-pseudo-coherent then `Hⁱ(E)` is coherent for every
 `i ≥ m` and `Hⁱ(E)` vanishes for `i ≫ 0`. -/

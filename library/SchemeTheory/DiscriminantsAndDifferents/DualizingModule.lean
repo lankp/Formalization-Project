@@ -221,7 +221,6 @@ lemma isEpi_of_finiteOpenFactorization
     (F.awayMap_bijective g hbasic).2 b
   have hgz : algebraMap R B g ^ n ∈ I := by
     rw [Submodule.mem_annihilator_span_singleton]
-    change (algebraMap R B g ^ n) • (1 ⊗ₜ[R] b - b ⊗ₜ[R] 1) = 0
     rw [smul_sub]
     have hleft : (algebraMap R B g ^ n) • ((1 : B) ⊗ₜ[R] b) =
         (1 : B) ⊗ₜ[R] (algebraMap R B g ^ n * b) := by

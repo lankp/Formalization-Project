@@ -48,8 +48,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hY : IsAlgebraicSpace B S hS Y)
   (ybar : GeometricPoint B S hS Y)
 
-attribute [local instance] pointTopology
-
 /-! ### The strict henselization in the site -/
 
 /-- An étale chart of `Y` with a lift of `ȳ`, chosen once for all. -/

@@ -233,7 +233,6 @@ private theorem fiberMapOfCompl_isIso {B S : Scheme.{u}} (g : B ⟶ S) (s : S)
       refine ⟨zV, ?_⟩
       apply (g.fiberHomeo s).injective
       apply Subtype.ext
-      change g.fiberι s ((fiberMapOfSourceHom V.ι g s).base zV) = g.fiberι s z
       have hmap := congrArg (fun k : _ ⟶ B ↦ k.base zV)
         (fiberMapOfSourceHom_fiberι V.ι g s)
       calc
@@ -285,8 +284,6 @@ private lemma finiteLocallyFreeOfRank_fiber_of_compl
   let e : (V.ι ≫ g).fiber s ≅ g.fiber s := asIso (fiberMapOfSourceHom V.ι g s)
   have he : e.hom ≫ g.fiberToSpecResidueField s =
       (V.ι ≫ g).fiberToSpecResidueField s := by
-    change fiberMapOfSourceHom V.ι g s ≫ g.fiberToSpecResidueField s =
-      (V.ι ≫ g).fiberToSpecResidueField s
     dsimp [fiberMapOfSourceHom, Scheme.Hom.fiber,
       Scheme.Hom.fiberToSpecResidueField]
     exact pullback.lift_snd _ _ _
@@ -492,8 +489,7 @@ private lemma exists_etale_finite_rank_part
   have : IsClosedImmersion V.ι := isClosedImmersion_ι_of_isCompl hc
   refine ⟨O, O.ι ≫ U.toBase, ⟨U.point, ht⟩, inferInstance, ?_,
     B, p, b ≫ pullback.fst f U.toBase, sq, A, i, inferInstance, inferInstance, ?_⟩
-  · change U.toBase U.point = s
-    exact U.map_point
+  · exact U.map_point
   · exact rank_of_pullback_square sqV n (rank_pullback_snd_ι_of_restrict _ O n hr)
 
 /-- The degree carried by one side of a cartesian square transfers to the chosen fibre product. -/

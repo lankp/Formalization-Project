@@ -153,7 +153,7 @@ private theorem isIso_standardDerivedPushforwardUnit_app
     IsIso ((standardDerivedPushforwardUnit f).app K) :=
   isIso_derivedPushforwardCochainUnit_app_of_isKInjective.{u + 1} f K hK
 
-variable [IsNoetherian Y] [IsNoetherian Z]
+variable [IsNoetherian Y]
 
 /-- The right derived functor `Φ : D(QCoh(𝒪_Y)) ⥤ D(QCoh(𝒪_Z))` of direct image on quasi-coherent
 modules, for the standard models. -/
@@ -192,7 +192,7 @@ private theorem isIso_standardQuasicoherentExtensionUnit_app
     (standardQuasicoherentExtension f) (standardQuasicoherentExtensionUnit f)
     (invertsQuasiIsoOfIsKInjective_mapHomologicalComplex (quasicoherentPushforward f)) K hK
 
-variable [QuasiCompact f] [QuasiSeparated f]
+variable [IsNoetherian Z] [QuasiCompact f] [QuasiSeparated f]
 
 /-- The commuting square of `Φ` and `Rf_*` under the comparison functors, for the standard models,
 with the derived inclusion of the quasi-coherent modules in place of the comparison functor over
@@ -307,7 +307,7 @@ private theorem derivedPushforwardOfModel_isRightDerivedFunctor :
     (modelCompQIso h₁ (standardModulesModel Y))
     (standardDerivedPushforward f) _ (isIso_standardDerivedPushforwardUnit_app f)
 
-variable [IsNoetherian Y] [IsNoetherian Z] [QuasiCompact f] [QuasiSeparated f]
+variable [IsNoetherian Y] [QuasiCompact f] [QuasiSeparated f]
 
 /-- The right derived functor `Φ` for the given model of `D(QCoh(𝒪_Y))`: the comparison with the
 standard model followed by `Φ` for the standard model. -/
@@ -338,6 +338,8 @@ private theorem quasicoherentExtensionOfModel_isRightDerivedFunctor :
     (derivedEquivalence h₂ (standardQuasicoherentModel Y)).functor
     (modelCompQIso h₂ (standardQuasicoherentModel Y)) (standardQuasicoherentExtension f) _
     (isIso_standardQuasicoherentExtensionUnit_app f)
+
+variable [IsNoetherian Z]
 
 /-- **The commuting square of `Φ` and `Rf_*` for arbitrary models of `D(QCoh(𝒪_Y))` and `D(𝒪_Y)`**:
 `Φ` followed by the comparison functor over `Z` and the inclusion into `D(𝒪_Z)` agrees with the

@@ -58,13 +58,7 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.RelativeProjQcohSheaf
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-  DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
-  DCAG.SheafInternalHom.isMonoidal_localIso
-  DCAG.SheafInternalHom.isLocalization_sheafify DCAG.SheafInternalHom.monoidalCategory
-  DCAG.SheafInternalHom.sheafifyMonoidal DCAG.SheafInternalHom.braidedCategory
-  DCAG.SheafInternalHom.schemeMonoidalCategory
-  DCAG.SectionRingGeometric.schemeBraidedCategory
+attribute [local instance] DCAG.SheafInternalHom.schemeMonoidalCategory
 
 variable {T S : Scheme.{u}} {f : T ⟶ S} {B : SheafGradedAlgebra S} {d : ℕ}
   {L : T.Modules} [DCAG.Ample.IsInvertibleModule T L]
@@ -192,10 +186,6 @@ theorem pow_veroneseSections_one (ψ : Twisting f (situationAlgebra B) (d : ℤ)
             (op (⊤ : Opens S.toRingedSpace.carrier)) b :=
     (eqToHom_piece_app_eq ((one_mul d).symm) _ b _
       (of_eq_of_apply ((one_mul d).symm) b)).symm
-  change veroneseRaw ψ 1 (((a : B.sectionRing ⊤) ^ 1) (1 * d))
-      = veroneseRaw ψ 1 ((eqToHom (congrArg (situationAlgebra B).piece
-          (one_mul ((d : ℕ) : ℤ)).symm)).val.app
-            (op (⊤ : Opens S.toRingedSpace.carrier)) b)
   exact congrArg (fun w : B.sectionPieces ⊤ (1 * d) ↦ veroneseRaw ψ 1 w)
     ((congrArg (fun u : B.sectionRing ⊤ ↦ u (1 * d))
       ((congrArg (fun u : B.sectionRing ⊤ ↦ u ^ 1) hab).trans

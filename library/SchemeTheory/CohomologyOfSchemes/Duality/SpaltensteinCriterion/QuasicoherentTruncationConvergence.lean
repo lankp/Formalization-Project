@@ -38,7 +38,6 @@ universe u
 namespace AlgebraicGeometry
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] DCAG.Cohomology.HypercohomologyEdge.evaluation_additive
 
 variable (X : Scheme.{u})
 

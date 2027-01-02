@@ -7,11 +7,11 @@ statement uses.  This page counts them and explains the main ones written for th
 |---|---|---|
 | labelled theorems | 1 651 | 369 |
 | statements of `preprints/` | 1 054 | 185 |
-| definitions they rest on | 5 744 | 1 161 |
-| written for this library | 1 847 | 520 |
+| definitions they rest on | 5 738 | 1 161 |
+| written for this library | 1 846 | 520 |
 
-- Of the 1 847, 843 are in the `Defs.lean` files, 1 004 in other modules.  The statements of `preprints/`
-  alone need at most 933 definitions, 821 of them in `Defs.lean` files.
+- Of the 1 846, 850 are in the `Defs.lean` files, 996 in other modules.  The statements of `preprints/`
+  alone need at most 933 definitions, 825 of them in `Defs.lean` files.
 - The others are in the files taken from AxiomMath/Stacks, whose heads name their origin.  They were read against
   the Stacks Project.
 - None is an axiom; 5 are opaque.

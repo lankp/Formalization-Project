@@ -80,9 +80,7 @@ section Chart
 open AlgebraicGeometry.ProjectiveSpectrum.Proj DCAG.AlgebraicGeometry.ProjStalkGlobalSections
 open DCAG.AlgebraicGeometry.ProjShiftedSections DCAG.GradedModule
 
-attribute [local instance] ProjectiveSpectrum.isPrime
 attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local instance] DCAG.RelativeProj.Situation.sectionModuleDecomposition
 
 omit [∀ n : ℤ, (ℳ.piece n).IsQuasicoherent] in
 /-- The homomorphism `Γ(U, ℳ(n)) ⟶ Γ(U, ℳ)` that sends an element of degree `k` to the same element

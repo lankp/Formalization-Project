@@ -22,8 +22,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 open DCAG.Sheaves.RingedToposModules DCAG.Sheaves.ToposPushforward
 open DCAG.Sheaves.StalkInverseImage DCAG.Sheaves.StalkTransport
 
-attribute [local instance] MorphismOfTopoi.preservesFiniteLimits
-
 noncomputable section
 
 universe w v u v' u' t

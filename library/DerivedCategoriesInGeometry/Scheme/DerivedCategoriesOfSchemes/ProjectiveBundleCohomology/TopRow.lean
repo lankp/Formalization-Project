@@ -50,7 +50,6 @@ public theorem isZero_dualSheaf_of_isZero {X : Scheme.{u}} {F : X.Modules} (hF :
   refine (DCAG.AlgebraicGeometry.ReflexiveModules.dualMap_id F).symm.trans (h.trans ?_)
   refine DCAG.AlgebraicGeometry.ReflexiveModules.hom_ext_dualSheaf fun U x W y => ?_
   rw [DCAG.AlgebraicGeometry.ReflexiveModules.dualPairing_dualMap]
-  change (x.app (op W)).hom ((0 : F ⟶ F).val.app (op W.left) y) = 0
   exact (congrArg (x.app (op W)).hom (by rfl : (0 : F ⟶ F).val.app (op W.left) y = 0)).trans
     (map_zero _)
 

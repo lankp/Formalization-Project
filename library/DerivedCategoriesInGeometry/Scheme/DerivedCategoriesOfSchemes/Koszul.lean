@@ -122,7 +122,6 @@ noncomputable def koszulIdealComplexSystem {r : ℕ} (f : Fin r → A) :
         dsimp [koszulIdealComplexPower, koszulIdealComplex, Koszul.seqComplex, Koszul.complex]
         rw [ChainComplex.of_d, ChainComplex.of_d]
         refine ModuleCat.hom_ext (LinearMap.ext fun x ↦ ?_)
-        change (⋀[A]^(j + 2) (Fin r → A)) at x
         change (-Koszul.d _ (j + 1)) (exteriorPower.map (j + 1 + 1) (coordinatewiseMul f) x) =
           (exteriorPower.map (j + 1) (coordinatewiseMul f)) ((-Koszul.d _ (j + 1)) x)
         simp only [LinearMap.neg_apply, map_neg, neg_inj]

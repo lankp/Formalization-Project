@@ -36,7 +36,7 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] enoughInjectives_modules chartwiseLocalityHasDerivedCategory
+attribute [local instance] chartwiseLocalityHasDerivedCategory
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

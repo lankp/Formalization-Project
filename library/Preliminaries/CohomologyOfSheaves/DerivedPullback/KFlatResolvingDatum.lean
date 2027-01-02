@@ -60,8 +60,6 @@ universe u
 
 noncomputable section
 
-attribute [local instance] HasDerivedCategory.standard
-
 section Space
 
 variable (Y : RingedSpace.{u, u})

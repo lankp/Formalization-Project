@@ -89,7 +89,7 @@ def ffIndexHom {x : Cᵒᵖ} (j : StructuredArrow (f.op.obj x) f.op) : x ⟶ j.r
 
 omit [f.Faithful] in
 /-- `f` takes `ffIndexHom f j` to the morphism of `j`. -/
-@[simp] lemma map_ffIndexHom {x : Cᵒᵖ} (j : StructuredArrow (f.op.obj x) f.op) :
+lemma map_ffIndexHom {x : Cᵒᵖ} (j : StructuredArrow (f.op.obj x) f.op) :
     f.op.map (ffIndexHom f j) = j.hom := f.op.map_preimage _
 
 /-- `ffIndexHom` respects composition. -/

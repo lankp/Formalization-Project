@@ -42,7 +42,6 @@ universe u
 namespace DCAG.SheafOfModules
 
 attribute [local instance 100000] HasDerivedCategory.standard
-attribute [local instance] derivedMonoidalStructure
 
 attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose Tensor.ringSheaf
 

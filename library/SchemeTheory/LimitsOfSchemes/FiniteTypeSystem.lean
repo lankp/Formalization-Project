@@ -233,7 +233,6 @@ lemma imageSystem_map (G : GoodDiagram D f) {j k : Over (op G.index)} (a : j ⟶
     app j := (stageMap G j).toImage
     naturality := by
       intro j k a
-      change (stageMap G k).toImage = (stageMap G j).toImage ≫ imageTransition G a
       apply (cancel_mono (stageMap G k).imageι).mp
       simp only [Category.assoc, imageTransition_imageι, Scheme.Hom.toImage_imageι]
       rw [← Category.assoc, Scheme.Hom.toImage_imageι]
@@ -452,14 +451,14 @@ noncomputable def stageHomAux (j : Over (op i₀)) :
         ((Over.map ((homOfLE hY).op)).obj j).hom).symm)
 
 /-- The first projection of `stageHomAux` is the projection of the image to the stage scheme. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 lemma stageHomAux_fst (j : Over (op i₀)) :
     stageHomAux hh₂ j ≫ pullback.fst _ _ =
       (stageMap GX ((Over.map ((homOfLE hX).op)).obj j)).imageι ≫ pullback.fst _ _ :=
   pullback.lift_fst _ _ _
 
 /-- The second projection of `stageHomAux` is the transition to the stage `i₀` followed by `h`. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 lemma stageHomAux_snd (j : Over (op i₀)) :
     stageHomAux hh₂ j ≫ pullback.snd _ _ =
       imageTransition GX (GX.toBaseStage hX j) ≫ h :=
@@ -593,8 +592,6 @@ lemma toImage_comp_snd (M : MorphismAt D f GX GY i₀ hX hY) (j : Over (op i₀)
         (stageMap GY ((Over.map ((homOfLE hY).op)).obj j)).imageι ≫ pullback.snd _ _ =
       f ≫ GY.toModel := by
   rw [reassoc_of% (M.induces j)]
-  change f ≫ (stageMap GY ((Over.map ((homOfLE hY).op)).obj j)).toImage ≫
-    (stageMap GY ((Over.map ((homOfLE hY).op)).obj j)).imageι ≫ pullback.snd _ _ = _
   rw [Scheme.Hom.toImage_imageι_assoc, stageMap_snd]
 
 end MorphismAt
@@ -604,9 +601,7 @@ morphism of the systems of images on a sufficiently late common tail. -/
 theorem exists_morphismAt_of_isLimit (D : LimitNoetherianSituation.{v, u} I)
     {X Y : Scheme.{u}} {pX : X ⟶ D.limitScheme} {pY : Y ⟶ D.limitScheme}
     (f : X ⟶ Y) (hf : f ≫ pY = pX)
-    [QuasiSeparated pX] [LocallyOfFiniteType pX] [QuasiCompact pX]
-    [QuasiSeparated pY] [LocallyOfFiniteType pY] [QuasiCompact pY]
-    (GX : GoodDiagram D pX) (GY : GoodDiagram D pY)
+    [QuasiCompact pX] (GX : GoodDiagram D pX) (GY : GoodDiagram D pY)
     (hGX : IsLimit (GoodDiagram.imageCone GX)) :
     ∃ (i₀ : I) (hX : GX.index ≤ i₀) (hY : GY.index ≤ i₀),
       Nonempty (MorphismAt D f GX GY i₀ hX hY) := by

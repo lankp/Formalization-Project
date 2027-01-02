@@ -47,8 +47,6 @@ universe u
 namespace AlgebraicGeometry
 
 attribute [local instance 2000] HasDerivedCategory.standard
-attribute [local instance]
-  DCAG.Cohomology.UnboundedHigherDirectImage.isGrothendieckAbelian_moduleSheaves
 
 /-- If `f` is an affine morphism of schemes, then every quasi-coherent module is acyclic for `f_*`
 ([Stacks, Tag 01XC]). -/

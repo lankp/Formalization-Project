@@ -109,8 +109,6 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (R : Sheaf J CommRingCat.{w})
   [HasWeakSheafify J AddCommGrpCat] [J.WEqualsLocallyBijective AddCommGrpCat]
 
-variable [HasBinaryBiproducts (SheafOfModules (ringSheaf R))]
-
 /-- **The total tensor complex `Tot(K₁^• ⊗_O K₂^•)` exists.**  Its degree `n` part is the
 coproduct of `K₁^p ⊗_O K₂^q` over the pairs with `p + q = n`, a coproduct indexed by a small
 type, and `Mod(O)` has all small colimits because presheaves of modules do and sheafification

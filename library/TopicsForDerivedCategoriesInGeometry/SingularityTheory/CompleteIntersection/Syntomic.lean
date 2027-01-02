@@ -40,8 +40,6 @@ open CategoryTheory AlgebraicGeometry
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 namespace DCAG.CompleteIntersection
 
 variable {S Y₁ Y₂ : Scheme.{u}}

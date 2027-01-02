@@ -41,8 +41,6 @@ open CommRingCat
 
 universe u
 
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.isQuasicoherent_pullback
-
 namespace DCAG.FibreProductAffineChart
 
 open _root_.AlgebraicGeometry RingHomClass
@@ -86,8 +84,6 @@ theorem leftTower :
       Γ((Scheme.Modules.pullback c.fromSpecLeft).obj F, ⊤) :=
   IsScalarTower.of_compHom _ _ _
 
-attribute [local instance] leftTower
-
 variable (F' : X.Modules) [F.IsQuasicoherent] (k : ℕ)
 
 include hl in
@@ -130,8 +126,6 @@ theorem rightTower :
       Γ((Scheme.Modules.pullback c.fromSpecRight).obj G, ⊤) :=
   IsScalarTower.of_compHom _ _ _
 
-attribute [local instance] rightModuleAlg rightModuleBase rightTower
-
 variable (hr : ofHom (algebraMap Γ(S, c.base) Γ(Y, c.right)) = c.rightHom)
 
 include hr in
@@ -149,11 +143,7 @@ section Box
 
 attribute [local instance] leftModuleAlg leftModuleBase leftTower
 attribute [local instance] rightModuleAlg rightModuleBase rightTower
-attribute [local instance] DCAG.TensorProductPushout.rightModule
-  DCAG.TensorProductPushout.rightModule_isScalarTower
-  DCAG.TensorProductPushout.smulCommClass_right
-  DCAG.TensorProductPushout.pushoutModule
-  DCAG.TensorProductPushout.pushoutModule_isScalarTower
+attribute [local instance] DCAG.TensorProductPushout.pushoutModule
 
 variable [Algebra Γ(S, c.base) Γ(X, c.left)] [Algebra Γ(S, c.base) Γ(Y, c.right)]
   (hl : ofHom (algebraMap Γ(S, c.base) Γ(X, c.left)) = c.leftHom)
@@ -187,15 +177,6 @@ noncomputable def boxModuleBase (M : (pullback a b).Modules) :
     (algebraMap Γ(Y, c.right) (Γ(X, c.left) ⊗[Γ(S, c.base)] Γ(Y, c.right)))
 
 attribute [local instance] boxModuleBase
-
-/-- The action of `Γ(Y, V)` on the global sections over the chart is that of its image in `Γ(X, U) ⊗
-Γ(Y, V)`. -/
-theorem boxTower (M : (pullback a b).Modules) :
-    IsScalarTower Γ(Y, c.right) (Γ(X, c.left) ⊗[Γ(S, c.base)] Γ(Y, c.right))
-      Γ((Scheme.Modules.pullback ((c.specIso hl hr).inv ≫ c.ι)).obj M, ⊤) :=
-  IsScalarTower.of_compHom _ _ _
-
-attribute [local instance] boxTower
 
 variable (F : X.Modules) (G : Y.Modules) [F.IsQuasicoherent] [G.IsQuasicoherent]
 

@@ -25,8 +25,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] enoughInjectives_modules
-
 attribute [local instance] degreewiseBaseChangeHasDerivedCategory
 
 /-- The modules on an algebraic space have injective resolutions. -/

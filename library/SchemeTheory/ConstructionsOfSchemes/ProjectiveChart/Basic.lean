@@ -65,7 +65,6 @@ noncomputable def degreeZeroEquiv (n : ℕ) :
     rw [(MvPolynomial.totalDegree_eq_zero_iff_eq_C).mp hx]
     simp [MvPolynomial.constantCoeff_eq]
   right_inv z := by
-    change MvPolynomial.eval (fun _ ↦ 0) (MvPolynomial.C z) = z
     simp
   map_mul' x y := by simp
   map_add' x y := by simp
@@ -211,7 +210,6 @@ theorem dehom_comp_chartHom {n : ℕ} (i : Fin (n + 1)) :
       (Localization.mk r.1 (1 : Submonoid.powers (MvPolynomial.X i)))
       = MvPolynomial.C r
     rw [Localization.mk_one_eq_algebraMap, IsLocalization.Away.lift_eq]
-    change dehomPolynomial R i r.1 = MvPolynomial.C r
     rw [coe_eq_C_degreeZeroEquiv R r]
     simp only [dehomPolynomial, MvPolynomial.eval₂Hom_C, RingHom.comp_apply,
       RingEquiv.symm_apply_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom]

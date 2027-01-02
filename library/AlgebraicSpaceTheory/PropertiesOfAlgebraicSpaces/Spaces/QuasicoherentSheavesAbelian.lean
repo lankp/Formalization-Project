@@ -24,7 +24,7 @@ public import SchemeTheory.ProEtaleCohomology.Spaces.ProetaleComparison
 
 * `AlgebraicGeometry.Space.quasicoherentSheavesι`: the inclusion of the quasi-coherent modules into
   all modules.
-* `AlgebraicGeometry.Space.abelian_quasicoherentSheaves_algebraicSpace`: the quasi-coherent modules
+* `AlgebraicGeometry.Space.instAbelianQuasicoherentSheaves`: the quasi-coherent modules
   form an abelian category.
 
 ## Main results
@@ -71,7 +71,7 @@ instance isClosedUnderCokernels_quasicoherentSheaves_algebraicSpace
 
 /-- The quasi-coherent modules on an algebraic space form an abelian category ([Stacks, Tag 077V]
 (1)). -/
-noncomputable instance abelian_quasicoherentSheaves_algebraicSpace
+noncomputable instance instAbelianQuasicoherentSheaves
     (Z : AlgebraicSpaces B S hS) :
     Abelian (QuasicoherentSheaves.{u, u} B S hS Z.1 Z.2) :=
   quasicoherentSheavesAbelianOfClosure B S hS Z.1 Z.2

@@ -46,7 +46,6 @@ variable {C₁ : Type u₁} {C₂ : Type u₂} {D : Type u} [Category.{v₁} C�
 instance preservesZeroMorphisms_flip_obj (Y : C₂) :
     (F.flip.obj Y).PreservesZeroMorphisms where
   map_zero X X' := by
-    change (F.map (0 : X ⟶ X')).app Y = 0
     simp [F.map_zero]
 
 omit [∀ M : C₁, (F.obj M).PreservesZeroMorphisms] in
@@ -149,7 +148,7 @@ theorem singleLeftι_d (i j : ℤ) (hij : (ComplexShape.up ℤ).Rel i j) :
   simp [singleLeftι]
 
 /-- `F(N, -)` applied degreewise to `K` is `Tot(F(N[0], K))`. -/
-def singleLeftIsoMapBifunctor [(F.obj N).Additive] :
+def singleLeftIsoMapBifunctor :
     ((F.obj N).mapHomologicalComplex (ComplexShape.up ℤ)).obj K ≅
       mapBifunctor ((CochainComplex.singleFunctor C₁ 0).obj N) K F (ComplexShape.up ℤ) :=
   Hom.isoOfComponents (fun i ↦ (singleLeftXIso F N K i).symm) fun i j hij ↦ by
@@ -160,7 +159,7 @@ def singleLeftIsoMapBifunctor [(F.obj N).Additive] :
       (((F.map (singleObjXSelf (ComplexShape.up ℤ) 0 N).inv)).naturality (K.d i j)).symm
 
 /-- `Tot(F(N[0], K))` is `F(N, -)` applied degreewise to `K`. -/
-def mapBifunctorSingleLeftIso [(F.obj N).Additive] :
+def mapBifunctorSingleLeftIso :
     mapBifunctor ((CochainComplex.singleFunctor C₁ 0).obj N) K F (ComplexShape.up ℤ) ≅
       ((F.obj N).mapHomologicalComplex (ComplexShape.up ℤ)).obj K :=
   (singleLeftIsoMapBifunctor F N K).symm

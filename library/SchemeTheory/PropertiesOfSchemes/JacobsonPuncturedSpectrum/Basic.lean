@@ -60,7 +60,6 @@ theorem jacobsonSpace_compl_zeroLocus
     exact ⟨⟨f, hfI⟩, q, Subtype.ext hq⟩
   apply hcover.jacobsonSpace_iff.mpr
   intro f
-  change JacobsonSpace (Set.range (map f))
   have : JacobsonSpace (PrimeSpectrum (Localization.Away (f : R))) :=
     PrimeSpectrum.isJacobsonRing_iff_jacobsonSpace.mp
     (isJacobsonRing_of_isContainedInJacobson_of_isLocalization_away I

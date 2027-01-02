@@ -457,7 +457,6 @@ private theorem coordsEquivBar_mem_resolutionTerm_iff {Λ : ℕ → Type u} {deg
     exact Finsupp.mem_support_iff.1 hl hbot
   · by_cases hl : deg l.1.down l.2 = -(n : ℤ)
     · have h0 : -(n : ℤ) - deg l.1.down l.2 = 0 := by lia
-      change z l ∈ (augmentationModule ε).grading (-(n : ℤ) - deg l.1.down l.2)
       rw [h0]
       exact (degreeZeroGrading_zero Q R).ge trivial
     · have h0 : z l = 0 := Finsupp.notMem_support_iff.1 fun h ↦ hl (hz h)

@@ -168,7 +168,6 @@ theorem exists_d_eq_smul_of_nontrivial_homology
     exact hz0 (Subtype.ext ((reductionMap_span_f_eq_zero_iff P ϖ 0 x).2
       ⟨c • v (), by rw [smul_smul, ← hc]; exact hx⟩))
   refine ⟨(↑hu.unit⁻¹ : R) • y, ?_⟩
-  change (P.d 0 1).hom x = ϖ • y at hy
   rw [hx, map_smul] at hy
   rw [smul_comm, ← hy, smul_smul, hu.val_inv_mul, one_smul]
 

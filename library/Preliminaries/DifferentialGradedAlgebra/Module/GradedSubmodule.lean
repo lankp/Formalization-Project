@@ -92,8 +92,6 @@ def obj : DifferentialGradedModule A where
   decomposition := S.decomposition
   smul_mem := by
     intro n m x a hx ha
-    change (x : M.M) ∈ M.grading n at hx
-    change (MulOpposite.op a • x : M.M) ∈ M.grading (n + m)
     exact M.smul_mem n m x.val a hx ha
   d := S.d
   d_comp_d := by
@@ -104,12 +102,9 @@ def obj : DifferentialGradedModule A where
       d_coe_apply] using hdd
   d_mem := by
     intro n x hx
-    change (x : M.M) ∈ M.grading n at hx
-    change (M.d (x : M.M)) ∈ M.grading (n + 1)
     exact M.d_mem n x.val hx
   leibniz := by
     intro n m x a hx ha
-    change (x : M.M) ∈ M.grading n at hx
     exact Subtype.ext (M.leibniz n m x.val a hx ha)
 
 /-- The grading of `S.obj` is `S.grading`. -/
@@ -147,7 +142,7 @@ def incl {S T : GradedSub M} (h : S.carrier ≤ T.carrier) : S.obj ⟶ T.obj whe
 
 /-- The inclusion into a larger differential graded submodule, followed by the inclusion of that
 one into the ambient module, is the inclusion of the smaller one. -/
-@[simp] theorem incl_ι {S T : GradedSub M} (h : S.carrier ≤ T.carrier) (x : S.obj.M) :
+theorem incl_ι {S T : GradedSub M} (h : S.carrier ≤ T.carrier) (x : S.obj.M) :
     (T.ι).toFun ((incl h).toFun x) = (S.ι).toFun x := rfl
 
 /-- A map of graded right `A`-modules `S → T` given by an `R`-linear endomorphism of `M` that
@@ -162,7 +157,7 @@ def gradedHomOfRestrict {S T : GradedSub M} (f : M.M →ₗ[R] M.M)
   map_grading n _ hx := hgrading n _ hx
 
 /-- On elements, `gradedHomOfRestrict f` is `f`. -/
-@[simp] theorem gradedHomOfRestrict_ι {S T : GradedSub M} (f : M.M →ₗ[R] M.M)
+theorem gradedHomOfRestrict_ι {S T : GradedSub M} (f : M.M →ₗ[R] M.M)
     (hsmul hgrading hmem) (x : S.obj.M) :
     (T.ι).toFun ((gradedHomOfRestrict (S := S) (T := T) f hsmul hgrading hmem).toFun x)
       = f ((S.ι).toFun x) := rfl

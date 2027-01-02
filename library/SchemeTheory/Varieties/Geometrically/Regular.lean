@@ -70,10 +70,10 @@ abbrev IsGeometricallyRegular {k : Type u} [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) : Prop :=
   ∀ x : X, IsGeometricallyRegularAt f x
 
-/-- Let `K/k` be finite and purely inseparable. If the local rings above `x` after base change to
-`K` are regular, then the tensor product of `K` with the local ring at `x` is a regular ring. -/
+/-- Let `K/k` be purely inseparable. If the local rings above `x` after base change to `K` are
+regular, then the tensor product of `K` with the local ring at `x` is a regular ring. -/
 private lemma isRegularRing_tensorProduct_of_regularPullbackStalks
-    {k K : Type u} [Field k] [Field K] [Algebra k K] [Module.Finite k K]
+    {k K : Type u} [Field k] [Field K] [Algebra k K]
     [IsPurelyInseparable k K] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) (x : X)
     (hreg : ∀ t : (pullback f
         (Spec.map (CommRingCat.ofHom (algebraMap k K))) : Scheme.{u}),
@@ -130,13 +130,13 @@ private lemma isRegularLocalRing_pullbackStalk_of_isGeometricallyRegular
     isRegularRing_of_isLocalization M
   exact IsRegularLocalRing.of_isRegularRing_of_isLocalRing _
 
-/-- A locally Noetherian scheme over a field is geometrically regular at a point if and only if the
-local rings above it are regular after every finite purely inseparable field extension, if and only
-if its local ring there is geometrically regular. -/
+/-- A scheme over a field is geometrically regular at a point if and only if the local rings above
+it are regular after every finite purely inseparable field extension, if and only if its local ring
+there is geometrically regular. -/
 @[stacks 038U]
 lemma geometricallyRegularAt_tfae
     (k : Type u) [Field k] (X : Scheme.{u}) (f : X ⟶ Spec (.of k))
-    [IsLocallyNoetherian X] (x : X) :
+    (x : X) :
     List.TFAE [
       IsGeometricallyRegularAt f x,
       ∀ (K : Type u) [Field K] [Algebra k K] [Module.Finite k K]
@@ -162,7 +162,6 @@ lemma geometricallyRegularAt_tfae
   tfae_have 1 → 2 := fun h K _ _ _ _ x' hx ↦ h K x' hx
   tfae_have 2 → 3 := by
     intro h
-    change Algebra.IsGeometricallyRegular k A
     exact ⟨(Algebra.forall_isRegularRing_tensorProduct_essFiniteType_iff_finite_isPurelyInseparable
       k A).mpr fun K _ _ _ _ ↦ isRegularRing_tensorProduct_of_regularPullbackStalks f x (h K)⟩
   tfae_have 3 → 1 := by

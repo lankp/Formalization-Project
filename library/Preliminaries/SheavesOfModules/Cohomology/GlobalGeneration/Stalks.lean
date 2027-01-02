@@ -97,10 +97,6 @@ private theorem stalkUnitLinearEquiv_germ_one {X : TopCat.{u}}
   rw [← hpIso] at h
   have h' := congrArg (fun (f : _ ⟶ _) ↦ (ConcreteCategory.hom f)
       (1 : ((O.obj.obj (Opposite.op ⊤) : RingCat) : Type u))) h
-  change addE
-      ((TopCat.Presheaf.germ (SheafOfModules.unit O).val.presheaf ⊤ x (Set.mem_univ x)).hom
-        (1 : ((O.obj.obj (Opposite.op ⊤) : RingCat) : Type u))) =
-    (1 : ((TopCat.Presheaf.stalk O.obj x : RingCat) : Type u))
   calc
     _ = (TopCat.Presheaf.germ O.obj ⊤ x (Set.mem_univ x)).hom 1 := h'
     _ = 1 := by simp
@@ -188,8 +184,6 @@ theorem epi_iff_stalk_surjective {M N : SheafOfModules.{u} O_X} (f : M ⟶ N) :
         (G.map q).hom m =
           (TopCat.Presheaf.germ Z.val.presheaf U.unop x hx).hom
             (q.val.app (Opposite.op U.unop) s) := by
-      change (TopCat.Presheaf.stalkFunctor AddCommGrpCat x).map
-          ((PresheafOfModules.toPresheaf O_X.obj).map q.val) _ = _
       exact TopCat.Presheaf.stalkFunctor_map_germ_apply U.unop x hx
         ((PresheafOfModules.toPresheaf O_X.obj).map q.val) s
     change (TopCat.Presheaf.germ Z.val.presheaf U.unop x hx).hom
@@ -248,10 +242,6 @@ theorem freeHom_stalk_range (s : I → F.sections) (x : X) :
   have hq_single (i : I) : q (Finsupp.single i 1) =
         (TopCat.Presheaf.germ F.val.presheaf ⊤ x (Set.mem_univ x)).hom
         ((s i).eval (Opposite.op ⊤)) := freeHom_stalk_single_germ O_X F s x i
-  change q.range = Submodule.span
-    (R := (TopCat.Presheaf.stalk O_X.obj x : RingCat)) (Set.range fun i ↦
-        (TopCat.Presheaf.germ F.val.presheaf ⊤ x (Set.mem_univ x)).hom
-      ((s i).eval (Opposite.op ⊤)))
   rw [LinearMap.range_eq_map, ← Finsupp.supported_univ,
     Finsupp.supported_eq_span_single, Submodule.map_span]
   congr 1

@@ -87,10 +87,11 @@ def etaleTensorHomologyIso {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
 theorem hasTorAmplitude_of_forall_isAffineChart (X : AlgebraicSpaces B S hS)
     (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (a b : ℤ)
     (h : ∀ A : SmallEtale B S hS X.1, IsAffineChart B S hS X.1 A →
-      DerivedTensorProduct.HasTorAmplitude
+      DerivedTensorProduct.HasTorAmplitude.{u + 1, u, u}
         (smallEtaleDerivedTensorProduct B S hS (chartSpace B S hS X A))
         ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X A)).obj E) a b) :
-    DerivedTensorProduct.HasTorAmplitude (smallEtaleDerivedTensorProduct B S hS X) E a b := by
+    DerivedTensorProduct.HasTorAmplitude.{u + 1, u, u}
+      (smallEtaleDerivedTensorProduct B S hS X) E a b := by
   intro M i hi
   refine isZero_of_forall_isAffineChart B S hS X _ fun A hA ↦ ?_
   have hj := isEtale_chartToSpace B S hS X A

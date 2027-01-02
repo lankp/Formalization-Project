@@ -274,7 +274,6 @@ theorem isInvertible_iff_invertibleModuleShiftSieve_mem (E : DerivedModules B S 
     exact ((isInvertibleModuleShiftOnChart_iff E V).2 (hT' f hf)).of_hom (k ≫ e.functor.map w)
   · refine ⟨fun {V} _ ↦ IsInvertibleModuleShiftOnChart E (e.functor.obj V), ?_,
       fun V f hf ↦ (isInvertibleModuleShiftOnChart_iff E V).1 hf⟩
-    change Sieve.generate _ ∈ smallEtaleModelTopology B S hS X.1 U
     refine (Functor.functorPushforward_mem_iff (G := e.functor) (smallEtaleModelTopology B S hS X.1)
       (SmallEtale.topology B S hS X.1)).1 ?_
     exact (SmallEtale.topology B S hS X.1).superset_covering (fun c' g hg ↦

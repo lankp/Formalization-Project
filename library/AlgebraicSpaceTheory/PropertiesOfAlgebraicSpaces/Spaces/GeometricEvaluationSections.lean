@@ -175,9 +175,6 @@ theorem geometricEval_chartLocalRingToEtaleLocalRing_germ
     (chartOpenNeighborhood B S hS V W hw)
     (show (structurePresheaf B S hS X).obj
       (op (chartOpenNeighborhood B S hS V W hw).chart) from W.topIso.inv a)).trans ?_
-  change (Scheme.ΓSpecIso (CommRingCat.of x.val.carrier)).hom.hom
-      ((Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-        (chartOpenNeighborhood B S hS V W hw).point).op).hom (W.topIso.inv a)) = _
   refine congrArg (Scheme.ΓSpecIso (CommRingCat.of x.val.carrier)).hom.hom ?_
   exact Γ_map_topIso_inv_apply W _ _ (chartOpenLift_comp B S hS V W hw) hle a
 

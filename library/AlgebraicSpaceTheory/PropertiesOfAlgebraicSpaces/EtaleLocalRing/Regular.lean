@@ -44,8 +44,6 @@ universe u
 
 namespace DCAG.AlgebraicSpace
 
-attribute [local instance] pointTopology
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
 
 /-- Let `a : U ⟶ X` be an étale morphism from a scheme to an algebraic space, and `u` a point of

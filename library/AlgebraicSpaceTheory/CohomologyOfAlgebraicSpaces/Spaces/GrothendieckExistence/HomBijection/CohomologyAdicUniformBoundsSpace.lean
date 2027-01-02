@@ -45,7 +45,7 @@ namespace AlgebraicGeometry.Space
 open CategoryTheory.Limits DCAG.Cohomology.SiteModules
 open scoped IsMulCommutative
 
-attribute [local instance] hasInjectiveResolutions_modules HasDerivedCategory.standard
+attribute [local instance] HasDerivedCategory.standard
 
 section Tower
 

@@ -98,21 +98,11 @@ theorem isZero_homology_of_isZero_homology_derivedPushforward_of_isAffineHom
   have e₃ := (homologyFunctorModelIso CY i).app
     (@DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforward _ _ g.toLRSHom.toShHom
       (HasDerivedCategory.standard _) (HasDerivedCategory.standard _) |>.obj E')
-  change IsZero (((DCAG.Injectives.grothendieckModelEquiv.{u} CW).functor ⋙
-    @DerivedCategory.homologyFunctor CW _ _
-      (DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian.{u} CW) i).obj E')
   refine IsZero.of_iso ?_ ((homologyFunctorModelIso CW i).app E')
   open DCAG.AlgebraicGeometry.AffinePushforwardTExactness in
   refine isZero_homology_of_isZero_homology_derivedPushforward
     g E' (fun j ↦ (SheafOfModules.isQuasicoherent (_root_.structureSheafRing W.toRingedSpace)
       ).prop_of_iso ((homologyFunctorModelIso CW j).app E') (hE j)) ?_
-  change IsZero (@DerivedCategory.homologyFunctor CY _ _
-    (DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian.{u} CY) i |>.obj
-      (((DCAG.Injectives.grothendieckModelEquiv.{u} CW).functor ⋙
-        @DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforward _ _
-          g.toLRSHom.toShHom
-          (DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian.{u} CW)
-          (DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian.{u} CY)).obj E')) at h
   exact IsZero.of_iso h (e₃.symm ≪≫
     (@DerivedCategory.homologyFunctor CY _ _
       (DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian.{u} CY) i).mapIso e₂)

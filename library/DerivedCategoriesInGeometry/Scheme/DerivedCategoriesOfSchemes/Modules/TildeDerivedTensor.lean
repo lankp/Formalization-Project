@@ -92,8 +92,6 @@ end CategoryTheory.Functor
 
 namespace AlgebraicGeometry
 
-attribute [local instance] DCAG.AffineTilde.preservesFiniteColimits_tildeFunctor
-
 variable (A : CommRingCat.{u})
 
 /-- The functor `M ↦ M~` from `A`-modules to modules on `Spec A`, with values in AxiomMath's

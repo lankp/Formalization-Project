@@ -121,12 +121,12 @@ theorem lem_dualizing2 [IsIntegral Z] :
     ∃ L : (fieldGorensteinLocus f).toScheme.Modules,
       DCAG.SheafOfModules.IsInvertible (fieldGorensteinLocus f).toScheme.presheaf
         (fieldGorensteinLocus f).toScheme.ringCatSheaf.2 L ∧
-      Nonempty ((dpull (fieldGorensteinLocus f).ι).obj
+      Nonempty ((Scheme.Modules.derivedPullback (fieldGorensteinLocus f).ι).obj
           ((DerivedCategory.singleFunctor Z.Modules 0).obj (dualizingSheaf f)) ≅
         (DerivedCategory.singleFunctor _ 0).obj L) ∧
-      Nonempty ((dpull (fieldGorensteinLocus f).ι).obj
+      Nonempty ((Scheme.Modules.derivedPullback (fieldGorensteinLocus f).ι).obj
           (dualizingComplex f) ≅
-        ((dpull (fieldGorensteinLocus f).ι).obj
+        ((Scheme.Modules.derivedPullback (fieldGorensteinLocus f).ι).obj
           ((DerivedCategory.singleFunctor Z.Modules 0).obj
             (dualizingSheaf f)))⟦(natDim Z : ℤ)⟧) :=
   DCAG.FieldKernels.exists_isInvertible_derivedPullback_dualizingSheaf_iso f
@@ -175,7 +175,7 @@ variable {X Y : Scheme.{u}}
     `AlgebraicGeometry.Scheme.Modules.derivedSupp_derivedPullback_of_boundedCoherentDerived`. -/
 theorem lem_supports1 [IsNoetherian X] [IsNoetherian Y]
     (g : Y ⟶ X) {E : DerivedCategory X.Modules} (hE : boundedCoherentDerived X E) :
-    derivedSupp ((dpull g).obj E) = g ⁻¹' derivedSupp E :=
+    derivedSupp ((Scheme.Modules.derivedPullback g).obj E) = g ⁻¹' derivedSupp E :=
   AlgebraicGeometry.Scheme.Modules.derivedSupp_derivedPullback_of_boundedCoherentDerived g hE
 
 end

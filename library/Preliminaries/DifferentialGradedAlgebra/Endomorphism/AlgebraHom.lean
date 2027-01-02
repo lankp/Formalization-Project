@@ -124,7 +124,6 @@ theorem toLinearMap_mul (x y : A.A) :
       have ha := toLinearMap_apply_grading A E L i a
       have hb := toLinearMap_apply_grading A E L j b
       have hab := toLinearMap_apply_grading A E L (i + j) ab
-      change toLinearMap A E L ((a : A.A) * (b : A.A)) = _ at hab
       rw [hab, ha, hb]
       have hmul : componentMap A E L (i + j) ab =
           ⟨(componentMap A E L i a : E.algebra.A) * (componentMap A E L j b : E.algebra.A),
@@ -160,8 +159,6 @@ theorem toAlgHom_map_d (x : A.A) :
     rename_i n
     let da : A.grading (n + 1) := ⟨A.d a, A.d_mem n a a.property⟩
     rw [toLinearMap_apply_grading A E L (n + 1) da, toLinearMap_apply_grading A E L n a]
-    change (componentMap A E L (n + 1) da : E.algebra.A) =
-      E.algebra.d (componentMap A E L n a : E.algebra.A)
     have hsub : componentMap A E L (n + 1) da =
         ⟨E.algebra.d (componentMap A E L n a),
           E.algebra.d_mem n (componentMap A E L n a) (componentMap A E L n a).property⟩ := by

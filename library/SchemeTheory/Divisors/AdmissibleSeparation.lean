@@ -50,7 +50,6 @@ private theorem projBasicOpen_add_le_sup {R : Type*} [CommRing R] {σ : Type*} [
     [AddSubgroupClass σ R] (A : ℕ → σ) [GradedRing A] (a b : R) :
     Proj.basicOpen A (a + b) ≤ Proj.basicOpen A a ⊔ Proj.basicOpen A b := by
   intro x hx
-  change x ∈ (Proj.basicOpen A a : Set (Proj A)) ∪ (Proj.basicOpen A b : Set (Proj A))
   by_cases ha : a ∈ x.asHomogeneousIdeal
   · by_cases hb : b ∈ x.asHomogeneousIdeal
     · exact absurd (add_mem ha hb) ((Proj.mem_basicOpen A (a + b) x).1 hx)

@@ -136,7 +136,7 @@ variable {X : Scheme.{u}} (E : X.Modules) {V : X.Opens} (hV : IsAffineOpen V) (n
 
 /-- The map from the presheaf of base changes of `Sym^n_{Γ(X, V)}(Γ(E, V))` to its sheafification is
 injective on the global sections of `Spec Γ(X, V)`. -/
-theorem injective_sheafifyUnit_affineBaseChange [E.IsQuasicoherent] :
+theorem injective_sheafifyUnit_affineBaseChange :
     Function.Injective fun x ↦ PresheafOfModules.Hom.app
       (PresheafOfModules.sheafifyUnit (𝟙 (Spec Γ(X, V)).ringCatSheaf.obj)
         (AffineBaseChange.presheaf (pieceAt E V n))) (op (⊤ : (Spec Γ(X, V)).Opens)) x := by

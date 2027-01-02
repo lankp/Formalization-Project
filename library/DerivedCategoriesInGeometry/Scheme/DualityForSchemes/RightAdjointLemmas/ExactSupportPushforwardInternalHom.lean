@@ -61,8 +61,6 @@ variable (R : Sheaf J CommRingCat.{max u v})
   [J.WEqualsLocallyBijective AddCommGrpCat.{max u v}]
 
 attribute [local instance] _root_.SheafOfModules.monoidalCategory
-  _root_.SheafOfModules.monoidalClosed
-  DCAG.SheafOfModules.Tensor.ringSheafPresheafMonoidalCategory
 
 /-- The bijection of `tensorLeftAdjunction` in terms of that of `sheafTensorHomAdjunction`. -/
 private theorem homEquiv_tensorLeftAdjunction

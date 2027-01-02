@@ -244,8 +244,6 @@ private theorem pullbackGlobalSections_eq_zero_of_zeroScheme_ideal_le_ker (X : S
   refine F.eq_of_locally_eq' (U := VV) ⊤ (fun y ↦ homOfLE le_top) hcover _ 0 fun y ↦ ?_
   have hVtop : VV y ≤ f ⁻¹ᵁ (⊤ : X.Opens) := by simp
   simp only [map_zero]
-  change ((Scheme.Modules.pullback f).obj L).presheaf.map (homOfLE (le_top : VV y ≤ ⊤)).op
-    (pullbackGlobalSections f L s) = 0
   rw [pullbackGlobalSections_eq_pullbackSection f L htop s,
     pullbackSection_res_target f L (le_top : VV y ≤ ⊤) htop hVtop s,
     ← pullbackSection_res_source f L (le_top : WW y ≤ ⊤) hVtop (hVsub y) s]

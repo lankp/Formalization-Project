@@ -38,8 +38,6 @@ open scoped TensorProduct
 
 namespace DCAG.Discriminant
 
-attribute [local instance] algebraDualModule
-
 /-- The finite-open factorization of a finite algebra through itself. -/
 def selfFactorization (A : Type u) (B : Type v) [CommRing A] [CommRing B] [Algebra A B]
     [Module.Finite A B] : FiniteOpenFactorization.{u, v, v} A B where
@@ -50,7 +48,6 @@ def selfFactorization (A : Type u) (B : Type v) [CommRing A] [CommRing B] [Algeb
   scalarTower := inferInstance
   finite_middle := inferInstance
   isOpenEmbedding_comap := by
-    change Topology.IsOpenEmbedding (fun x : PrimeSpectrum B ↦ x)
     exact ⟨.id, IsOpenMap.id.isOpen_range⟩
   awayMap_bijective := by
     intro g _

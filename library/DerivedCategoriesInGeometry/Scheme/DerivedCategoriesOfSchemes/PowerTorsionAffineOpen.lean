@@ -58,8 +58,6 @@ namespace DCAG.DerivedQCoh
 open DCAG.Koszul.PowerLift
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] Scheme.Modules.restrictFunctor_preservesFiniteLimits
-attribute [local instance] comp_preservesFiniteLimits comp_preservesFiniteColimits
 
 /-! ### Restriction and the cohomological support, at a general open immersion -/
 

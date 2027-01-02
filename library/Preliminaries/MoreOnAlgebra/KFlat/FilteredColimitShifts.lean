@@ -171,7 +171,7 @@ private theorem property_map_coproduct
     (property_coproduct_of_small T hiso hsum _ hK)
 
 private theorem moduleCat_Q_preservesCoproducts
-    {R : Type u} [Ring R] [Small.{v} R] (I : Type v) :
+    {R : Type u} [Ring R] (I : Type v) :
     PreservesColimitsOfShape (Discrete I) (DerivedCategory.Q (C := ModuleCat.{v} R)) := by
   have : HasExactColimitsOfShape (Discrete I) (ModuleCat.{v} R) :=
     HasExactColimitsOfShape.domain_of_functor (Discrete I)
@@ -565,7 +565,6 @@ private theorem exists_homologyMap_bottomMap_eq {M : CochainComplex (ModuleCat.{
     rw [ModuleCat.comp_apply, ModuleCat.comp_apply, hc] at h
     rw [h]
     have h' := congrArg (fun k ↦ k.f n (cellGenerator n)) hg
-    change (bottomMap M).f n a = (fromCell n (M.iCycles n z) hzcycle).f n (cellGenerator n) at h'
     exact h'.trans (fromCell_generator _ _ _)
   have h := congrArg (fun k : (bottom M).cycles n ⟶ M.homology n ↦ k c)
     (homologyπ_naturality (bottomMap M) n)

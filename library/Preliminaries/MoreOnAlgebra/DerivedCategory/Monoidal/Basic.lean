@@ -290,8 +290,6 @@ private theorem Represents.tensor {X Y X' Y' : D}
     {f' : A.complex ⟶ A'.complex} {g' : B.complex ⟶ B'.complex}
     (hf : Represents A A' f f') (hg : Represents B B' g g') :
     Represents (A.tensor B) (A'.tensor B') (f ⊗ₘ g) (f' ⊗ₘ g') := by
-  change f ≫ A'.iso.hom = A.iso.hom ≫ (Q).map f' at hf
-  change g ≫ B'.iso.hom = B.iso.hom ≫ (Q).map g' at hg
   rw [Represents, Representative.tensor_hom, Representative.tensor_hom, ← Category.assoc,
     tensor_comp, hf, hg, ← tensor_comp, Category.assoc, Category.assoc]
   congr 1

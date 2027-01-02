@@ -293,11 +293,9 @@ noncomputable def toGradedAlgebra : RelativeProj.GradedAlgebra S where
   res h := A.res h
   res_id U := by
     refine GradedRingHom.ext fun x ↦ ?_
-    change A.resRingHom (le_refl U.toOpens) x = x
     exact RingHom.congr_fun (A.resRingHom_id U.toOpens) x
   res_comp hUV hVW := by
     refine GradedRingHom.ext fun x ↦ ?_
-    change A.resRingHom (hUV.trans hVW) x = A.resRingHom hUV (A.resRingHom hVW x)
     exact RingHom.congr_fun (A.resRingHom_comp hUV hVW) x
   res_str h r := A.resRingHom_strHom h r
   isLocalization U f := A.isLocalization_strHom U.2 f rfl (S.basicOpen_le f)

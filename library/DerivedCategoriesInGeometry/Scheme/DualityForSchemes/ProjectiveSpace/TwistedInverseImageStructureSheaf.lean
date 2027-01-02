@@ -61,7 +61,6 @@ bijective on morphisms from the shifts of `𝒪, 𝒪(-1), …, 𝒪(-n)`, which
 
 @[expose] public noncomputable section
 
-attribute [local instance] ModuleCat.hasDerivedCategory
 attribute [local instance] SheafOfModules.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
@@ -306,7 +305,6 @@ variable (n : ℕ) (S : Scheme.{u})
 /-- `ℙ⁰_S ⟶ S` is an isomorphism: it is the base change of `ℙ⁰_ℤ ⟶ Spec ℤ`, which is one. -/
 instance isIso_projectiveSpaceOver_zero : IsIso (projectiveSpaceOver 0 S ↘ S) := by
   have := DCAG.DeRham.isIso_terminalFrom_projectiveSpaceAtUniverse_of_zero.{u}
-  change IsIso (pullback.fst (terminal.from S) (terminal.from (projectiveSpaceAtUniverse.{u} 0)))
   infer_instance
 
 /-- `R f_*(𝒪_X[0]) ≅ 𝒪_S[0]` for the isomorphism `f : ℙ⁰_S ⟶ S`. -/
@@ -602,8 +600,6 @@ theorem bijective_comp_dualizingTwistComparison_hom (i : ℕ) (hi : i ≤ n) (q 
           (DCAG.Duality.derivedPushforward (projectiveSpaceOver n S ↘ S)).map φ ≫
             (dualizingTwistTrace n S).hom) :=
     funext fun φ ↦ comp_dualizingTwistComparison_hom n S T φ
-  change Function.Bijective (fun φ : T.obj ⟶ (dualizingTwist n S).obj ↦
-      φ ≫ (dualizingTwistComparison n S).hom)
   rw [hfun]
   exact ((ObjectProperty.fullyFaithfulι _).map_bijective _ _).comp
     ((Equiv.bijective _).comp (Function.Bijective.comp

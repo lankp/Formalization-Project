@@ -87,7 +87,6 @@ theorem range_eq_preimage_of_isPullback {C : Type*} [Category C] {W X Y Z : C �
     {f : W ⟶ X} {g : W ⟶ Y} {a : X ⟶ Z} {b : Y ⟶ Z} (sq : IsPullback f g a b) :
     Subfunctor.range f = (Subfunctor.range b).preimage a := by
   ext i w
-  change w ∈ Set.range (f.app i) ↔ a.app i w ∈ Set.range (b.app i)
   simpa using congrArg (fun s : Set _ ↦ w ∈ s)
     (Limits.Types.range_fst_of_isPullback (sq.map ((evaluation _ _).obj i)))
 

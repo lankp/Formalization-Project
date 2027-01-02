@@ -224,8 +224,6 @@ private noncomputable def sectionBaseRingHom (s : Situation.{u}) (U : s.base.Ope
       map_mul' := by
         intro r t
         rw [DirectSum.of_mul_of]
-        change DirectSum.of (s.sectionPieces U) 0 ((r * t) • e) =
-          DirectSum.of (s.sectionPieces U) 0 (sectionMul s U (r • e) (t • e))
         congr 1
         exact (hscalar r t).symm }
 

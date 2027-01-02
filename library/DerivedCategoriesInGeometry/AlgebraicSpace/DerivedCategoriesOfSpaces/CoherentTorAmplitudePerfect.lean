@@ -58,8 +58,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 theorem hasTorAmplitude_smallEtaleDerivedModulePullback_of_isEtale {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) (hsep : IsSeparated B S hS f.hom)
     (E : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)) (a b : ℤ)
-    (h : DerivedTensorProduct.HasTorAmplitude (smallEtaleDerivedTensorProduct B S hS Y) E a b) :
-    DerivedTensorProduct.HasTorAmplitude (smallEtaleDerivedTensorProduct B S hS X)
+    (h : DerivedTensorProduct.HasTorAmplitude.{u + 1, u, u}
+      (smallEtaleDerivedTensorProduct B S hS Y) E a b) :
+    DerivedTensorProduct.HasTorAmplitude.{u + 1, u, u} (smallEtaleDerivedTensorProduct B S hS X)
       ((smallEtaleDerivedModulePullback B S hS f).obj E) a b :=
   hasTorAmplitude_of_forall_modulePullback B S hS f hf hsep _ _ a b fun N i hi ↦
     ((modulePullback B S hS f).map_isZero (h N i hi)).of_iso
@@ -73,8 +74,9 @@ theorem hasStrictlyPerfectModel_of_hasTorAmplitude_representedAffine (U : BigFpp
     (hE : QcohDerived B S hS ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩ E)
     (hpc : DCAG.PseudoCoherence.IsPseudoCoherent
       ((representedAffineDerivedSections B S hS U).obj E))
-    (a b : ℤ) (htor : DerivedTensorProduct.HasTorAmplitude (smallEtaleDerivedTensorProduct B S hS
-      ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩) E a b) :
+    (a b : ℤ) (htor : DerivedTensorProduct.HasTorAmplitude.{u + 1, u, u}
+      (smallEtaleDerivedTensorProduct B S hS ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩)
+      E a b) :
     HasStrictlyPerfectModel B S hS (Y := ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩) E := by
   let M := (representedAffineDerivedSections B S hS U).obj E
   have := isIso_representedAffineDerivedAdjunction_counit_app B S hS U E hE
@@ -100,7 +102,8 @@ theorem isPerfect_of_isCoherent_homology_of_hasTorAmplitude (X : AlgebraicSpaces
     (hcoh : ∀ i : ℤ, IsCoherent B S hS X.1 X.2
       ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj E))
     (a b : ℤ)
-    (htor : DerivedTensorProduct.HasTorAmplitude (smallEtaleDerivedTensorProduct B S hS X) E a b) :
+    (htor : DerivedTensorProduct.HasTorAmplitude.{u + 1, u, u}
+      (smallEtaleDerivedTensorProduct B S hS X) E a b) :
     RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E := by
   set T := smallEtaleDerivedTensorProduct B S hS X
   have hb : ∀ i : ℤ, b < i →

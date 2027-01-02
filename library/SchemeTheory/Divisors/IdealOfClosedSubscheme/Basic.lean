@@ -39,13 +39,10 @@ open AlgebraicGeometry.ProjectiveSpectrum.Proj
 open DCAG.AlgebraicGeometry.ProjStalkGlobalSections
 open DCAG.AlgebraicGeometry.ProjSheafFunctoriality
 open DCAG.AlgebraicGeometry.ProjTwistSections
-open DCAG.GradedLocalization
-
 namespace DCAG.AlgebraicGeometry.IdealOfClosedSubscheme
 
 universe u w
 
-attribute [local instance] ProjectiveSpectrum.isPrime
 attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 

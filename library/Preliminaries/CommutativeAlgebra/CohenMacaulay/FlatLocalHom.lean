@@ -77,14 +77,14 @@ private theorem depth_le_depth_of_flat_of_isLocalHom (R S : Type*) [CommRing R] 
     (map_maximalIdeal_le (algebraMap R S)) (Module.maximalIdeal_smul_top_ne_top R)
     (Module.maximalIdeal_smul_top_ne_top S)
 
-/-- **Stacks 00R5.** Let `R → S` be a local homomorphism of Noetherian local rings with `R`
-Cohen–Macaulay, i.e. `depth_{𝔪_R}(R) = dim(R)`. If `S` is flat over `R` and is either finite over
-`R` or of dimension at most `dim(R)`, then `S` is Cohen–Macaulay and `dim(R) = dim(S)`. -/
+/-- **Stacks 00R5.** Let `R → S` be a local homomorphism of local rings with `R` Cohen–Macaulay,
+i.e. `depth_{𝔪_R}(R) = dim(R)`. If `S` is flat over `R` and is either finite over `R` or of
+dimension at most `dim(R)`, then `S` is Cohen–Macaulay and `dim(R) = dim(S)`. -/
 @[stacks 00R5,
   ega "0 17.3.5" "(ii) necessity"]
 theorem _root_.Module.isMaximalCohenMacaulay_self_and_ringKrullDim_eq_of_flat {R S : Type*}
-    [CommRing R] [CommRing S] [IsNoetherianRing R]
-    [IsNoetherianRing S] [IsLocalRing R] [IsLocalRing S] [Algebra R S]
+    [CommRing R] [CommRing S]
+    [IsLocalRing R] [IsLocalRing S] [Algebra R S]
     [IsLocalHom (algebraMap R S)] [Module.Flat R S] (hR : Module.IsMaximalCohenMacaulay R R)
     (h : Module.Finite R S ∨ ringKrullDim S ≤ ringKrullDim R) :
     Module.IsMaximalCohenMacaulay S S ∧ ringKrullDim R = ringKrullDim S := by

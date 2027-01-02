@@ -37,8 +37,6 @@ namespace DCAG.Cohomology.DerivedPullbackTensor
 
 universe u
 
-attribute [local instance] HasDerivedCategory.standard
-
 open AlgebraicGeometry.RingedSpace.KFlatDerivedPullback (Modules)
 
 attribute [local implicit_reducible] structureSheafRing

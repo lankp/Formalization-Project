@@ -147,10 +147,10 @@ abbrev tpComp {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z) :
 
 /-- The derived pullback along the composite of two morphisms of small étale ringed topoi
 commutes with the shifts, as a total left derived functor (AxiomMath's
-`derivedPullback_commShift`). -/
+`instCommShiftDerivedPullback`). -/
 instance instCommShiftDerivedPullbackComp :
     (derivedPullback (tpComp B S hS f g)).CommShift ℤ :=
-  derivedPullback_commShift (X := smallEtaleRingedTopos B S hS X)
+  instCommShiftDerivedPullback (X := smallEtaleRingedTopos B S hS X)
     (Y := smallEtaleRingedTopos B S hS Z) (tpComp B S hS f g)
 
 /-- The same for the composite of two morphisms of small étale ringed topoi. -/

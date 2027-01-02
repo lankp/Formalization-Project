@@ -78,7 +78,6 @@ lemma standardSyntomic_of_sourceIso {X X' S : Scheme.{u}} [IsAffine X]
         rw [α.apply_symm_apply]
         exact (congrArg (fun k ↦ k r) hmap).symm }
   let : Algebra.IsRelativeGlobalCompleteIntersection Γ(S, ⊤) Γ(X, ⊤) := hf
-  change Algebra.IsRelativeGlobalCompleteIntersection Γ(S, ⊤) Γ(X', ⊤)
   exact Algebra.IsRelativeGlobalCompleteIntersection.of_algEquiv ea
 
 /-- A relative global complete intersection over `R₀` is one over every ring isomorphic to `R₀`. -/
@@ -118,13 +117,11 @@ private lemma standardSyntomic_from_resLE {X T : Scheme.{u}} [IsAffine T]
     have htop : T.topIso.hom.appTop = (⊤ : T.Opens).topIso.inv := rfl
     have hT : T.topIso.hom.appTop.hom.comp β.toRingHom = RingHom.id _ := by
       rw [htop]
-      change β.symm.toRingHom.comp β.toRingHom = RingHom.id _
       ext x
       exact β.symm_apply_apply x
     rw [hcomp, RingHom.comp_assoc, hT, RingHom.comp_id]
   have hfstd : IsStandardSyntomic f' := by
     let : Algebra Γ(T, ⊤) Γ(W.toScheme, ⊤) := f'.appTop.hom.toAlgebra
-    change Algebra.IsRelativeGlobalCompleteIntersection Γ(T, ⊤) Γ(W.toScheme, ⊤)
     exact relativeGCI_of_baseRingEquiv β f₀.appTop.hom f'.appTop.hom hbase hstd
   have heq : hW.isoSpec.hom ≫ (hW.fromSpec ≫ f) = f' := by
     dsimp [f₀, f']

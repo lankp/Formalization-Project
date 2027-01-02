@@ -112,10 +112,10 @@ structure TensorExteriorSymmetricAlgebras where
   /-- Its universal quotient property. -/
   exterior_isExteriorAlgebra : GradedAlgebra.IsExteriorAlgebra exterior exteriorGenerator
   /-- The exterior quotient has the same degree-zero piece as the tensor algebra. -/
-  exteriorPieceIso_zero : exterior.piece 0 ≅ tensorPower J F 0
+  exteriorPieceZeroIso : exterior.piece 0 ≅ tensorPower J F 0
   /-- The degree-zero identification takes the exterior unit to the structure-sheaf unit. -/
-  exteriorPieceIso_zero_one (U : Cᵒᵖ) :
-    exteriorPieceIso_zero.hom.val.app U (exterior.one.eval U) =
+  exteriorPieceZeroIso_one (U : Cᵒᵖ) :
+    exteriorPieceZeroIso.hom.val.app U (exterior.one.eval U) =
       (1 : (toRingCat J Osharp).obj.obj U)
   /-- The exterior algebra has no negative-degree sections. -/
   exteriorPiece_eq_zero_of_neg (n : ℤ) (hn : n < 0) (U : Cᵒᵖ)
@@ -192,7 +192,7 @@ noncomputable def tensorPieceZeroIsoUnit :
 /-- The part of degree zero of the exterior algebra is the structure sheaf. -/
 noncomputable def exteriorPieceZeroIsoUnit :
     A.exterior.piece 0 ≅ SheafOfModules.unit (toRingCat J Osharp) :=
-  A.exteriorPieceIso_zero
+  A.exteriorPieceZeroIso
 
 /-- The degree-zero identification of the tensor algebra takes the unit to `1`. -/
 theorem tensorPieceZeroIsoUnit_one (U : Cᵒᵖ) :
@@ -204,7 +204,7 @@ theorem tensorPieceZeroIsoUnit_one (U : Cᵒᵖ) :
 theorem exteriorPieceZeroIsoUnit_one (U : Cᵒᵖ) :
     A.exteriorPieceZeroIsoUnit.hom.val.app U (A.exterior.one.eval U) =
       (1 : (toRingCat J Osharp).obj.obj U) :=
-  A.exteriorPieceIso_zero_one U
+  A.exteriorPieceZeroIso_one U
 
 /-- A degree-zero section of the tensor algebra is its corresponding scalar times the unit. -/
 theorem tensorPieceZeroIsoUnit_smul_one (U : Cᵒᵖ) (x : (A.tensor.piece 0).val.obj U)

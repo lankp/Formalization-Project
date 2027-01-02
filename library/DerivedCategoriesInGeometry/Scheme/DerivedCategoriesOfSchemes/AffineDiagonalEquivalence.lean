@@ -44,9 +44,8 @@ functor `Φ` of `j_*` on quasi-coherent modules fits into the square `i_X ∘ Φ
 * [Stacks Project, Tag 077P](https://stacks.math.columbia.edu/tag/077P)
 -/
 
--- The locally small models of `D(R)` for modules, of `D(R)` for sheaves of modules on a small site
--- and of `D(𝒪_X)`, which are not global instances.
-attribute [local instance] ModuleCat.hasDerivedCategory
+-- The locally small models of `D(R)` for sheaves of modules on a small site and of `D(𝒪_X)`, which
+-- are not global instances.
 attribute [local instance] SheafOfModules.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 

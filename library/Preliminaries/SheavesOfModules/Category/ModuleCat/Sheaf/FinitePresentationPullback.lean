@@ -66,8 +66,6 @@ lemma preimage_opens_cover {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
     (Opens.grothendieckTopology X.carrier).CoversTop
       (fun i ↦ (Opens.map f.hom.base).obj (V i)) := by
   rw [Opens.coversTop_iff] at hV ⊢
-  change (iSup V) = ⊤ at hV
-  change (iSup (fun i ↦ (Opens.map f.hom.base).obj (V i))) = ⊤
   calc
     iSup (fun i ↦ (Opens.map f.hom.base).obj (V i)) =
         (Opens.map f.hom.base).obj (iSup V) := (Opens.map_iSup _ _).symm
@@ -234,7 +232,6 @@ instance post_final {C D : Type _} [Category C] [Category D]
     simp)
   exact (h (StructuredArrow.homMk q (by
     apply Over.OverMorphism.ext
-    change j.hom.left ≫ G.map j.right.hom = d.hom
     exact Over.w j.hom))).mpr hp
 
 /-- A presentation of `G` over `V` gives one of `f^* G` over `f⁻¹ V`. -/

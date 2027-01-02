@@ -38,8 +38,6 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.ProperCohomologyFinite
 
-attribute [local instance] HasDerivedCategory.standard
-
 /-! ### Transport of finiteness along an arbitrary ring map -/
 
 /-- Let `ψ : R → A` be a homomorphism of rings.  An `A`-module which is finite over `R` is finite

@@ -872,9 +872,7 @@ public noncomputable def matlisForward
 
 /-- The functor `Hom_R(-, E)` from Noetherian to Artinian modules. -/
 public noncomputable def matlisBackward
-    (R : Type u) [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
-    [IsAdicComplete (IsLocalRing.maximalIdeal R) R]
-    (E : ModuleCat.{max u v} R)
+    (R : Type u) [CommRing R] [IsNoetherianRing R] [IsLocalRing R] (E : ModuleCat.{max u v} R)
     (i : residueFieldModule.{u, v} R ⟶ E) [Mono i]
     (hi : Module.IsInjectiveHull i) :
     NoetherianModules.{u, v} R ⥤ (ArtinianModules.{u, v} R)ᵒᵖ :=

@@ -236,15 +236,12 @@ theorem generate_mem_of_isElementaryDistinguishedSquare_overlap
     have h₁ := congrArg (fun m ↦ m ≫ pullback.fst f f) hy
     have h₂ := congrArg (fun m ↦ m ≫ pullback.snd f f) hy
     simp only [Category.assoc, pullback.lift_fst, pullback.lift_snd] at h₁ h₂
-    change y ≫ pullback.diagonal f ≫ pullback.fst f f = _ at h₁
-    change y ≫ pullback.diagonal f ≫ pullback.snd f f = _ at h₂
     rw [pullback.diagonal_fst, Category.comp_id] at h₁
     rw [pullback.diagonal_snd, Category.comp_id] at h₂
     exact h₁.symm.trans h₂
   · refine Or.inr ⟨y ≫ pullback.fst _ _, ?_⟩
     have h₁ := congrArg (fun m ↦ m ≫ pullback.fst f f ≫ f) hy
     simp only [Category.assoc, pullback.lift_fst_assoc] at h₁
-    change y ≫ pullback.snd U.ι (pullback.fst f f ≫ f) ≫ pullback.fst f f ≫ f = _ at h₁
     exact (Category.assoc _ _ _).trans ((congrArg (fun m ↦ y ≫ m)
       (pullback.condition (f := U.ι) (g := pullback.fst f f ≫ f))).trans h₁)
 

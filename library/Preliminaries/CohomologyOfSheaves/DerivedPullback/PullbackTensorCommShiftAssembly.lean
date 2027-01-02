@@ -45,7 +45,7 @@ universe u
 attribute [local instance] HasDerivedCategory.standard
 
 open AlgebraicGeometry.RingedSpace.KFlatDerivedPullback (Modules)
-open DCAG.Cohomology.KFlatDerivedPullback (derivedPullback_commShift)
+open DCAG.Cohomology.KFlatDerivedPullback (instCommShiftDerivedPullback)
 open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces (derivedPullback)
 
 attribute [local implicit_reducible] structureSheafRing
@@ -145,7 +145,7 @@ def leftComparisonPinnedApp :
 
 /-- The first of the four transformations of `leftComparisonPinnedApp` commutes with the shift. -/
 private theorem leftSecondAssocLeft_commShift :
-    letI := derivedPullback_commShift f
+    letI := instCommShiftDerivedPullback f
     letI : ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor Y.sheaf).obj
         (DerivedCategory.Q.obj K)).CommShift ℤ :=
       (derivedTensorCommShift₂Int Y).commShiftObj _
@@ -158,7 +158,7 @@ private theorem leftSecondAssocLeft_commShift :
 private theorem leftSecondDerivedToTensor_commShift :
     (letI := curriedComplexesDerivedTensorCommShift₂Int Y
     letI := curriedComplexesTotalCommShift₂Int Y
-    letI := derivedPullback_commShift f
+    letI := instCommShiftDerivedPullback f
     NatTrans.CommShift
       (Functor.whiskerRight (derivedToTensorPinnedApp Y K) (derivedPullback f)) ℤ) := by
   let := derivedToTensorPinnedApp_commShift Y K
@@ -166,7 +166,7 @@ private theorem leftSecondDerivedToTensor_commShift :
 
 /-- The third of the four transformations of `leftComparisonPinnedApp` commutes with the shift. -/
 private theorem leftSecondAssocRight_commShift :
-    letI := derivedPullback_commShift f
+    letI := instCommShiftDerivedPullback f
     letI : ((tensorComplexBifunctorOn Y).obj K).CommShift ℤ :=
       (inferInstance : (tensorComplexBifunctorOn Y).CommShift₂Int).commShiftObj K
     NatTrans.CommShift (Functor.associator ((tensorComplexBifunctorOn Y).obj K)
@@ -177,12 +177,12 @@ omit [HasSheafify (Opens.grothendieckTopology X.carrier) AddCommGrpCat.{u}]
   [(Opens.grothendieckTopology X.carrier).WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- The fourth of the four transformations of `leftComparisonPinnedApp` commutes with the shift. -/
 private theorem leftSecondLeg_commShift :
-    letI := derivedPullback_commShift f
+    letI := instCommShiftDerivedPullback f
     letI : ((tensorComplexBifunctorOn Y).obj K).CommShift ℤ :=
       (inferInstance : (tensorComplexBifunctorOn Y).CommShift₂Int).commShiftObj K
     NatTrans.CommShift (Functor.whiskerLeft ((tensorComplexBifunctorOn Y).obj K)
       (derivedPullbackNatTrans f)) ℤ := by
-  let := derivedPullback_commShift f
+  let := instCommShiftDerivedPullback f
   let : ((tensorComplexBifunctorOn Y).obj K).CommShift ℤ :=
     (inferInstance : (tensorComplexBifunctorOn Y).CommShift₂Int).commShiftObj K
   let := derivedPullbackNatTrans_commShift f
@@ -192,7 +192,7 @@ private theorem leftSecondLeg_commShift :
 shift. -/
 private theorem leftSecondAssocRightLeg_commShift :
     letI := curriedComplexesTotalPullbackCommShift₂Int f
-    letI := derivedPullback_commShift f
+    letI := instCommShiftDerivedPullback f
     letI : ((tensorComplexBifunctorOn Y).obj K).CommShift ℤ :=
       (inferInstance : (tensorComplexBifunctorOn Y).CommShift₂Int).commShiftObj K
     NatTrans.CommShift ((Functor.associator ((tensorComplexBifunctorOn Y).obj K)
@@ -200,7 +200,7 @@ private theorem leftSecondAssocRightLeg_commShift :
       Functor.whiskerLeft ((tensorComplexBifunctorOn Y).obj K)
         (derivedPullbackNatTrans f)) ℤ := by
   let := curriedComplexesTotalPullbackCommShift₂Int f
-  let := derivedPullback_commShift f
+  let := instCommShiftDerivedPullback f
   let : ((tensorComplexBifunctorOn Y).obj K).CommShift ℤ :=
     (inferInstance : (tensorComplexBifunctorOn Y).CommShift₂Int).commShiftObj K
   let := leftSecondAssocRight_commShift f K
@@ -212,7 +212,7 @@ shift. -/
 private theorem leftSecondDerivedToTensorAssocRightLeg_commShift :
     (letI := curriedComplexesDerivedTensorCommShift₂Int Y
     letI := curriedComplexesTotalPullbackCommShift₂Int f
-    letI := derivedPullback_commShift f
+    letI := instCommShiftDerivedPullback f
     letI : ((tensorComplexBifunctorOn Y).obj K).CommShift ℤ :=
       (inferInstance : (tensorComplexBifunctorOn Y).CommShift₂Int).commShiftObj K
     NatTrans.CommShift

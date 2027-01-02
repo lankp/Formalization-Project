@@ -204,9 +204,6 @@ abbrev HasRelativeApproximation (B : BigFppfSite.{u})
 
 /-! ### The system of a morphism -/
 
-attribute [local instance] NoetherianApproximation.preorder NoetherianApproximation.nonempty
-  NoetherianApproximation.isDirected
-
 section System
 
 variable {B : BigFppfSite.{u}}

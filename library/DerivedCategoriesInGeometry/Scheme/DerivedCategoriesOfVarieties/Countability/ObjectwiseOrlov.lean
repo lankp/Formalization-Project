@@ -47,7 +47,7 @@ public import SchemeTheory.PropertiesOfSchemes.FinitePresentationPullbackScheme
 
 ## Main definitions
 
-* `AlgebraicGeometry.dpullCompIsoIdOfCompEqId`: `L r^* ⋙ L p^* ≅ 𝟭` when `p ≫ r = 𝟙`.
+* `AlgebraicGeometry.derivedPullbackCompIsoIdOfCompEqId`: `L r^* ⋙ L p^* ≅ 𝟭` when `p ≫ r = 𝟙`.
 
 ## References
 
@@ -56,6 +56,7 @@ public import SchemeTheory.PropertiesOfSchemes.FinitePresentationPullbackScheme
 
 @[expose] public noncomputable section
 
+open AlgebraicGeometry.Scheme.Modules (derivedPullback)
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
 open DCAG.Cohomology.PerfectComplexes (IsPerfect)
 open DCAG.Perfect.BoundedLocallyFreeComplexes (PerfectDerivedCategory)
@@ -74,8 +75,8 @@ variable {U V W : Scheme.{u}}
 
 /-- `L r^* ⋙ L p^* ≅ 𝟭` when `p ≫ r = 𝟙`, by `L(p ≫ r)^* ≅ L r^* ⋙ L p^*` ([Stacks, Tag 0D5S]) and
 `L(𝟙)^* ≅ 𝟭`. -/
-def dpullCompIsoIdOfCompEqId (p : U ⟶ V) (r : V ⟶ U) (h : p ≫ r = 𝟙 U) :
-    dpull r ⋙ dpull p ≅ 𝟭 (DerivedCategory U.Modules) :=
+def derivedPullbackCompIsoIdOfCompEqId (p : U ⟶ V) (r : V ⟶ U) (h : p ≫ r = 𝟙 U) :
+    derivedPullback r ⋙ derivedPullback p ≅ 𝟭 (DerivedCategory U.Modules) :=
   DCAG.DerivedPullback.Composition.derivedPullbackCompIsoCanonical
       p.toLRSHom.toShHom r.toLRSHom.toShHom ≪≫
     eqToIso (by rw [← shHom_comp, h]; rfl) ≪≫

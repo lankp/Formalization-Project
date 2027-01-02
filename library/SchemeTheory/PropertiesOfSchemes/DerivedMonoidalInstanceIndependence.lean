@@ -110,8 +110,6 @@ variable [HasSheafify J AddCommGrpCat.{u}]
 
 attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
   SheafOfModules.symmetricCategorySheafTensor SheafOfModules.monoidalPreadditiveSheafTensor
-  SheafOfModules.monoidalClosedSheafTensor
-  SheafOfModules.preservesColimit_tensorRight_sheafTensor
   CochainComplex.symmetricCategory
 
 /-- If the image of a complex of modules on a ringed site is invertible in one model of the derived

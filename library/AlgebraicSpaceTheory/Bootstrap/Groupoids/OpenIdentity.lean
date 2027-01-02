@@ -128,8 +128,6 @@ private theorem mapArrows_mem_of_isPullback (P : MorphismProperty Scheme.{u})
     (hq : P q.left) : P r.left :=
   P.of_isPullback (h.map (Over.forget S)).flip (prodMap_left_mem q q hq hq)
 
-attribute [local instance] surjective_isStableUnderComposition
-
 /-- Monomorphisms of schemes descend along faithfully flat, quasi-compact morphisms. -/
 private theorem descendsAlong_monomorphisms :
     (MorphismProperty.monomorphisms Scheme.{u}).DescendsAlong

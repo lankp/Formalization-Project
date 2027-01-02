@@ -40,7 +40,7 @@ namespace FlatteningSituation
 
 /-- The property of the flattening problem is local on the base. -/
 theorem freeOnSurjectiveOpen_local (D : FlatteningSituation.{u})
-    (E : StrictTransformProblem.{u}) (hEP : @E.P = @D.problem.P) {ι : Type} [Finite ι]
+    (E : StrictTransformProblem.{u}) (hEP : @E.P = @D.problem.P) {ι : Type}
     (W : ι → E.S.Opens) (hW : ∀ i, IsCompact (W i : Set E.S))
     (hcover : (⋃ i, (W i : Set E.S)) = Set.univ)
     (h : ∀ i, (E.restrict (W i) (hW i)).P (E.restrict (W i) (hW i)).f

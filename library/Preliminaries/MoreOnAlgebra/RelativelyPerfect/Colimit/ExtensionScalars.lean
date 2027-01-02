@@ -165,9 +165,6 @@ universe u v
 
 open MonoidalCategory HomologicalComplex
 
-attribute [local instance] ModuleCat.liftedModuleMonoidalStruct
-  ModuleCat.liftedModuleMonoidal ModuleCat.liftedModuleMonoidalPreadditive
-
 /-- The commutativity of the tensor product, as an isomorphism of functors. -/
 private def tensorLeftIsoTensorModuleRight {R : Type u} [CommRing R] (N : ModuleCat.{max u v} R) :
     tensorLeft N ≅ tensorModuleRight N :=

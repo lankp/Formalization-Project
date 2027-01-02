@@ -51,8 +51,6 @@ universe u v w
 
 namespace DCAG.SheafOfModules
 
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-
 variable {Y : RingedSite.{u, v, w}}
   [HasSheafify Y.J AddCommGrpCat.{w}]
   [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}]

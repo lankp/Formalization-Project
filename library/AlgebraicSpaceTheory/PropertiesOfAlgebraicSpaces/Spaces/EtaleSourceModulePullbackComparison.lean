@@ -68,7 +68,6 @@ is a chart diagram over `f`. -/
   g := e.g
   comm := by
     subst hk
-    change (e.U.1.hom ≫ pU.hom) ≫ f.hom = yoneda.map e.g ≫ e.V.1.hom
     exact (Category.assoc _ _ _).trans e.comm
 
 /-- The maps `M(V) ⟶ (f^* M)(U)`, as a morphism along `k` from `M` to `(f^* M)|_{X'}`. -/

@@ -142,7 +142,6 @@ theorem mem_locus_of_mem_connected_open {X : Scheme.{u}} (f : X ⟶ Spec (CommRi
     hpoint ⟨s η, ((specializes_of_eq hσ hη).map s.continuous).mem_open W.isOpen hsW⟩ (hfs _)
   obtain ⟨z₁, hz₁⟩ := hpoint ⟨x', hx'W⟩ hx'
   have hrange : Set.range ρ ⊆ D.fiberComponent η := by
-    change Set.range ρ ⊆ connectedComponent (D.sectionPoint η)
     exact (isConnected_range ρ.continuous).isPreconnected.subset_connectedComponent
       ⟨z₀, f.fiberι_injective _ (hz₀.trans (D.fiberι_sectionPoint η).symm)⟩
   exact (D.mem_locus x').mpr ⟨η, ρ z₁, hrange ⟨z₁, rfl⟩, hz₁⟩

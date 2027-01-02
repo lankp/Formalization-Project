@@ -296,7 +296,6 @@ variable [Preadditive C] [(tensorRight L).Additive]
 noncomputable instance instGCommRing : DirectSum.GCommRing (powSections L) where
   mul_comm a b := by
     obtain ⟨n, s⟩ := a; obtain ⟨m, t⟩ := b
-    change (⟨n + m, mul s t⟩ : GradedMonoid (powSections L)) = ⟨m + n, mul t s⟩
     refine (mk_eq (Nat.add_comm n m) _).trans ?_
     congr 1
     exact mul_comm' s t

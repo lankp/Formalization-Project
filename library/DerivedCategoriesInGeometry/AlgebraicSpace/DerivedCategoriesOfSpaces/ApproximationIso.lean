@@ -170,9 +170,7 @@ theorem pointsMap_inv_pointsMap_hom (p : points B S hS X.1) :
 
 section Derived
 
-attribute [local instance 10000] HasDerivedCategory.standard smallEtaleRingedSite_hasSheafify
-  smallEtaleRingedSite_wEqualsLocallyBijective smallEtaleRingedSite_hasSheafify_over
-  smallEtaleRingedSite_wEqualsLocallyBijective_over
+attribute [local instance 10000] HasDerivedCategory.standard
 
 /-- The transport of an object of `D_QCoh(𝒪_X)` to `D_QCoh(𝒪_Y)`. -/
 def isoQcohTransport (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :
@@ -317,10 +315,6 @@ end Derived
 /-! ### Approximation on an affine algebraic space -/
 
 section Main
-
-attribute [local instance 10000] HasDerivedCategory.standard smallEtaleRingedSite_hasSheafify
-  smallEtaleRingedSite_wEqualsLocallyBijective smallEtaleRingedSite_hasSheafify_over
-  smallEtaleRingedSite_wEqualsLocallyBijective_over
 
 variable (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F)
 

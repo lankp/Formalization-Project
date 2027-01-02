@@ -86,7 +86,6 @@ lemma toPresheafModuleFiber_apply (M : PresheafOfModules.{w} R) (U : C) (x : Φ.
 
 /-- The germ map is compatible with the action of scalars: the germ of `r • m` is the germ of
 `r` acting on the germ of `m`. -/
-@[simp]
 lemma toPresheafModuleFiber_smul (M : PresheafOfModules.{w} R) (U : C) (x : Φ.fiber.obj U)
     (r : R.obj (op U)) (m : M.obj (op U)) :
     toPresheafModuleFiber Φ M U x (r • m) =
@@ -185,8 +184,7 @@ noncomputable def sheafModuleFiberCompForget₂ :
   Iso.refl _
 
 /-- The stalk functor on sheaves of modules preserves finite limits. -/
-noncomputable instance instPreservesFiniteLimitsSheafModuleFiber
-    [HasSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}] :
+noncomputable instance instPreservesFiniteLimitsSheafModuleFiber :
     PreservesFiniteLimits (sheafModuleFiber Φ R) :=
   comp_preservesFiniteLimits _ _
 
@@ -314,8 +312,7 @@ noncomputable abbrev IsFlatModuleStalk
   Module.Flat ((Φ.presheafFiber (A := CommRingCat.{w})).obj O.obj) (moduleStalk Φ O F)
 
 /-- The stalk functor `DCAG.sheafModuleFiberOfCommRing` preserves finite limits. -/
-lemma preservesFiniteLimits_sheafModuleFiberOfCommRing
-    [HasSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}] :
+lemma preservesFiniteLimits_sheafModuleFiberOfCommRing :
     PreservesFiniteLimits (sheafModuleFiberOfCommRing Φ O) := by
   have h : PreservesFiniteLimits
       (ModuleCat.restrictScalars.{w} (commRingSheafFiberIso Φ O).inv.hom) :=

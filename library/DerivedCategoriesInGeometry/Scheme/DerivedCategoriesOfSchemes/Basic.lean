@@ -54,7 +54,6 @@ namespace DCAG.AlgebraicGeometry.ProperSupportCoherent
 
 -- The priority exceeds that of the instances for modules on ringed spaces.
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
 
 /-! ### Pushing forward along an affine morphism -/
 

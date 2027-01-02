@@ -57,7 +57,6 @@ theorem UnitalHom.app_homogeneousProd (g : UnitalHom A B) (X : Cᵒᵖ) (n : ℕ
   induction n with
   | zero => exact g.map_one X
   | succ n ih =>
-      change (g.app ((n : ℤ) + 1)).val.app X ((A.mul (n : ℤ) 1).app X _ _) = _
       exact (g.map_mul (n : ℤ) 1 X _ _).trans (congrArg
         (fun y ↦ (B.mul (n : ℤ) 1).app X y ((g.app 1).val.app X (z (Fin.last n))))
         (ih fun i ↦ z i.castSucc))

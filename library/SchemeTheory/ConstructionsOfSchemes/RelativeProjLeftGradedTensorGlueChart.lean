@@ -42,7 +42,6 @@ open scoped TensorProduct
 
 universe u
 
-attribute [local instance] ProjectiveSpectrum.isPrime
 attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 attribute [local instance_reducible] ProjectiveSpectrum.top
 

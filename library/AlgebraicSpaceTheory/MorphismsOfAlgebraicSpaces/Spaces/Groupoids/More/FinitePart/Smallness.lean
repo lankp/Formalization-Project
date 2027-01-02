@@ -176,7 +176,6 @@ theorem small_finiteOpenSubspace (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.
     fun p ↦ ⟨p.toBase.hom, ⟨p.subspace, p.isOpen⟩⟩
   apply small_of_injective (f := encode)
   intro p q hpq
-  change encode p = encode q at hpq
   rcases p with ⟨pbase, psub, popen, pfinite⟩
   rcases q with ⟨qbase, qsub, qopen, qfinite⟩
   obtain rfl : pbase = qbase := ObjectProperty.hom_ext _ (congrArg Sigma.fst hpq)

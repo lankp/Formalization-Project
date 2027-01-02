@@ -45,13 +45,6 @@ complement (the affine case of [Stacks, Tag 0AEC]).
   member of an elementary distinguished square.
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for sheaves of modules on a small site.
--- `D(𝒪_X)` for a scheme.
-attribute [local instance] SheafOfModules.hasDerivedCategory
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated ZeroObject
@@ -100,9 +93,7 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-attribute [local instance] HasDerivedCategory.standard smallEtaleRingedSite_hasSheafify
-  smallEtaleRingedSite_wEqualsLocallyBijective smallEtaleRingedSite_hasSheafify_over
-  smallEtaleRingedSite_wEqualsLocallyBijective_over
+attribute [local instance] HasDerivedCategory.standard
 
 attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
   preservesFiniteColimits_etaleModulePullback
@@ -180,7 +171,6 @@ private theorem eq_zero_of_shift_map_of_injective {C D : Type*} [Category C] [Ca
 /-- Transport of an object `G` of `D_QCoh` of the space, orthogonal to `ε^* K₀`, back along `ε^*`:
 `G ≅ ε^* G₀` for a `G₀` supported as `G` and orthogonal to `K₀`. -/
 private theorem exists_represented_model_orthogonal (V₀ : BigFppfOver B S hS)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj V₀)]
     (T₀ : Set ((BigFppfOver.toScheme B S hS).obj V₀)) :
     letI := HasDerivedCategory.standard ((BigFppfOver.toScheme B S hS).obj V₀).Modules
     letI : HasDerivedCategory

@@ -54,8 +54,6 @@ universe u v w
 attribute [local instance] GradedDPAlgebra.ring GradedDPAlgebra.algebra
   GradedDPAlgebra.graded GradedDPAlgebra.strict
 
-attribute [local instance] TateDatum.dga TateDatum.compatible
-
 open EvenVariableAlgebra
 
 /-! ### The mapping property -/

@@ -137,8 +137,6 @@ noncomputable def internalHomMapLeft
       apply ModuleCat.hom_ext
       apply LinearMap.ext
       intro g
-      change (restrFun O Y.unop).map f ≫ homRestr O F' G a.unop g =
-        homRestr O F G a.unop ((restrFun O X.unop).map f ≫ g)
       rfl)
 
 /-- Internal Hom is contravariantly functorial in its first variable: precomposing with `g` and
@@ -345,7 +343,6 @@ lemma pairing_naturality (f : A ⟶ internalHom O B G) {U V : C}
     pairing O f V (A.map g.op a) (B.map g.op b) = G.map g.op (pairing O f U a b) := by
   unfold pairing
   rw [_root_.PresheafOfModules.naturality_apply]
-  change ((f.app (op U) a).app (op (Over.mk (𝟙 V ≫ g)))) (B.map g.op b) = _
   exact _root_.PresheafOfModules.naturality_apply (f.app (op U) a)
     (Over.homMk g (by simp) : Over.mk (𝟙 V ≫ g) ⟶ Over.mk (𝟙 U)).op b
 
@@ -373,8 +370,6 @@ noncomputable def transposeSection (f : A ⟶ internalHom O B G)
       map_smul' := fun r a => pairing_smul_left O f V.unop.left r a _ }
   naturality {V W} g := by
     apply ModuleCat.hom_ext; apply LinearMap.ext; intro a
-    change pairing O f W.unop.left (A.map g.unop.left.op a) (B.map W.unop.hom.op b) =
-      G.map g.unop.left.op (pairing O f V.unop.left a (B.map V.unop.hom.op b))
     rw [← Over.w g.unop, op_comp, _root_.PresheafOfModules.map_comp_apply]
     exact pairing_naturality O f g.unop.left a _
 
@@ -389,18 +384,12 @@ noncomputable def transposeHom (f : A ⟶ internalHom O B G) :
         intro b b'
         apply _root_.PresheafOfModules.hom_ext; intro V
         apply ModuleCat.hom_ext; apply LinearMap.ext; intro a
-        change pairing O f V.unop.left a (B.map V.unop.hom.op (b + b')) =
-          pairing O f V.unop.left a (B.map V.unop.hom.op b) +
-            pairing O f V.unop.left a (B.map V.unop.hom.op b')
         exact (congrArg (pairing O f V.unop.left a)
           (map_add (B.map V.unop.hom.op).hom b b')).trans (pairing_add_right O f V.unop.left a _ _)
       map_smul' := by
         intro r b
         apply _root_.PresheafOfModules.hom_ext; intro V
         apply ModuleCat.hom_ext; apply LinearMap.ext; intro a
-        change pairing O f V.unop.left a (B.map V.unop.hom.op (r • b)) =
-          ((ringPresheaf O).map V.unop.hom.op).hom r •
-            pairing O f V.unop.left a (B.map V.unop.hom.op b)
         exact (congrArg (pairing O f V.unop.left a)
           (_root_.PresheafOfModules.map_smul B V.unop.hom.op r b)).trans
             (pairing_smul_right O f V.unop.left _ a _) }
@@ -408,8 +397,6 @@ noncomputable def transposeHom (f : A ⟶ internalHom O B G) :
     apply ModuleCat.hom_ext; apply LinearMap.ext; intro b
     apply _root_.PresheafOfModules.hom_ext; intro W
     apply ModuleCat.hom_ext; apply LinearMap.ext; intro a
-    change pairing O f W.unop.left a (B.map W.unop.hom.op (B.map g b)) =
-      pairing O f W.unop.left a (B.map (W.unop.hom ≫ g.unop).op b)
     exact congrArg (pairing O f W.unop.left a)
       (_root_.PresheafOfModules.map_comp_apply B g W.unop.hom.op b).symm
 
@@ -425,8 +412,6 @@ lemma transposeHom_involutive (f : A ⟶ internalHom O B G) :
     (B.map (𝟙 V.unop.left).op b) = (f.app U a).app V b
   unfold pairing
   rw [_root_.PresheafOfModules.naturality_apply]
-  change (f.app U a).app (op (Over.mk (𝟙 V.unop.left ≫ V.unop.hom)))
-    (B.map (𝟙 V.unop.left).op b) = _
   have hi : B.map (𝟙 V.unop.left).op b = b :=
     ConcreteCategory.congr_hom (B.map_id (op V.unop.left)) b
   rw [hi]
@@ -527,8 +512,6 @@ noncomputable instance internalHomSecondFunctor_preservesLimits :
         (ringPresheaf O) U
       let R_U := restrFun.{v, u, w, max u v w m} O U
       have : PreservesLimits R_U := by
-        change PreservesLimits
-          (_root_.PresheafOfModules.pushforward₀ (Over.forget U) (ringPresheaf O))
         exact A.extensionRestriction.rightAdjoint_preservesLimits
       let e : R_U ⋙ coyoneda.obj (Opposite.op (R_U.obj F)) ≅
           internalHomSecondFunctor.{v, u, w, m} O F ⋙

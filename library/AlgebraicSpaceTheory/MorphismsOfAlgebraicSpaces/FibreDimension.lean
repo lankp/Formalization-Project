@@ -80,8 +80,6 @@ private theorem hasResidueFieldTranscendenceDegree_comp_ofSchemeHom {X Y Z : Sch
     ((f ≫ g).residueFieldMap x).hom.toAlgebra
   have _ : IsScalarTower (Z.residueField (g (f x))) (Y.residueField (f x))
       (X.residueField x) := IsScalarTower.of_algebraMap_eq fun z ↦ by
-    change ((f ≫ g).residueFieldMap x).hom z =
-      (f.residueFieldMap x).hom ((g.residueFieldMap (f x)).hom z)
     exact congrArg (fun k ↦ k.hom z) (Scheme.residueFieldMap_comp f g x)
   have hadd := trdeg_add_eq (Z.residueField (g (f x))) (Y.residueField (f x))
     (A := X.residueField x)

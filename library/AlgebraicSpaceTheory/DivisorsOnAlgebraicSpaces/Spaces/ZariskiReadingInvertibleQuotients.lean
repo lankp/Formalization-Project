@@ -187,7 +187,6 @@ end CategoryTheory.Adjunction
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] modulesMonoidalCategory
-attribute [local instance 5000] SheafOfModules.instPreadditive
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -473,7 +472,6 @@ def invertibleQuotientClassZariskiEquiv
             (isEquivalent_zariskiReadingInvertibleQuotient_associated hN Q))⟩⟩
 
 /-- The bijection maps the class of `Q` to the class of its Zariski reading. -/
-@[simp]
 theorem invertibleQuotientClassZariskiEquiv_mk
     (N : Modules.{u, u} B S hS (yoneda.obj T) (isAlgebraicSpace_yoneda B S hS T))
     (hN : N.IsQuasicoherentOnSite) (Q : InvertibleQuotient (yonedaSpace B S hS T) N) :

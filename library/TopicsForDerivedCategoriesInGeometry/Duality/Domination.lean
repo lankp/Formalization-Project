@@ -63,7 +63,6 @@ namespace DCAG.Duality
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -210,8 +209,3 @@ theorem nonempty_upperShriek_iso {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X}
 end Compactifications
 
 end DCAG.Duality
-
-#print axioms DCAG.Duality.isPullback_of_isOpenImmersion_of_denseRange
-#print axioms DCAG.Duality.exists_closure_fibreProduct
-#print axioms DCAG.Duality.exists_dominating_compactification
-#print axioms DCAG.Duality.nonempty_upperShriek_iso

@@ -87,7 +87,6 @@ noncomputable def symmetricAlgebraPieceZeroEquiv (X : Cᵒᵖ) :
   toFun x := SymmetricAlgebra.algebraMapInv (symPowIntVal x)
   map_add' x y := map_add _ _ _
   map_smul' r x := by
-    change SymmetricAlgebra.algebraMapInv (r • symPowIntVal x) = _
     exact map_smul _ _ _
   invFun r := ⟨algebraMap _ _ r, SymmetricAlgebra.algebraMap_mem_symmetricPowerInt_zero _ _ r⟩
   left_inv x := Subtype.ext

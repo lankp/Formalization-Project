@@ -54,9 +54,9 @@ Let `f : X ⟶ Y` be a finite morphism and `x` a point of `X` with `f ⁻¹' {f 
 
 * `AlgebraicGeometry.exists_open_preimage_le`: each neighbourhood of `x` contains the inverse image
   of a neighbourhood of `f x`.
-* `AlgebraicGeometry.exists_linearEquiv_stalkPushforward_of_finite_singleton_fiber`: for a
-  quasi-coherent module `F`, the map from the stalk of `f_* F` at `f x` to the stalk of `F` at `x`
-  is an isomorphism over `𝒪_{Y, f x}`.
+* `AlgebraicGeometry.exists_linearEquiv_stalkPushforward_of_finite_singleton_fiber`: for a module
+  `F`, the map from the stalk of `f_* F` at `f x` to the stalk of `F` at `x` is an isomorphism over
+  `𝒪_{Y, f x}`.
 * `AlgebraicGeometry.stalk_isomorphic_pushforward_of_finite_singleton_fiber`: the same in
   `ModuleCat`.
 
@@ -164,14 +164,14 @@ private lemma stalkPushforward_smul {X Y : Scheme.{u}} (f : X ⟶ Y) (F : X.Modu
   rw [Scheme.Hom.germ_stalkMap_apply f W x hW r]
   exact germ_smul F x (f ⁻¹ᵁ W) hWX (f.app W r) t
 
-/-- Let `f : X ⟶ Y` be finite with `f ⁻¹' {f x} = {x}`, and let `F` be a quasi-coherent
-`𝒪_X`-module.  Then the map from the stalk of `f_* F` at `f x` to the stalk of `F` at `x` is an
-isomorphism of `𝒪_{Y, f x}`-modules. -/
+/-- Let `f : X ⟶ Y` be finite with `f ⁻¹' {f x} = {x}`, and let `F` be an `𝒪_X`-module. Then the map
+from the stalk of `f_* F` at `f x` to the stalk of `F` at `x` is an isomorphism of
+`𝒪_{Y, f x}`-modules. -/
 @[stacks 05B8 "pushforward_stalk"]
 theorem exists_linearEquiv_stalkPushforward_of_finite_singleton_fiber
     {X Y : Scheme.{u}} (f : X ⟶ Y) [IsFinite f]
     (x : X) (hfiber : f ⁻¹' ({f x} : Set Y) = {x})
-    (F : X.Modules) [F.IsQuasicoherent] :
+    (F : X.Modules) :
     letI : Module (X.presheaf.stalk x)
         ↑(TopCat.Presheaf.stalk F.val.presheaf x) :=
       PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
@@ -200,13 +200,12 @@ theorem exists_linearEquiv_stalkPushforward_of_finite_singleton_fiber
       map_smul' := stalkPushforward_smul f F x }
   exact ⟨LinearEquiv.ofBijective lin (ConcreteCategory.bijective_of_isIso e.hom), rfl⟩
 
-/-- Let `f : X ⟶ Y` be finite with `f ⁻¹' {f x} = {x}`, and let `F` be a quasi-coherent
-`𝒪_X`-module.  Then the stalk of `F` at `x` and the stalk of `f_* F` at `f x` are isomorphic `𝒪_{Y,
-f x}`-modules. -/
+/-- Let `f : X ⟶ Y` be finite with `f ⁻¹' {f x} = {x}`, and let `F` be an `𝒪_X`-module. Then the
+stalk of `F` at `x` and the stalk of `f_* F` at `f x` are isomorphic `𝒪_{Y, f x}`-modules. -/
 theorem stalk_isomorphic_pushforward_of_finite_singleton_fiber
     {X Y : Scheme.{u}} (f : X ⟶ Y) [IsFinite f]
     (x : X) (hfiber : f ⁻¹' ({f x} : Set Y) = {x})
-    (F : X.Modules) [F.IsQuasicoherent] :
+    (F : X.Modules) :
     letI : Module (X.presheaf.stalk x)
         ↑(TopCat.Presheaf.stalk F.val.presheaf x) :=
       PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier

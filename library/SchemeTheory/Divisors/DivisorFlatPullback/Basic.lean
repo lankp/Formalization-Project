@@ -93,7 +93,6 @@ theorem isPullbackDefined_of_flat {X Y : Scheme.{u}} (f : X ⟶ Y)
     (D : Y.IdealSheafData) [Flat f]
     (hD : IsEffectiveCartierDivisor D) :
     IsPullbackDefined f D := by
-  change IsEffectiveCartierDivisor (D.comap f)
   refine (isEffectiveCartierDivisor_iff_affineLocal (D.comap f)).2 fun x hx ↦ ?_
   have hxSupport : x ∈ (D.comap f).support :=
     Scheme.IdealSheafData.mem_supportSet_iff_mem_support.mp hx

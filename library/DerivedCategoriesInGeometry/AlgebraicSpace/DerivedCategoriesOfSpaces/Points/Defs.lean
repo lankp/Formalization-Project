@@ -49,9 +49,9 @@ is in
 ## Implementation notes
 
 The import of
-`AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.PseudoCoherentCohomologyUnconditional`
-provides the abelian structure `AlgebraicGeometry.Space.modules_abelian` on the modules, with which
-the cohomology sheaves are formed here and in the files that use these definitions.
+`AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.PseudoCoherentCohomologyUnconditional` provides the
+abelian structure `AlgebraicGeometry.Space.instAbelianModules` on the modules, with which the
+cohomology sheaves are formed here and in the files that use these definitions.
 
 ## References
 

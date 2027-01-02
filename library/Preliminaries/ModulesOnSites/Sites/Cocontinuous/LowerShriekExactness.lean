@@ -130,13 +130,12 @@ private theorem preservesFiniteLimits_lan_ab
     preservesFiniteLimits_of_natIso (Functor.lanCompIsoOfPreserves U u.op).symm
   exact preservesFiniteLimits_of_reflects_of_preserves _ R₂
 
-/-- If a continuous functor between sites has a source with fibre products and equalizers which
-it preserves, then lower shriek on abelian sheaves preserves finite limits. -/
+/-- If a functor between sites has a source with fibre products and equalizers which it preserves,
+then lower shriek on abelian sheaves preserves finite limits. -/
 @[stacks 04BH "preservation of finite limits", instance, sga "4 III 1.3" "5), Ab-valued"]
 theorem gShriek_preservesFiniteLimits
     {C : Type uC} [Category.{vC} C] {D : Type uD} [Category.{vD} D]
     (u : C ⥤ D) (J : GrothendieckTopology C) (K : GrothendieckTopology D)
-    [u.IsContinuous J K]
     [HasPullbacks C] [HasEqualizers C]
     [PreservesLimitsOfShape WalkingCospan u]
     [PreservesLimitsOfShape WalkingParallelPair u]

@@ -40,7 +40,6 @@ namespace DCAG.Duality
 open DCAG.Duality.DerivedPushforward DCAG.Divisors CayleyTrick
 
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-attribute [local instance] schemeModulesMonoidal schemeModulesSymmetric
 
 local notation "Lp" => quasiCoherentDerivedPullback'
 local notation "Rp" => qcqsRestrictedDerivedPushforward

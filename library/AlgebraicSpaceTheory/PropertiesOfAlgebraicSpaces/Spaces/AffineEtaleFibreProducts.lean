@@ -88,8 +88,6 @@ instance instHasPullbacks : HasPullbacks (AffineEtale B S hS F) :=
 /-- The fibre products of affine étale charts are those of the schemes. -/
 instance instPreservesPullbacksToScheme :
     PreservesLimitsOfShape WalkingCospan (toScheme B S hS F) := by
-  change PreservesLimitsOfShape WalkingCospan
-    (inclusion B S hS F ⋙ (SmallEtale.toOver B S hS F ⋙ BigFppfOver.toScheme B S hS))
   apply comp_preservesLimitsOfShape
 
 /-- A morphism of affine étale charts is étale as a morphism of schemes. -/

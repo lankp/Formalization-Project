@@ -78,8 +78,6 @@ theorem degreeZeroComponent_smul_coe
     (x : M.grading n) :
     ((a • x : M.grading n) : M.M) = MulOpposite.op a • (x : M.M) := rfl
 
-attribute [local instance] absModRightModule absModRightScalarTower absModDecomposition
-
 variable {A₁ : DifferentialGradedAlgebra.{u, u} R}
   (L : DifferentialGradedModule.{u, u, u} A₁)
   (N : DifferentialGradedModule.{u, u, u} (degreeZero R A))
@@ -103,13 +101,6 @@ def absModSummandModule (p q : ℤ) : Module A (L.grading p ⊗[R] N.grading q) 
   (TensorProduct.comm R (L.grading p) (N.grading q)).toAddEquiv.module A
 
 attribute [local instance] absModSummandModule
-
-/-- The `R`- and `A`-actions on the bigraded summand `L^p ⊗_R N^q` form a scalar tower. -/
-theorem absModSummand_isScalarTower (p q : ℤ) :
-    IsScalarTower R A (L.grading p ⊗[R] N.grading q) :=
-  (TensorProduct.comm R (L.grading p) (N.grading q)).isScalarTower A
-
-attribute [local instance] absModSummand_isScalarTower
 
 /-- The `A`-action on the bigraded summand `L^p ⊗_R N^q` acts on the second factor of a pure
 tensor: `a • (x ⊗ y) = x ⊗ (a • y)`. -/

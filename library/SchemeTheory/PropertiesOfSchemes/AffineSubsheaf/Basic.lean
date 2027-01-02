@@ -66,7 +66,7 @@ def spanRestrictFamily (A : Set Γ(F, ⊤)) (U : X.affineOpens) :
   Submodule.span Γ(X, U.1) (spanRestrict F A U)
 
 /-- The spans of the restrictions of a set of global sections are compatible with restriction. -/
-theorem isCompatible_spanRestrictFamily [F.IsQuasicoherent] (A : Set Γ(F, ⊤)) :
+theorem isCompatible_spanRestrictFamily (A : Set Γ(F, ⊤)) :
     IsCompatible F (spanRestrictFamily F A) := by
   refine isCompatible_span F (spanRestrict F A) fun U V h ↦ ?_
   congr 1

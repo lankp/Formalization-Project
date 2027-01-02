@@ -182,7 +182,7 @@ def smallEtaleModelDerivedTensorIso :
           (smallEtaleModelRingedSite B S hS X.1 X.2)) :=
   Functor.isoWhiskerLeft _ (smallEtaleModelDerivedPullbackIso B S hS X).symm ≪≫
     derivedPullbackTensorIso (smallEtaleModelRingedToposHom B S hS X)
-      (DCAG.SheafOfModules.canonicalDerivedTensorProduct _)
+      (DCAG.SheafOfModules.canonicalDerivedTensorProduct.{u, u} _)
       (smallEtaleDerivedTensorProduct B S hS X) ≪≫
     Functor.isoWhiskerRight (NatIso.prod (smallEtaleModelDerivedPullbackIso B S hS X)
       (smallEtaleModelDerivedPullbackIso B S hS X)) _

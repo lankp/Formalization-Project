@@ -25,7 +25,8 @@ public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedTensorDual
   when `Hom(A[p], B)` vanishes for `p ∈ [a, b]`.
 * `AlgebraicGeometry.isGE_derivedDual_single`: the derived dual of a module in degree zero lies in
   degrees `≥ 0`.
-* `AlgebraicGeometry.isGE_dtenR_single_of_isFlat`: a derived tensor product with a flat module in
+* `AlgebraicGeometry.isGE_derivedTensor_single_of_isFlat`: a derived tensor product with a flat
+module in
   degree zero preserves `D^{≥ 0}`.
 
 ## References
@@ -102,11 +103,6 @@ end Closure
 
 section Vanishing
 
-attribute [local instance] CategoryTheory.Functor.flip_obj_additive
-attribute [local instance] DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorAdditive
-  DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorObjAdditive
-  DCAG.Topology.SheafTensorAdditiveOnOpens.hasMapBifunctorSheafTensor
-
 open DCAG.Cohomology.PerfectComplexes (IsPerfect)
 
 variable {k : Type u} [Field k] {X Y : Scheme.{u}} (f : X ⟶ Spec (.of k)) (g : Y ⟶ Spec (.of k))
@@ -127,7 +123,7 @@ theorem isGE_derivedDual_single (E : X.Modules) :
   rwa [sub_self] at h
 
 /-- A derived tensor product with a flat module in degree zero preserves `D^{≥ 0}`. -/
-theorem isGE_dtenR_single_of_isFlat (K : DerivedCategory X.Modules) (hK : K.IsGE 0)
+theorem isGE_derivedTensor_single_of_isFlat (K : DerivedCategory X.Modules) (hK : K.IsGE 0)
     (N : X.Modules)
     (hN : AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := X.toRingedSpace.sheaf) N) :
     (((derivedTensorProductFunctor X.toRingedSpace.sheaf).obj K).obj

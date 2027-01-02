@@ -51,7 +51,6 @@ abbrev spaceModulesHasDerivedCategory (B : BigFppfSite.{u}) (S : Scheme.{u})
 
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] isGrothendieckAbelian_modules
-attribute [local instance] enoughInjectives_modules
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : AlgebraicSpaces B S hS}

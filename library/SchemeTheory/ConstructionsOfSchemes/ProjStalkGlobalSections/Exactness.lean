@@ -37,13 +37,10 @@ Let `S` be a nonnegatively graded ring. A short exact sequence `0 → M → N �
 
 open CategoryTheory TopologicalSpace Opposite TopCat DirectSum
 open AlgebraicGeometry
-open DCAG.GradedLocalization
-
 namespace DCAG.AlgebraicGeometry.ProjStalkGlobalSections
 
 universe u v w t t' t''
 
-attribute [local instance] ProjectiveSpectrum.isPrime
 attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
@@ -188,7 +185,6 @@ private theorem exists_stalkMap_eq_mk (φ : M →ₗ[S] N)
       mk_mem_degreeZeroModuleAt 𝒮 𝒨 x e _ s (decompose 𝒨 m (e : ℤ)).2 hs⟩
   refine ⟨a, ?_⟩
   rw [associatedModuleSheafStalkMap_equiv, ha]
-  change LocalizedModule.map _ φ (LocalizedModule.mk (decompose 𝒨 m (e : ℤ) : M) s) = _
   rw [LocalizedModule.map_mk, hdec]
 
 /-- A surjective degree-preserving map induces a surjective map on stalks. -/

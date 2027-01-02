@@ -88,7 +88,7 @@ def fromAffineSpace (N : ℕ) (i : Fin (N + 1)) (S : Scheme.{u}) :
     (terminal.hom_ext _ _)
 
 /-- The morphism `fromAffineSpace N i S` is a morphism over `S`. -/
-@[reassoc (attr := simp)]
+@[simp, reassoc]
 theorem fromAffineSpace_over (N : ℕ) (i : Fin (N + 1)) (S : Scheme.{u}) :
     fromAffineSpace.{u} N i S ≫ (ProjectiveSpace N S ↘ S) =
       AffineSpace (ULift.{u} (Fin N)) S ↘ S :=

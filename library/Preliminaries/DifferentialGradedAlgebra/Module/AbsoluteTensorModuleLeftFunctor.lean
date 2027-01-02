@@ -35,8 +35,6 @@ universe u
 
 namespace DifferentialGradedModule
 
-attribute [local instance] absModRightModule absModRightScalarTower absModDecomposition
-
 variable {R : Type u} [CommRing R] {A B : DifferentialGradedAlgebra.{u, u} R}
 
 /-- The homomorphism `φ ⊗ 1 : L ⊗_R N ⟶ L' ⊗_R N` of a homomorphism `φ : L ⟶ L'`. -/

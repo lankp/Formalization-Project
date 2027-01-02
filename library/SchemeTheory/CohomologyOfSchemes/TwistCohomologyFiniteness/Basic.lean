@@ -48,8 +48,6 @@ namespace AlgebraicGeometry
 
 universe u
 
-attribute [local instance] HasDerivedCategory.standard
-
 /-! ### Cohomology over a field, as restriction of scalars -/
 
 /-- The homomorphism from the field `k` to the global sections of the structure sheaf of a scheme

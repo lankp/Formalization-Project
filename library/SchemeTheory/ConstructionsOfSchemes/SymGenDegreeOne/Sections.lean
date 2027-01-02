@@ -52,7 +52,7 @@ variable {X : Scheme.{u}} (E : X.Modules) {V : X.Opens} (hV : IsAffineOpen V) (n
 
 /-- The map from the presheaf of base changes of `Sym^n_{Γ(X, V)}(Γ(E, V))` to its sheafification is
 surjective on the global sections of `Spec Γ(X, V)`. -/
-theorem surjective_sheafifyUnit_affineBaseChange [E.IsQuasicoherent] :
+theorem surjective_sheafifyUnit_affineBaseChange :
     Function.Surjective fun x ↦ PresheafOfModules.Hom.app
       (PresheafOfModules.sheafifyUnit (𝟙 (Spec Γ(X, V)).ringCatSheaf.obj)
         (AffineBaseChange.presheaf (pieceAt E V n))) (op (⊤ : (Spec Γ(X, V)).Opens)) x := by

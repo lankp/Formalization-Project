@@ -331,7 +331,6 @@ theorem coordsEquivBar_symm_mem (hc : ∀ p l, c p l ∈ (barStages U p).grading
     have hj : deg p l = j := by
       by_contra hj
       exact Finsupp.mem_support_iff.1 hl (repr_eq_zero_of_mem (c p) (hc p) hy hj)
-    change _ ∈ V.grading (i + j - deg p l)
     rw [hj, add_sub_cancel_right]
     exact Submodule.smul_mem _ _ hv
   · exact zero_mem _

@@ -154,8 +154,6 @@ with dualizing complex `ω_X^• = f^×(𝒪_{Spec k})` and dualizing sheaf `ω_
 
 @[expose] public noncomputable section
 
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 
 universe u w

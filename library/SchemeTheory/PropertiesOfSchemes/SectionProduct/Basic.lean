@@ -146,12 +146,7 @@ theorem mapFun_mem_maximalSmul {M N : X.Modules} (φ : M ⟶ N) (x : X)
 
 section Unit
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-  DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
-  DCAG.SheafInternalHom.isMonoidal_localIso
-  DCAG.SheafInternalHom.isLocalization_sheafify DCAG.SheafInternalHom.monoidalCategory
-  DCAG.SheafInternalHom.sheafifyMonoidal DCAG.SheafInternalHom.braidedCategory
-  DCAG.SheafInternalHom.schemeMonoidalCategory
+attribute [local instance] DCAG.SheafInternalHom.schemeMonoidalCategory
   DCAG.SectionRingGeometric.schemeBraidedCategory
 
 /-- The global section of `F` given by a morphism from the monoidal unit to `F`. -/
@@ -278,7 +273,6 @@ variable (L : X.Modules)
 
 attribute [local instance] DCAG.SectionRingGeometric.schemePreadditive
   DCAG.SectionRingGeometric.schemeTensorRightAdditive
-  DCAG.SectionRingGeometric.schemeSectionCommRing
 
 /-- The product of two homogeneous elements of the section ring. -/
 theorem of_mul_of (n m : ℕ) (s : DCAG.GradedSections.powSections L n)

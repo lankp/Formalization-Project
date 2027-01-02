@@ -51,10 +51,6 @@ namespace DCAG.SheafOfModules
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [local instance] DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorAdditive
-  DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorObjAdditive
-  DCAG.Topology.SheafTensorAdditiveOnOpens.hasMapBifunctorSheafTensor
-
 variable (X : RingedSpace.{u, u}) (K M : DerivedCategory (OXMod.{u, u} X))
 
 /-- The dual `K^∨ = RSheafHom(K, O_X)` of a perfect object `K` of `D(O_X)` is perfect. -/

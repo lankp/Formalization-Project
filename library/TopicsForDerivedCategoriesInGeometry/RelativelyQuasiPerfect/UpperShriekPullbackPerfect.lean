@@ -87,8 +87,6 @@ open DCAG.BaseChange DCAG.Duality DCAG.Mates
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 variable {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
@@ -111,7 +109,6 @@ theorem pullQcPushQcAdj_homEquiv_hom (hfqc : IsQuasiCompact B S hS f.hom)
   rw [pullQcPushQcAdj_eq]
   refine (congrArg (fun ψ : A ⟶ (pushQc f hfqc hfqs).obj M ↦ ψ.hom) h).trans ?_
   refine Eq.trans ?_ (Adjunction.homEquiv_unit (pullPushAdj f) _ _ _).symm
-  change (pullPushAdj f).unit.app A.obj ≫ (push f).map (𝟙 _) ≫ (push f).map φ.hom ≫ 𝟙 _ = _
   exact congrArg (fun ψ ↦ (pullPushAdj f).unit.app A.obj ≫ ψ)
     ((congrArg (fun ψ ↦ ψ ≫ (push f).map φ.hom ≫ 𝟙 _) (CategoryTheory.Functor.map_id _ _)).trans
       ((Category.id_comp _).trans (Category.comp_id _)))

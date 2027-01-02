@@ -45,8 +45,6 @@ universe u
 
 namespace DCAG.Discriminant
 
-attribute [local instance] algebraDualModule
-
 /-! ### Affine neighbourhoods -/
 
 section Gluing

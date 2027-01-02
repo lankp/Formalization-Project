@@ -116,7 +116,6 @@ private theorem ιTensorObj_d (K L : CochainComplex (ModuleCat R) ℤ)
       q (b + 1) (by change p + 1 + q = b + 1; lia),
     mapBifunctor.d₂_eq _ _ _ _ p (show (ComplexShape.up ℤ).Rel q (q + 1) from rfl)
       (b + 1) (by change p + (q + 1) = b + 1; lia)]
-  change (1 : ℤˣ) • _ + p.negOnePow • _ = _
   simp [one_smul]
 
 /-- Since evaluation is a morphism of complexes into the unit complex, its two restrictions to
@@ -324,7 +323,6 @@ private theorem finite_support_of_hom_to_tensor (M N : CochainComplex (ModuleCat
   · intro n hn
     apply ModuleCat.hom_ext
     apply LinearMap.ext_ring
-    change (Sigma.π Z ⟨(n, -n), by lia⟩).hom (f.hom 1) = 0
     exact hz _ fun h ↦ hn (Finset.mem_image_of_mem (fun a ↦ a.val.1) h)
 
 /-- The right unitor of complexes, restricted to the summand `M^n ⊗ R`. -/
@@ -498,10 +496,6 @@ noncomputable abbrev signedDual (M : CochainComplex (ModuleCat R) ℤ) :
       intro n
       apply ModuleCat.hom_ext
       ext f m
-      change (- (n + 1).negOnePow : ℤˣ) •
-        (((-n.negOnePow : ℤˣ) •
-          Module.Dual.transpose (M.d (-(n + 1)) (-n)).hom f)
-            ((M.d (-(n + 1 + 1)) (-(n + 1))).hom m)) = 0
       have hd := LinearMap.congr_fun
         (congrArg ModuleCat.Hom.hom (M.d_comp_d (-(n + 1 + 1)) (-(n + 1)) (-n))) m
       simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_zero,
@@ -850,7 +844,6 @@ private theorem dualCoevaluation_d (M : CochainComplex (ModuleCat R) ℤ)
     rcases Int.units_eq_one_or n.negOnePow with h | h <;>
       simp only [Int.negOnePow_neg, h] <;> decide
   rw [hn, Units.neg_smul, one_smul]
-  change _ + -_ = 0
   rw [add_neg_eq_zero]
   exact canonical_coevaluation_naturality (M.X (-(n + 1))) (M.X (-n))
     (M.d (-(n + 1)) (-n))
@@ -990,10 +983,6 @@ private theorem signedDual_coevaluation_evaluation
   rw [left_snake_component M (signedDual M) ce _ s
     (homogeneousCoevaluation M hM) hη hz k, ι_dualEvaluationHom_f]
   let := dualPairing M hM k (-k) (by lia)
-  change (ρ_ ((signedDual M).X (-k))).inv ≫
-    ((signedDual M).X (-k) ◁ η_ (M.X k) ((signedDual M).X (-k))) ≫
-    (α_ _ _ _).inv ≫ (ε_ (M.X k) ((signedDual M).X (-k)) ▷ _) ≫
-    (λ_ _).hom = 𝟙 _
   rw [ExactPairing.coevaluation_evaluation_assoc]
   simp
 
@@ -1016,9 +1005,6 @@ private theorem signedDual_evaluation_coevaluation
   rw [right_snake_component M (signedDual M) ce _ s
     (homogeneousCoevaluation M hM) hη hz n, ι_dualEvaluationHom_f]
   let := dualPairing M hM n (-n) (by lia)
-  change (λ_ (M.X n)).inv ≫ (η_ (M.X n) ((signedDual M).X (-n)) ▷ _) ≫
-    (α_ _ _ _).hom ≫ (M.X n ◁ ε_ (M.X n) ((signedDual M).X (-n))) ≫
-    (ρ_ _).hom = 𝟙 _
   rw [ExactPairing.evaluation_coevaluation_assoc]
   simp
 
@@ -1144,8 +1130,6 @@ private theorem homCxMap_id_postcomp
   ext n z
   apply Cochain.ext
   intro i j hij
-  change (DCAG.HomComplex.TensorHomMap.mapDeg M M K L (𝟙 M) f n z).v i j hij =
-    (z.comp (Cochain.ofHom f) (add_zero n)).v i j hij
   refine (DCAG.HomComplex.TensorHomMap.mapDeg_v ..).trans ?_
   refine Eq.trans ?_ (Cochain.comp_v z (Cochain.ofHom f) (add_zero n) i j j hij (add_zero j)).symm
   simp
@@ -1177,10 +1161,6 @@ private theorem tensorRightAdjunction_counit_apply
   rw [reassoc_of% (ι_whiskerLeft K (N ⊗ M) _ (ε_ M N) p 0 p (add_zero p)),
     ι_rightUnitor_hom] at h'
   rw [tensorRightAdjunction_counit]
-  change (((ιTensorObj K N p q n hpq ▷ M.X (-q)) ≫
-    ιTensorObj (K ⊗ N) M n (-q) p (by lia) ≫
-    (α_ K N M).hom.f p ≫ (K ◁ ε_ M N).f p ≫ (ρ_ K).hom.f p).hom
-      ((x ⊗ₜ[R] y) ⊗ₜ[R] m)) = _
   exact congrArg (fun k ↦ k.hom ((x ⊗ₜ[R] y) ⊗ₜ[R] m)) h'
 
 /-- Stacks 0FNL. For a complex `M` with left dual `N`, the canonical sign-free tensor–Hom

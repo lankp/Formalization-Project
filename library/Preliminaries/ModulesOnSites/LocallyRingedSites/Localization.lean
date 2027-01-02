@@ -71,13 +71,11 @@ theorem locallyEitherUnit_over {C : Type u} [Category.{v} C] {J : GrothendieckTo
     (O : Sheaf J CommRingCat.{w}) (U : C) (hO : LocallyEitherUnit O) :
     LocallyEitherUnit (O.over U) := by
   intro V f
-  change O.obj.obj (op V.left) at f
   obtain ⟨S, hS, hP⟩ := hO V.left f
   refine ⟨(Sieve.overEquiv V).symm S, ?_, ?_⟩
   · rw [GrothendieckTopology.mem_over_iff]
     simpa using hS
   · intro W g hg
-    change IsUnit (O.obj.map g.left.op f) ∨ IsUnit (O.obj.map g.left.op (1 - f))
     exact hP g.left (by simpa using hg)
 
 /-- If `0` and `1` agree nowhere in `O`, then so in `O|_U`. -/

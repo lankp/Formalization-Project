@@ -186,8 +186,6 @@ theorem restrictSquareDerivedIso_hom_app_q_obj'
 section Models
 
 variable
-  [(ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp uAp} g).IsLeftAdjoint]
-  [(ModuleCat.extendScalars.{uA, uAp, max v uR uA uRp uAp} h).IsLeftAdjoint]
   (L_g : DerivedCategory (ModuleCat.{max v uR uA uRp uAp} R) ⥤
     DerivedCategory (ModuleCat.{max v uR uA uRp uAp} R'))
   (L_h : DerivedCategory (ModuleCat.{max v uR uA uRp uAp} A) ⥤

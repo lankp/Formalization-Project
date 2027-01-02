@@ -20,8 +20,8 @@ public import SchemeTheory.Divisors.Reflexive.Basic
 
 ## Main results
 
-* `AlgebraicGeometry.isTorsionFree_iff_forall_stalk`: a quasi-coherent module is torsion free if
-  and only if its stalks are.
+* `AlgebraicGeometry.isTorsionFree_iff_forall_stalk`: a module is torsion free if and only if its
+  stalks are.
 * `AlgebraicGeometry.isTorsionFree_iff_forall_isAffineOpen`: it is so if and only if its sections
   over affine opens are.
 * `AlgebraicGeometry.isTorsionFree_middle_of_shortExact`: an extension of torsion-free modules is
@@ -76,7 +76,7 @@ private theorem exists_smul_eq_zero_of_stalk {X : Scheme.{u}} (F : X.Modules) (x
 /-- If a nonzero element of the local ring kills an element of the stalk of `F`, then on an affine
 open neighbourhood the latter is the germ of a section killed by a nonzero function. -/
 private theorem exists_affine_smul_eq_zero_of_stalk
-    {X : Scheme.{u}} [IsIntegral X] (F : X.Modules) (x : X)
+    {X : Scheme.{u}} (F : X.Modules) (x : X)
     (r : X.presheaf.stalk x) (m : ↑(F.presheaf.stalk x)) (hr : r ≠ 0)
     (hkill :
       letI : Module (X.presheaf.stalk x) ↑(F.presheaf.stalk x) :=
@@ -103,11 +103,11 @@ private theorem isTorsionSection_of_smul_eq_zero {X : Scheme.{u}} [IsIntegral X]
     (PresheafOfModules.germ_smul F.val y V hy a b).symm.trans
       ((congrArg _ hab).trans (map_zero _))⟩
 
-/-- A quasi-coherent module on an integral scheme is torsion free precisely when its
-stalk at every point is torsion free over the local ring at that point. -/
+/-- A module on an integral scheme is torsion free precisely when its stalk at every point is
+torsion free over the local ring at that point. -/
 @[stacks 0AXW]
 theorem isTorsionFree_iff_forall_stalk
-    {X : Scheme.{u}} [IsIntegral X] (F : X.Modules) [F.IsQuasicoherent] :
+    {X : Scheme.{u}} [IsIntegral X] (F : X.Modules) :
     IsTorsionFree F ↔
       ∀ x : X,
         letI : Module (X.presheaf.stalk x) ↑(F.presheaf.stalk x) :=
@@ -137,7 +137,7 @@ theorem isTorsionFree_iff_forall_stalk
     convert heq using 1 <;> congr 1
 
 private theorem germ_eq_zero_of_affine_sections_torsionFree
-    {X : Scheme.{u}} [IsIntegral X] (F : X.Modules) [F.IsQuasicoherent]
+    {X : Scheme.{u}} [IsIntegral X] (F : X.Modules)
     (hF : ∀ V : X.Opens, IsAffineOpen V →
       Module.IsTorsionFree Γ(X, V) Γ(F, V))
     {U : X.Opens} (s : Γ(F, U)) (x : X) (hx : x ∈ U)
@@ -156,11 +156,11 @@ private theorem germ_eq_zero_of_affine_sections_torsionFree
     simpa using hmul
   rw [← hbV, hbVzero, map_zero]
 
-/-- A quasi-coherent module on an integral scheme is torsion free if and only if its
-sections on every affine open are torsion free over the ring of functions there. -/
+/-- A module on an integral scheme is torsion free if and only if its sections on every affine open
+are torsion free over the ring of functions there. -/
 @[stacks 0AXS]
 theorem isTorsionFree_iff_forall_isAffineOpen
-    {X : Scheme.{u}} [IsIntegral X] (F : X.Modules) [F.IsQuasicoherent] :
+    {X : Scheme.{u}} [IsIntegral X] (F : X.Modules) :
     IsTorsionFree F ↔
       ∀ U : X.Opens, IsAffineOpen U → Module.IsTorsionFree Γ(X, U) Γ(F, U) := by
   constructor
@@ -187,13 +187,10 @@ theorem isTorsionFree_iff_forall_isAffineOpen
     refine ⟨V, iVU.le, hxV, ?_⟩
     convert heq using 1 <;> congr 1
 
-/-- A short exact extension of torsion-free quasi-coherent modules on an integral
-scheme is torsion free. -/
+/-- A short exact extension of torsion-free modules on an integral scheme is torsion free. -/
 @[stacks 0AXX]
 lemma isTorsionFree_middle_of_shortExact {X : Scheme.{u}} [IsIntegral X]
-    (S : ShortComplex X.Modules) (hS : S.ShortExact)
-    [S.X₁.IsQuasicoherent] [S.X₂.IsQuasicoherent] [S.X₃.IsQuasicoherent]
-    (h₁ : IsTorsionFree S.X₁)
+    (S : ShortComplex X.Modules) (hS : S.ShortExact) (h₁ : IsTorsionFree S.X₁)
     (h₃ : IsTorsionFree S.X₃) :
     IsTorsionFree S.X₂ := by
   refine (isTorsionFree_iff_forall_stalk _).mpr fun x ↦ ?_
@@ -205,8 +202,6 @@ lemma isTorsionFree_middle_of_shortExact {X : Scheme.{u}} [IsIntegral X]
   have : Module.IsTorsionFree _ (DCAG.SheafOfModules.FlatShortExact.abStalk S.X₃ x) :=
     (isTorsionFree_iff_forall_stalk S.X₃).mp h₃ x
   obtain ⟨f, g, hf, hfg, _⟩ := DCAG.SheafOfModules.FlatShortExact.stalkShortExact S hS x
-  change Module.IsTorsionFree (X.presheaf.stalk x) (DCAG.SheafOfModules.FlatShortExact.abStalk
-    S.X₂ x)
   exact Module.isTorsionFree_of_injective_of_exact f g hf hfg
 
 end AlgebraicGeometry

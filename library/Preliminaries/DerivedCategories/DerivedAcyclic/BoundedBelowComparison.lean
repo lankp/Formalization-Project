@@ -80,7 +80,6 @@ lemma isLE_stupidTruncLE {A : Type*} [Category* A] [Abelian A]
     [HasDerivedCategory A] (K : CochainComplex A ℤ) (a : ℤ) :
     (DerivedCategory.Q.obj
       (K.stupidTrunc (ComplexShape.embeddingUpIntLE a))).IsLE a := by
-  change DerivedCategory.TStructure.t.IsLE _ a
   refine ⟨K.stupidTrunc (ComplexShape.embeddingUpIntLE a), Iso.refl _,
     (CochainComplex.isStrictlyLE_iff _ _).2 fun i hi ↦ ?_⟩
   exact K.isZero_stupidTrunc_X (ComplexShape.embeddingUpIntLE a) i
@@ -156,8 +155,6 @@ lemma isIso_homologyMap_map_ιStupidTrunc
         (K.ιStupidTrunc (ComplexShape.embeddingUpIntGE a))) q) := by
   let g := (F.mapHomologicalComplex (ComplexShape.up ℤ)).map
     (K.ιStupidTrunc (ComplexShape.embeddingUpIntGE a))
-  change IsIso (ShortComplex.homologyMap
-    ((HomologicalComplex.shortComplexFunctor B (ComplexShape.up ℤ) q).map g))
   have key (i : ℤ) (hi : a ≤ i) : IsIso (g.f i) := by
     have := isIso_ιStupidTrunc_f K a i hi
     dsimp [g]

@@ -37,8 +37,6 @@ public import SchemeTheory.PropertiesOfSchemes.LocallyProjective
 
 open CategoryTheory
 
-attribute [local instance] AlgebraicGeometry.Space.isContinuous_smallBaseChange
-
 universe u v
 
 namespace AlgebraicGeometry.Space

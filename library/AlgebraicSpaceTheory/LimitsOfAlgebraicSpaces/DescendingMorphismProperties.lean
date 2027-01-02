@@ -250,7 +250,6 @@ private theorem isSurjective_chart_iff {X Y X' Y' Uu Vv Ww : (BigFppfOver B S hS
     have h := (IsPullback.of_hasPullback a qq).paste_horiz (IsPullback.of_hasPullback f v)
     rw [hvsq.w] at h
     exact isSurjective_snd_iff h ((IsPullback.of_hasPullback f' v').paste_horiz hfsq)
-  change IsSurjective B S hS (pullback.snd (u ≫ a) qq) ↔ _
   rw [← hsnd]
   constructor
   · intro hs

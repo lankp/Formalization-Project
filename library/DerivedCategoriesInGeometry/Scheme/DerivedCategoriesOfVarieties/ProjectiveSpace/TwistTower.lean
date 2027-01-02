@@ -41,6 +41,7 @@ projection and pushed forward along the other.
 
 @[expose] public section
 
+open AlgebraicGeometry.Scheme.Modules (derivedPushforward derivedTensor)
 open CategoryTheory CategoryTheory.Limits CategoryTheory.ObjectProperty
 open DCAG.AlgebraicGeometry.BeilinsonCoherentCharacterization
 open DCAG.AlgebraicGeometry.ProjTwistTensorPow (twistOver)
@@ -69,18 +70,20 @@ theorem isFiniteLocallyFree_twistOver (d : ℤ) :
 
 /-- For a proper morphism `f : X ⟶ Spec k` there is a `t` such that, for `ℰ` finite locally free
 and `ℱ` coherent, `H^i(Rf_*(ℰ ⊗ ℱ)) = 0` unless `0 ≤ i ≤ t`. -/
-theorem exists_forall_isZero_homology_dpush_tensor {k : Type u} [Field k] {X : Scheme.{u}}
+theorem exists_forall_isZero_homology_derivedPushforward_tensor {k : Type u} [Field k] {X :
+    Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] :
     ∃ t : ℕ, ∀ E F : X.Modules,
       SheafOfModules.IsFiniteLocallyFree.{u, u, u} (R := X.ringCatSheaf) E → F.IsCoherent →
       ∀ i : ℤ, i < 0 ∨ (t : ℤ) < i →
         IsZero ((DerivedCategory.homologyFunctor (Spec (.of k)).Modules i).obj
-          ((dpush f).obj ((dtenR X ((DerivedCategory.singleFunctor X.Modules 0).obj F)).obj
+          ((derivedPushforward f).obj
+            (((derivedTensor X).flip.obj ((DerivedCategory.singleFunctor X.Modules 0).obj F)).obj
             ((DerivedCategory.singleFunctor X.Modules 0).obj E)))) := by
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   obtain ⟨N, hN⟩ := exists_isZero_homology_derivedPushforward f
   refine ⟨N.toNat, fun E F hE hF i hi ↦ ?_⟩
-  let K := (dtenR X ((DerivedCategory.singleFunctor X.Modules 0).obj F)).obj
+  let K := ((derivedTensor X).flip.obj ((DerivedCategory.singleFunctor X.Modules 0).obj F)).obj
     ((DerivedCategory.singleFunctor X.Modules 0).obj E)
   let e := derivedTensorSymmIso X.toRingedSpace.sheaf
       ((DerivedCategory.singleFunctor X.Modules 0).obj E)
@@ -126,18 +129,18 @@ theorem retractClosure_Q_obj_of_nonempty_iso_X {Y : Scheme.{u}} {n : ℕ}
 /-- Let `𝒢` be finite locally free and `ℱ` coherent on `ℙⁿ_k`, with `H^i(Rp_*(𝒢 ⊗ ℱ)) = 0` unless
 `0 ≤ i ≤ t`. For `j ≤ n` the transform of `ℱ` by the kernel `𝒢 ⊠ 𝒪(-j)` is a direct summand of a
 finite direct sum of the `𝒪(-a)[i]` with `0 ≤ a ≤ n` and `-t ≤ i ≤ 0`. -/
-theorem fourierMukaiKernelFunctor_externalTensorProduct_twistOver_mem {j : ℕ} (hj : j ≤ n)
+theorem kernelIntegralTransform_externalTensorProduct_twistOver_mem {j : ℕ} (hj : j ≤ n)
     {G F : (projectiveSpaceOver n (Spec (.of k))).Modules}
     (hG : SheafOfModules.IsFiniteLocallyFree.{u, u, u}
       (R := (projectiveSpaceOver n (Spec (.of k))).ringCatSheaf) G) (hF : F.IsCoherent) (t : ℕ)
     (ht : ∀ i : ℤ, i < 0 ∨ (t : ℤ) < i →
       IsZero ((DerivedCategory.homologyFunctor (Spec (.of k)).Modules i).obj
-        ((dpush (projectiveSpaceStructure k n)).obj
-          ((dtenR _ ((DerivedCategory.singleFunctor _ 0).obj F)).obj
+        ((derivedPushforward (projectiveSpaceStructure k n)).obj
+          (((derivedTensor _).flip.obj ((DerivedCategory.singleFunctor _ 0).obj F)).obj
             ((DerivedCategory.singleFunctor _ 0).obj G))))) :
     ((⨆ i ∈ Set.Icc (0 : ℤ) (t : ℤ), (twistFamily k n).isoClosure.shift i
       ).binaryProductsClosure).retractClosure
-        ((fourierMukaiKernelFunctor (projectiveSpaceStructure k n) (projectiveSpaceStructure k n)
+        ((kernelIntegralTransform (projectiveSpaceStructure k n) (projectiveSpaceStructure k n)
           ((DerivedCategory.singleFunctor _ 0).obj F)).obj
             ((DerivedCategory.singleFunctor (projectiveSpaceSquare k n).Modules 0).obj
               (externalTensorProduct (projectiveSpaceStructure k n) (projectiveSpaceStructure k n) G
@@ -145,7 +148,7 @@ theorem fourierMukaiKernelFunctor_externalTensorProduct_twistOver_mem {j : ℕ} 
   have : IsProper (projectiveSpaceStructure k n) := inferInstance
   have : Flat (projectiveSpaceStructure k n) := inferInstance
   refine monotone_retractClosure (limitsClosure_monotone _ (iSup₂_mono fun i _ W hW ↦ ?_)) _
-    (fourierMukaiKernelFunctor_box_mem_window (projectiveSpaceStructure k n) G _ hG
+    (kernelIntegralTransform_box_mem_shiftSums (projectiveSpaceStructure k n) G _ hG
       (isFiniteLocallyFree_twistOver k n _) ((DerivedCategory.singleFunctor _ 0).obj F)
       ⟨⟨0, inferInstance⟩, ⟨0, inferInstance⟩⟩
       (TorFormula.isCoherent_homology_singleFunctor_obj _ F hF) 0 t (by lia) ht)
@@ -157,21 +160,21 @@ theorem fourierMukaiKernelFunctor_externalTensorProduct_twistOver_mem {j : ℕ} 
 finite direct sum of the `𝒪(-a)[i]` with `-t ≤ i ≤ 0`, then its transform by a direct summand of an
 `n`-fold extension of finite direct sums of shifts by `0, …, n` of objects of `B` is a direct
 summand of an `n`-fold extension of finite direct sums of the `𝒪(-a)[i]` with `-t ≤ i ≤ n`. -/
-theorem retractClosure_extensionProductIter_fourierMukaiKernelFunctor_obj
+theorem retractClosure_extensionProductIter_kernelIntegralTransform_obj
     (K : DerivedCategory (projectiveSpaceOver n (Spec (.of k))).Modules) (t : ℕ)
     {B : ObjectProperty (DerivedCategory (projectiveSpaceSquare k n).Modules)}
     (hB : ∀ ⦃Z⦄, B Z → ((⨆ i ∈ Set.Icc (0 : ℤ) (t : ℤ), (twistFamily k n).isoClosure.shift
-      i).binaryProductsClosure).retractClosure ((fourierMukaiKernelFunctor
+      i).binaryProductsClosure).retractClosure ((kernelIntegralTransform
         (projectiveSpaceStructure k n) (projectiveSpaceStructure k n) K).obj Z))
     {M : DerivedCategory (projectiveSpaceSquare k n).Modules}
     (hM : ((⨆ i ∈ Set.Icc (-(n : ℤ)) 0, B.isoClosure.shift
       i).binaryProductsClosure.extensionProductIter n).retractClosure M) :
     ((⨆ i ∈ Set.Icc (-(n : ℤ)) (t : ℤ), (twistFamily k n).isoClosure.shift i
-      ).binaryProductsClosure.extensionProductIter n).retractClosure ((fourierMukaiKernelFunctor
+      ).binaryProductsClosure.extensionProductIter n).retractClosure ((kernelIntegralTransform
         (projectiveSpaceStructure k n) (projectiveSpaceStructure k n) K).obj M) := by
   have h₁ :=
     DCAG.TriangulatedGenerators.retractClosure_extensionProductIter_biSup_shift_inverseImage_of_le
-    (fourierMukaiKernelFunctor (projectiveSpaceStructure k n) (projectiveSpaceStructure k n) K)
+    (kernelIntegralTransform (projectiveSpaceStructure k n) (projectiveSpaceStructure k n) K)
     hB (-(n : ℤ)) 0 n _ hM
   have h₂ :=
     DCAG.TriangulatedGenerators.retractClosure_extensionProductIter_biSup_shift_retractClosure_le
@@ -189,19 +192,19 @@ theorem exists_forall_coherent_mem_twistTower :
   let p := projectiveSpaceStructure k n
   have : IsProper p := inferInstance
   have : Flat p := inferInstance
-  obtain ⟨t, ht⟩ := exists_forall_isZero_homology_dpush_tensor p
+  obtain ⟨t, ht⟩ := exists_forall_isZero_homology_derivedPushforward_tensor p
   obtain ⟨L, G, hge, hle, hG, hX, ⟨eL⟩⟩ := exists_beilinsonResolution k n
   refine ⟨t, fun F hF ↦ ?_⟩
   let F₀ := (DerivedCategory.singleFunctor (projectiveSpaceOver n (Spec (.of k))).Modules 0).obj F
   -- `𝒪_Δ` is an extension of shifts of the `𝒢_j ⊠ 𝒪(-j)`, whose transforms are sums of `𝒪(-j)[i]`.
-  obtain ⟨W, hW, ⟨r⟩⟩ := retractClosure_extensionProductIter_fourierMukaiKernelFunctor_obj k n F₀ t
+  obtain ⟨W, hW, ⟨r⟩⟩ := retractClosure_extensionProductIter_kernelIntegralTransform_obj k n F₀ t
     (fun Z hZ ↦ by
       obtain ⟨j, hj, ⟨e⟩⟩ := hZ
-      exact ObjectProperty.prop_of_iso _ ((fourierMukaiKernelFunctor p p F₀).mapIso e).symm
-        (fourierMukaiKernelFunctor_externalTensorProduct_twistOver_mem k n hj (hG j) hF t
+      exact ObjectProperty.prop_of_iso _ ((kernelIntegralTransform p p F₀).mapIso e).symm
+        (kernelIntegralTransform_externalTensorProduct_twistOver_mem k n hj (hG j) hF t
           (ht _ _ (hG j) hF)))
     (retractClosure_Q_obj_of_nonempty_iso_X L _ hX)
-  exact ⟨W, hW, ⟨(Retract.ofIso ((fourierMukaiKernelFunctor p p F₀).mapIso eL ≪≫
-    fourierMukaiKernelFunctorDiagonalIso p F₀).symm).trans r⟩⟩
+  exact ⟨W, hW, ⟨(Retract.ofIso ((kernelIntegralTransform p p F₀).mapIso eL ≪≫
+    kernelIntegralTransformDiagonalIso p F₀).symm).trans r⟩⟩
 
 end AlgebraicGeometry

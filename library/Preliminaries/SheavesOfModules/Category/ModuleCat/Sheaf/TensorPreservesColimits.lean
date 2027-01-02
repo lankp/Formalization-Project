@@ -75,16 +75,10 @@ theorem W_whiskerRight_isLocallySurjective
           (b ⊗ₜ[𝒪.obj (.op U)] x) := by
     intro U b x V φ ⟨a, ha⟩
     refine ⟨a ⊗ₜ[𝒪.obj (.op V)] (X.map φ.op).hom x, ?_⟩
-    change (ConcreteCategory.hom (f.app (.op V))) a ⊗ₜ[𝒪.obj (.op V)]
-          (ConcreteCategory.hom (X.map φ.op)) x
-        = (ConcreteCategory.hom (B.map φ.op)) b ⊗ₜ[𝒪.obj (.op V)]
-          (ConcreteCategory.hom (X.map φ.op)) x
     exact congrArg
       (fun t ↦ t ⊗ₜ[𝒪.obj (.op V)] (ConcreteCategory.hom (X.map φ.op)) x) ha
   constructor
   intro U t
-  change Presheaf.imageSieve ((PresheafOfModules.toPresheaf _).map
-    (tensorHom (O := 𝒪) f (𝟙 X))) t ∈ J U
   induction t using TensorProduct.inductionOn with
   | tmul b x =>
     exact J.superset_covering (simple b x) (hf.imageSieve_mem b)
@@ -291,7 +285,6 @@ private theorem exists_covering_restrict_mem_range
   refine ⟨⨅ g ∈ gens, Presheaf.imageSieve
     ((PresheafOfModules.toPresheaf (𝒪 ⋙ forget₂ CommRingCat RingCat)).map f) g,
     iInf_finset_covering gens _ fun g _ ↦ hf.imageSieve_mem g, fun V ψ hψ ⟨b, hb⟩ ↦ ?_⟩
-  change (B.map ψ.op).hom b ∈ _
   induction hb using Submodule.span_induction with
   | mem g hg => exact (iInf_le_of_le (ι := B.obj (.op U)) g (iInf_le_of_le hg le_rfl) :
       _ ≤ Presheaf.imageSieve

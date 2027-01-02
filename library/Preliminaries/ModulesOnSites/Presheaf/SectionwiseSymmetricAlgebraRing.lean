@@ -107,9 +107,6 @@ noncomputable def symAlgLift
     let := algebraOfHom α X
     let := algebraOfHom α Y
     ext x
-    change (SymmetricAlgebra.lift (u Y))
-        ((SymmetricAlgebra.mapₛₗ ((O ⋙ forget₂ _ RingCat).map f).hom (F.restrictₛₗ f)) x) =
-      A.map f ((SymmetricAlgebra.lift (u X)) x)
     have h := SymmetricAlgebra.ringHom_ext
       (f := (SymmetricAlgebra.lift (u Y)).toRingHom.comp
         (SymmetricAlgebra.mapₛₗ ((O ⋙ forget₂ _ RingCat).map f).hom (F.restrictₛₗ f)))

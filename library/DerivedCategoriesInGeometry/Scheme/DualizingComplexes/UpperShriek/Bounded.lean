@@ -130,7 +130,7 @@ private theorem finiteCohomology_shift {B : Type u} [CommRing B]
   exact Module.Finite.equiv e.toLinearEquiv.symm
 
 /-- `RHom_R(A, -)` preserves `D⁺_Coh` for a finite homomorphism of Noetherian rings. -/
-private theorem derivedCategoryBPlus_derivedHom_obj [IsNoetherianRing R] [IsNoetherianRing A]
+private theorem derivedCategoryBPlus_derivedHom_obj [IsNoetherianRing R]
     (g : R →+* A) (hg : g.Finite) {K : DerivedCategory (ModuleCat.{max v u} R)}
     (hK : DerivedCategoryB.derivedCategoryBPlus
       (fun M : ModuleCat.{max v u} R ↦ Module.Finite R M) K) :
@@ -145,7 +145,7 @@ namespace PolynomialPresentation
 /-- **The upper shriek functor of a polynomial presentation of a homomorphism of Noetherian rings
 preserves `D⁺_Coh`.** -/
 @[stacks 0BZK "part (1)"]
-theorem upperShriekFunctor_derivedCategoryBPlus [IsNoetherianRing R] [IsNoetherianRing A]
+theorem upperShriekFunctor_derivedCategoryBPlus [IsNoetherianRing R]
     (p : PolynomialPresentation f) {K : DerivedCategory (ModuleCat.{max v u} R)}
     (hK : DerivedCategoryB.derivedCategoryBPlus
       (fun M : ModuleCat.{max v u} R ↦ Module.Finite R M) K) :
@@ -174,7 +174,6 @@ private theorem isPerfect_singleFunctor_uLift (p : PolynomialPresentation f)
       ((CochainComplex.singleFunctor (ModuleCat.{max v u} p.Poly) 0).obj
         ((ModuleCat.restrictScalars p.toRingHom).obj (ModuleCat.of A (ULift.{v} A))))) := by
   let : Module p.Poly A := Module.compHom A p.toRingHom
-  change DCAG.Perfect.IsPerfectModule (R := p.Poly) (ULift.{v} A)
   exact DCAG.Perfect.isPerfectModule_ulift.{u, v} A hperf
 
 /-- If `K` is bounded above, then `K ⊗_R^L P` is in `D⁻(P)`. -/
@@ -222,7 +221,7 @@ theorem upperShriekFunctor_derivedCategoryBMinus [IsNoetherianRing R]
 
 /-- **The upper shriek functor of a polynomial presentation of a homomorphism of Noetherian rings
 preserves `Dᵇ_Coh` if `A` is perfect over `P`.** -/
-theorem upperShriekFunctor_derivedCategoryBBounded [IsNoetherianRing R] [IsNoetherianRing A]
+theorem upperShriekFunctor_derivedCategoryBBounded [IsNoetherianRing R]
     (p : PolynomialPresentation f)
     (hperf : letI : Module p.Poly A := Module.compHom A p.toRingHom
       DCAG.Perfect.IsPerfectModule (R := p.Poly) A)

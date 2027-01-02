@@ -49,8 +49,6 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.PushforwardIdealSubsheaf
 
-attribute [local instance] HasDerivedCategory.standard
-
 variable {X Y : Scheme.{u}}
 
 /-! ### Submodules and affine opens -/

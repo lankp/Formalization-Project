@@ -126,7 +126,6 @@ private lemma map_maximalIdeal_eq_of_maximalIdeal_fiber_stalk_eq_bot
   have hfy : IsLocalRing.maximalIdeal ((f.fiber (f x)).presheaf.stalk y) = ⊥ := by
     rwa [show y = f.asFiber x from hy]
   rw [hfy, Ideal.mem_bot] at hr'
-  change (Scheme.stalkClosedPointTo t).hom _ = 0
   exact (congrArg (Scheme.stalkClosedPointTo t).hom hr').trans (map_zero _)
 
 /-- If every fibre of `f : X ⟶ S` is étale over the residue field, the extension of the maximal

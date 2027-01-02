@@ -73,8 +73,7 @@ public theorem isCohenMacaulay_of_syntomic {X Y : Scheme.{u}} {f : X ⟶ Y} (hf 
   have _ : IsLocallyNoetherian (f.fiber (f x)) := hfib (f x)
   have _ : Flat f := flat hf
   refine ⟨?_, ?_⟩
-  · change (f.stalkMap x).hom.Flat
-    exact Flat.stalkMap f x
+  · exact Flat.stalkMap f x
   · obtain ⟨-, hstalk⟩ :=
       ((isCohenMacaulay_tfae_stalk (f.fiber (f x))).out 1 2 rfl rfl).mp
         (isCohenMacaulay_fiber_of_syntomic hf (f x))

@@ -41,9 +41,6 @@ open CategoryTheory Limits
 
 namespace CategoryTheory.Functor
 
--- the general instance for a complex of injective objects is found first and does not apply
-attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
-
 variable {C : Type u} {D : Type u'} {E : Type u''}
   [Category.{v} C] [Category.{v'} D] [Category.{v''} E]
   [Abelian C] [Abelian D] [Abelian E]

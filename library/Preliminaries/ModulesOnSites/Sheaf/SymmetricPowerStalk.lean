@@ -98,7 +98,6 @@ noncomputable def stalkMapL (φ : P ⟶ Q) :
       (stalkFunctor_map_germ x φ U₂ h₂ m₀).symm
 
 /-- `stalkMapL x φ` sends the germ of a section `m` to the germ of `φ m`. -/
-@[simp]
 theorem stalkMapL_germ (φ : P ⟶ Q) (U : Opens X) (hx : x ∈ U) (m : P.obj (op U)) :
     stalkMapL x φ (TopCat.Presheaf.germ P.presheaf U x hx m) =
       TopCat.Presheaf.germ Q.presheaf U x hx (φ.app (op U) m) :=

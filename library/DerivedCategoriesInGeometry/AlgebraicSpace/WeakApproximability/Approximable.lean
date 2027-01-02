@@ -174,10 +174,6 @@ end
 
 end UniverseDescent
 
-attribute [local instance] HasDerivedCategory.standard
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
 attribute [local instance] pointTopology
 
 open DCAG.AlgebraicSpace

@@ -75,8 +75,6 @@ open DCAG.AlgebraicSpace
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- A morphism from a quasi-compact quasi-separated space to a quasi-separated one is itself
@@ -142,5 +140,3 @@ def upperShriekIsoOfHom {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X}
         eqToIso (by rw [Category.id_comp]))
 
 end DCAG.Duality
-
-#print axioms DCAG.Duality.upperShriekIsoOfHom

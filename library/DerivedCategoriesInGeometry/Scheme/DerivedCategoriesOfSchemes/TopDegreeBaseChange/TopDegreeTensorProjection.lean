@@ -53,7 +53,6 @@ theorem isDQCoh_singleFunctor {Z : Scheme.{u}} (M : Z.Modules) (hM : M.IsQuasico
       ((singleFunctor Z.Modules 0).obj M) := by
   intro i
   have hP := AlgebraicGeometry.containsZero_isQuasicoherent Z
-  change ((homologyFunctor Z.Modules i).obj ((singleFunctor Z.Modules 0).obj M)).IsQuasicoherent
   rcases lt_trichotomy i 0 with hi | rfl | hi
   · exact (SheafOfModules.isQuasicoherent Z.ringCatSheaf).prop_of_isZero
       (DerivedCategory.isZero_of_isGE ((singleFunctor Z.Modules 0).obj M) 0 i hi)

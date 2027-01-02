@@ -47,9 +47,6 @@ universe u d
 
 namespace AlgebraicGeometry.RingedSite
 
-attribute [local instance] ringSheafSectionsCommRing presheafOfModulesMonoidalCategory
-  curriedTensorPreservesZeroMorphisms curriedTensorObjPreservesZeroMorphisms
-
 variable (X : RingedSite.{u, u, u})
 
 /-- For a morphism `f : H ⟶ SheafHom(K, J)` of complexes, the morphism `Tot(SheafHom(J, I) ⊗ H) ⟶

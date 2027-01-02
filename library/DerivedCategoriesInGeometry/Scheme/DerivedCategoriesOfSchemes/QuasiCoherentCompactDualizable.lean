@@ -43,8 +43,8 @@ right dual for the derived tensor product.
 * [Stacks Project, Tag 0FPC](https://stacks.math.columbia.edu/tag/0FPC)
 -/
 
--- The locally small derived categories, which are not global instances.
-attribute [local instance] ModuleCat.hasDerivedCategory
+-- The locally small models of `D(R)` for sheaves of modules on a small site and of `D(𝒪_X)`, which
+-- are not global instances.
 attribute [local instance] SheafOfModules.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
@@ -56,12 +56,6 @@ open DCAG.Perfect (derivedEquivalence)
 universe w w' u
 
 namespace DCAG.Duality
-
-attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
-  SheafOfModules.symmetricCategorySheafTensor SheafOfModules.monoidalPreadditiveSheafTensor
-  SheafOfModules.monoidalClosedSheafTensor
-  SheafOfModules.preservesColimit_tensorRight_sheafTensor
-  CochainComplex.symmetricCategory
 
 /-- The equivalence of two models of `D(𝒪_X)` preserves and reflects perfect complexes. -/
 theorem isPerfect_modelEquiv_functor_obj_iff (X : RingedSpace.{u, u})

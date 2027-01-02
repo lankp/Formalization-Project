@@ -121,9 +121,6 @@ theorem tloc_res {n : ℕ} (t : Γ(DCAG.AmpleLocallyClosed.pullbackModule i (pow
     {W W' : X.Opens} (h : W' ≤ W) :
     ((Scheme.Modules.presheaf (ppiece L i n)).map (homOfLE h).op).hom (tloc i t W) =
       tloc i t W' := by
-  change ((DCAG.AmpleLocallyClosed.pullbackModule i (pow L n)).presheaf.map
-    (homOfLE (i.preimage_mono h)).op).hom (((DCAG.AmpleLocallyClosed.pullbackModule i
-      (pow L n)).presheaf.map (homOfLE (le_top : i ⁻¹ᵁ W ≤ ⊤)).op).hom t) = _
   exact congr($((DCAG.AmpleLocallyClosed.pullbackModule i (pow L n)).presheaf.map_comp
     (homOfLE (le_top : i ⁻¹ᵁ W ≤ ⊤)).op (homOfLE (i.preimage_mono h)).op) t).symm
 
@@ -365,7 +362,6 @@ theorem exists_section_of_transition {ι : Type u} {U : ι → X.Opens} (hU : �
     intro a d
     refine incl_injective _ ?_
     rw [← res_incl, ← res_incl, hT a, hT d, res_alg_mul_pow, res_alg_mul_pow, hg a d]
-    change alg L _ (θ a |_ (U a ⊓ U d)) * _ = alg L _ (θ d |_ (U a ⊓ U d)) * _
     rw [hθ a d, map_mul, map_pow]
     ring
   obtain ⟨T₀, hT₀, -⟩ := TopCat.Sheaf.existsUnique_gluing'

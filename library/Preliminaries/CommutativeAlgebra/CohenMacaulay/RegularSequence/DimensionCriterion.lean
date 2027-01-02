@@ -152,8 +152,6 @@ private theorem isSMulRegular_and_quotSMulTop_and_depth_succ_eq
   have hsupp : Module.supportDim R (QuotSMulTop g M) + 1 = Module.supportDim R M :=
     Module.supportDim_quotSMulTop_succ_eq_supportDim hreg hg
   have hM' : (Module.depth R (maximalIdeal R) M : WithBot ℕ∞) = Module.supportDim R M := hM
-  change ((Module.depth R (maximalIdeal R) (QuotSMulTop g M) : ℕ∞) : WithBot ℕ∞) =
-    Module.supportDim R (QuotSMulTop g M)
   refine ENat.WithBot.add_one_cancel.mp ?_
   rw [hsupp, ← hM', ← hdepth]
   norm_cast
@@ -214,13 +212,12 @@ private lemma isLocalRing_isLocalHom_quotient_ofList {R : Type*} [CommRing R] [I
     IsLocalRing.of_surjective' _ Ideal.Quotient.mk_surjective
   exact ⟨hloc, IsLocalHom.of_surjective _ Ideal.Quotient.mk_surjective⟩
 
-/-- If the maximal ideal of a Noetherian local ring `S` contains an `S`-regular sequence of length
-at least `dim(S)`, then `S` is Cohen–Macaulay. -/
+/-- If the maximal ideal of a local ring `S` contains an `S`-regular sequence of length at least
+`dim(S)`, then `S` is Cohen–Macaulay. -/
 private lemma isMaximalCohenMacaulay_of_ringKrullDim_le_length {S : Type*} [CommRing S]
-    [IsNoetherianRing S] [IsLocalRing S] {rs : List S} (hmem : ∀ r ∈ rs, r ∈ maximalIdeal S)
+    [IsLocalRing S] {rs : List S} (hmem : ∀ r ∈ rs, r ∈ maximalIdeal S)
     (hreg : IsRegular S rs) (hle : ringKrullDim S ≤ (rs.length : WithBot ℕ∞)) :
     Module.IsMaximalCohenMacaulay S S := by
-  change (Module.depth S (maximalIdeal S) S : WithBot ℕ∞) = ringKrullDim S
   refine le_antisymm ((Module.depth_le_supportDim S _ S
     (Module.maximalIdeal_smul_top_ne_top S)).trans_eq (Module.supportDim_self_eq_ringKrullDim S))
     (hle.trans ?_)

@@ -258,9 +258,6 @@ variable {X : RingedSite.{u, u, u}}
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   [HasDerivedCategory.{d} (Mod X.O)]
 
-attribute [local instance] DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteLimits
-  DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits
-
 /-- **A sum of shifted invertible modules is locally one invertible module in one degree**
 ([Stacks, Tag 0FPY], (2) implies (3)). Let `(C, O)` be a locally ringed site and let `M` be an
 object of `D(O)` admitting a locally finite invertible module decomposition: a locally finite

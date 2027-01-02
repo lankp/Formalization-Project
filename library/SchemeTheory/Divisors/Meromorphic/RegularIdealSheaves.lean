@@ -249,8 +249,6 @@ theorem hasWeakSheafify_commRingCat_max :
     Limits.hasColimitsOfSizeShrink _
   infer_instance
 
-attribute [local instance] hasWeakSheafify_commRingCat_max
-
 /-- The sheafification of presheaves of commutative rings with values in `Type (max u v)` on a space
 in `Type v` is that of the underlying presheaves of types. -/
 theorem preservesSheafification_forget_commRingCat_max :

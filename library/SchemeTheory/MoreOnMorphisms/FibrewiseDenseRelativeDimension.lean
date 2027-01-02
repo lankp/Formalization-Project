@@ -126,7 +126,6 @@ public theorem exists_open_relativeDimension_fiberwise_dense
   have hcoverX : (⨆ d : ℕ, U d) = C := iSup_ι_image_eq_of_iSup_eq_top C V hVcover
   refine ⟨U, ?_, ?_⟩
   · intro s
-    change Dense ((f.fiberι s) ⁻¹' ((⨆ d : ℕ, U d : X.Opens) : Set X))
     rw [hcoverX]
     exact dense_cohenMacaulayAt_fiber f s
   · intro d

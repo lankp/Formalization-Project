@@ -37,8 +37,6 @@ universe u
 
 namespace AlgebraicGeometry
 
-attribute [local instance] HasDerivedCategory.standard
-
 /-! ### Global sections over the ground field -/
 
 /-- The global sections `Γ(X, ℱ)` of a module on a scheme over a field `k`, as a `k`-vector space.

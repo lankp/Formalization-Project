@@ -42,8 +42,6 @@ namespace Dualizing
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated DerivedCategory
 open DCAG.DerivedHomFiniteness
 
-attribute [local instance] HasDerivedCategory.standard
-
 /-- Let `f : A → B` be a finite homomorphism. Then `B` in a larger universe is a finite `A`-module.
 -/
 private theorem finite_ulift_of_finite {A B : Type u} [CommRing A] [CommRing B] (f : A →+* B)
@@ -53,11 +51,11 @@ private theorem finite_ulift_of_finite {A B : Type u} [CommRing A] [CommRing B] 
   have : Module.Finite A B := hf
   exact Module.Finite.ulift
 
-/-- Let `f : A → B` be a finite homomorphism of Noetherian rings and `K` a bounded below complex of
+/-- Let `f : A → B` be a finite homomorphism with `A` Noetherian and `K` a bounded below complex of
 `A`-modules with finite cohomology. Then `RHom_A(B, K)` is bounded below with finite cohomology. -/
 @[stacks 0A72]
 theorem isBoundedBelowCoherent_obj_rightDerivedCoextendScalars
-    {A B : Type u} [CommRing A] [CommRing B] [IsNoetherianRing A] [IsNoetherianRing B]
+    {A B : Type u} [CommRing A] [CommRing B] [IsNoetherianRing A]
     [HasDerivedCategory (ModuleCat.{max v u} A)] [HasDerivedCategory (ModuleCat.{max v u} B)]
     (f : A →+* B) (hf : f.Finite)
     (RF : DerivedCategory (ModuleCat.{max v u} A) ⥤ DerivedCategory (ModuleCat.{max v u} B))

@@ -178,7 +178,7 @@ theorem isEmpty_points_of_dimension_le_bot (B : BigFppfSite.{u}) (S : Scheme.{u}
   have h0 : (0 : WithBot ℕ∞) ≤ ⊥ := Order.krullDim_nonneg.trans hk
   simp at h0
 
-attribute [local instance] hasInjectiveResolutions_modules enoughInjectives_modules
+attribute [local instance] hasInjectiveResolutions_modules
 
 open DCAG.Cohomology.SiteModules in
 /-- Let `X` be a quasi-compact quasi-separated algebraic space of dimension at most `d` and `F` a

@@ -139,7 +139,6 @@ private theorem affineOpens_eq_of_appTop_iso {X Y : Scheme.{u}} (f : X ⟶ Y) [I
   have hαhom : α.hom = (↑W.1 : Scheme.{u}).isoSpec.hom ≫
       Spec.map θ.hom ≫ (↑V.1 : Scheme.{u}).isoSpec.inv := by simp [α]
   refine opens_eq_of_iso_over f V.1 W.1 α ?_
-  change α.hom ≫ gV = gW
   rw [hαhom, ← cancel_mono Y.isoSpec.hom, Category.assoc, Category.assoc, Category.assoc,
     ← Scheme.isoSpec_hom_naturality gV, Iso.inv_hom_id_assoc, ← Spec.map_comp, hθ,
     Scheme.isoSpec_hom_naturality gW]
@@ -153,7 +152,7 @@ private theorem appTop_eq_appLE {X Y : Scheme.{u}} (gV : X ⟶ Y) :
 affine open of `X` is a quotient of a polynomial ring in finitely many variables over `Γ(Y, ⊤)` by
 a finitely generated ideal. -/
 private theorem exists_mvPolynomial_presentation {X Y : Scheme.{u}} (f : X ⟶ Y)
-    [IsAffine Y] [Mono f] [LocallyOfFinitePresentation f] (V : X.affineOpens) :
+    [IsAffine Y] [LocallyOfFinitePresentation f] (V : X.affineOpens) :
     ∃ (n : ℕ) (π : MvPolynomial (Fin n) Γ(Y, ⊤) →+* Γ((↑V.1 : Scheme.{u}), ⊤)),
       Function.Surjective π ∧
       π.comp (MvPolynomial.C) = (V.1.ι ≫ f).appTop.hom ∧

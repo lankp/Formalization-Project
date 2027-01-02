@@ -53,8 +53,6 @@ namespace DCAG.BaseChange
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- **The adjoint pair of pseudofunctors `Lf^* ⊣ Rf_*` on the categories `D(𝒪_X)` of algebraic

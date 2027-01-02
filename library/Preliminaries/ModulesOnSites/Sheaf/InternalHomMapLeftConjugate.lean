@@ -120,7 +120,6 @@ variable (R : Sheaf J CommRingCat.{max u v})
   [J.WEqualsLocallyBijective AddCommGrpCat.{max u v}]
 
 attribute [local instance] _root_.SheafOfModules.monoidalCategory
-  _root_.SheafOfModules.monoidalClosed
 
 /-- The morphism `G ⟶ Hom(F, H)` that corresponds to `f : F ⊗ G ⟶ H` is the one of presheaves of
 modules that corresponds to `f`, composed with the braiding and the unit of sheafification. -/

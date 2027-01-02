@@ -39,9 +39,7 @@ namespace DCAG.Examples
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] BigFppfSite.hasPullbacks_schemes
-  Space.preservesLimitsOfShape_walkingCospan_toScheme
 
 section Values
 

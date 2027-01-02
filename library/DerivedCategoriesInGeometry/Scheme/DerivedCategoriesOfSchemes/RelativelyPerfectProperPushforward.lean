@@ -56,7 +56,6 @@ universe u
 namespace DCAG.AlgebraicGeometry.RelativelyPerfectProperPushforward
 
 attribute [local instance 2000] HasDerivedCategory.standard
-attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
 
 variable {X S : Scheme.{u}} (f : X ⟶ S)
 
@@ -85,7 +84,6 @@ section ProperSupport
 
 /-- Every closed subset of the source of a proper morphism is proper over the target. -/
 theorem isProperOver_of_isProper [IsProper f] (T : Closeds X) : IsProperOver f T := by
-  change IsProper ((Scheme.IdealSheafData.vanishingIdeal T).subschemeι ≫ f)
   infer_instance
 
 end ProperSupport

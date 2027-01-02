@@ -43,7 +43,6 @@ universe u
 namespace AlgebraicGeometry.Space.AffineChartSystem
 
 attribute [local instance] MorphismProperty.relative_isStableUnderBaseChange
-  isMultiplicative_presheaf_etale
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {I : Type u} [Category.{u} I]
   {i₀ : I} {D : I ⥤ (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {U₀ : BigAffineFppf B S hS}

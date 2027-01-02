@@ -180,8 +180,6 @@ private lemma homComplexR_flat
 
 open scoped ModuleCat.Algebra
 
-attribute [local instance] CochainComplex.HomComplex.Cochain.isScalarTower
-
 /-- The base change of cochains sends `a ⊗ z` to the cochain `b ⊗ x ↦ ab ⊗ z(x)`. -/
 lemma homCochainBaseChange_tmul
     {A : Type u} {B : Type v} [CommRing A] [CommRing B] (f : A →+* B)
@@ -191,8 +189,6 @@ lemma homCochainBaseChange_tmul
         (b ⊗ₜ[A, f] x) = (a * b) ⊗ₜ[A, f] ((z.v p q hpq).hom x) := by
   let := f.toAlgebra
   simp only [homCochainBaseChange]
-  change ((a • (z.map (ModuleCat.extendScalars f))).v p q hpq).hom
-    (b ⊗ₜ[A] x) = _
   change a • (b ⊗ₜ[A] (z.v p q hpq).hom x) = _
   exact TensorProduct.smul_tmul' a b _
 

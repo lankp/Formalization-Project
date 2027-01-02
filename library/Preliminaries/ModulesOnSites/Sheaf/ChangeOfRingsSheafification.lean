@@ -8,7 +8,6 @@ module
 
 public import Preliminaries.ModulesOnSites.DifferentialsComparisonMap
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposModules
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Extension of scalars for sheaves of modules
@@ -48,9 +47,3 @@ noncomputable def changeOfRings
     DCAG.PresheafOfModules.ChangeOfRings.changeOfRings.{u, v', u, max u v} f.hom ⋙ S
 
 end DCAG.Sheaves.ChangeOfRings
-
-@[expose] public section
-
-add_to_stacks 03CZ DCAG.Sheaves.RingedToposModules.extendRestrictScalarsAdjunction
-
-end

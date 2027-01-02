@@ -47,8 +47,6 @@ namespace DifferentialGradedModule.CharacterDual
 
 variable {R : Type u} [CommRing R] {A : DifferentialGradedAlgebra R}
 
-attribute [local instance] charModule charIsScalarTower
-
 /-- Extension of a character of `M^{-n}` to a character of `M`, by zero on the other graded
 pieces. -/
 def extendChar (M : DifferentialGradedModule A) (n : ℤ)

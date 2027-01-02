@@ -61,10 +61,6 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance] hasInjectiveResolutions_modules
 
-attribute [local instance 5000] modulePushforward_additive
-
-attribute [local instance] etaleModulePullback_additive
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- A uniform vanishing bound for the higher direct images of quasi-coherent modules along a

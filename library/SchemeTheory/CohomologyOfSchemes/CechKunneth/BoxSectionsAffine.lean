@@ -143,17 +143,6 @@ theorem bijective_modulesPullbackUnitTop_right (G : Y.Modules) :
   bijective_modulesPullbackUnitTop_fromSpec _ G _ c.image_fromSpecRight_top
     (c.surjective_modulesPullbackUnitTop_right G)
 
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.isQuasicoherent_pullback
-attribute [local instance] Algebra.TensorProduct.rightAlgebra
-attribute [local instance] leftModuleAlg leftModuleBase leftTower
-attribute [local instance] rightModuleAlg rightModuleBase rightTower
-attribute [local instance] DCAG.TensorProductPushout.rightModule
-  DCAG.TensorProductPushout.rightModule_isScalarTower
-  DCAG.TensorProductPushout.smulCommClass_right
-  DCAG.TensorProductPushout.pushoutModule
-  DCAG.TensorProductPushout.pushoutModule_isScalarTower
-attribute [local instance] boxModuleAlg boxModuleBase boxTower
-
 /-- The comparison of the restriction along a chart with the inverse image is invertible on global
 sections. -/
 theorem restrictFunctorIsoPullback_app_hom_inv [Algebra Γ(S, c.base) Γ(X, c.left)]

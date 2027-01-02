@@ -46,8 +46,6 @@ open DCAG.AlgebraicSpace DCAG.IntegralTransform
 
 open DCAG.Duality
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {Y₁ Y₂ Z : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ Z) (f₂ : Y₂ ⟶ Z)
   {K : D B S hS (pullback f₁ f₂)} (hK : Dqc _ K)

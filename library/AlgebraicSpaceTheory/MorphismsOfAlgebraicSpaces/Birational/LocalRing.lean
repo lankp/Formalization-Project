@@ -67,8 +67,6 @@ theorem IsBirationalHom.pullback_snd_stalkHom {T : BigFppfOver B S hS} {Y : Alge
       IsBirationalHom (pullback.snd f (stalkHom T p)) :=
   h.pullback_snd hf hT (stalkHom T p) (isFlat_stalkHom T p)
 
-attribute [local instance] preservesLimitsOfShape_walkingCospan_toScheme
-
 variable {T T' : BigFppfOver B S hS} {Y : AlgebraicSpaces B S hS}
 
 /-- **Étale-local properties under base change along a morphism of schemes.**  Let $i \colon T' \to

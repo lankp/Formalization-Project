@@ -58,10 +58,6 @@ variable {A : Type u} {σ : Type w} [CommRing A] [SetLike σ A] [AddSubgroupClas
 attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 attribute [local instance_reducible] ProjectiveSpectrum.top
 
-/-- The action of `ℕ` on `ℤ` by addition of the cast. -/
-local instance instVAddNatInt : VAdd ℕ ℤ where
-  vadd n z := (n : ℤ) + z
-
 /-! ### Homogeneous degrees in a shifted grading -/
 
 omit [GradedRing 𝒜] in

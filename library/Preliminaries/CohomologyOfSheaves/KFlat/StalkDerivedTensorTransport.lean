@@ -96,9 +96,6 @@ abbrev stalkRing : RingCat.{u} :=
   TopCat.Presheaf.stalk (C := RingCat.{u})
     (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R).obj x
 
-attribute [local instance] DCAG.SheafOfModules.KFlatStalkCriterion.monoidalStalkModuleCat
-  DCAG.SheafOfModules.KFlatStalkCriterion.monoidalPreadditiveStalkModuleCat
-
 /-! ### The two K-flat localizations over the stalk ring -/
 
 /-- `D(𝒪_x)` is the localization of the K-flat complexes of `𝒪_x`-modules at the

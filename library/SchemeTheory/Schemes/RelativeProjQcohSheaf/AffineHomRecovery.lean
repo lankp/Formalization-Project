@@ -44,12 +44,6 @@ namespace DCAG.AlgebraicGeometry.AffineHomRecovery
 
 open DCAG.RingedSpace (structureRingSheaf pullbackFunctor pushforwardFunctor pullbackAdjunction)
 
-attribute [local instance] DCAG.Algebraization.sectionsModuleΓ
-  DCAG.Algebraization.sectionsModuleΓSheaf DCAG.Algebraization.sectionsSMulCommClassΓ
-  DCAG.Algebraization.sectionsModuleΓPresheaf
-  DCAG.Algebraization.sectionsModuleΓSheafPresheaf
-  DCAG.Algebraization.sectionsModuleΓSheafVal
-
 variable {S T : Scheme.{u}} (g : T ⟶ S)
 
 /-- The direct image of an `𝒪_T`-module along `g`.  It is reducible, so that the instances of

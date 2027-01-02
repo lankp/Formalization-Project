@@ -74,7 +74,6 @@ private theorem isLocalHom_codRestrict_of_range_le {R L : Type u} [CommRing R] [
     [Field L] (r : R →+* L) (B : ValuationSubring L)
     (hB : LocalSubring.range r ≤ B.toLocalSubring) :
     IsLocalHom (r.codRestrict B.toSubring fun a ↦ (LocalSubring.le_def.mp hB).1 ⟨a, rfl⟩) := by
-  change IsLocalHom ((Subring.inclusion (LocalSubring.le_def.mp hB).1).comp r.rangeRestrict)
   exact @RingHom.isLocalHom_comp _ _ _ _ _ _ _ _ (LocalSubring.le_def.mp hB).2
     (IsLocalHom.of_surjective _ r.rangeRestrict_surjective)
 
@@ -92,8 +91,7 @@ private theorem valuationSubring_comap_eq_of_dominates
   have hA_mem (x : K) : x ∈ A ↔ ∃ a : R, algebraMap R K a = x :=
     ValuationRing.mem_integer_iff R K x
   refine ValuationSubring.ext _ _ fun x ↦ ⟨fun hx ↦ ?_, fun hx ↦ ?_⟩
-  · change e x ∈ B at hx
-    by_contra hxA
+  · by_contra hxA
     obtain ⟨a, ha⟩ := (hA_mem x⁻¹).1 ((A.mem_or_inv_mem x).resolve_left hxA)
     have hx0 : x ≠ 0 := by
       rintro rfl
@@ -221,7 +219,6 @@ private theorem exists_composite_valuation_subring
   let t : T →+* C := ((algebraMap A K).comp τ).codRestrict C.toSubring ht
   refine ⟨C, ι, ρ, t, ?_, rfl, ?_⟩
   · ext c
-    change algebraMap A K (E.symm _) = (c : K)
     exact congrArg (fun a : A₀ ↦ (a : K)) (E.apply_symm_apply _)
   · ext a
     exact E.symm_apply_apply (τ a)
@@ -304,7 +301,6 @@ private theorem exists_lift_of_valuation_extension
     (IsFractionRing.injective R K) α hα
   have hrγ : r.comp γ = δ := by
     ext x
-    change B.subtype (r (γ x)) = B.subtype (δ x)
     exact (RingHom.congr_fun hr (γ x)).trans
       ((congrArg e (RingHom.congr_fun hγ x)).trans (RingHom.congr_fun heδ x).symm)
   refine ⟨Spec.map (CommRingCat.ofHom γ) ≫ j, ?_, hom_ext_of_comp_specMap_eq r ?_ _ b ?_⟩
@@ -456,7 +452,6 @@ private theorem exists_valuationRing_diagram_of_field_point
       ((asIso v.imageι).inv (Spec.map (CommRingCat.ofHom φ) (closedPoint K)))
   let ψ : P →+* A := (Spec.preimage (i ≫ v.imageι)).hom
   have hψ : Spec.map (CommRingCat.ofHom ψ) = i ≫ v.imageι := by
-    change Spec.map (Spec.preimage (i ≫ v.imageι)) = _
     exact Spec.map_preimage _
   have hker := ker_eq_ker_residue_comp φ ψ (by
     rw [hψ]
@@ -469,7 +464,6 @@ private theorem exists_valuationRing_diagram_of_field_point
   refine ⟨A, hA, hAd, hAv, L, hL, hAL, hfrac, g ≫ CategoryTheory.Limits.pullback.fst h gP,
     i ≫ v.imageι ≫ gP, e, ?_, ?_⟩
   · rw [Category.assoc, CategoryTheory.Limits.pullback.condition, ← Category.assoc]
-    change (g ≫ v) ≫ gP = _
     rw [hv]
     simp only [Category.assoc]
   · rw [← Category.assoc i, ← hψ, ← Category.assoc, specMap_comp_ringHom, ← he,

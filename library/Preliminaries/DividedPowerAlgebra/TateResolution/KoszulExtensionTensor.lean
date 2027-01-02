@@ -161,8 +161,6 @@ theorem differential_koszulAlgebraHom (a : ExteriorAlgebra Q (Fin r → Q)) :
       rw [koszulAlgebraHom_ι, map_sum, Koszul.seqDual_apply, map_sum]
       refine Finset.sum_congr rfl fun i _ ↦ ?_
       rw [map_smul, differential_koszulExtensionGenerator, map_mul, Algebra.smul_def]
-    change (B.koszulExtension r f).differential (B.koszulAlgebraHom r f (ExteriorAlgebra.ι Q m * x))
-      = B.koszulAlgebraHom r f (Koszul.contraction (Koszul.seqDual f) (ExteriorAlgebra.ι Q m * x))
     rw [h, map_mul, differential_mul_of_mem_grade _ (B.koszulAlgebraHom_ι_mem_grade f m), h', hx,
       map_sub, map_mul, map_smul, ← Algebra.smul_def, pow_one, neg_one_smul, sub_eq_add_neg]
 

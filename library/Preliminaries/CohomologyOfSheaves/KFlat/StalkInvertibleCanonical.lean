@@ -63,13 +63,8 @@ universe u
 
 namespace DCAG.SheafOfModules.DerivedTensorStalk
 
-attribute [local instance] DCAG.SheafOfModules.KFlatStalkCriterion.monoidalStalkModuleCat
-  DCAG.SheafOfModules.KFlatStalkCriterion.monoidalPreadditiveStalkModuleCat
-  stalkKFlatQ_isLocalization stalkKFlatQLeft_isLocalization
-  SheafOfModules.monoidalCategorySheafTensor
+attribute [local instance] stalkKFlatQ_isLocalization stalkKFlatQLeft_isLocalization
   SheafOfModules.symmetricCategorySheafTensor SheafOfModules.monoidalPreadditiveSheafTensor
-  SheafOfModules.monoidalClosedSheafTensor
-  SheafOfModules.preservesColimit_tensorRight_sheafTensor
   CochainComplex.symmetricCategory
 
 variable {Z : TopCat.{u}}

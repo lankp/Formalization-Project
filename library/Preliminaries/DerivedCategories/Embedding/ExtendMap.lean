@@ -68,9 +68,6 @@ theorem extendMapXIso_hom_d (i j : Option ι) :
   | none, _ => simp [extend.d_none_eq_zero _ _ _ rfl]
   | some _, none => simp [extend.d_none_eq_zero' _ _ _ rfl]
   | some a, some b =>
-      change extend.d ((F.mapHomologicalComplex c).obj K) (some a) (some b) ≫
-          (Iso.refl _).hom =
-        (Iso.refl _).hom ≫ F.map (extend.d K (some a) (some b))
       exact (Category.comp_id _).trans (Category.id_comp _).symm
 
 /-- Extending a complex along an embedding of complex shapes commutes with applying a functor that

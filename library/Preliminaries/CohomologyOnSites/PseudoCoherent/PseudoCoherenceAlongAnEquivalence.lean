@@ -78,9 +78,6 @@ theorem isPseudoCoherentFrom_mapDerivedCategory_pushforwardEquivalenceOfIsIso
 /-- The structure map of the inverse equivalence is an isomorphism. -/
 instance isIso_anyUniversePsiOfIso : IsIso (psiOfIso eqv ρ) := by
   have : IsIso ((sheafToPresheaf _ _).map (psiOfIso eqv ρ)) := by
-    change IsIso (Functor.whiskerRight (NatTrans.op eqv.counit)
-        (ringSheaf Y.O).obj ≫
-      Functor.whiskerLeft eqv.inverse.op (inv ρ.hom))
     refine @NatIso.isIso_of_isIso_app _ _ _ _ _ _ _ fun W ↦ ?_
     exact @IsIso.comp_isIso _ _ _ _ _ _ _
       (Functor.map_isIso (ringSheaf Y.O).obj
@@ -100,8 +97,6 @@ theorem isPseudoCoherentFrom_mapDerivedCategory_pushforwardEquivalenceOfIsIso_if
   set e := pushforwardEquivalenceOfIsIso eqv ρ
   have h' := isPseudoCoherentFrom_mapDerivedCategory_pushforwardEquivalenceOfIsIso eqv.symm
     (psiOfIso eqv ρ) _ m h
-  change Y.IsPseudoCoherentFrom
-    (e.inverse.mapDerivedCategory.obj (e.functor.mapDerivedCategory.obj K)) m at h'
   let i := DerivedCategory.Q.objObjPreimageIso K
   refine Y.isPseudoCoherentFrom_of_iso m h' (i.symm ≪≫ DerivedCategory.Q.mapIso
     ((Functor.mapHomologicalComplexIdIso _ (ComplexShape.up ℤ)).app _ ≪≫

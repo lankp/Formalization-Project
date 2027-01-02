@@ -9,6 +9,7 @@ module
 public import Mathlib.CategoryTheory.Limits.Shapes.Countable
 public import Mathlib.CategoryTheory.Monoidal.CommGrp_
 public import Mathlib.CategoryTheory.Sites.Limits
+public import Preliminaries.SitesAndSheaves.Topos.CartesianSheaves
 public import Preliminaries.SitesAndSheaves.Topos.MorphismOfTopoi
 
 /-!
@@ -37,13 +38,7 @@ universe v u v' u' w w'
 
 variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
 
-/-- The cartesian monoidal structure of sheaves of sets given by finite products. -/
-noncomputable local instance : CartesianMonoidalCategory (Sheaf J (Type w)) :=
-  .ofHasFiniteProducts
-
-/-- The braiding of the cartesian monoidal structure of sheaves of sets. -/
-noncomputable local instance : BraidedCategory (Sheaf J (Type w)) :=
-  .ofCartesianMonoidalCategory
+open scoped DCAG.SheafLimitsProd
 
 variable {D : Type u'} [Category.{v'} D] {K : GrothendieckTopology D}
 

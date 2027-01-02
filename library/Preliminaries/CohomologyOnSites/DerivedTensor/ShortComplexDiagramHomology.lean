@@ -75,12 +75,10 @@ public noncomputable def coproductSumIso {C : Type*} [Category C] [HasZeroMorphi
       refine biprod.hom_ext' _ _ (colimit.hom_ext fun a ↦ ?_) (colimit.hom_ext fun b ↦ ?_)
       · have h := hm (Sum.inl a.as)
         change (Sigma.ι F a.as ≫ biprod.inl) ≫ m = s.inj (Sum.inl a.as) at h
-        change Sigma.ι F a.as ≫ biprod.inl ≫ m = _
         rw [biprod.inl_desc, Sigma.ι_comp_desc]
         simpa only [Category.assoc] using h
       · have h := hm (Sum.inr b.as)
         change (Sigma.ι G b.as ≫ biprod.inr) ≫ m = s.inj (Sum.inr b.as) at h
-        change Sigma.ι G b.as ≫ biprod.inr ≫ m = _
         rw [biprod.inr_desc, Sigma.ι_comp_desc]
         simpa only [Category.assoc] using h
   exact IsColimit.coconePointUniqueUpToIso (colimit.isColimit _) hc

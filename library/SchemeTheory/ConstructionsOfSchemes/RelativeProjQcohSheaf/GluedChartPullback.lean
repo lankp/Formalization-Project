@@ -135,7 +135,6 @@ followed by the restriction along `k` of the given one. -/
 theorem ofPullbackChart_refineChartIso {T Z₁ Z : Scheme.{u}} (g : Z₁ ⟶ T)
     [IsOpenImmersion g] (k : Z ⟶ Z₁) [IsOpenImmersion k] {b : Z ⟶ T} [IsOpenImmersion b]
     (hk : k ≫ g = b) (M : SheafOfModules.{u} (structureRingSheaf T.toRingedSpace))
-    [DCAG.SheafOfModules.IsInvertible T.toRingedSpace.presheaf (isSheafStruct T) M]
     {N : SheafOfModules.{u} (structureRingSheaf Z₁.toRingedSpace)}
     (e : (pullbackFunctor (ringedSpaceHom g)).obj M ≅ N) :
     ofPullbackChart
@@ -230,8 +229,6 @@ theorem restrictFunctor_map_chartAdjunct_comp_restrictPushforwardIso (D : Module
 inverse image of the glued sheaf along `b` with that of the sheaf on `Y_i` along `k`, as a morphism
 of restrictions, is the restriction of the morphism from the glued sheaf to the direct image. -/
 theorem ofPullbackChart_refineChartIso_gluedPullbackIso (D : ModulesGlueData S f)
-    [DCAG.SheafOfModules.IsInvertible S.toRingedSpace.presheaf
-      (DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.isSheafStruct S) D.glued]
     (i : ι) {Z : Scheme.{u}} (k : Z ⟶ Y i) [IsOpenImmersion k] {b : Z ⟶ S}
     [IsOpenImmersion b] (hk : k ≫ f i = b) :
     ofPullbackChart
@@ -315,8 +312,6 @@ theorem refineChartIso_trans_chartWitness (f : T ⟶ S) {ι : Type u} (W : ι �
     (hP : ∀ a b, Quadruple.StrictlyEquivalentOver (overlapBase_eq f W a b)
       ((P a).pullback (T.homOfLE (inf_le_left : W a ⊓ W b ≤ W a)))
       ((P b).pullback (T.homOfLE (inf_le_right : W a ⊓ W b ≤ W b))))
-    [DCAG.SheafOfModules.IsInvertible T.toRingedSpace.presheaf (isSheafStruct T)
-      (quadrupleGlueData f W P hP).glued]
     (i j : ι) {V : T.Opens} (hV : V ≤ chartOverlap (fun a ↦ (W a).ι) i j) :
     refineChartIso ((W i).ι) (chartOpenLift ((W i).ι) (hV.trans inf_le_left))
           (chartOpenLift_fac _ _) (quadrupleGlueData f W P hP).glued

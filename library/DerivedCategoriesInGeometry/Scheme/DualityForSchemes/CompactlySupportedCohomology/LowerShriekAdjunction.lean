@@ -40,11 +40,7 @@ a pointwise left Kan extension along every functor `C ⥤ D`.
 
 @[expose] public noncomputable section
 
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
-
-attribute [local instance] CategoryTheory.uliftCategory
 
 universe u v
 

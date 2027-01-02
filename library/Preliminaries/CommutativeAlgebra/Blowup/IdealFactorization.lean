@@ -94,7 +94,6 @@ theorem algebraMap_pow_mul_fraction (d : ℕ) (x : ↥(I ^ d)) :
     algebraMap R (affineBlowupAlgebra I a S) a ^ d * fraction I a d x =
       algebraMap R (affineBlowupAlgebra I a S) x := by
   refine Subtype.ext ?_
-  change algebraMap R S a ^ d * (IsLocalization.Away.invSelf a ^ d * algebraMap R S x) = _
   simp [← mul_assoc, algebraMap_pow_mul_invSelf_pow, one_mul]
 
 end Fraction

@@ -35,7 +35,7 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] HasDerivedCategory.standard enoughInjectives_modules
+attribute [local instance] HasDerivedCategory.standard
 
 /-- A natural transformation that is an isomorphism at an object is one at every isomorphic object.
 -/

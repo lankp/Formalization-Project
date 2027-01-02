@@ -88,7 +88,6 @@ private theorem translate_preimage_image_ι (U : Z.left.Opens)
     refine ⟨⟨y, hyU⟩, ?_, rfl⟩
     have h2 : (ModObj.translate (overOpen (Z := Z) U) p).left ⟨y, hyU⟩ = x :=
       Subtype.ext ((hpt _).trans hxy.symm)
-    change (⟨y, hyU⟩ : U) ∈ W
     rw [← hW p]
     change (ModObj.translate (overOpen (Z := Z) U) p).left ⟨y, hyU⟩ ∈ W
     rw [h2]

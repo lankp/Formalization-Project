@@ -59,7 +59,6 @@ open DCAG.AlgebraicGeometry.ProjShiftedSections DCAG.GradedModule
 universe u
 
 attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance] ProjectiveSpectrum.isPrime
 attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local instance] DCAG.RelativeProj.Situation.sectionModuleDecomposition
 

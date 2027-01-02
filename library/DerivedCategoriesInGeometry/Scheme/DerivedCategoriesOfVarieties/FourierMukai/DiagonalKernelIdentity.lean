@@ -26,6 +26,7 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Fo
 
 @[expose] public noncomputable section
 
+open AlgebraicGeometry.Scheme.Modules (derivedPullback)
 open CategoryTheory CategoryTheory.Limits
 
 universe u
@@ -44,6 +45,6 @@ def fourierMukaiDiagonalKernelIso :
     fourierMukai f f (diagonalKernel f) ≅ 𝟭 (DerivedCategory X.Modules) :=
   fourierMukaiIsoDerivedPullbackOfCompSndEqId f f (Limits.pullback.diagonal f)
       (Limits.pullback.diagonal_snd f) ≪≫
-    eqToIso (congrArg dpull (Limits.pullback.diagonal_fst f)) ≪≫ dpullIdIso X
+    eqToIso (congrArg derivedPullback (Limits.pullback.diagonal_fst f)) ≪≫ derivedPullbackIdIso X
 
 end AlgebraicGeometry

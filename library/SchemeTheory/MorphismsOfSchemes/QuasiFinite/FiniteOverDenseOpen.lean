@@ -326,7 +326,6 @@ private lemma locallyQuasiFinite_restrict_of_preimage_le_quasiFiniteLocus
   rw [← Scheme.Hom.quasiFiniteLocus_eq_top_iff]
   apply top_le_iff.mp
   intro x hx
-  change (f ∣_ V).QuasiFiniteAt x
   have hqx : f.QuasiFiniteAt ((f ⁻¹ᵁ V).ι x) := hV x.2
   have hh : ((f ⁻¹ᵁ V).ι ≫ f).QuasiFiniteAt x :=
     (Scheme.Hom.quasiFiniteAt_comp_iff_of_isOpenImmersion).2 hqx

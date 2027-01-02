@@ -70,8 +70,6 @@ open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-attribute [local instance] HasBinaryBiproducts.of_hasBinaryProducts
-
 namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}

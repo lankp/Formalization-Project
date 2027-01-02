@@ -74,8 +74,6 @@ theorem isCoherent_sheafTensor (F G : X.Modules) [SheafOfModules.IsCoherent F]
   have : SheafOfModules.IsCoherent (R := structureSheafRing X.toRingedSpace) G := ‹_›
   SheafOfModules.tensorSheaf_isCoherent X.toRingedSpace F G
 
-attribute [local instance] isCoherent_sheafTensor
-
 /-- The tensor product of a coherent sheaf with the structure sheaf is coherent if the
 structure sheaf is. -/
 local instance (E : X.Modules) [SheafOfModules.IsCoherent E]

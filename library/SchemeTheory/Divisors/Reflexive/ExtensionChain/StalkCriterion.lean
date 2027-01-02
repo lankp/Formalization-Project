@@ -87,7 +87,6 @@ public def unitModuleStalkLinearEquiv {Y : TopCat.{u}} (R : Y.Presheaf CommRingC
       R.stalk y := by
   refine { unitModuleStalkAddEquiv R y with map_smul' := ?_ }
   intro r m
-  change unitModuleStalkAddEquiv R y (r • m) = r • unitModuleStalkAddEquiv R y m
   obtain ⟨U, hyU, a, rfl⟩ := R.exists_germ_eq r
   obtain ⟨V, hyV, b, rfl⟩ := TopCat.Presheaf.exists_germ_eq (unitModulePresheaf R).presheaf m
   have hyUV : y ∈ U ⊓ V := ⟨hyU, hyV⟩
@@ -136,15 +135,9 @@ public def dualSheafHom (F : X.Modules) :
           (congrArg₂ (· + ·) (e.apply_symm_apply f) (e.apply_symm_apply g)).symm) }
   restrict_natural := by
     intro U V hVU s W hWV m
-    change ((homRestr X.sheaf.obj F.val
-      (SheafOfModules.unit (structureSheaf X.sheaf)).val (homOfLE hVU) s).app
-        (op (Over.mk (homOfLE hWV)))) m = _
     rfl
   smul_natural := by
     intro U r s W hWU m
-    change ((smulHom X.sheaf.obj F.val
-      (SheafOfModules.unit (structureSheaf X.sheaf)).val U r s).app
-        (op (Over.mk (homOfLE hWU)))) m = _
     rfl
 
 /-- Postcomposition with a linear equivalence, as a linear equivalence of modules of linear

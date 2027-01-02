@@ -174,7 +174,6 @@ source, as a module, is flat over the target at `x`. -/
 lemma flat_stalkMap_iff_isFlatOverAt_unit {X Y : Scheme.{u}} (f : X ⟶ Y) (x : X) :
     (f.stalkMap x).hom.Flat ↔
       IsFlatOverAt f.toLRSHom.toShHom (SheafOfModules.unit X.ringCatSheaf) x := by
-  change IsFlatAt f.toLRSHom.toShHom x ↔ _
   exact isFlatAt_iff_isFlatOverAt_unit f.toLRSHom.toShHom x
 
 /-- The stalk map of a representative at the distinguished point is flat. -/
@@ -249,7 +248,6 @@ private lemma bijective_stalkMapLinear_of_iso {Y : RingedSpace.{u, u}}
       inv_hom_id := congrArg (fun φ : G' ⟶ G' ↦ φ.val) e.inv_hom_id }
   let q := (TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} y).mapIso
     ((PresheafOfModules.toPresheaf (Y.presheaf ⋙ forget₂ CommRingCat.{u} RingCat.{u})).mapIso eP)
-  change Function.Bijective (ConcreteCategory.hom q.hom)
   exact ConcreteCategory.bijective_of_isIso q.hom
 
 /-- If `G ≅ G'` and `G` is flat over `S` at `y`, then so is `G'`. -/
@@ -278,7 +276,6 @@ private lemma isFlatOverAt_of_iso {Y S : RingedSpace.{u, u}}
     { (LinearEquiv.ofBijective eL hbij) with
       map_smul' := by
         intro r m
-        change eL ((p.hom.stalkMap y).hom r • m) = (p.hom.stalkMap y).hom r • eL m
         exact eL.map_smul _ _ }
   exact Module.Flat.of_linearEquiv eY.symm
 
@@ -339,7 +336,6 @@ private lemma representativeFlat_compRepresentative_left
     change (((a.source.ι.isoImage _).inv ≫ (a.hom ⁻¹ᵁ r.source).ι ≫ a.hom)
       ⟨X.point, c.mem_source⟩) = a.hom ⟨X.point, a.mem_source⟩
     rw [← Category.assoc, Scheme.Opens.isoImage_ι_inv_ι]
-    change a.hom (X.scheme.homOfLE _ ⟨X.point, c.mem_source⟩) = _
     exact congrArg a.hom (Subtype.ext (Scheme.homOfLE_apply _ ⟨X.point, c.mem_source⟩))
   have : Etale k := by dsimp [k]; infer_instance
   let x : c.source.toScheme := ⟨X.point, c.mem_source⟩
@@ -373,7 +369,6 @@ private lemma representativeFlat_compRepresentative_right
     simp
   have hi : i x = ⟨X.point, r.mem_source⟩ := by
     apply Subtype.ext
-    change r.source.ι (i x) = X.point
     exact (Scheme.Hom.comp_apply i r.source.ι x).symm.trans
       (congrArg (fun m : c.source.toScheme ⟶ X.scheme ↦ m x) hinc)
   have : Etale i := by dsimp [i]; infer_instance

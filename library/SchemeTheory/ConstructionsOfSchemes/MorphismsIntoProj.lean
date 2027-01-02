@@ -8,7 +8,7 @@ this library needs; names of modules, docstrings.
 module
 
 public import Preliminaries.CommutativeAlgebra.GradedAlgebra.Veronese
-public import Preliminaries.CommutativeAlgebra.GradedAlgebra.VeroneseGrading
+public import Preliminaries.CommutativeAlgebra.GradedAlgebra.DegreeAction
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorPowerCoherence
 public import SchemeTheory.ConstructionsOfSchemes.CommonDegreeTwist.AffineSectionBasis
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjDegreeOpen

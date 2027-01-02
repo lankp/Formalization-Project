@@ -36,7 +36,6 @@ namespace BaseChangeDiagram
 variable (D : BaseChangeDiagram B S hS)
 
 attribute [local instance 10000] modulesAbelianSmallEtale
-attribute [local instance] hasInjectiveResolutions_modules enoughInjectives_modules
 attribute [local instance] degreewiseBaseChangeHasDerivedCategory
 
 /-- For affine bases, a flat `g` and a quasi-compact and quasi-separated `f`, the morphism

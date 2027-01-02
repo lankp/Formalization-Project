@@ -125,8 +125,6 @@ theorem isZero_Hgroup_preimage_projToSpecCoeff (V : (Spec (CommRingCat.of R)).Op
 section Standard
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance]
-  DCAG.Cohomology.UnboundedHigherDirectImage.isGrothendieckAbelian_moduleSheaves
 
 /-- `Rp_*` has cohomological amplitude `≤ n`, at `HasDerivedCategory.standard`. For `E` in
 `D(𝒪_{ℙⁿ_R})` with quasi-coherent cohomology living in degrees `≤ b`, `Rp_*E` lives in degrees

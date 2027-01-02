@@ -96,7 +96,6 @@ theorem exists_mem_basicOpen_forall_notMem_basicOpen_X {I K : Type*} [CommRing K
     change φ g ∉ t.asIdeal
     rwa [show φ g = g from MvPolynomial.aeval_ite_mem_eq_self g subset_rfl]
   · rw [_root_.PrimeSpectrum.mem_basicOpen, not_not]
-    change φ (MvPolynomial.X i) ∈ t.asIdeal
     simp [φ, hi]
 
 /-- Let `Z` be a closed subset of the spectrum of `K[a_i ; i ∈ I]` that contains no point at which

@@ -54,7 +54,6 @@ lemma subobjectModule_mk_eq_range {R : Type u} [Ring R] {M N : ModuleCat.{v} R}
   have h := congrArg (fun f ↦ LinearMap.range f.hom)
     (Subobject.underlyingIso_hom_comp_eq_mk i)
   rw [← h]
-  change (i.hom ∘ₗ (Subobject.underlyingIso i).hom.hom).range = i.hom.range
   exact (Subobject.underlyingIso i).toLinearEquiv.range_comp i.hom
 
 /-- Let `i : M ⟶ E` be an injective hull. A nonzero submodule of `E` meets the range of `i`. -/
@@ -157,7 +156,6 @@ private lemma compRight_hull_bijective (hi : Module.IsInjectiveHull i) :
       (residueRangeEquiv R E i).symm.toLinearMap.comp c
     refine ⟨g, ?_⟩
     ext x
-    change i.hom (g x) = f x
     exact congrArg Subtype.val ((residueRangeEquiv R E i).apply_symm_apply (c x))
 
 omit [IsArtinianRing R] in

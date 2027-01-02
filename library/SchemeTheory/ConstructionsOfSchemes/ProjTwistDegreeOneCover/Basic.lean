@@ -48,7 +48,6 @@ open CategoryTheory TopologicalSpace Opposite
 open AlgebraicGeometry
 open AlgebraicGeometry.ProjectiveSpectrum.Proj
 open DCAG.AlgebraicGeometry.ProjInvertibleLocus
-open DCAG.GradedLocalization
 open DCAG.GradedModule (shiftedGrading)
 
 namespace DCAG.AlgebraicGeometry.ProjTwistDegreeOneCover

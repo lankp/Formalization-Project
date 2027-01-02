@@ -40,7 +40,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] MorphismProperty.relative_isStableUnderBaseChange
-  isMultiplicative_presheaf_etale isMultiplicative_presheaf_surjective
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 

@@ -39,8 +39,6 @@ universe u
 
 namespace AlgebraicGeometry
 
-attribute [local instance] DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorAdditive
-
 attribute [local instance 100000] HasDerivedCategory.standard
 
 variable (W : Scheme.{u})

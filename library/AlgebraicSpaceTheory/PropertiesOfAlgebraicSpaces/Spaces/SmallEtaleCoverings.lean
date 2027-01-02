@@ -67,8 +67,6 @@ theorem Space.exists_chosen_etaleCovering (B : BigFppfSite.{u}) (E : Covering B.
   obtain ⟨T, E₀⟩ := E
   obtain ⟨T', E₀'⟩ := E'
   obtain rfl : T = T' := hbase
-  change IsEtaleCovering (⟨T, E₀'⟩ : Covering B.Schemes)
-  change IsEtaleCovering (⟨T, E₀⟩ : Covering B.Schemes) at hE
   rw [IsEtaleCovering, PreZeroHypercover.presieve₀_map,
     ← PreZeroHypercover.presieve₀_eq_of_combinatoriallyEquivalent hComb,
     ← PreZeroHypercover.presieve₀_map]

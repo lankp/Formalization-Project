@@ -52,9 +52,6 @@ theorem mk_sections_smallEtaleDirectImage_lt_of_forall {X Y : AlgebraicSpaces B 
 each étale chart than the cardinal bound of the site. -/
 theorem sectionsBelowCutoff_pushforwardAlgebra {X : AlgebraicSpaces B S hS} (Y : Over X) :
     AlgebraSheaf.SectionsBelowCutoff B S hS (pushforwardAlgebra B S hS Y) := fun V ↦ by
-  change #(((smallEtaleDirectImage B S hS Y.hom).obj
-    ((smallEtaleRingedTopos B S hS Y.left).forgetRing.obj
-      (smallEtaleRingedTopos B S hS Y.left).O)).obj.obj (op V)) < B.cutoff
   exact mk_sections_smallEtaleDirectImage_lt_of_forall B S hS Y.hom _
     (fun W ↦ mk_sections_lt_cutoff B W.obj.left.left.property ⊤) V
 

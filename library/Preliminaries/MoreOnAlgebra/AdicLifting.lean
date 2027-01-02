@@ -408,17 +408,14 @@ private theorem exists_initial_lift_at_power
   let φ' : S →+* A ⧸ (J ^ t ⊔ I) :=
     (Ideal.Quotient.factor hOldNew).comp φ
   refine ⟨φ', ?_, ?_, ?_⟩
-  · change Continuous ((Ideal.Quotient.factor hOldNew).comp φ)
-    exact (continuous_factor_quotient_adic_discrete
+  · exact (continuous_factor_quotient_adic_discrete
       (J ^ (t - 1 + 1) ⊔ I) (J ^ t ⊔ I) hOldNew).comp hφc
   · exact factor_comp_comp_eq_mk_comp f g _ hφf
-  · change (Ideal.Quotient.factor (pow_sup_le_sup J I ht)).comp
-      ((Ideal.Quotient.factor hOldNew).comp φ) = _
-    rw [← RingHom.comp_assoc, Ideal.Quotient.factor_comp]
+  · rw [← RingHom.comp_assoc, Ideal.Quotient.factor_comp]
     exact hφψ
 
 private theorem mem_closed_ideal_of_sup_powers
-    {A : Type*} [CommRing A] [TopologicalSpace A] [IsTopologicalRing A]
+    {A : Type*} [CommRing A] [TopologicalSpace A]
     (I J : Ideal A) (hI : IsAdic I) (hJ : IsClosed (J : Set A))
     {x : A} (hx : ∀ n : ℕ, x ∈ J ⊔ I ^ n) : x ∈ J := by
   by_contra hxJ
@@ -435,7 +432,7 @@ private theorem mem_closed_ideal_of_sup_powers
 
 /-- The limit of the lifts is a lift of the map to the quotient by `J`. -/
 private theorem mk_comp_limit_eq {S : Type v} {A : Type w} [CommRing S] [CommRing A]
-    [TopologicalSpace A] [IsTopologicalRing A] {I : Ideal A} (hI : IsAdic I) {J : Ideal A}
+    [TopologicalSpace A] {I : Ideal A} (hI : IsAdic I) {J : Ideal A}
     (hJ : IsClosed (J : Set A)) {ψ : S →+* A ⧸ J} (hJC : ∀ (k : ℕ), J ≤ quotientIdeal J I (k + 1))
     {φ : S →+* A}
     (hφC : ∀ (k : ℕ), (Ideal.Quotient.mk (quotientIdeal J I (k + 1))).comp φ =
@@ -564,8 +561,8 @@ complete ring, provided a positive power of the quotient ideal lies in an ideal 
 @[stacks 07NJ]
 theorem exists_continuous_lift_of_isAdic
     {R : Type u} {S : Type v} {A : Type w}
-    [CommRing R] [TopologicalSpace R] [IsTopologicalRing R] [IsLinearTopology R R]
-    [CommRing S] [TopologicalSpace S] [IsTopologicalRing S] [IsLinearTopology S S]
+    [CommRing R] [TopologicalSpace R] [IsTopologicalRing R]
+    [CommRing S] [TopologicalSpace S] [IsTopologicalRing S]
     [CommRing A] [TopologicalSpace A] [IsTopologicalRing A]
     (f : R →+* S) (n : Ideal S) (hn : IsAdic n)
     (hf : RingHom.FormallySmoothTop.{w} f)

@@ -36,7 +36,6 @@ def BigFppfOver.homOfCompEq {T W : BigFppfOver B S hS}
   Over.homMk (ObjectProperty.homMk v) (ObjectProperty.hom_ext _ hv)
 
 /-- The morphism of schemes of `homOfCompEq v hv` is `v`. -/
-@[simp]
 theorem BigFppfOver.toScheme_map_homOfCompEq {T W : BigFppfOver B S hS}
     (v : (BigFppfOver.toScheme B S hS).obj T ⟶ (BigFppfOver.toScheme B S hS).obj W)
     (hv : v ≫ B.inclusion.map W.hom = B.inclusion.map T.hom) :

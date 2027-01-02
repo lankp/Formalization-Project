@@ -100,7 +100,6 @@ private theorem isSchemeTheoreticallyDense_preimage_of_supportSet_eq (K : S.Idea
     Scheme.Opens.IsSchemeTheoreticallyDense (blowUpToBase K ⁻¹ᵁ U) := by
   have h : (exceptionalIdeal K).support.compl = blowUpToBase K ⁻¹ᵁ U := by
     refine TopologicalSpace.Opens.ext (Set.ext fun y ↦ ?_)
-    change y ∉ ((K.comap (blowUpToBase K)).support : Set (blowUp K)) ↔ blowUpToBase K y ∈ U
     rw [Scheme.IdealSheafData.support_comap]
     change blowUpToBase K y ∉ K.supportSet ↔ _
     rw [hK]

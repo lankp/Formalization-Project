@@ -36,9 +36,9 @@ attribute [local instance 10000] HasDerivedCategory.standard
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X Y : AlgebraicSpaces B S hS}
 
-/-- `Rf_*` commutes with the shifts, as a total right derived functor (AxiomMath). -/
+/-- `Rf_*` commutes with the shifts, as a total right derived functor. -/
 instance instCommShiftPush (f : X ⟶ Y) : (push f).CommShift ℤ :=
-  inferInstanceAs ((smallEtaleDerivedModulePushforward B S hS f).CommShift ℤ)
+  instCommShiftDerivedModulePushforward B S hS f
 
 /-- `Rf_*` is triangulated: it is the right adjoint of the triangulated functor `Lf^*`, and the
 adjunction is compatible with the shifts (AxiomMath's

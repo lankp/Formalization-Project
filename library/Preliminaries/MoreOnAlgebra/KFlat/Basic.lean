@@ -329,11 +329,9 @@ theorem degreewise_shortExact (hse : S.ShortExact)
       (HomologicalComplex.eval (ModuleCat R) (ComplexShape.up ℤ) n)).ShortExact := by
   have : Mono ((S.map (MonoidalCategory.tensorLeft L)).map
       (HomologicalComplex.eval (ModuleCat R) (ComplexShape.up ℤ) n)).f := by
-    change Mono ((L ◁ S.f).f n)
     exact tensor_f_mono L S hse hflat n
   have : Epi ((S.map (MonoidalCategory.tensorLeft L)).map
       (HomologicalComplex.eval (ModuleCat R) (ComplexShape.up ℤ) n)).g := by
-    change Epi ((L ◁ S.g).f n)
     exact tensor_g_epi L S hse n
   exact ShortComplex.ShortExact.mk (tensor_exact_at L S hse n)
 

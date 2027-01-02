@@ -50,10 +50,6 @@ open DCAG.SheafOfModules.TensorStalkRingedSpace
 
 variable (X : AlgebraicGeometry.RingedSpace.{u, u})
 
-attribute [local instance] presheafOfModulesMonoidal
-  _root_.SheafOfModules.monoidalCategorySheafTensor
-  _root_.SheafOfModules.symmetricCategorySheafTensor
-
 /-- A pair of isomorphisms of modules on a ringed space induces an isomorphism of their tensor
 products, namely the induced map on tensor products. -/
 noncomputable def tensorSheafMapIso {F F' G G' : SheafOfModules.{u} (structureSheafRing X)}

@@ -178,14 +178,6 @@ private noncomputable def tensorAssocMap
   ext x r
   induction x using TensorProduct.inductionOn with
   | tmul p q =>
-      change (TensorProduct.assoc ((ringPresheaf 𝒪).obj V)
-          (P.obj V) (Q.obj V) (R.obj V))
-          (((PresheafOfModules.tensorObj (O := 𝒪) P Q).map i).hom (p ⊗ₜ q) ⊗ₜ
-            (R.map i).hom r) =
-        ((PresheafOfModules.tensorObj (O := 𝒪) P
-            (PresheafOfModules.tensorObj (O := 𝒪) Q R)).map i).hom
-          ((TensorProduct.assoc ((ringPresheaf 𝒪).obj U)
-              (P.obj U) (Q.obj U) (R.obj U)) (p ⊗ₜ q ⊗ₜ r))
       refine Eq.trans (TensorProduct.assoc_tmul (R := (ringPresheaf 𝒪).obj V)
         (M := P.obj V) (N := Q.obj V) (P := R.obj V) _ _ _) ?_
       exact congrArg
@@ -211,14 +203,6 @@ private noncomputable def tensorAssocMapInv
   ext p x
   induction x using TensorProduct.inductionOn with
   | tmul q r =>
-      change (TensorProduct.assoc ((ringPresheaf 𝒪).obj V)
-          (P.obj V) (Q.obj V) (R.obj V)).symm
-          ((P.map i).hom p ⊗ₜ
-            (((PresheafOfModules.tensorObj (O := 𝒪) Q R).map i).hom (q ⊗ₜ r))) =
-        ((PresheafOfModules.tensorObj (O := 𝒪)
-            (PresheafOfModules.tensorObj (O := 𝒪) P Q) R).map i).hom
-          ((TensorProduct.assoc ((ringPresheaf 𝒪).obj U)
-              (P.obj U) (Q.obj U) (R.obj U)).symm (p ⊗ₜ (q ⊗ₜ r)))
       refine Eq.trans (TensorProduct.assoc_symm_tmul ((P.map i).hom p) ((Q.map i).hom q)
         ((R.map i).hom r)) ?_
       exact congrArg (fun t ↦ ((PresheafOfModules.tensorObj (O := 𝒪)
@@ -379,7 +363,6 @@ variable {C : Type u} [Category.{v} C]
 /-- The tensor product of two flat sheaves of modules is flat. -/
 @[stacks 0G6Q]
 lemma isFlat_tensor {O : Sheaf J CommRingCat.{w}}
-    [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
     (G F : _root_.SheafOfModules.{z} (DCAG.SheafOfModules.Tensor.ringSheaf O))
     (hG : AlgebraicGeometry.SheafOfModules.IsFlat G)
     (hF : AlgebraicGeometry.SheafOfModules.IsFlat F) :
@@ -396,8 +379,6 @@ lemma isFlat_tensor {O : Sheaf J CommRingCat.{w}}
     rw [exactFunctor_iff]
     exact ⟨comp_preservesFiniteLimits SG SF,
       comp_preservesFiniteColimits SG SF⟩
-  change exactFunctor _ _
-    ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, z, z} O).flip.obj (SF.obj G))
   exact (exactFunctor _ _).prop_of_iso
     (sheafTensorAssocNatIsoZ O G F) hComp
 

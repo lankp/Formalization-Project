@@ -59,14 +59,6 @@ noncomputable def freeRepresentableToPresheaf (U : C) (F : Cᵒᵖ ⥤ Ab.{max u
     apply AddCommGrpCat.hom_ext
     apply FreeAbelianGroup.lift_ext
     intro generator
-    change ULift.{max u v t} (source.unop ⟶ U) at generator
-    change FreeAbelianGroup.lift
-        (fun a : ULift.{max u v t} (target.unop ⟶ U) => F.map a.down.op m)
-        (FreeAbelianGroup.map (fun a : ULift.{max u v t} (source.unop ⟶ U) =>
-          ULift.up (arrow.unop ≫ a.down)) (FreeAbelianGroup.of generator)) =
-      F.map arrow (FreeAbelianGroup.lift
-        (fun a : ULift.{max u v t} (source.unop ⟶ U) => F.map a.down.op m)
-        (FreeAbelianGroup.of generator))
     refine (congrArg (FreeAbelianGroup.lift _) (FreeAbelianGroup.map_of_apply ..)).trans
       ((FreeAbelianGroup.lift_apply_of ..).trans (Eq.trans ?_
         (congrArg (F.map arrow) (FreeAbelianGroup.lift_apply_of ..)).symm))

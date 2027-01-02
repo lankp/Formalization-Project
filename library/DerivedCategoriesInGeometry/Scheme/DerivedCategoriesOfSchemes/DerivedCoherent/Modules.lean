@@ -112,7 +112,7 @@ abbrev coherentInModules : ObjectProperty (SheafOfModules.{u} X.ringCatSheaf) :=
 
 /-- The derived functor of `Coh(𝒪_X) ⥤ Mod(𝒪_X)` is that of `Coh(𝒪_X) ⥤ QCoh(𝒪_X)` followed by that
 of `QCoh(𝒪_X) ⥤ Mod(𝒪_X)`. -/
-def coherentDerivedToModulesIso [IsLocallyNoetherian X] :
+def coherentDerivedToModulesIso :
     (coherentToQuasicoherent X).mapDerivedCategory ⋙
         (SheafOfModules.isQuasicoherent X.ringCatSheaf).ι.mapDerivedCategory ≅
       (coherentInModules X).ι.mapDerivedCategory :=
@@ -136,7 +136,7 @@ instance faithful_quasicoherentι_mapDerivedCategory [IsNoetherian X] :
 
 /-- The functor `D⁻(Coh(𝒪_X)) ⥤ D(𝒪_X)` induced by the inclusion is the functor
 `D⁻(Coh(𝒪_X)) ⥤ D(QCoh(𝒪_X))` followed by `D(QCoh(𝒪_X)) ⥤ D(𝒪_X)`. -/
-def coherentDerivedMinusToModulesIso [IsLocallyNoetherian X] :
+def coherentDerivedMinusToModulesIso :
     coherentDerivedMinusInclusion X ⋙
         (SheafOfModules.isQuasicoherent X.ringCatSheaf).ι.mapDerivedCategory ≅
       DerivedCategory.Minus.ι ⋙ (coherentInModules X).ι.mapDerivedCategory :=

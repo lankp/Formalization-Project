@@ -136,7 +136,6 @@ lemma exists_restrict_bigFppfOver (X : BigFppfOver B S hS)
       exact hw
     · refine (BigFppfOver.toScheme B S hS).map_injective ?_
       rw [Functor.map_comp]
-      change IsOpenImmersion.lift W.ι ((BigFppfOver.toScheme B S hS).map g) hr ≫ W.ι = _
       exact IsOpenImmersion.lift_fac _ _ hr
 
 end Restrict
@@ -178,7 +177,6 @@ private lemma comp_split_of_ne (hV : IsColimit (Cofan.mk V j)) {i i₀ : I} (hi 
 private lemma split_desc (hV : IsColimit (Cofan.mk V j)) (i₀ : I) :
     split hV i₀ ≫ coprod.desc (j i₀) (𝟙 V) = 𝟙 V := by
   refine Cofan.IsColimit.hom_ext hV _ _ fun i ↦ ?_
-  change j i ≫ split hV i₀ ≫ _ = j i ≫ 𝟙 V
   rw [← Category.assoc]
   by_cases h : i = i₀
   · subst h

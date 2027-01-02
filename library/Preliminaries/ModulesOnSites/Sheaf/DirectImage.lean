@@ -50,7 +50,6 @@ def restrictScalarsId :
 variable {R : Cᵒᵖ ⥤ RingCat.{r}}
 
 /-- The component of `PresheafOfModules.restrictScalarsId` at a section is the identity. -/
-@[simp]
 lemma restrictScalarsId_hom_app_apply (M : PresheafOfModules.{w} R) (X : Cᵒᵖ)
     (x : ((restrictScalars.{w} (𝟙 R)).obj M).obj X) :
     Hom.app ((restrictScalarsId.{r, w} R).hom.app M) X x = x :=
@@ -58,7 +57,6 @@ lemma restrictScalarsId_hom_app_apply (M : PresheafOfModules.{w} R) (X : Cᵒᵖ
 
 /-- The component of the inverse of `PresheafOfModules.restrictScalarsId` at a section is the
 identity. -/
-@[simp]
 lemma restrictScalarsId_inv_app_apply (M : PresheafOfModules.{w} R) (X : Cᵒᵖ) (x : M.obj X) :
     Hom.app ((restrictScalarsId.{r, w} R).inv.app M) X x = x :=
   rfl
@@ -105,7 +103,6 @@ instance directImageSectionsModule (x : Dᵒᵖ) :
     Module (R.obj x) (directImageSections f R N x) where
   smul a s := ⟨fun j ↦ R.map j.hom a • (show N.obj j.right from s.val j), by
     intro j k g
-    change N.map g.right (R.map j.hom a • (show N.obj j.right from s.val j)) = _
     rw [N.map_smul]
     have hr : R.map (f.op.map g.right) (R.map j.hom a) = R.map k.hom a := by
       rw [← ConcreteCategory.comp_apply, ← R.map_comp, StructuredArrow.w g]
@@ -143,7 +140,6 @@ def directImageObj : PresheafOfModules.{max uC vD w} R where
     ext s
     apply Subtype.ext
     funext j
-    change s.val ((StructuredArrow.map (𝟙 x)).obj j) = s.val j
     rcases j with ⟨⟨⟨⟩⟩, j, b⟩
     change s.val (StructuredArrow.mk (𝟙 x ≫ b)) = s.val (StructuredArrow.mk b)
     rw [Category.id_comp]
@@ -151,8 +147,6 @@ def directImageObj : PresheafOfModules.{max uC vD w} R where
     ext s
     apply Subtype.ext
     funext j
-    change s.val ((StructuredArrow.map (a ≫ b)).obj j) =
-      s.val ((StructuredArrow.map a).obj ((StructuredArrow.map b).obj j))
     rcases j with ⟨⟨⟨⟩⟩, j, c⟩
     change s.val (StructuredArrow.mk ((a ≫ b) ≫ c)) = s.val (StructuredArrow.mk (a ≫ b ≫ c))
     rw [Category.assoc]
@@ -171,8 +165,6 @@ def directImageCounit : f.op ⋙ (directImageObj f R N).presheaf ⟶ N.presheaf 
       N.map a (s.val (StructuredArrow.mk (𝟙 (f.op.obj x))))
     have h := s.property (StructuredArrow.homMk a :
       StructuredArrow.mk (𝟙 (f.op.obj x)) ⟶ StructuredArrow.mk (f.op.map a))
-    change N.map a (s.val (StructuredArrow.mk (𝟙 (f.op.obj x)))) =
-      s.val (StructuredArrow.mk (f.op.map a)) at h
     change s.val (StructuredArrow.mk (f.op.map a ≫ 𝟙 _)) = _
     rw [Category.comp_id]
     exact h.symm

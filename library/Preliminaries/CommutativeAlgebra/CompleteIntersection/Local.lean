@@ -170,7 +170,7 @@ theorem IsLocalRing.exists_subset_span_eq_ncard_le {R M : Type*} [CommRing R] [I
 /-- A complete intersection over a field is a Cohen–Macaulay local ring. -/
 @[stacks 00SB, ega "0 17.1.3" "Cohen–Macaulay"]
 theorem IsCompleteIntersection.isMaximalCohenMacaulay {k : Type*} [Field k] {A : Type*}
-    [CommRing A] [IsNoetherianRing A] [IsLocalRing A] [Algebra k A]
+    [CommRing A] [IsLocalRing A] [Algebra k A]
     (h : IsCompleteIntersection k A) : Module.IsMaximalCohenMacaulay A A := by
   obtain ⟨R, _, _, _, _, fs, hfs, ⟨e⟩⟩ := h
   have hR : Module.IsMaximalCohenMacaulay R R :=

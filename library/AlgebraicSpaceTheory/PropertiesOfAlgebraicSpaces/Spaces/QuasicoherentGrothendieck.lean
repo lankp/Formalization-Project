@@ -64,7 +64,6 @@ theorem isZero_uliftForPresentation {M : SheafOfModules.{m} R} (hM : IsZero M) :
     IsZero (uliftForPresentation.{u, v, r, m, t} M) := by
   rw [IsZero.iff_id_eq_zero]
   ext X x
-  change x = 0
   exact ULift.ext (eq_zero_of_isZero hM X x.down)
 
 /-- The restriction of a zero sheaf of modules to a slice of the site is zero. -/

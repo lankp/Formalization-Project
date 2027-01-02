@@ -58,8 +58,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] enoughInjectives_modules_ringUniverse
-  isGrothendieckAbelian_modules_ringUniverse
+attribute [local instance] isGrothendieckAbelian_modules_ringUniverse
 
 section Chart
 

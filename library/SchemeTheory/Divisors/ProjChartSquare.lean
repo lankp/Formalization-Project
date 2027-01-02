@@ -147,8 +147,6 @@ section Chart
 
 variable {d : ℕ} {a : A}
 
-attribute [local instance] chartAlgebraBase zeroAlgebraBase
-
 /-- The standard affine chart of `Proj (S ⊗[R] A)` attached to `1 ⊗ₜ a` is the fibre product over
 `Spec (𝒜 0)` of the standard affine chart of `Proj A` attached to `a` with `Spec` of the degree-zero
 part of the base-changed grading ([Stacks, Tag 01NO]). -/

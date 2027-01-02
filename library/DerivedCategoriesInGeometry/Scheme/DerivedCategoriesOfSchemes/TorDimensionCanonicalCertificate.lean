@@ -275,9 +275,6 @@ rings. -/
 local instance hasDerivedCategoryModules : HasDerivedCategory.{d} (Modules X.sheaf) :=
   inferInstanceAs (HasDerivedCategory.{d} (OXMod.{u, u} X))
 
-attribute [local instance] DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorAdditive
-  DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorObjAdditive
-
 /-- The total complexes of the tensor products of complexes of `𝒪_X`-modules exist. -/
 local instance hasMapBifunctorSheafTensor :
     ∀ K₁ K₂ : CochainComplex (Modules X.sheaf) ℤ,

@@ -34,8 +34,6 @@ open DCAG.AlgebraicSpace
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   (k : Type u) [CommRing k] {P : BigFppfOver B S hS}
   (p : (BigFppfOver.toScheme B S hS).obj P ⟶ Spec (.of k))

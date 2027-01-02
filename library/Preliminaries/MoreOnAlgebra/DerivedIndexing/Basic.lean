@@ -198,13 +198,7 @@ lemma singleTrianglePlus_distinguished (hS : S.ShortExact) :
       ((DerivedCategory.Plus.singleFunctorιIso C 0).app S.X₃) ?_ ?_ ?_)
   · exact (DerivedCategory.Plus.singleFunctorιIso C 0).hom.naturality S.f
   · exact (DerivedCategory.Plus.singleFunctorιIso C 0).hom.naturality S.g
-  · change (DerivedCategory.Plus.ι.map (singleδPlus hS) ≫
-          (DerivedCategory.Plus.ι.commShiftIso (1 : ℤ)).hom.app
-            ((DerivedCategory.Plus.singleFunctor C 0).obj S.X₁)) ≫
-        (shiftFunctor (DerivedCategory C) (1 : ℤ)).map
-          (𝟙 ((DerivedCategory.singleFunctor C 0).obj S.X₁)) =
-      𝟙 ((DerivedCategory.singleFunctor C 0).obj S.X₃) ≫ hS.singleδ
-    exact (congrArg (fun w ↦ (DerivedCategory.Plus.ι.map (singleδPlus hS) ≫
+  · exact (congrArg (fun w ↦ (DerivedCategory.Plus.ι.map (singleδPlus hS) ≫
           (DerivedCategory.Plus.ι.commShiftIso (1 : ℤ)).hom.app
             ((DerivedCategory.Plus.singleFunctor C 0).obj S.X₁)) ≫ w)
         (CategoryTheory.Functor.map_id (shiftFunctor (DerivedCategory C) (1 : ℤ))

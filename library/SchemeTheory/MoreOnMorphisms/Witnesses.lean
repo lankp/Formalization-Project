@@ -34,8 +34,6 @@ spectra of fields. -/
 public theorem isCohenMacaulayAt_of_isOpenImmersion {X Y : Scheme.{u}} (i : X ⟶ Y)
     [IsOpenImmersion i] (hf : ∀ y : Y, IsLocallyNoetherian (i.fiber y)) (x : X) :
     Scheme.Hom.IsCohenMacaulayAt i hf x := by
-  change IsFlatAt i.toLRSHom.toShHom x ∧
-    IsCohenMacaulayLocalRing ((i.fiber (i x)).presheaf.stalk (i.asFiber x))
   refine ⟨(Flat.iff_flat_stalkMap i).mp inferInstance x, ?_⟩
   let g := i.fiberToSpecResidueField (i x)
   have : IsIso g := by

@@ -106,13 +106,9 @@ theorem nonempty_presentation_modulePullback_chartToSpace_of_isAffine
   have hws : HasWeakSheafify
       (smallEtaleRingedSite B S hS (chartSpace B S hS X W).1
         (chartSpace B S hS X W).2).J AddCommGrpCat.{u} := by
-    change HasWeakSheafify (SmallEtale.topology B S hS (chartSpace B S hS X W).1)
-      AddCommGrpCat.{u}
     infer_instance
   have hwl : (smallEtaleRingedSite B S hS (chartSpace B S hS X W).1
       (chartSpace B S hS X W).2).J.WEqualsLocallyBijective AddCommGrpCat.{u} := by
-    change (SmallEtale.topology B S hS (chartSpace B S hS X W).1).WEqualsLocallyBijective
-      AddCommGrpCat.{u}
     infer_instance
   have hes : EssentiallySmall.{u}
       (smallEtaleRingedSite B S hS (chartSpace B S hS X W).1 (chartSpace B S hS X W).2).C := by

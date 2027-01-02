@@ -93,8 +93,6 @@ theorem applyHomSectionOver_contractionSection (j : ULift.{u} (Fin r)) (U V : Op
     RingedSite.applyHomSectionOver (ringedSite Rc) (endHom Rc K) U V i 1 p q hpq
         (contractionSection Rc K j U) x =
       (K.coordKoszulD j (show -q + 1 = -p by lia)).val.app (op V) x := by
-  change (((endHom Rc K).sectionsEquiv U 1 (contractionSection Rc K j U)).v p q hpq).val.app
-      (op (Over.mk i)) x = _
   exact congrArg (fun z ↦ (z.v p q hpq).val.app (op (Over.mk i)) x)
     (sectionsEquiv_contractionSection Rc K j U)
 
@@ -156,8 +154,6 @@ theorem contractionMor_comp_d (j : ULift.{u} (Fin r)) :
     contractionMor Rc K j ≫ (endComplex Rc (cochain Rc K)).d 1 2 = 0 := by
   refine ((endComplex Rc (cochain Rc K)).X 2).unitHomEquiv.injective ?_
   refine PresheafOfModules.sections_ext _ _ fun U ↦ ?_
-  change ((endComplex Rc (cochain Rc K)).d 1 2).val.app U
-    ((contractionMor Rc K j).val.app U (1 : ((Tensor.ringSheaf (ringedSite Rc).O)).obj.obj U)) = _
   exact (congrArg (((endComplex Rc (cochain Rc K)).d 1 2).val.app U)
     (contractionMor_val_app_one Rc K j U)).trans (d_contractionSection Rc K j U.unop)
 
@@ -249,8 +245,6 @@ theorem compositionSection_contraction_add_swap (j k : ULift.{u} (Fin r)) (U : O
     (sectionsEquiv_compositionSection_contraction_v Rc K k j U p)).trans ?_
   exact congrArg (fun z ↦ (SheafOfModules.overFunctor
     (DCAG.SheafOfModules.Tensor.ringSheaf (ringedSite Rc).O) U).map z) key
-
-attribute [local instance] RingedSite.ringSheafSectionsCommRing
 
 /-- The product of the classes of two contractions is the class of a cycle whose underlying
 section is the composite of the two contraction sections. -/

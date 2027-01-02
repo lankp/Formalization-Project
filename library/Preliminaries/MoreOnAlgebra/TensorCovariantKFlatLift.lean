@@ -172,14 +172,14 @@ noncomputable def tensorKFlatComparisonLiftIso
         (tensorComplex.{uR, max uR uA uM} K L))
 
 include hF in
-/-- The scalar lift of `F (Q K ⊗ᴸ_R Q L)` as the class of a K-injective complex. For K-flat
-`K`, `L` and a K-injective resolution `n` of the complex of `ULift A`-modules underlying
-`DCAG.DerivedHom.BaseChange.tensorKFlatComparisonLiftIso`, the isomorphism of the scalar lift
-of `F (Q K ⊗ᴸ_R Q L)` with the class of the target of `n`. -/
+/-- The scalar lift of `F (Q K ⊗ᴸ_R Q L)` as the class of a resolution. For K-flat `K`, `L` and a
+quasi-isomorphism `n`, such as a K-injective resolution, from the complex of `ULift A`-modules
+underlying `DCAG.DerivedHom.BaseChange.tensorKFlatComparisonLiftIso`, the isomorphism of the scalar
+lift of `F (Q K ⊗ᴸ_R Q L)` with the class of the target of `n`. -/
 noncomputable def tensorKFlatKInjectiveLift
     (K L : CochainComplex (ModuleCat.{max uR uA uM} R) ℤ)
     (hK : IsKFlat.{uR, max uR uA uM} K) (hL : IsKFlat.{uR, max uR uA uM} L)
-    (J : CochainComplex (ModuleCat.{max uR uA uM} (ULift.{max uR uA uM} A)) ℤ) [J.IsKInjective]
+    (J : CochainComplex (ModuleCat.{max uR uA uM} (ULift.{max uR uA uM} A)) ℤ)
     (n : ((ModuleCat.restrictScalars.{max uR uA uM}
         (ULift.ringEquiv : ULift.{max uR uA uM} A ≃+* A).toRingHom).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj ((extensionOfScalarsCochain.{uR, uA, max uR uA uM} f).obj

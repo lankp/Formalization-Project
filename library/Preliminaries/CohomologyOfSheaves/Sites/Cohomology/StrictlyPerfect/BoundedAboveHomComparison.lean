@@ -105,8 +105,6 @@ private lemma isIso_homMap_f_of_isIso_or_isZero (e : E' ⟶ E) (n : ℤ)
   have hsec : ∀ V : X.Cᵒᵖ, IsIso (((homMap X e (𝟙 F)).f n).val.app V) := by
     rintro ⟨U⟩
     rw [ConcreteCategory.isIso_iff_bijective]
-    change Function.Bijective (fun s : ((sheafHomComplex X E F).obj.X n).val.obj (op U) =>
-      ((homMap X e (𝟙 F)).f n).val.app (op U) s)
     exact ((sheafHomComplex X E' F).sectionsEquiv U n).symm.bijective.comp
       ((bijective_cochainConj_precomp X e n U he).comp
         ((sheafHomComplex X E F).sectionsEquiv U n).bijective)

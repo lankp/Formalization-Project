@@ -25,8 +25,8 @@ public import Preliminaries.Tags.EgaSgaAttribute
 * `isN1_and_isJapaneseRing_of_isLocalization`: N-1 and N-2 pass to localizations.
 * `isN1_and_isJapaneseRing_of_localizationSpan`: a domain is N-1, or N-2, if its localizations at
   elements that generate the unit ideal are.
-* `isJapaneseRing_of_quasiFinite`: a domain that is quasi-finite over a Noetherian N-2 domain that
-  it contains is N-2.
+* `isJapaneseRing_of_quasiFinite`: a domain that is quasi-finite over an N-2 domain that it contains
+  is N-2.
 * `isJapaneseRing_iff_finite_integralClosure_isPurelyInseparable`: a Noetherian domain is N-2 if its
   integral closures in finite purely inseparable extensions of its field of fractions are finite.
 
@@ -370,10 +370,10 @@ private theorem isJapaneseRing_localizationAway_of_module_finite {R S : Type u} 
   exact (isN1_and_isJapaneseRing_of_isLocalization (Submonoid.powers r)
     (Localization.Away (r : S))).2 hS'
 
-/-- A domain `S` that is quasi-finite over a Noetherian N-2 domain `R ⊆ S` is N-2. -/
+/-- A domain `S` that is quasi-finite over an N-2 domain `R ⊆ S` is N-2. -/
 @[stacks 032I]
 theorem isJapaneseRing_of_quasiFinite {R S : Type u} [CommRing R] [IsDomain R] [CommRing S]
-    [IsDomain S] [Algebra R S] [FaithfulSMul R S] [IsNoetherianRing R] [Algebra.FiniteType R S]
+    [IsDomain S] [Algebra R S] [FaithfulSMul R S] [Algebra.FiniteType R S]
     [Algebra.QuasiFinite R S] (hR : IsJapaneseRing R) : IsJapaneseRing S := by
   -- The nonzero elements of `S` at which Zariski's main theorem holds with a module-finite
   -- subalgebra of `S`.

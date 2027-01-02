@@ -64,8 +64,6 @@ noncomputable section
 
 attribute [local implicit_reducible] TopCat.Presheaf.IsSheaf
   AlgebraicGeometry.SheafedSpace.sheaf structureSheafRing
-attribute [local instance] DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorAdditive
-  DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorObjAdditive
 
 /-! ### The tensor product of K-flat complexes -/
 

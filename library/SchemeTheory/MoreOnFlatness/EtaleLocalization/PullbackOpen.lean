@@ -159,11 +159,7 @@ private theorem restrictStalkNatIso_smul {X Y : Scheme.{u}} (j : X ⟶ Y) [IsOpe
   change a' • t' = (G.smul ((j.appIso U).inv a')).asHom.hom t' at hs
   rw [hs]
   let z : Γ(G, j ''ᵁ U) := t'
-  change G.presheaf.germ (j ''ᵁ U) (j.base x) (by simpa)
-    ((G.smul ((j.appIso U).inv a')).asHom.hom z) = _
   rw [G.smul_apply ((j.appIso U).inv a') z]
-  change TopCat.Presheaf.germ G.val.presheaf (j ''ᵁ U) (j.base x) (by simpa)
-    (((j.appIso U).inv a') • z) = _
   exact PresheafOfModules.germ_smul G.val (j.base x) (j ''ᵁ U) (by simpa)
     ((j.appIso U).inv a') z
 
@@ -210,7 +206,6 @@ theorem isWeaklyAssociatedPoint_Spec_iff (R : Type u) [CommRing R]
   have hqeq : q = PrimeSpectrum.comap e.toRingHom x := by
     dsimp [q]
     apply congrArg PrimeSpectrum.asIdeal
-    change hU.isoSpec.hom ⟨x, trivial⟩ = PrimeSpectrum.comap e.toRingHom x
     have h := hU.isoSpec_hom
     rw [Scheme.Opens.toSpecΓ_top, ← SpecMap_ΓSpecIso_hom] at h
     exact congr($h ⟨x, trivial⟩)

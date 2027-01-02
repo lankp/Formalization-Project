@@ -80,7 +80,6 @@ instance (priority := 100) liftedModuleMonoidal {R : Type u} [CommRing R] :
     intros
     ext : 1
     refine TensorProduct.ext_threefold fun x y z ↦ ?_
-    change x ⊗ₜ[R] ((ULift.down y) • z) = ((ULift.down y) • x) ⊗ₜ[R] z
     exact TensorProduct.tmul_smul _ _ _)
 
 /-- The symmetry `M ⊗ N ≅ N ⊗ M` of the tensor product over `R`. -/

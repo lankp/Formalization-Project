@@ -100,7 +100,6 @@ private lemma finiteTypeAt_of_locallyOfFiniteType_restrict {X Y : Scheme.{u}} (f
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVW⟩ :=
     U.toScheme.isBasis_affineOpens.exists_subset_of_mem_open
       (a := xU) (by change f x ∈ W; exact hfxW) ((U.ι ≫ f) ⁻¹ᵁ W).isOpen
-  change IsAffineOpen V at hV
   let V' : X.affineOpens := ⟨U.ι ''ᵁ V, hV.image_of_isOpenImmersion U.ι⟩
   have hV'W : V'.1 ≤ f ⁻¹ᵁ W := by
     rintro _ ⟨z, hz, rfl⟩

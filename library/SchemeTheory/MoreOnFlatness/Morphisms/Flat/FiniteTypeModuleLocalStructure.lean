@@ -234,7 +234,7 @@ of finite presentation and a quasi-coherent module `G` of finite type on `Z` wit
 that the fibre of `Z` over `s` is the support of `F` on the fibre of `X`. -/
 @[stacks 057Q]
 theorem exists_finitePresentation_closedSubscheme_fiber_eq_supp {S : Scheme.{u}} (f : X ⟶ S)
-    [IsAffine X] [IsAffine S] [LocallyOfFiniteType f] [QuasiCompact f] (F : X.Modules)
+    [IsAffine X] [IsAffine S] [LocallyOfFiniteType f] (F : X.Modules)
     [F.IsFiniteType] [F.IsQuasicoherent] (s : S) :
     ∃ (Z : Scheme.{u}) (i : Z ⟶ X) (G : Z.Modules)
       (_ : (Scheme.Modules.pushforward i).obj G ≅ F),

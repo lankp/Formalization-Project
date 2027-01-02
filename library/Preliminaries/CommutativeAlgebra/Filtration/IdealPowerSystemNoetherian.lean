@@ -272,9 +272,6 @@ def gmodule : DirectSum.Gmodule (fun n ↦ ↥(reesGrading I n)) M where
   mul_smul := by
     rintro ⟨i, p⟩ ⟨i', p'⟩ ⟨j, x⟩
     refine S.mul_mul i i' j _ _ _ x ?_
-    change (((reesGradingEquivPow I (i + i')).symm
-        (GradedMonoid.GMul.mul (A := fun n ↦ ↥(reesGrading I n)) p p')) : A) =
-      ((reesGradingEquivPow I i).symm p : A) * ((reesGradingEquivPow I i').symm p' : A)
     exact coe_symm_gMul p p'
   smul_add _ _ _ := map_add _ _ _
   smul_zero _ := map_zero _
@@ -298,7 +295,6 @@ theorem isNoetherianSystem_of_isReesFinite [IsNoetherianRing A] (h : S.IsReesFin
   obtain ⟨t, d, x, hxT, hcoef⟩ :=
     exists_homogeneous_generators (A := fun n ↦ ↥(reesGrading I n)) (fun n ↦ T.N n)
       (fun k n a y hy ↦ by
-        change S.mul k n (coeff (φ := φ) a) y ∈ T.N (k + n)
         exact T.mul_mem k n _ hy)
   refine ⟨t, d, x, hxT, fun n z hz ↦ ?_⟩
   obtain ⟨c, hc0, hceq⟩ := hcoef n z hz

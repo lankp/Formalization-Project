@@ -215,7 +215,6 @@ lemma idealB_le_comap {k l : Λ} (h : k ⟶ l) :
     idealB φ ρ I k ≤ (idealB φ ρ I l).comap (B.map h).hom := by
   refine Ideal.map_le_iff_le_comap.2 fun x hx ↦ ?_
   rw [Ideal.mem_comap, Ideal.mem_comap]
-  change (B.map h) ((φ.app k) x) ∈ idealB φ ρ I l
   rw [← phi_map φ h x]
   exact mem_idealB φ ρ I (idealA_le_comap ρ I h hx)
 
@@ -232,7 +231,6 @@ lemma idealB_le_comap_legB
     idealB φ ρ I k ≤ (I.map (algebraMap R S)).comap (σ.app k).hom := by
   refine Ideal.map_le_iff_le_comap.2 fun x hx ↦ ?_
   rw [Ideal.mem_comap, Ideal.mem_comap]
-  change (σ.app k) ((φ.app k) x) ∈ I.map (algebraMap R S)
   rw [sigma_phi_apply φ ρ σ hφ k x]
   exact Ideal.mem_map_of_mem _ hx
 
@@ -244,12 +242,9 @@ def funA : Λ ⥤ CommRingCat.{u} where
   map h := CommRingCat.ofHom (Ideal.quotientMap _ (A.map h).hom (idealA_le_comap ρ I h))
   map_id k := by
     refine CommRingCat.hom_ext (Ideal.Quotient.ringHom_ext (RingHom.ext fun x ↦ ?_))
-    change Ideal.Quotient.mk _ ((A.map (𝟙 k)).hom x) = Ideal.Quotient.mk _ x
     simp [A.map_id]
   map_comp {k l m} f g := by
     refine CommRingCat.hom_ext (Ideal.Quotient.ringHom_ext (RingHom.ext fun x ↦ ?_))
-    change Ideal.Quotient.mk _ ((A.map (f ≫ g)).hom x)
-      = Ideal.Quotient.mk _ ((A.map g).hom ((A.map f).hom x))
     simp [A.map_comp]
 
 /-- The functor `λ ↦ B_λ/I_λ B_λ`. -/
@@ -258,12 +253,9 @@ def funB : Λ ⥤ CommRingCat.{u} where
   map h := CommRingCat.ofHom (Ideal.quotientMap _ (B.map h).hom (idealB_le_comap φ ρ I h))
   map_id k := by
     refine CommRingCat.hom_ext (Ideal.Quotient.ringHom_ext (RingHom.ext fun x ↦ ?_))
-    change Ideal.Quotient.mk _ ((B.map (𝟙 k)).hom x) = Ideal.Quotient.mk _ x
     simp [B.map_id]
   map_comp {k l m} f g := by
     refine CommRingCat.hom_ext (Ideal.Quotient.ringHom_ext (RingHom.ext fun x ↦ ?_))
-    change Ideal.Quotient.mk _ ((B.map (f ≫ g)).hom x)
-      = Ideal.Quotient.mk _ ((B.map g).hom ((B.map f).hom x))
     simp [B.map_comp]
 
 /-- The transition maps of `funB` on representatives. -/

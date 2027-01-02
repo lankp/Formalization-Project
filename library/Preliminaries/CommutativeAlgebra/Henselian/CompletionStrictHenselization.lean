@@ -241,8 +241,10 @@ variable {R A : Type*} [CommRing R] [IsLocalRing R] [IsNoetherianRing R] [CommRi
   [IsLocalRing A] [Algebra R A] {K : Type*} [Field K] [Algebra (ResidueField R) K]
   [IsSepClosure (ResidueField R) K] [IsHenselization R K A]
 
-/-- **Lemma 2.17** (`lem:sh-completion`), (1), the first two assertions: let `A` be a strict
-henselization of a Noetherian local ring `R` with residue field `K`.
+omit [IsSepClosure (ResidueField R) K] in
+/-- **Lemma 2.17** (`lem:sh-completion`), (1), the first two assertions, for a henselization `A`
+of a Noetherian local ring `R` with respect to an extension `K` of its residue field. It is a strict
+henselization if `K` is a separable closure.
 
 Source statement: "The ring $R^{\textrm{sh}}$ is a Noetherian local ring with maximal ideal
 $\mathfrak{m}R^{\textrm{sh}}$ and residue field $k^s$. Moreover, $R \to R^{\textrm{sh}}$ is
@@ -322,9 +324,11 @@ theorem exists_adicCompletion_ringEquiv_over_adicCompletion {A' : Type*} [CommRi
   obtain ⟨ψ, ⟨-, h, -, E, hE⟩, -⟩ := exists_adicCompletion_ringEquiv_adicCompletion hK e he e' he'
   exact ⟨E, fun r ↦ (hE _).trans (congrArg _ (RingHom.congr_fun h r))⟩
 
+omit [IsSepClosure (ResidueField R) K] in
 variable (R A K) in
-/-- **Lemma 2.17** (`lem:sh-completion`), (2), the properties of the completion of the strict
-henselization `A` of `R`.
+/-- **Lemma 2.17** (`lem:sh-completion`), (2), the properties of the completion of a
+henselization `A` of `R` with respect to an extension `K` of its residue field; `A` is a strict
+henselization if `K` is a separable closure.
 
 Source statement: "This ring is a complete Noetherian local ring of dimension $\dim R$ with maximal
 ideal $\mathfrak{m}\widehat{R^{\textrm{sh}}}$ and residue field $k^s$. Moreover, it is flat over

@@ -82,7 +82,6 @@ theorem specResidueFieldAlgebra_eq (R : CommRingCat.{u}) [IsDomain R] :
     CommRingCat.ofHom (algebraMap R ((Spec R).residueField (genericPoint (Spec R)))) =
       CommRingCat.ofHom (algebraMap R (Spec R).functionField) ≫
         (Spec R).residue (genericPoint (Spec R)) := by
-  change (Scheme.ΓSpecIso R).inv ≫ (Spec R).Γevaluation (genericPoint (Spec R)) = _
   change (Scheme.ΓSpecIso R).inv ≫
       (Spec R).presheaf.germ ⊤ (genericPoint (Spec R)) trivial ≫
         (Spec R).residue (genericPoint (Spec R)) = _
@@ -109,7 +108,6 @@ theorem map_genericPoint_Spec_map {R S : CommRingCat.{u}} [IsDomain R] [IsDomain
     (hφ : Function.Injective φ.hom) :
     (Spec.map φ) (genericPoint (Spec S)) = genericPoint (Spec R) := by
   rw [genericPoint_eq_bot_of_affine, genericPoint_eq_bot_of_affine]
-  change PrimeSpectrum.comap φ.hom (⊥ : PrimeSpectrum S) = (⊥ : PrimeSpectrum R)
   exact PrimeSpectrum.ext (Ideal.comap_bot_of_injective φ.hom hφ)
 
 end AlgebraicGeometry

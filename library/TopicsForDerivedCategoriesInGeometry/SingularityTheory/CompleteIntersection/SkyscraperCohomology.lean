@@ -54,8 +54,6 @@ open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 noncomputable section
 
 namespace DCAG.CompleteIntersection

@@ -49,7 +49,9 @@ graph, open immersion, stalk, integral transform
 
 @[expose] public noncomputable section
 
-open AlgebraicGeometry CategoryTheory Limits DCAG.Duality
+open AlgebraicGeometry.Scheme.Modules (derivedPullback derivedPushforward)
+open AlgebraicGeometry CategoryTheory Limits
+open DCAG.Duality hiding derivedPullback derivedPushforward
 open DCAG.ModuleSkyscraper (modulesStalkFunctor)
 
 universe u
@@ -171,8 +173,9 @@ then the stalk of $E$ at $\gamma(u)$ is $\mathcal{O}_{U,u}[m]$, with scalars res
 homomorphism of local rings. -/
 theorem nonempty_derivedStalk_graphMap_iso
     (hL : DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
-    (e : (dpull (baseChangeInclusion f₁ f₂ i)).obj E ≅
-      (dpush (φ.graphSection f₂ w)).obj (((DerivedCategory.singleFunctor _ 0).obj L)⟦m⟧)) :
+    (e : (derivedPullback (baseChangeInclusion f₁ f₂ i)).obj E ≅
+      (derivedPushforward (φ.graphSection f₂ w)).obj
+        (((DerivedCategory.singleFunctor _ 0).obj L)⟦m⟧)) :
     Nonempty ((derivedStalkFunctor (graphMap w u)).obj E ≅
       ((DerivedCategory.singleFunctor _ 0).obj
         ((ModuleCat.restrictScalars.{u, u, u} ((graphMap w).stalkMap u).hom).obj
@@ -198,8 +201,9 @@ omit [IsOpenImmersion φ] in
 $\kappa(\gamma(u))[m]$. -/
 theorem nonempty_derivedStalk_graphMap_iso_residueField (hu : IsField (U.presheaf.stalk u))
     (hL : DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
-    (e : (dpull (baseChangeInclusion f₁ f₂ i)).obj E ≅
-      (dpush (φ.graphSection f₂ w)).obj (((DerivedCategory.singleFunctor _ 0).obj L)⟦m⟧)) :
+    (e : (derivedPullback (baseChangeInclusion f₁ f₂ i)).obj E ≅
+      (derivedPushforward (φ.graphSection f₂ w)).obj
+        (((DerivedCategory.singleFunctor _ 0).obj L)⟦m⟧)) :
     Nonempty ((derivedStalkFunctor (graphMap w u)).obj E ≅
       ((DerivedCategory.singleFunctor _ 0).obj
         (ModuleCat.of ((pullback f₁ f₂).presheaf.stalk (graphMap w u)) (IsLocalRing.ResidueField
@@ -229,8 +233,9 @@ omit [IsOpenImmersion φ] in
 degree $-m$. -/
 theorem isZero_homology_derivedStalk_graphMap
     (hL : DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
-    (e : (dpull (baseChangeInclusion f₁ f₂ i)).obj E ≅
-      (dpush (φ.graphSection f₂ w)).obj (((DerivedCategory.singleFunctor _ 0).obj L)⟦m⟧)) {n : ℤ}
+    (e : (derivedPullback (baseChangeInclusion f₁ f₂ i)).obj E ≅
+      (derivedPushforward (φ.graphSection f₂ w)).obj
+        (((DerivedCategory.singleFunctor _ 0).obj L)⟦m⟧)) {n : ℤ}
     (hn : n ≠ -m) :
     IsZero ((DerivedCategory.homologyFunctor _ n).obj
       ((derivedStalkFunctor (graphMap w u)).obj E)) := by
@@ -243,8 +248,9 @@ omit [IsOpenImmersion φ] in
 isomorphic to $\kappa(\gamma(u))$: it has dimension one, and the maximal ideal acts as zero. -/
 theorem nonempty_homology_derivedStalk_graphMap_linearEquiv (hu : IsField (U.presheaf.stalk u))
     (hL : DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
-    (e : (dpull (baseChangeInclusion f₁ f₂ i)).obj E ≅
-      (dpush (φ.graphSection f₂ w)).obj (((DerivedCategory.singleFunctor _ 0).obj L)⟦m⟧)) :
+    (e : (derivedPullback (baseChangeInclusion f₁ f₂ i)).obj E ≅
+      (derivedPushforward (φ.graphSection f₂ w)).obj
+        (((DerivedCategory.singleFunctor _ 0).obj L)⟦m⟧)) :
     Nonempty ((DerivedCategory.homologyFunctor
           (ModuleCat.{u} ((pullback f₁ f₂).presheaf.stalk (graphMap w u))) (-m)).obj
         ((derivedStalkFunctor (graphMap w u)).obj E)
@@ -259,8 +265,9 @@ omit [IsOpenImmersion φ] in
 $H^{-m}$ of the stalk of $E$ at $\gamma(u)$. -/
 theorem smul_homology_derivedStalk_graphMap_eq_zero (hu : IsField (U.presheaf.stalk u))
     (hL : DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
-    (e : (dpull (baseChangeInclusion f₁ f₂ i)).obj E ≅
-      (dpush (φ.graphSection f₂ w)).obj (((DerivedCategory.singleFunctor _ 0).obj L)⟦m⟧))
+    (e : (derivedPullback (baseChangeInclusion f₁ f₂ i)).obj E ≅
+      (derivedPushforward (φ.graphSection f₂ w)).obj
+        (((DerivedCategory.singleFunctor _ 0).obj L)⟦m⟧))
     {a : (pullback f₁ f₂).presheaf.stalk (graphMap w u)} (ha : a ∈ IsLocalRing.maximalIdeal _)
     (x : (DerivedCategory.homologyFunctor
         (ModuleCat.{u} ((pullback f₁ f₂).presheaf.stalk (graphMap w u))) (-m)).obj
@@ -279,8 +286,9 @@ product of the identity of $H^{-m}(E_v)$ with a unique isomorphism $\psi$ of the
 $\mathcal{M}_1$ and $\mathcal{M}_2$, linear along the isomorphism of the local rings. -/
 theorem existsUnique_addEquiv_graphMap [IsLocallyNoetherian (pullback f₁ f₂)]
     (hL : DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
-    (e : (dpull (baseChangeInclusion f₁ f₂ i)).obj E ≅
-      (dpush (φ.graphSection f₂ w)).obj (((DerivedCategory.singleFunctor _ 0).obj L)⟦m⟧))
+    (e : (derivedPullback (baseChangeInclusion f₁ f₂ i)).obj E ≅
+      (derivedPushforward (φ.graphSection f₂ w)).obj
+        (((DerivedCategory.singleFunctor _ 0).obj L)⟦m⟧))
     {M₁ : Y₁.Modules} {M₂ : Y₂.Modules}
     (e₁ : Y₁.presheaf.stalk (pullback.fst f₁ f₂ (graphMap w u))
       ≃ₗ[Y₁.presheaf.stalk (pullback.fst f₁ f₂ (graphMap w u))]
@@ -290,10 +298,12 @@ theorem existsUnique_addEquiv_graphMap [IsLocallyNoetherian (pullback f₁ f₂)
         (modulesStalkFunctor Y₂ (pullback.snd f₁ f₂ (graphMap w u))).obj M₂)
     (θ : ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor
         (pullback f₁ f₂).toRingedSpace.sheaf).obj E).obj
-          ((dpull (pullback.fst f₁ f₂)).obj ((DerivedCategory.singleFunctor _ 0).obj M₁)) ≅
+          ((derivedPullback (pullback.fst f₁ f₂)).obj
+            ((DerivedCategory.singleFunctor _ 0).obj M₁)) ≅
       ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor
         (pullback f₁ f₂).toRingedSpace.sheaf).obj E).obj
-          ((dpull (pullback.snd f₁ f₂)).obj ((DerivedCategory.singleFunctor _ 0).obj M₂))) :
+          ((derivedPullback (pullback.snd f₁ f₂)).obj ((DerivedCategory.singleFunctor _ 0).obj M₂)))
+            :
     ∃! ψ : (modulesStalkFunctor Y₁ (pullback.fst f₁ f₂ (graphMap w u))).obj M₁ ≃+
         (modulesStalkFunctor Y₂ (pullback.snd f₁ f₂ (graphMap w u))).obj M₂,
       (∀ c x, ψ (c • x) = (graphStalkEquivSnd w u).symm (graphStalkEquivFst w u c) • ψ x) ∧

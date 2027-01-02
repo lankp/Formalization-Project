@@ -56,8 +56,6 @@ theorem h1Cotangent_self_equiv_ofSurjective
         RingHom.id_apply]
       rfl
     · intro x
-      change (algebraMap A B) ((MvPolynomial.aeval (fun b ↦ Function.surjInv h b)) x)
-        = (algebraMap B B) ((MvPolynomial.aeval (R := A) (S₁ := B) (fun b ↦ b)) x)
       rw [Algebra.algebraMap_self, RingHom.id_apply]
       refine RingHom.congr_fun (MvPolynomial.ringHom_ext (fun a ↦ ?_) fun b ↦ ?_ :
         (algebraMap A B).comp ((MvPolynomial.aeval (fun b ↦ Function.surjInv h b) :

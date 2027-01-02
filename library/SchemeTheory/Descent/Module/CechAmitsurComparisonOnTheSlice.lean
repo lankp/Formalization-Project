@@ -91,13 +91,6 @@ lemma sliceSingletonCechProj_naturality {n m : SimplexCategory} (g : n ⟶ m) :
         sliceSingletonCechProj.{w} h H m =
       sliceSingletonCechProj.{w} h H n ≫
         (powerSections (Over.mk h) H).map g := by
-  change (Pi.lift (fun i : Fin (m.len + 1) → PUnit.{w + 1} ↦
-      Pi.π (fun _ : (Fin (n.len + 1) → PUnit.{w + 1}) ↦
-          (powerSections (Over.mk h) H).obj n)
-        (fun a ↦ i (g.toOrderHom a)) ≫
-        (powerSections (Over.mk h) H).map g)) ≫
-      Pi.π (fun _ : (Fin (m.len + 1) → PUnit.{w + 1}) ↦
-        (powerSections (Over.mk h) H).obj m) (fun _ ↦ PUnit.unit) = _
   exact Pi.lift_comp_π _ _
 
 /-- The projections as a morphism of cosimplicial objects. -/

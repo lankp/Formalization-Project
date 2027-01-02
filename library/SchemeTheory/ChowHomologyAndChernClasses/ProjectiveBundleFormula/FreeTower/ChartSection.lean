@@ -125,7 +125,6 @@ attribute [local instance] MvPolynomial.gradedAlgebra
 followed by `g : Proj_S(A) ⟶ ℙᵐ_ℤ` is `Proj.map φ`, then the pullback of `(𝒪(1), ψ₁(Tᵢ'))` along the
 chart is the tautological pair of the chart followed by `g`. -/
 theorem isTautologicalOn_chart_of_map {m : ℕ}
-    [DCAG.Ample.IsInvertibleModule (relativeProj A).scheme (D.algebra.piece ((1 : ℕ) : ℤ))]
     [DCAG.SheafOfModules.IsInvertible
       (AlgebraicGeometry.Proj (A.grading W)).presheaf
       (AlgebraicGeometry.Proj (A.grading W)).ringCatSheaf.2

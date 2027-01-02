@@ -84,7 +84,7 @@ namespace AlgebraicGeometry.SmallEtale
 variable (B : BigEtaleSite.{u}) (T : Scheme.{u}) (hT : B.Contains T)
 
 /-- The modules on the small étale site of a scheme form an abelian category. -/
-instance abelian_sheafOfModules_structureSheaf :
+instance instAbelianSheafOfModulesStructureSheaf :
     Abelian (SheafOfModules.{u} (structureSheaf B T hT)) :=
   SheafOfModules.instAbelian _
 
@@ -150,7 +150,7 @@ variable (A : Type u) [CommRing A] (B : BigFppfSite.{u}) (hA : B.Contains (Spec 
     (U : BigFppfOver B (Spec (.of A)) hA)
 
 /-- The modules on the algebraic space of a scheme form an abelian category. -/
-instance abelian_sheafOfModules_representedStructureRingSheaf :
+instance instAbelianSheafOfModulesRepresentedStructureRingSheaf :
     Abelian (SheafOfModules.{u} (representedStructureRingSheaf B (Spec (.of A)) hA U)) :=
   SheafOfModules.instAbelian _
 

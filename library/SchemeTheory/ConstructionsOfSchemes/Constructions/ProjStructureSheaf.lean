@@ -61,13 +61,8 @@ open AlgebraicGeometry
 
 universe u v w t
 
-attribute [local instance] ProjectiveSpectrum.isPrime
 attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 attribute [local instance_reducible] ProjectiveSpectrum.top
-
-/-- The action of `ℕ` on `ℤ` by addition: `n +ᵥ z = n + z`. -/
-local instance : VAdd ℕ ℤ where
-  vadd n z := (n : ℤ) + z
 
 variable {S : Type u} {M : Type v} {σ : Type w} {τ : Type t}
   [CommRing S] [AddCommGroup M] [Module S M]
@@ -151,8 +146,6 @@ noncomputable def moduleSections (U : Opens (ProjectiveSpectrum.top 𝒜)) :
         (hp ⟨y.1, y.2.2⟩) (hn ⟨y.1, y.2.1⟩), ?_⟩
     · simpa [add_comm] using SetLike.mul_mem_graded ht hs
     · rintro ⟨y, hyV, hyW⟩
-      change HomogeneousLocalization.val (r.1 (iV ⟨y, hyV⟩)) •
-        a (iW ⟨y, hyW⟩) = _
       exact congrArg₂ (· • ·) (congrArg HomogeneousLocalization.val (h ⟨y, hyV⟩))
         (ha ⟨y, hyW⟩)
 
@@ -351,9 +344,6 @@ theorem degreeZeroToSection_restriction (f g : S)
         ((ProjectiveSpectrum.moduleRestrictionMaps 𝒜 𝒨 f g hf hg hfg).degreeZeroMap a) := by
   apply Subtype.ext
   funext x
-  change moduleToFiber 𝒜 f ⟨x.1, hfg x.2⟩ a.1 =
-    moduleToFiber 𝒜 g x
-      ((ProjectiveSpectrum.moduleRestrictionMaps 𝒜 𝒨 f g hf hg hfg).degreeZeroMap a).1
   exact (moduleToFiber_degreeZeroMap 𝒜 𝒨 f g hf hg hfg x a).symm
 
 /-- The sections of the associated sheaf over an open are a module over the structure sheaf. -/
@@ -448,7 +438,6 @@ theorem degreeZeroToSection_injective {f : S} {d : ℕ}
       moduleToFiber (M := M) 𝒜 f x (a.1 - b.1) = 0 := by
     intro x
     have hx := congrFun hval x
-    change moduleToFiber (M := M) 𝒜 f x (a.1 - b.1) = 0 at hx
     exact hx
   exact degreeZeroLocalization_eq_zero_of_fibers 𝒜 𝒨 hf hd (a - b) hfib
 
@@ -538,7 +527,7 @@ private lemma exists_pow_eq_sum {f : S} {d : ℕ} (hf : f ∈ 𝒜 d) (hd : 0 < 
     split_ifs with h
     · have hcm : (decompose 𝒜 (c i) (k • d - e i) : S) • m i ∈ 𝒨 ((k • d - e i : ℕ) +ᵥ (e i : ℤ)) :=
         SetLike.GradedSMul.smul_mem (SetLike.coe_mem _) (hg i).2
-      rwa [vadd_nat_int, Nat.cast_sub h, sub_add_cancel, smul_eq_mul, Nat.cast_mul,
+      rwa [Nat.vadd_int, Nat.cast_sub h, sub_add_cancel, smul_eq_mul, Nat.cast_mul,
         ← nsmul_eq_mul] at hcm
     · rw [zero_smul]
       exact zero_mem _

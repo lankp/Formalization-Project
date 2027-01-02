@@ -72,7 +72,4 @@ abbrev representedAffineRingCatHom :
     Γ((BigFppfOver.toScheme B S hS).obj U, ⊤) ⟶ Γ((BigFppfOver.toScheme B S hS).obj U', ⊤) :=
   Scheme.Hom.appTop ((BigFppfOver.toScheme B S hS).map g)
 
-attribute [local instance] hasProductsOfShape_nat_modules_ringUniverse
-  enoughInjectives_modules_ringUniverse isGrothendieckAbelian_modules_ringUniverse
-
 end AlgebraicGeometry.Space

@@ -40,8 +40,6 @@ universe w u₁ u₂ v u
 
 namespace Dualizing.PowerTorsionBaseChange
 
-attribute [local instance] HasDerivedCategory.standard
-
 section FlatBaseChange
 
 variable {C : Type*} [Category C] [Abelian C] [HasDerivedCategory C]

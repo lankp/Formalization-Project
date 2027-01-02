@@ -159,12 +159,6 @@ theorem etaleLocalRingMap_comp_chartLocalRingToEtaleLocalRing :
           (targetNeighborhood B S hS N Wc g hcomm)) := by
   refine RingHom.ext fun c ↦ ?_
   obtain ⟨W, hw, a, ha⟩ := TopCat.Presheaf.exists_germ_eq (chartScheme Wc).presheaf c
-  change chartLocalRingToEtaleLocalRing B S hS Xs.1 Xs.2 N
-      ((((BigFppfOver.toScheme B S hS).map g).stalkMap
-        (chartPoint B S hS Xs.1 N)).hom c) =
-    etaleLocalRingMap Xs.2 f.hom xbar
-      (chartLocalRingToEtaleLocalRing B S hS Ys.1 Ys.2
-        (targetNeighborhood B S hS N Wc g hcomm) c)
   rw [← ha]
   exact (etaleLocalRingMap_chartLocalRingToEtaleLocalRing_germ_open B S hS f xbar N Wc g
     hcomm W hw hw a).symm

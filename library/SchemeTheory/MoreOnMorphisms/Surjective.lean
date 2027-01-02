@@ -17,8 +17,8 @@ import Preliminaries.Tags.EgaSgaAttribute
 
 ## Main results
 
-* `AlgebraicGeometry.exists_nonempty_open_surjective_baseChange`: a morphism of finite type to an
-  irreducible scheme with nonempty generic fibre is surjective over a nonempty open.
+* `AlgebraicGeometry.exists_nonempty_open_surjective_baseChange`: a morphism locally of finite type
+  to an irreducible scheme with nonempty generic fibre is surjective over a nonempty open.
 
 ## References
 
@@ -51,12 +51,11 @@ private theorem exists_isOpen_subset_range_comap {R S : Type u} [CommRing R] [Co
   obtain ⟨r', -, hr'⟩ := (hDimg ⟨⟨r, hcl.ge trivial⟩, by rwa [← hWD], rfl⟩).2
   exact ⟨r', hr'⟩
 
-/-- A morphism of finite type to an irreducible scheme with nonempty generic fibre is surjective
-over a nonempty open. -/
+/-- A morphism locally of finite type to an irreducible scheme with nonempty generic fibre is
+surjective over a nonempty open. -/
 @[stacks 05F5, ega "IV 1.8.6" "first assertion"]
 theorem exists_nonempty_open_surjective_baseChange
-    {X Y : Scheme.{u}} (f : X ⟶ Y) [IrreducibleSpace Y]
-    [LocallyOfFiniteType f] [QuasiCompact f]
+    {X Y : Scheme.{u}} (f : X ⟶ Y) [LocallyOfFiniteType f]
     (η : Y) (hη : IsGenericPoint η Set.univ) (h : Nonempty (f.fiber η)) :
     ∃ V : Y.Opens, (V : Set Y).Nonempty ∧ Surjective (pullback.snd f V.ι) := by
   obtain ⟨z⟩ := h

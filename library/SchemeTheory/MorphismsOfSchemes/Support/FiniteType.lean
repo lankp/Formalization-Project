@@ -72,7 +72,6 @@ lemma free_image_mem_span {C : Type v} [Category.{w} C]
       exact congrArg M.unitHomEquiv.symm (congrFun (M.freeHomEquiv.apply_symm_apply s) i)
     rw [hgen]
     refine ModuleCat.hom_ext (LinearMap.ext fun r ↦ ?_)
-    change S.mkQ (@SMul.smul (R.obj.obj U) (M.val.obj U) _ r ((s i).val U)) = 0
     exact (Submodule.Quotient.mk_eq_zero S).mpr
       (S.smul_mem r (Submodule.subset_span ⟨i, rfl⟩))
   exact (Submodule.Quotient.mk_eq_zero S).mp (congrArg (fun f ↦ f.hom a) hzero)
@@ -180,7 +179,6 @@ lemma span_germ_generators_eq_top {X : TopCat.{u}} (R : TopCat.Sheaf CommRingCat
   let s (j : gs.I) : ↑(TopCat.Presheaf.stalk F.val.presheaf x) :=
     TopCat.Presheaf.germ F.val.presheaf V x hxV ((gs.s j).val (op (Over.mk (𝟙 V))))
   let S := Submodule.span ↑(TopCat.Presheaf.stalk R.obj x) (Set.range s)
-  change S = ⊤
   refine top_unique fun m _ ↦ ?_
   obtain ⟨U, hUV, hxU, t, ht⟩ := TopCat.Presheaf.exists_le_germ_eq F.val.presheaf m hxV
   obtain ⟨W, f, hxW, hspan⟩ := exists_map_mem_span_generators R F gs hUV hxU t

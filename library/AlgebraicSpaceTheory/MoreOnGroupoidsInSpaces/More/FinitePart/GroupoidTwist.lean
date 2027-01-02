@@ -619,9 +619,6 @@ private theorem twistMap_untwistMap_aux1 {C : BigFppfSite} {S : Scheme} (hS : C.
             ((twistMap G z u a hu ha ≫ untwistPair G z a ha ≫ G.comp.hom).app T')).toFun
         y =
       (ConcreteCategory.hom ((pullback.snd u.hom G.source.hom).app T')).toFun y := by
-  change G.comp.hom.app T'
-      ((untwistPair G z a ha).app T' ((twistMap G z u a hu ha).app T' y)) =
-    (pullback.snd u.hom G.source.hom).app T' y
   exact (comp_hom_app_eq_compose G T' _ _ _ hfstUp hsndUp h₂).trans
     (compose_compose_inverseHom_app G T' _ _ h₁ h₂)
 
@@ -761,9 +758,6 @@ private theorem untwistMap_twistMap_aux1 {C : BigFppfSite} {S : Scheme} (hS : C.
       (twistPair_snd G z u hu)).trans (inverseHom_app G T' _)).trans
       (congrArg (fun q => Deformation.inverseArrow G.toGroupoidInFunctors T'
         (z.hom.app T' q)) hfstUw)
-  change G.comp.hom.app T'
-      ((twistPair G z u hu).app T' ((untwistMap G z u a hu ha).app T' y)) =
-    (pullback.snd a.hom G.source.hom).app T' y
   exact (comp_hom_app_eq_compose G T' _ _ _ hfstTp hsndTp h₂).trans
     (compose_compose_self_app G T' _ _ h₁ h₂)
 

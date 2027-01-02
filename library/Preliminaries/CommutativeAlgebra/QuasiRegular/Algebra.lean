@@ -182,7 +182,6 @@ private theorem gradedClass_eq_zero_iff_mk (f : Fin c → R) (d : ℕ) (a : Jpow
 theorem gradedClass_eq_zero_iff {f : Fin c → R} {d : ℕ} {a : JpowM R f d} :
     gradedClass f d a = 0 ↔ (a : R) ∈ (Jid f ^ (d + 1) : Ideal R) := by
   rw [gradedClass_eq_zero_iff_mk, Submodule.Quotient.mk_eq_zero]
-  change a ∈ Tsub R f d ↔ _
   rw [Tsub, Submodule.mem_comap, Submodule.coe_subtype, JpowM_self]
 
 /-- The degree-`d` class of a finite sum is the sum of the degree-`d` classes. -/

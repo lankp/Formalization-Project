@@ -197,7 +197,6 @@ theorem det_lmul_one {R A : Type u}
     ProjectiveDeterminant.det (Algebra.lmul R A 1) = 1 := by
   have hmul : (Algebra.lmul R A 1 : A →ₗ[R] A) = LinearMap.id := by
     ext x
-    change (1 : A) * x = x
     simp
   rw [hmul, det_id]
 
@@ -245,7 +244,6 @@ theorem projectiveNorm_algebraMap_of_rankAtStalk
   have hmul : (Algebra.lmul R A (algebraMap R A r) : A →ₗ[R] A) =
       r • (LinearMap.id : A →ₗ[R] A) := by
     ext x
-    change algebraMap R A r * x = r • x
     simp [Algebra.smul_def]
   rw [projectiveNorm_apply, hmul]
   exact ProjectiveDeterminant.det_smul_id_of_rankAtStalk hRank r
@@ -333,7 +331,6 @@ theorem projectiveNorm_eq_zero_of_field_hom
   have hμ : μ (1 ⊗ₜ[R] a) = 0 := by simp [μ, ha, k']
   change algebraMap R K (projectiveNorm R a) = 0
   rw [← projectiveNorm_baseChange (R := R) (A := K), projectiveNorm_eq_norm_of_free]
-  change LinearMap.det (Algebra.lmul K (K ⊗[R] A) (1 ⊗ₜ[R] a)) = 0
   apply LinearMap.det_eq_zero_iff_ker_ne_bot.mpr
   intro hker
   have hinj := LinearMap.ker_eq_bot.mp hker

@@ -60,12 +60,8 @@ namespace DCAG.Cohomology.HigherDirectImagePresheaf
 universe u
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance]
-  CategoryTheory.Limits.preservesBinaryBiproducts_of_preservesBinaryProducts
 
 variable {X Y : RingedSpace.{u, u}}
-
-attribute [local instance] RingedSpaceModuleAdjunction.modulePushforward_isRightAdjoint
 
 /-- The value at `V` of the cohomology presheaf is `Hⁿ(f⁻¹(V), -)`, naturally in the module. -/
 @[stacks 01E4 "values on opens"]
@@ -100,7 +96,6 @@ public noncomputable def higherDirectImageIsoSheafifyPreimageCohomology
     (opensMap f) (structureSheafRing X) (structureSheafRing Y) (structureSheafHom f)
   haveI : (modulePushforward f).Additive := modulePushforward_additive f
   haveI : (SheafOfModules.pushforward (structureSheafHom f)).Additive := by
-    change (modulePushforward f).Additive
     exact modulePushforward_additive f
   haveI : Q.Additive := by dsimp [Q]; infer_instance
   haveI : a.Additive := by
@@ -160,7 +155,6 @@ public noncomputable def
     (opensMap f) (structureSheafRing X) (structureSheafRing Y) (structureSheafHom f)
   haveI : (modulePushforward f).Additive := modulePushforward_additive f
   haveI : (SheafOfModules.pushforward (structureSheafHom f)).Additive := by
-    change (modulePushforward f).Additive
     exact modulePushforward_additive f
   haveI : P.Additive := by dsimp [P]; infer_instance
   haveI : a.Additive := by

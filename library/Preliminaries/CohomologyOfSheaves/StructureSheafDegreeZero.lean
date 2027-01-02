@@ -43,8 +43,6 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-attribute [local instance] HasDerivedCategory.standard
-
 /-- **The comorphism of a closed immersion of schemes is surjective, in the category of sheaves of
 modules.** For a closed immersion `i : Z ⟶ Y` the canonical map `𝒪_Y ⟶ i_*𝒪_Z` is an
 epimorphism of `𝒪_Y`-modules.

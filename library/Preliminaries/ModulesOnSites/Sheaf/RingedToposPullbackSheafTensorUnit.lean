@@ -76,8 +76,6 @@ variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [HasWeakSheafify Y.J AddCommGrpCat.{w'}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}]
   (f : DCAG.Sheaves.RingedToposModules.RingedToposHom X Y)
 
-attribute [local instance] Strict.monoidalUnderlyingRingSheaf
-
 /-- The pullback of `F ⊗ O_D ≅ F` is `f^* F ⊗ O_C ≅ f^* F`, after `f^*(F ⊗ O_D) ≅ f^* F ⊗ f^* O_D`.
 -/
 theorem pullbackModules_map_sheafTensorUnitIsoFreeSections

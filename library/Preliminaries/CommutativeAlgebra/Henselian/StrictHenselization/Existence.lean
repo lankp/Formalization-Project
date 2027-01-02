@@ -131,7 +131,6 @@ private theorem Pairs.exists_away (A : AugmentedEtale R L) (g : (A.left.obj : Ty
   refine ⟨Pairs.ofAug R L (Localization.Away g) lift,
     Pairs.homToOfAug R L A _ _
       (IsScalarTower.toAlgHom R (A.left.obj : Type u) (Localization.Away g)) hlift, ?_⟩
-  change IsUnit (IsScalarTower.toAlgHom R (A.left.obj : Type u) (Localization.Away g) g)
   exact IsLocalization.map_units (M := Submonoid.powers g) (Localization.Away g)
     ⟨g, Submonoid.mem_powers g⟩
 
@@ -341,16 +340,6 @@ private theorem mem_maximalIdeal_iff_aug_eq_zero (x : (augColimit R L : Type u))
     x ∈ maximalIdeal (augColimit R L : Type u) ↔ aug R L x = 0 := by
   rw [mem_maximalIdeal, mem_nonunits_iff, isUnit_iff_aug_ne_zero, not_not]
 
-/-- The structural map `R → R^{sh}` is local. -/
-private theorem isLocalHom_algebraMap_augColimit :
-    IsLocalHom (algebraMap R (augColimit R L : Type u)) :=
-  ⟨fun r hr ↦ by
-    rw [isUnit_iff_aug_ne_zero, aug_algebraMap, Ne, algebraMap_eq_zero_iff, mem_maximalIdeal,
-      mem_nonunits_iff, not_not] at hr
-    exact hr⟩
-
-attribute [local instance] isLocalHom_algebraMap_augColimit
-
 /-- `𝔪 R^{sh}` is the maximal ideal of `colim`. -/
 private theorem map_maximalIdeal_augColimit :
     (maximalIdeal R).map (algebraMap R (augColimit R L : Type u)) =
@@ -474,8 +463,7 @@ section
 variable (R : Type u) [CommRing R] [IsLocalRing R] (L : Type u) [Field L]
   [Algebra (ResidueField R) L] [Algebra R L] [IsScalarTower R (ResidueField R) L]
 
-attribute [local instance] etale_essentiallySmall essentiallySmall_pairs
-  isFiltered_pairs nontrivial_augColimit isLocalRing_augColimit
+attribute [local instance] isLocalRing_augColimit
 
 /-- A polynomial over `R` is evaluated in `L` through the residue field: evaluating the image of
 `Q` in `L[T]` is evaluating the image of its reduction `Q mod 𝔪`. -/
@@ -485,8 +473,6 @@ private theorem eval_map_algebraMap (Q : Polynomial R) (θ : L) :
     ← Polynomial.map_map, Polynomial.eval_map, ← Polynomial.aeval_def]
 
 variable [IsLocalHom (algebraMap R L)]
-
-attribute [local instance] isLocalHom_algebraMap_augColimit
 
 omit [IsLocalHom (algebraMap R L)] in
 /-- The augmentation is surjective when `L` is separable algebraic over `κ`. -/
@@ -566,9 +552,6 @@ variable (R : Type u) [CommRing R] [IsLocalRing R] (L : Type u) [Field L]
   (Rh : Type u) [CommRing Rh] [IsLocalRing Rh] [Algebra R Rh] [IsLocalHom (algebraMap R Rh)]
   (hres : Function.Surjective (ResidueField.map (algebraMap R Rh)))
 
-attribute [local instance] etale_essentiallySmall essentiallySmall_pairs
-  isFiltered_pairs nontrivial_augColimit isLocalRing_augColimit
-
 include hres in
 /-- If the residue field map of `R → Rh` is surjective it is an isomorphism `κ ≃ κ(Rh)`. -/
 private noncomputable def residueFieldEquivOfSurjective : ResidueField R ≃+* ResidueField Rh :=
@@ -601,8 +584,6 @@ private theorem augOfSurjective_eq_zero_iff (x : Rh) :
     RingEquiv.map_eq_zero_iff, residue_eq_zero_iff]
 
 variable [IsLocalHom (algebraMap R L)]
-
-attribute [local instance] isLocalHom_algebraMap_augColimit
 
 omit [IsLocalHom (algebraMap R L)] in
 include hres in
@@ -637,9 +618,6 @@ private theorem exists_algHom_of_ind
 end
 
 section
-
-attribute [local instance] etale_essentiallySmall essentiallySmall_pairs
-  isFiltered_pairs nontrivial_augColimit isLocalRing_augColimit
 
 open CategoryTheory IsLocalRing in
 /-- Let `Rh` be a henselization of the local ring `R` with residue field `κ` and let `κ ⊆ κ^sep` be

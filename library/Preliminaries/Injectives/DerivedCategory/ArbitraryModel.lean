@@ -160,6 +160,7 @@ section Value
 variable {H D E : Type*} [Category* H] [Category* D] [Category* E] (W : MorphismProperty H)
   [W.ContainsIdentities]
 
+omit [W.ContainsIdentities] in
 /-- Let `β : G ⟶ R` be a natural transformation such that `R` inverts `W`. If `K ⟶ T` is a terminal
 object of the category of morphisms of `W` from `K` and `β` is an isomorphism at `T`, then `R(K)` is
 the value of the right derived functor of `G` at `K`. -/

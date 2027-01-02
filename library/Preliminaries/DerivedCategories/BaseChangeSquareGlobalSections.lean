@@ -133,8 +133,8 @@ isomorphisms, the morphism `p₀` on the cohomology of the complexes of global s
 `I ⟶ g'_*((g')^*(I)) ⟶ g'_*(J)`. -/
 theorem baseChange_homology_globalSections
     [PreservesFiniteLimits gu] [PreservesFiniteColimits gu] [PreservesFiniteLimits gs]
-    [PreservesFiniteLimits ΓY] [PreservesFiniteLimits ΓY'] [PreservesFiniteLimits ΓX]
-    [PreservesFiniteLimits ΓX'] [PreservesFiniteLimits rg] [PreservesFiniteLimits rf]
+    [PreservesFiniteLimits ΓY] [PreservesFiniteLimits ΓY']
+    [PreservesFiniteLimits rg] [PreservesFiniteLimits rf]
     [PreservesFiniteLimits rg'] [PreservesFiniteLimits rf'] [PreservesFiniteColimits rf']
     (hD0 : ∀ N : MX', ΓY.map (κ.hom.app N) ≫ eG.hom.app (fs'.obj N) ≫ rg.map (eF'.hom.app N) =
       eF.hom.app (gs'.obj N) ≫ rf.map (eG'.hom.app N) ≫ σ.hom.app (ΓX'.obj N))
@@ -229,8 +229,8 @@ on the cohomology of global sections is one, and if global sections commute with
 cohomology. -/
 theorem isIso_globalSections_baseChange_homology
     [PreservesFiniteLimits gu] [PreservesFiniteColimits gu] [PreservesFiniteLimits gs]
-    [PreservesFiniteLimits ΓY] [PreservesFiniteLimits ΓY'] [PreservesFiniteLimits ΓX]
-    [PreservesFiniteLimits ΓX'] [PreservesFiniteLimits rg] [PreservesFiniteLimits rf]
+    [PreservesFiniteLimits ΓY] [PreservesFiniteLimits ΓY']
+    [PreservesFiniteLimits rg] [PreservesFiniteLimits rf]
     [PreservesFiniteColimits rf] [PreservesFiniteLimits rg'] [PreservesFiniteLimits rf']
     [PreservesFiniteColimits rf']
     (hD0 : ∀ N : MX', ΓY.map (κ.hom.app N) ≫ eG.hom.app (fs'.obj N) ≫ rg.map (eF'.hom.app N) =

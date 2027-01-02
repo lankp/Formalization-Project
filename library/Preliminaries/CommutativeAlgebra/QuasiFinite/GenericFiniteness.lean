@@ -114,7 +114,6 @@ private lemma exists_isIntegral_smul_of_isIntegral_algebraMap {R S T : Type*} [C
   obtain ⟨w, hwM, hwc⟩ := c.2
   rw [← hwc] at hc
   refine ⟨⟨w, hwM⟩, ?_⟩
-  change IsIntegral R (algebraMap R S w * y)
   rcases Nat.eq_zero_or_pos P.natDegree with hd | hd
   · -- A constant monic equation forces `w = 0` in `S`.
     have hP1 : P = 1 := hP.natDegree_eq_zero.mp hd

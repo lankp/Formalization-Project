@@ -67,8 +67,8 @@ noncomputable def Scheme.FiniteTypeApproximation.ofWhisker {I K : Type u} [Preor
   quasiCompact := A.quasiCompact
   inclusion_isOpenImmersion := A.inclusion_isOpenImmersion
   transition_isPullback := A.transition_isPullback
-  ambientCone_isLimit := A.ambientCone_isLimit
-  openCone_isLimit := A.openCone_isLimit
+  isLimitAmbientCone := A.isLimitAmbientCone
+  isLimitOpenCone := A.isLimitOpenCone
   inclusion_compatibility := A.inclusion_compatibility
   comparison_compatibility := A.comparison_compatibility
 
@@ -413,9 +413,9 @@ private noncomputable def approximation [Nonempty K] [IsDirected K (· ≤ ·)]
     quasiCompact := fun j ↦ quasiCompact_terminal_from_gluePairFunctor_obj _ _ j
     inclusion_isOpenImmersion := fun j ↦ isOpenImmersion_gluePairFunctorInl_app _ _ j
     transition_isPullback := fun u ↦ isPullback_gluePairFunctorInl_app _ _ hbeta u
-    ambientCone_isLimit := isLimitGluePairFunctorCone _ _ V Y _ _ _ hXW hYW hS halpha hbeta
+    isLimitAmbientCone := isLimitGluePairFunctorCone _ _ V Y _ _ _ hXW hYW hS halpha hbeta
       (coneX_app_preimage_opensRange_legOpen pv W hW hT g f hf) hYr hX hYlim hWlim
-    openCone_isLimit := hX
+    isLimitOpenCone := hX
     inclusion_compatibility := fun j ↦ ι_gluePairFunctorCone_app_left _ _ V Y _ _ _ hXW hYW hS j
     comparison_compatibility := fun _ ↦ Category.comp_id _ }
 

@@ -96,8 +96,6 @@ For an algebraic space `X` and `A ∈ D(𝒪_X)`, `H^0(X, A) = H^0(RΓ(X, A))` i
 
 @[expose] public noncomputable section
 
-attribute [local instance] ModuleCat.hasDerivedCategory
-
 open CategoryTheory CategoryTheory.Limits Opposite
 open DCAG.Cohomology.SiteModules
 
@@ -263,7 +261,7 @@ def globalSectionsZeroHomologyIso : globalSectionsZeroHomology X ≅ unitDerived
     (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))
 
 /-- `RΓ(X, -)` commutes with the shifts. -/
-instance commShift_derivedModuleGlobalSectionsSmallEtaleAtModel :
+instance instCommShiftDerivedModuleGlobalSectionsSmallEtaleAtModel :
     (derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.1 X.2).CommShift ℤ :=
   Functor.IsRightDerivedFunctor.commShift
     (derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.1 X.2)

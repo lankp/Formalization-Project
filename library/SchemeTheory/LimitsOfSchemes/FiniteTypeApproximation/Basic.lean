@@ -66,9 +66,9 @@ structure FiniteTypeApproximation
   transition_isPullback : ∀ {j j' : indexTypeᵒᵈ} (f : j ⟶ j'),
     IsPullback (openPart.map f) (inclusion.app j) (inclusion.app j') (ambient.map f)
   /-- The ambient scheme is the inverse limit of the ambient system. -/
-  ambientCone_isLimit : IsLimit (Cone.mk S ambientCone)
+  isLimitAmbientCone : IsLimit (Cone.mk S ambientCone)
   /-- The open subscheme is the inverse limit of the open subsystem. -/
-  openCone_isLimit : IsLimit (Cone.mk (U : Scheme.{u}) openCone)
+  isLimitOpenCone : IsLimit (Cone.mk (U : Scheme.{u}) openCone)
   /-- The open immersions are compatible with the two limiting cones. -/
   inclusion_compatibility : ∀ j, U.ι ≫ ambientCone.app j = openCone.app j ≫ inclusion.app j
   /-- The identifications are compatible with the given cone on the original system. -/

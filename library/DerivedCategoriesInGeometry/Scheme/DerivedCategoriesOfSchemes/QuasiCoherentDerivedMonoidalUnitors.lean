@@ -19,7 +19,7 @@ derived tensor product, so it is a monoidal category.  Its tensor product is the
 
 ## Main definitions
 
-* `DCAG.Duality.monoidalCategory_quasiCoherentDerivedCategory`: the monoidal structure on
+* `DCAG.Duality.instMonoidalCategoryQuasiCoherentDerivedCategory`: the monoidal structure on
   `D_QCoh(𝒪_X)`.
 * `DCAG.Duality.quasiCoherentDerivedTensorIsoCurriedTensor`: the isomorphism of the derived tensor
   product with the tensor product of this structure.
@@ -82,7 +82,7 @@ instance isMonoidal_derivedQuasicoherent :
 
 /-- **`D_QCoh(𝒪_X)` is a monoidal category** under the derived tensor product, as a full subcategory
 of `D(𝒪_X)`. -/
-instance monoidalCategory_quasiCoherentDerivedCategory :
+instance instMonoidalCategoryQuasiCoherentDerivedCategory :
     MonoidalCategory (quasiCoherentDerivedCategory X) :=
   @ObjectProperty.fullMonoidalSubcategory _ _ (Scheme.Modules.canonicalDerivedMonoidal X) _ _
 

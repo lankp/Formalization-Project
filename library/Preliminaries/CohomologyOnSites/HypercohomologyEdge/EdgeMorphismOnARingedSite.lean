@@ -369,9 +369,7 @@ lemma exists_quasiIso_isKInjective_sheafOfModules (O : Sheaf J RingCat.{wRing})
 
 /-- The functor of sections over `U` on the homotopy category, whose right derived functor is
 `RΓ(U, -)`. -/
-abbrev homotopySections (O : Sheaf J RingCat.{wRing}) (U : C)
-    [HasSheafify J AddCommGrpCat.{wModule}]
-    [J.WEqualsLocallyBijective AddCommGrpCat.{wModule}] :
+abbrev homotopySections (O : Sheaf J RingCat.{wRing}) (U : C) :
     HomotopyCategory (SheafOfModules.{wModule} O) (ComplexShape.up ℤ) ⥤
       DerivedCategory (ModuleCat.{wModule} (O.obj.obj (op U))) :=
   (SheafOfModules.evaluation O (op U)).mapHomotopyCategory (ComplexShape.up ℤ) ⋙

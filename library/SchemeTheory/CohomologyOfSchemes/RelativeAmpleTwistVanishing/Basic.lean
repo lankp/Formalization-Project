@@ -64,8 +64,6 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.RelativeAmpleTwistVanishing
 
-attribute [local instance] HasDerivedCategory.standard
-
 /-! ### Restriction of a twist to an open -/
 
 /-- The isomorphism `(ℱ ⊗ ℒ^{⊗ n})|_U ≅ ℱ|_U ⊗ (ℒ|_U)^{⊗ n}` for an open `U`. -/

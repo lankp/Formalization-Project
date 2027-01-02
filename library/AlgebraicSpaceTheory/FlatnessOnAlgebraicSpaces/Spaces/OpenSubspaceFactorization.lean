@@ -36,8 +36,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] pointTopology
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The range of a morphism of presheaves whose points lie in `W` is contained in the subfunctor of
@@ -47,8 +45,6 @@ theorem range_le_openSubspaceOfPoints_of_range_subset {G X : (BigFppfOver B S hS
     Subfunctor.range q ≤ openSubspaceOfPoints B S hS X W := by
   rintro T _ ⟨y, rfl⟩
   rw [mem_openSubspaceOfPoints_iff]
-  change Set.range (pointsMap B S hS (yoneda.obj T.unop)
-    (yonedaEquiv.symm (q.app (Opposite.op T.unop) y))) ⊆ W
   rw [← yonedaEquiv_symm_naturality_right, pointsMap_comp, Set.range_comp]
   rintro _ ⟨x, -, rfl⟩
   exact h ⟨x, rfl⟩

@@ -42,8 +42,8 @@ of a module is its Euler characteristic minus its rank times that of the structu
 * `AlgebraicGeometry.map_genericPoint_of_not_constant`: a nonconstant morphism of curves maps the
   generic point to the generic point.
 * `AlgebraicGeometry.isDominant_of_not_constant`: a nonconstant morphism of curves is dominant.
-* `AlgebraicGeometry.preimage_genericPoint_of_not_constant`: the fiber of a nonconstant morphism of
-  proper curves over the generic point is the generic point.
+* `AlgebraicGeometry.preimage_genericPoint_of_not_constant`: the fiber of a nonconstant morphism
+  from a proper curve to a curve over the generic point is the generic point.
 * `AlgebraicGeometry.isFinite_of_not_constant`: a nonconstant morphism of proper curves is finite.
 * `AlgebraicGeometry.finrank_stalk_genericPoint_eq_degreeOver`: the degree `deg(X/Y)` as a
   dimension of stalks at the generic points.
@@ -81,10 +81,9 @@ namespace AlgebraicGeometry
 
 /-! ### Nonconstancy -/
 
-/-- A morphism of curves over a field `k`, commuting with the structure morphisms, is locally of
-finite type. -/
+/-- A morphism over a field `k` from a curve is locally of finite type. -/
 theorem locallyOfFiniteType_of_isCurve_comp (k : Type u) [Field k] {X Y : Scheme.{u}}
-    (πX : X ⟶ Spec (.of k)) (πY : Y ⟶ Spec (.of k)) [IsCurve k πX] [IsCurve k πY]
+    (πX : X ⟶ Spec (.of k)) (πY : Y ⟶ Spec (.of k)) [IsCurve k πX]
     (f : X ⟶ Y) (hf : f ≫ πY = πX) : LocallyOfFiniteType f :=
   have : LocallyOfFiniteType (f ≫ πY) := hf ▸ inferInstance
   locallyOfFiniteType_of_comp f πY
@@ -121,12 +120,11 @@ theorem isDominant_of_not_constant (k : Type u) [Field k] {X Y : Scheme.{u}}
   exact ⟨dense_iff_closure_eq.mpr (Set.eq_univ_of_subset (closure_mono hsub)
     (genericPoint_closure (α := (Y : Type u))))⟩
 
-/-- The fiber of a nonconstant morphism of proper curves over the generic point of the target is the
-generic point of the source. -/
+/-- The fiber of a nonconstant morphism from a proper curve to a curve over the generic point of the
+target is the generic point of the source. -/
 theorem preimage_genericPoint_of_not_constant (k : Type u) [Field k] {X Y : Scheme.{u}}
     (πX : X ⟶ Spec (.of k)) (πY : Y ⟶ Spec (.of k)) [IsCurve k πX] [IsCurve k πY]
-    [IsProper πX] [IsProper πY] (f : X ⟶ Y) (hf : f ≫ πY = πX)
-    (hnc : ¬ ∃ y : Y, ∀ x : X, f.base x = y) :
+    [IsProper πX] (f : X ⟶ Y) (hf : f ≫ πY = πX) (hnc : ¬ ∃ y : Y, ∀ x : X, f.base x = y) :
     f.base ⁻¹' ({genericPoint (Y : Type u)} : Set Y) = {genericPoint (X : Type u)} := by
   have : IsProper f := isProper_of_comp_eq hf
   refine Set.Subset.antisymm (fun z hz ↦ ?_) ?_

@@ -39,8 +39,6 @@ universe u
 
 namespace AlgebraicGeometry
 
-attribute [local instance] MvPolynomial.gradedAlgebra
-
 /-! ### Bases with an ample invertible sheaf -/
 
 /-- A scheme **has an ample invertible sheaf** when some invertible sheaf of modules on it is ample,

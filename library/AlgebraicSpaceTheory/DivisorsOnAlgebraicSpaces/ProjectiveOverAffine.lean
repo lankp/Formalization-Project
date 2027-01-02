@@ -43,8 +43,6 @@ universe u
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-attribute [local instance] preservesLimitsOfShape_walkingCospan_toScheme
-
 /-- **Projective over affine schemes**: the base change of `f : F ⟶ G` to every affine scheme `T`
 over `G` is a scheme with a closed immersion into some `ℙⁿ_T` over `T`. -/
 def IsProjectiveOverAffine {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : F ⟶ G) : Prop :=

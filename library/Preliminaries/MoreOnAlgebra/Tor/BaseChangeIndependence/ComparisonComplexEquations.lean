@@ -68,8 +68,6 @@ theorem derivedBaseChangeComparison_fst_mapHomologicalComplex_app
     [HasDerivedCategory (ModuleCat.{u} R)] [HasDerivedCategory (ModuleCat.{u} A)]
     [HasDerivedCategory (ModuleCat.{u} R')] [HasDerivedCategory (ModuleCat.{u} A')]
     (f : R →+* A) (g : R →+* R') (h : A →+* A') (i : R' →+* A')
-    [(ModuleCat.extendScalars.{u, u, u} g).IsLeftAdjoint]
-    [(ModuleCat.extendScalars.{u, u, u} h).IsLeftAdjoint]
     (sq : h.comp f = i.comp g)
     (L_g : DerivedCategory (ModuleCat.{u} R) ⥤ DerivedCategory (ModuleCat.{u} R'))
     (L_h : DerivedCategory (ModuleCat.{u} A) ⥤ DerivedCategory (ModuleCat.{u} A'))

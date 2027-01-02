@@ -58,12 +58,6 @@ open DCAG.PullbackTensorCoherence (tmul pullbackTensorComparison inv_val_app_app
 
 attribute [local instance] DCAG.PullbackGradedAlgebra.monoidalCategory
 
-attribute [local instance] DCAG.Algebraization.sectionsModuleΓ
-  DCAG.Algebraization.sectionsModuleΓSheaf DCAG.Algebraization.sectionsSMulCommClassΓ
-  DCAG.Algebraization.sectionsModuleΓPresheaf
-  DCAG.Algebraization.sectionsModuleΓSheafPresheaf
-  DCAG.Algebraization.sectionsModuleΓSheafVal
-
 variable {S : Scheme.{u}} [IsAffine S]
 
 /-- The isomorphism `Spec Γ(S, 𝒪_S) ⟶ S` for an affine scheme `S`. -/

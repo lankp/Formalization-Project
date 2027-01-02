@@ -58,7 +58,6 @@ def homComplexTargetShiftIso (M K : CochainComplex C ℤ) (a : ℤ) :
       intro i j hij
       obtain rfl : j = i + 1 := by simpa using hij.symm
       ext z
-      change Cochain M K (i + a) at z
       change δ i (i + 1) (z.rightShift a i rfl) =
         (a.negOnePow • δ (i + a) (i + 1 + a) z).rightShift a (i + 1) rfl
       rw [Cochain.rightShift_units_smul,

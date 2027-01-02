@@ -31,7 +31,6 @@ whiskered isomorphism `L(𝟙)^* ≅ 𝟭` if `f` or `g` is an identity.
 -- `D(R)` for a sheaf of rings and `D(𝒪_X)` in the locally small models, which are not global
 -- instances.
 attribute [local instance] SheafOfModules.hasDerivedCategory
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 @[expose] public noncomputable section
 

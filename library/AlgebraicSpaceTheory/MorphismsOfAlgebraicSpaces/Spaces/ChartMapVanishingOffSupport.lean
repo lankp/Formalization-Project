@@ -49,8 +49,6 @@ theorem val_app_eq_zero_of_subsingleton {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type
 
 variable (X : AlgebraicSpaces B S hS)
 
-attribute [local instance] pointTopology
-
 /-- Let `M` be a module of finite type and `x` a point outside its support. A map `M ⟶ N` is zero on
 an étale neighbourhood of `x`. -/
 theorem exists_chart_forall_val_app_eq_zero_of_notMem_supportOfSheaf

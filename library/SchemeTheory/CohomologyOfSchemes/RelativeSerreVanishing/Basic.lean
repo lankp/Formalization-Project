@@ -102,7 +102,7 @@ instance additive_hfunctor_scheme {X : Scheme.{u}} (U : X.Opens) (n : ℕ) :
       (secF X.ringCatSheaf U)).additive n
 
 /-- A finite direct sum of coherent modules is coherent. -/
-theorem isCoherent_bicone {X : Scheme.{u}} [IsLocallyNoetherian X] {ι : Type} [Finite ι]
+theorem isCoherent_bicone {X : Scheme.{u}} {ι : Type} [Finite ι]
     {f : ι → X.Modules} {b : Bicone f} (hb : b.IsBilimit) (hf : ∀ i, (f i).IsCoherent) :
     b.pt.IsCoherent := by
   have : HasBiproduct f := HasBiproduct.mk ⟨b, hb⟩
@@ -113,7 +113,7 @@ theorem isCoherent_bicone {X : Scheme.{u}} [IsLocallyNoetherian X] {ι : Type} [
 
 /-- The kernel in a short exact sequence `0 ⟶ X₁ ⟶ X₂ ⟶ X₃ ⟶ 0` with `X₂` and `X₃` coherent is
 coherent. -/
-theorem isCoherent_X₁ {X : Scheme.{u}} [IsLocallyNoetherian X] {S : ShortComplex X.Modules}
+theorem isCoherent_X₁ {X : Scheme.{u}} {S : ShortComplex X.Modules}
     (hS : S.ShortExact) (h₂ : S.X₂.IsCoherent) (h₃ : S.X₃.IsCoherent) : S.X₁.IsCoherent := by
   have e : S.X₁ ≅ kernel S.g := IsLimit.conePointUniqueUpToIso hS.fIsKernel (limit.isLimit _)
   have hk : (kernel S.g).IsCoherent := by

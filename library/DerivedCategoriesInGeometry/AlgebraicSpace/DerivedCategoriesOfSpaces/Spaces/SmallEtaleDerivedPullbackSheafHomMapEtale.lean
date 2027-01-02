@@ -66,8 +66,6 @@ pullback, pushforward, tensor product and internal Hom on ringed sites and topoi
 on it, so the statements here must be too. -/
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
-
 attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
 
 attribute [local instance] etaleModulePullback_additive

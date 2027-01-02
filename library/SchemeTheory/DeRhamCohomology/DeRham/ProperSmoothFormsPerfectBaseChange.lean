@@ -46,7 +46,6 @@ universe v u₁ u
 
 namespace AlgebraicGeometry.ProperSmoothDeRham
 
-attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local implicit_reducible] structureSheafRing
   DCAG.KFlat.modulePullback StrictlyPerfect.structureSheafOfRings
   StrictlyPerfect.structureModule
@@ -133,8 +132,6 @@ public theorem isFiniteLocallyFree_exteriorPower
         ↥(Set.powersetCard ((q.generators i).I) n)).ofEpi (E i).inv⟩, ?_, ?_⟩⟩
   · constructor
     intro i
-    change IsIso ((_root_.SheafOfModules.free.generatingSections
-      ↥(Set.powersetCard ((q.generators i).I) n)).ofEpi (E i).inv).π
     have h0 : IsIso (_root_.SheafOfModules.free.generatingSections
         (R := (Sheaf.toRingCat J Osharp).over (q.X i))
         ↥(Set.powersetCard ((q.generators i).I) n)).π := by

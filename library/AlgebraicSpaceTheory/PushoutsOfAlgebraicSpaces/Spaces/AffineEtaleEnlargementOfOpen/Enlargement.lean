@@ -137,7 +137,6 @@ private theorem exists_openSubspace_union_range
       Set.range (AlgebraicGeometry.Space.pointsMap B S hS U.toFunctor U.ι) ∪
         Set.range (AlgebraicGeometry.Space.pointsMap B S hS Y f) := by
     rw [← AlgebraicGeometry.Space.openSubspacesOrderIso_apply B S hS X hX W]
-    change (e (e.symm w)).1 = _
     rw [e.apply_symm_apply]
     exact congrArg (fun t ↦ t ∪ Set.range (AlgebraicGeometry.Space.pointsMap B S hS Y f)) hu
   have hUW : U ≤ W.1 :=

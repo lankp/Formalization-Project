@@ -60,12 +60,6 @@ open RingedSpaceModuleAdjunction (opensMap)
 
 attribute [local instance] DCAG.PullbackGradedAlgebra.monoidalCategory
 
-attribute [local instance] DCAG.Algebraization.sectionsModuleΓ
-  DCAG.Algebraization.sectionsModuleΓSheaf DCAG.Algebraization.sectionsSMulCommClassΓ
-  DCAG.Algebraization.sectionsModuleΓPresheaf
-  DCAG.Algebraization.sectionsModuleΓSheafPresheaf
-  DCAG.Algebraization.sectionsModuleΓSheafVal
-
 variable {T S : Scheme.{u}} (f : T ⟶ S)
   (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf S.toRingedSpace)) (d : ℤ)
   (L : SheafOfModules.{u} (structureRingSheaf T.toRingedSpace))

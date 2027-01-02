@@ -34,8 +34,6 @@ universe u
 
 namespace AlgebraicGeometry.RingedSite
 
-attribute [local instance] hasFiniteBiproducts_sheafOfModules
-
 /-- Let `P` be a property of complexes of `O`-modules which passes to retracts, holds for zero
 complexes, and holds for the middle term of a degreewise split short exact sequence if it holds for
 the outer ones. If `P` holds for `O` placed in each degree, then it holds for the bounded complexes

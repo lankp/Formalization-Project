@@ -167,11 +167,6 @@ private theorem affineSections_stalk_scalarTower
     (X.presheaf.germ U ξ hξU).hom.toAlgebra
   apply IsScalarTower.of_algebraMap_eq'
   refine RingHom.ext fun a ↦ ?_
-  change X.presheaf.germ ⊤ ξ (by simp)
-      ((f.appTop).hom ((Scheme.ΓSpecIso (.of k)).inv.hom a)) =
-    X.presheaf.germ U ξ hξU
-      (X.presheaf.map (homOfLE (show U ≤ ⊤ from le_top)).op
-        ((f.appTop).hom ((Scheme.ΓSpecIso (.of k)).inv.hom a)))
   exact (X.presheaf.germ_res_apply (homOfLE (show U ≤ ⊤ from le_top)) ξ hξU _).symm
 
 /-- Geometric irreducibility of two `k`-algebras is equivalent once irreducibility of the prime
@@ -338,8 +333,6 @@ theorem geometricallyIrreducible_tfae_functionField
     exact (affineSections_iff_geometricallyIrreducible_residueField k f U hU).mp
       ((hlocal.mp hf).2 U hU)
   tfae_have 2 ↔ 3 := by
-    change Algebra.IsGeometricallyIrreducible k (X.residueField (genericPoint X)) ↔
-      separableClosure k (X.residueField (genericPoint X)) = ⊥
     exact (separableClosure.eq_bot_iff_geometricallyIrreducible k
       (X.residueField (genericPoint X))).symm
   tfae_finish

@@ -51,8 +51,6 @@ theorem DualNumber.not_isRegularRing (k : Type u) [Field k] : ¬ IsRegularRing k
 
 namespace DCAG.Examples
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {k : Type u} [Field k] (hk : B.Contains (Spec (.of k))) (σ : Spec (.of k) ⟶ S)
 

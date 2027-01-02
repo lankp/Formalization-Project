@@ -45,7 +45,6 @@ universe u
 namespace RingTheory.TorIndependence
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] Algebra.TensorProduct.rightAlgebra
 
 /-- Every `R`-algebra `R'` is a quotient of a flat `R`-algebra `R₀`, and has a K-flat resolution
 over `R₀`. -/

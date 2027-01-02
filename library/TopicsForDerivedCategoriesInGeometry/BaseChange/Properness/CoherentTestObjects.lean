@@ -90,8 +90,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section ClosedPoints
 
-attribute [local instance] pointTopology
-
 /-- **The residual-space step of Theorem 1.3** (`thm:stacky_all_coincide`, (2) ⇒ (3)): every
 closed point `p` of a Noetherian algebraic space `X` has a representative `i : Spec k ⟶ X` such that
 `Ri_*𝒪_{Spec k}` is pseudo-coherent.  GL26: the residual space at a closed point is a closed

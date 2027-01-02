@@ -1974,7 +1974,7 @@ DCAG.WeakApproximability.exists_isCoherent_dqcZ_int : ∃ B,
           [AlgebraicGeometry.IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj U₀)] →
             (uw : U₀ ⟶ W₀) →
               (AlgebraicGeometry.Space.representedAffineDerivedAssociated B S hS W₀).obj (DCAG.Mates.pushedRing uw) ≅
-                (AlgebraicGeometry.Space.smallEtaleDerivedModulePushforward B S hS
+                (AlgebraicGeometry.Space.derivedModulePushforward B S hS
                       (AlgebraicGeometry.Space.representedSpaceMap B S hS uw)).obj
                   ((DerivedCategory.singleFunctor
                         (SheafOfModules
@@ -5812,7 +5812,8 @@ AlgebraicGeometry.Scheme.HasPseudoRationalSingularities : (k : Type u_1) →
 @AlgebraicGeometry.Scheme.Modules.nonempty_derivedPullback_locallyConstantShift_iso : ∀ {Z : AlgebraicGeometry.Scheme}
   (L : Z.Modules) (s : LocallyConstant ↥Z ℤ) (i : ℤ),
   Nonempty
-    ((AlgebraicGeometry.dpull (AlgebraicGeometry.Scheme.Modules.levelSet s i).ι).obj (L.locallyConstantShift s) ≅
+    ((AlgebraicGeometry.Scheme.Modules.derivedPullback (AlgebraicGeometry.Scheme.Modules.levelSet s i).ι).obj
+        (L.locallyConstantShift s) ≅
       (CategoryTheory.shiftFunctor (DerivedCategory (↑(AlgebraicGeometry.Scheme.Modules.levelSet s i)).Modules) i).obj
         ((DerivedCategory.singleFunctor (↑(AlgebraicGeometry.Scheme.Modules.levelSet s i)).Modules 0).obj
           ((AlgebraicGeometry.Scheme.Modules.restrictFunctor (AlgebraicGeometry.Scheme.Modules.levelSet s i).ι).obj L)))
@@ -5940,13 +5941,15 @@ AlgebraicGeometry.Scheme.trdeg_functionField_eq : ∀ (k : Type u_1) [inst : Fie
                                         (AlgebraicGeometry.SheafedSpace.sheaf
                                           (CategoryTheory.Limits.pullback f₁ f₂).toRingedSpace)).obj
                                     E).obj
-                                ((AlgebraicGeometry.dpull (CategoryTheory.Limits.pullback.fst f₁ f₂)).obj
+                                ((AlgebraicGeometry.Scheme.Modules.derivedPullback
+                                      (CategoryTheory.Limits.pullback.fst f₁ f₂)).obj
                                   ((DerivedCategory.singleFunctor Y₁.Modules 0).obj M₁)) ≅
                               ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor
                                         (AlgebraicGeometry.SheafedSpace.sheaf
                                           (CategoryTheory.Limits.pullback f₁ f₂).toRingedSpace)).obj
                                     E).obj
-                                ((AlgebraicGeometry.dpull (CategoryTheory.Limits.pullback.snd f₁ f₂)).obj
+                                ((AlgebraicGeometry.Scheme.Modules.derivedPullback
+                                      (CategoryTheory.Limits.pullback.snd f₁ f₂)).obj
                                   ((DerivedCategory.singleFunctor Y₂.Modules 0).obj M₂))) →
                             ℤ →
                               ↑(M₁.presheaf.stalk (genericPoint ↥Y₁)) ≃+ ↑(M₂.presheaf.stalk (φ (genericPoint ↥U))) →
@@ -6000,13 +6003,13 @@ AlgebraicGeometry.Scheme.trdeg_functionField_eq : ∀ (k : Type u_1) [inst : Fie
         (((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor
                   (AlgebraicGeometry.SheafedSpace.sheaf (CategoryTheory.Limits.pullback f₁ f₂).toRingedSpace)).obj
               E).obj
-          ((AlgebraicGeometry.dpull (CategoryTheory.Limits.pullback.fst f₁ f₂)).obj
+          ((AlgebraicGeometry.Scheme.Modules.derivedPullback (CategoryTheory.Limits.pullback.fst f₁ f₂)).obj
             ((DerivedCategory.singleFunctor Y₁.Modules 0).obj (DCAG.FieldKernels.dualizingSheaf f₁)))) ∧
       AlgebraicGeometry.boundedCoherentDerived (CategoryTheory.Limits.pullback f₁ f₂)
         (((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor
                   (AlgebraicGeometry.SheafedSpace.sheaf (CategoryTheory.Limits.pullback f₁ f₂).toRingedSpace)).obj
               E).obj
-          ((AlgebraicGeometry.dpull (CategoryTheory.Limits.pullback.snd f₁ f₂)).obj
+          ((AlgebraicGeometry.Scheme.Modules.derivedPullback (CategoryTheory.Limits.pullback.snd f₁ f₂)).obj
             ((DerivedCategory.singleFunctor Y₂.Modules 0).obj (DCAG.FieldKernels.dualizingSheaf f₂))))
 @DCAG.FieldKernels.IsPartnerKernel.derivedSupp_fourierMukai_skyscraperObj : ∀ {k : Type u_1} [inst : Field k]
   [inst_1 : IsAlgClosed k] {Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k}
@@ -6046,8 +6049,10 @@ AlgebraicGeometry.Scheme.trdeg_functionField_eq : ∀ (k : Type u_1) [inst : Fie
       ∃ L s,
         DCAG.SheafOfModules.IsInvertible (↑hE.pointLocusFst).presheaf ⋯ L ∧
           Nonempty
-              ((AlgebraicGeometry.dpull (DCAG.FieldKernels.baseChangeInclusion f₁ f₂ hE.pointLocusFst.ι)).obj E ≅
-                (AlgebraicGeometry.dpush
+              ((AlgebraicGeometry.Scheme.Modules.derivedPullback
+                      (DCAG.FieldKernels.baseChangeInclusion f₁ f₂ hE.pointLocusFst.ι)).obj
+                  E ≅
+                (AlgebraicGeometry.Scheme.Modules.derivedPushforward
                       (CategoryTheory.Limits.pullback.lift (CategoryTheory.CategoryStruct.id ↑hE.pointLocusFst)
                         (CategoryTheory.CategoryStruct.comp φ.hom hE.pointLocusSnd.ι) ⋯)).obj
                   (L.locallyConstantShift s)) ∧
@@ -6100,7 +6105,7 @@ AlgebraicGeometry.Scheme.trdeg_functionField_eq : ∀ (k : Type u_1) [inst : Fie
               (DCAG.FieldKernels.fibreInclusionSnd f₁ f₂ hy') (i c) ∈ AlgebraicGeometry.Scheme.Modules.derivedSupp E) →
             ∀ (N : C.Modules) [inst_7 : DCAG.SheafOfModules.IsInvertible C.presheaf ⋯ N]
               (e :
-                (AlgebraicGeometry.dpull i).obj
+                (AlgebraicGeometry.Scheme.Modules.derivedPullback i).obj
                     ((DerivedCategory.singleFunctor Y₁.Modules 0).obj (DCAG.FieldKernels.dualizingSheaf f₁)) ≅
                   (DerivedCategory.singleFunctor C.Modules 0).obj N),
               AlgebraicGeometry.invertibleCurveDegree k (CategoryTheory.CategoryStruct.comp i f₁) ⋯ N = 0
@@ -6202,7 +6207,7 @@ AlgebraicGeometry.Scheme.trdeg_functionField_eq : ∀ (k : Type u_1) [inst : Fie
             (∀ (c : ↥C), Dualizing.IsGorensteinLocalRing ↑(Y₁.presheaf.stalk (i c))) →
               ∀ (N : C.Modules) [inst_7 : DCAG.SheafOfModules.IsInvertible C.presheaf ⋯ N],
                 Nonempty
-                    ((AlgebraicGeometry.dpull i).obj
+                    ((AlgebraicGeometry.Scheme.Modules.derivedPullback i).obj
                         ((DerivedCategory.singleFunctor Y₁.Modules 0).obj (DCAG.FieldKernels.dualizingSheaf f₁)) ≅
                       (DerivedCategory.singleFunctor C.Modules 0).obj N) →
                   AlgebraicGeometry.invertibleCurveDegree k (CategoryTheory.CategoryStruct.comp i f₁) ⋯ N ≠ 0) →
@@ -6370,12 +6375,12 @@ AlgebraicGeometry.Scheme.trdeg_functionField_eq : ∀ (k : Type u_1) [inst : Fie
           (((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor
                       (AlgebraicGeometry.SheafedSpace.sheaf (CategoryTheory.Limits.pullback f₁ f₂).toRingedSpace)).obj
                   E).obj
-              ((AlgebraicGeometry.dpull (CategoryTheory.Limits.pullback.fst f₁ f₂)).obj
+              ((AlgebraicGeometry.Scheme.Modules.derivedPullback (CategoryTheory.Limits.pullback.fst f₁ f₂)).obj
                 ((DerivedCategory.singleFunctor Y₁.Modules 0).obj (DCAG.FieldKernels.dualizingSheaf f₁))) ≅
             ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor
                       (AlgebraicGeometry.SheafedSpace.sheaf (CategoryTheory.Limits.pullback f₁ f₂).toRingedSpace)).obj
                   E).obj
-              ((AlgebraicGeometry.dpull (CategoryTheory.Limits.pullback.snd f₁ f₂)).obj
+              ((AlgebraicGeometry.Scheme.Modules.derivedPullback (CategoryTheory.Limits.pullback.snd f₁ f₂)).obj
                 ((DerivedCategory.singleFunctor Y₂.Modules 0).obj (DCAG.FieldKernels.dualizingSheaf f₂))))
 @DCAG.FieldKernels.IsPartnerKernel.nonempty_translationTransform_mul_iso : ∀ {k : Type u_1} [inst : Field k]
   {Y₁ Y₂ : AlgebraicGeometry.Scheme} {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k} {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k}
@@ -6476,8 +6481,10 @@ AlgebraicGeometry.Scheme.trdeg_functionField_eq : ∀ (k : Type u_1) [inst : Fie
           DCAG.SheafOfModules.IsInvertible U.presheaf ⋯ L →
             ∀
               (e :
-                (AlgebraicGeometry.dpull (DCAG.FieldKernels.baseChangeInclusion f₁ f₂ i)).obj E ≅
-                  (AlgebraicGeometry.dpush (AlgebraicGeometry.Scheme.Hom.graphSection φ f₂ w)).obj
+                (AlgebraicGeometry.Scheme.Modules.derivedPullback (DCAG.FieldKernels.baseChangeInclusion f₁ f₂ i)).obj
+                    E ≅
+                  (AlgebraicGeometry.Scheme.Modules.derivedPushforward
+                        (AlgebraicGeometry.Scheme.Hom.graphSection φ f₂ w)).obj
                     (L.locallyConstantShift s)),
               Function.Bijective
                   ⇑(AlgebraicGeometry.Scheme.Hom.tensorStalkProduct (CategoryTheory.Limits.pullback.fst f₁ f₂)
@@ -6559,21 +6566,23 @@ AlgebraicGeometry.Scheme.trdeg_functionField_eq : ∀ (k : Type u_1) [inst : Fie
           DCAG.SheafOfModules.IsInvertible U.presheaf ⋯ L →
             ∀
               (e :
-                (AlgebraicGeometry.dpull (DCAG.FieldKernels.baseChangeInclusion f₁ f₂ i)).obj E ≅
-                  (AlgebraicGeometry.dpush (AlgebraicGeometry.Scheme.Hom.graphSection φ f₂ w)).obj
+                (AlgebraicGeometry.Scheme.Modules.derivedPullback (DCAG.FieldKernels.baseChangeInclusion f₁ f₂ i)).obj
+                    E ≅
+                  (AlgebraicGeometry.Scheme.Modules.derivedPushforward
+                        (AlgebraicGeometry.Scheme.Hom.graphSection φ f₂ w)).obj
                     (L.locallyConstantShift s))
               (θ :
                 ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor
                             (AlgebraicGeometry.SheafedSpace.sheaf
                               (CategoryTheory.Limits.pullback f₁ f₂).toRingedSpace)).obj
                         E).obj
-                    ((AlgebraicGeometry.dpull (CategoryTheory.Limits.pullback.fst f₁ f₂)).obj
+                    ((AlgebraicGeometry.Scheme.Modules.derivedPullback (CategoryTheory.Limits.pullback.fst f₁ f₂)).obj
                       ((DerivedCategory.singleFunctor Y₁.Modules 0).obj (DCAG.FieldKernels.dualizingSheaf f₁))) ≅
                   ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor
                             (AlgebraicGeometry.SheafedSpace.sheaf
                               (CategoryTheory.Limits.pullback f₁ f₂).toRingedSpace)).obj
                         E).obj
-                    ((AlgebraicGeometry.dpull (CategoryTheory.Limits.pullback.snd f₁ f₂)).obj
+                    ((AlgebraicGeometry.Scheme.Modules.derivedPullback (CategoryTheory.Limits.pullback.snd f₁ f₂)).obj
                       ((DerivedCategory.singleFunctor Y₂.Modules 0).obj (DCAG.FieldKernels.dualizingSheaf f₂)))),
               ∃! ψ,
                 (∀
@@ -6656,7 +6665,7 @@ AlgebraicGeometry.Scheme.trdeg_functionField_eq : ∀ (k : Type u_1) [inst : Fie
     ∃ N,
       DCAG.SheafOfModules.IsInvertible C.presheaf ⋯ N ∧
         Nonempty
-          ((AlgebraicGeometry.dpull i).obj
+          ((AlgebraicGeometry.Scheme.Modules.derivedPullback i).obj
               ((DerivedCategory.singleFunctor Z.Modules 0).obj (DCAG.FieldKernels.dualizingSheaf f)) ≅
             (DerivedCategory.singleFunctor C.Modules 0).obj N)
 DCAG.FieldKernels.exists_isPartnerKernel_isNormal_not_isNormal : ∀ (k : Type u_1) [inst : Field k] [IsAlgClosed k],
@@ -6737,8 +6746,10 @@ DCAG.FieldKernels.exists_isPartnerKernel_not_hasPseudoRationalSingularities : �
           ∃ (_ : DCAG.SheafOfModules.IsInvertible (↑hE.pointLocusFst).presheaf ⋯ L),
             ∃ m,
               Nonempty
-                  ((AlgebraicGeometry.dpull (DCAG.FieldKernels.baseChangeInclusion f₁ f₂ hE.pointLocusFst.ι)).obj E ≅
-                    (AlgebraicGeometry.dpush
+                  ((AlgebraicGeometry.Scheme.Modules.derivedPullback
+                          (DCAG.FieldKernels.baseChangeInclusion f₁ f₂ hE.pointLocusFst.ι)).obj
+                      E ≅
+                    (AlgebraicGeometry.Scheme.Modules.derivedPushforward
                           (CategoryTheory.Limits.pullback.lift (CategoryTheory.CategoryStruct.id ↑hE.pointLocusFst)
                             (CategoryTheory.Over.Hom.left
                               (CategoryTheory.CategoryStruct.comp φ.hom (DCAG.Toric.overOpenι hE.pointLocusSnd)))
@@ -6782,7 +6793,7 @@ DCAG.FieldKernels.exists_isPartnerKernel_not_hasPseudoRationalSingularities : �
         ∀ (m : { z // IsClosed {z} } → ℤ),
           (∀ (z : { z // IsClosed {z} }),
               Nonempty
-                ((AlgebraicGeometry.dpull (DCAG.FieldKernels.fibreInclusion a b ⋯)).obj E ≅
+                ((AlgebraicGeometry.Scheme.Modules.derivedPullback (DCAG.FieldKernels.fibreInclusion a b ⋯)).obj E ≅
                   (CategoryTheory.shiftFunctor (DerivedCategory Y.Modules) (m z)).obj
                     (DCAG.CompleteIntersection.skyscraperObj Y (y z)))) →
             ∃ g,
@@ -6792,7 +6803,7 @@ DCAG.FieldKernels.exists_isPartnerKernel_not_hasPseudoRationalSingularities : �
                     (∀ (z : { z // IsClosed {z} }), g ↑z = y z ∧ s ↑z = m z) ∧
                       Nonempty
                         (E ≅
-                          (AlgebraicGeometry.dpush
+                          (AlgebraicGeometry.Scheme.Modules.derivedPushforward
                                 (CategoryTheory.Limits.pullback.lift (CategoryTheory.CategoryStruct.id Z) g ⋯)).obj
                             (L.locallyConstantShift s))
 @DCAG.FieldKernels.exists_iso_pushforward_graph_of_baseChange : ∀ {k : Type u_1} [inst : Field k] (k' : Type u_1)
@@ -6857,7 +6868,7 @@ DCAG.FieldKernels.exists_isPartnerKernel_not_hasPseudoRationalSingularities : �
             CategoryTheory.MonoidalCategoryStruct.tensorUnit (CategoryTheory.Over (AlgebraicGeometry.Spec ↧k)) ⟶
               CategoryTheory.Over.mk f₂),
           Nonempty
-            ((AlgebraicGeometry.dpull
+            ((AlgebraicGeometry.Scheme.Modules.derivedPullback
                     (DCAG.FieldKernels.pointInclusion (CategoryTheory.CartesianMonoidalCategory.lift l y) f₂)).obj
                 A ≅
               (DCAG.FieldKernels.translationTransform f₁ f₂ E l).obj
@@ -7025,11 +7036,11 @@ DCAG.FieldKernels.exists_isPartnerKernel_not_hasPseudoRationalSingularities : �
             IsClosed {z} →
               (E : DerivedCategory (CategoryTheory.Limits.pullback a b).Modules) →
                 (AlgebraicGeometry.fourierMukai a b E).obj (DCAG.CompleteIntersection.skyscraperObj X z) ≅
-                  (AlgebraicGeometry.dpush
+                  (AlgebraicGeometry.Scheme.Modules.derivedPushforward
                         (CategoryTheory.CategoryStruct.comp
                           (DCAG.FieldKernels.baseChangeInclusion a b (X.fromSpecResidueField z))
                           (CategoryTheory.Limits.pullback.snd a b))).obj
-                    ((AlgebraicGeometry.dpull
+                    ((AlgebraicGeometry.Scheme.Modules.derivedPullback
                           (DCAG.FieldKernels.baseChangeInclusion a b (X.fromSpecResidueField z))).obj
                       E)
 @DCAG.FieldKernels.integralTransformSkyscraperIsoFibre : {k : Type u_1} →
@@ -7043,7 +7054,7 @@ DCAG.FieldKernels.exists_isPartnerKernel_not_hasPseudoRationalSingularities : �
                 (hz : IsClosed {z}) →
                   (E : DerivedCategory (CategoryTheory.Limits.pullback a b).Modules) →
                     (AlgebraicGeometry.fourierMukai a b E).obj (DCAG.CompleteIntersection.skyscraperObj X z) ≅
-                      (AlgebraicGeometry.dpull (DCAG.FieldKernels.fibreInclusion a b hz)).obj E
+                      (AlgebraicGeometry.Scheme.Modules.derivedPullback (DCAG.FieldKernels.fibreInclusion a b hz)).obj E
 @DCAG.FieldKernels.isArithmeticToric_of_isPartnerKernel : ∀ {k : Type u_1} [inst : Field k] (K : Type u_1)
   [inst_1 : Field K] [inst_2 : Algebra k K] [IsAlgClosure k K] {Y₁ Y₂ : AlgebraicGeometry.Scheme}
   {f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k} {f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k} [AlgebraicGeometry.IsProper f₁]
@@ -7132,8 +7143,10 @@ DCAG.FieldKernels.exists_isPartnerKernel_not_hasPseudoRationalSingularities : �
           DCAG.SheafOfModules.IsInvertible U.presheaf ⋯ L →
             ∀
               (e :
-                (AlgebraicGeometry.dpull (DCAG.FieldKernels.baseChangeInclusion f₁ f₂ i)).obj E ≅
-                  (AlgebraicGeometry.dpush (AlgebraicGeometry.Scheme.Hom.graphSection φ f₂ w)).obj
+                (AlgebraicGeometry.Scheme.Modules.derivedPullback (DCAG.FieldKernels.baseChangeInclusion f₁ f₂ i)).obj
+                    E ≅
+                  (AlgebraicGeometry.Scheme.Modules.derivedPushforward
+                        (AlgebraicGeometry.Scheme.Hom.graphSection φ f₂ w)).obj
                     (L.locallyConstantShift s))
               {n : ℤ},
               n ≠ -s (genericPoint ↥U) →
@@ -7148,7 +7161,8 @@ DCAG.FieldKernels.exists_isPartnerKernel_not_hasPseudoRationalSingularities : �
                                   (AlgebraicGeometry.SheafedSpace.sheaf
                                     (CategoryTheory.Limits.pullback f₁ f₂).toRingedSpace)).obj
                               E).obj
-                          ((AlgebraicGeometry.dpull (CategoryTheory.Limits.pullback.fst f₁ f₂)).obj
+                          ((AlgebraicGeometry.Scheme.Modules.derivedPullback
+                                (CategoryTheory.Limits.pullback.fst f₁ f₂)).obj
                             ((DerivedCategory.singleFunctor Y₁.Modules 0).obj
                               (DCAG.FieldKernels.dualizingSheaf f₁)))))) ∧
                   CategoryTheory.Limits.IsZero
@@ -7162,7 +7176,8 @@ DCAG.FieldKernels.exists_isPartnerKernel_not_hasPseudoRationalSingularities : �
                                   (AlgebraicGeometry.SheafedSpace.sheaf
                                     (CategoryTheory.Limits.pullback f₁ f₂).toRingedSpace)).obj
                               E).obj
-                          ((AlgebraicGeometry.dpull (CategoryTheory.Limits.pullback.snd f₁ f₂)).obj
+                          ((AlgebraicGeometry.Scheme.Modules.derivedPullback
+                                (CategoryTheory.Limits.pullback.snd f₁ f₂)).obj
                             ((DerivedCategory.singleFunctor Y₂.Modules 0).obj (DCAG.FieldKernels.dualizingSheaf f₂))))))
 @DCAG.FieldKernels.leftKernel : {S Y₁ Y₂ : AlgebraicGeometry.Scheme} →
   (f₁ : Y₁ ⟶ S) →
@@ -7185,8 +7200,9 @@ DCAG.FieldKernels.exists_isPartnerKernel_not_hasPseudoRationalSingularities : �
   DCAG.SheafOfModules.IsInvertible U.presheaf ⋯ L →
     ∀
       (e :
-        (AlgebraicGeometry.dpull (DCAG.FieldKernels.baseChangeInclusion f₁ f₂ i)).obj E ≅
-          (AlgebraicGeometry.dpush (AlgebraicGeometry.Scheme.Hom.graphSection φ f₂ w)).obj (L.locallyConstantShift s)),
+        (AlgebraicGeometry.Scheme.Modules.derivedPullback (DCAG.FieldKernels.baseChangeInclusion f₁ f₂ i)).obj E ≅
+          (AlgebraicGeometry.Scheme.Modules.derivedPushforward (AlgebraicGeometry.Scheme.Hom.graphSection φ f₂ w)).obj
+            (L.locallyConstantShift s)),
       Nonempty
         ((AlgebraicGeometry.derivedStalkFunctor ((DCAG.FieldKernels.graphMap w) (genericPoint ↥U))).obj E ≅
           (CategoryTheory.shiftFunctor
@@ -7264,11 +7280,11 @@ DCAG.FieldKernels.exists_isPartnerKernel_not_hasPseudoRationalSingularities : �
   have this_2 := ⋯;
   Nonempty
       ((AlgebraicGeometry.Scheme.Hom.twistedStructureSheaf (CategoryTheory.Limits.pullback.snd f₁ f₂)).obj ≅
-        (AlgebraicGeometry.dpull (CategoryTheory.Limits.pullback.fst f₁ f₂)).obj
+        (AlgebraicGeometry.Scheme.Modules.derivedPullback (CategoryTheory.Limits.pullback.fst f₁ f₂)).obj
           (DCAG.FieldKernels.dualizingComplex f₁)) ∧
     Nonempty
       ((AlgebraicGeometry.Scheme.Hom.twistedStructureSheaf (CategoryTheory.Limits.pullback.fst f₁ f₂)).obj ≅
-        (AlgebraicGeometry.dpull (CategoryTheory.Limits.pullback.snd f₁ f₂)).obj
+        (AlgebraicGeometry.Scheme.Modules.derivedPullback (CategoryTheory.Limits.pullback.snd f₁ f₂)).obj
           (DCAG.FieldKernels.dualizingComplex f₂))
 @DCAG.FieldKernels.preimageFibreInclusionHomeomorph : {k : Type u_1} →
   [inst : Field k] →
@@ -7370,18 +7386,19 @@ DCAG.FieldKernels.exists_isPartnerKernel_not_hasPseudoRationalSingularities : �
     DCAG.SheafOfModules.IsInvertible U.presheaf ⋯ L →
       ∀
         (e :
-          (AlgebraicGeometry.dpull (DCAG.FieldKernels.baseChangeInclusion f₁ f₂ i)).obj E ≅
-            (AlgebraicGeometry.dpush (AlgebraicGeometry.Scheme.Hom.graphSection φ f₂ w)).obj (L.locallyConstantShift s))
+          (AlgebraicGeometry.Scheme.Modules.derivedPullback (DCAG.FieldKernels.baseChangeInclusion f₁ f₂ i)).obj E ≅
+            (AlgebraicGeometry.Scheme.Modules.derivedPushforward (AlgebraicGeometry.Scheme.Hom.graphSection φ f₂ w)).obj
+              (L.locallyConstantShift s))
         (θ :
           ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor
                       (AlgebraicGeometry.SheafedSpace.sheaf (CategoryTheory.Limits.pullback f₁ f₂).toRingedSpace)).obj
                   E).obj
-              ((AlgebraicGeometry.dpull (CategoryTheory.Limits.pullback.fst f₁ f₂)).obj
+              ((AlgebraicGeometry.Scheme.Modules.derivedPullback (CategoryTheory.Limits.pullback.fst f₁ f₂)).obj
                 ((DerivedCategory.singleFunctor Y₁.Modules 0).obj (DCAG.FieldKernels.dualizingSheaf f₁))) ≅
             ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor
                       (AlgebraicGeometry.SheafedSpace.sheaf (CategoryTheory.Limits.pullback f₁ f₂).toRingedSpace)).obj
                   E).obj
-              ((AlgebraicGeometry.dpull (CategoryTheory.Limits.pullback.snd f₁ f₂)).obj
+              ((AlgebraicGeometry.Scheme.Modules.derivedPullback (CategoryTheory.Limits.pullback.snd f₁ f₂)).obj
                 ((DerivedCategory.singleFunctor Y₂.Modules 0).obj (DCAG.FieldKernels.dualizingSheaf f₂))))
         {ψ :
           ↑((DCAG.FieldKernels.dualizingSheaf f₁).presheaf.stalk (genericPoint ↥Y₁)) ≃+
@@ -7417,7 +7434,9 @@ DCAG.FieldKernels.exists_isPartnerKernel_not_hasPseudoRationalSingularities : �
                   (A : DerivedCategory (CategoryTheory.Limits.pullback f₁ f₂).Modules) →
                     (AlgebraicGeometry.fourierMukai f₂ f₁ (DCAG.FieldKernels.swapKernel f₁ f₂ A)).obj
                         (DCAG.CompleteIntersection.skyscraperObj Y₂ y) ≅
-                      (AlgebraicGeometry.dpull (DCAG.FieldKernels.fibreInclusionSnd f₁ f₂ hy)).obj A
+                      (AlgebraicGeometry.Scheme.Modules.derivedPullback
+                            (DCAG.FieldKernels.fibreInclusionSnd f₁ f₂ hy)).obj
+                        A
 @DCAG.FieldKernels.translationTransform : {k : Type u_1} →
   [inst : Field k] →
     {Y₁ Y₂ : AlgebraicGeometry.Scheme} →

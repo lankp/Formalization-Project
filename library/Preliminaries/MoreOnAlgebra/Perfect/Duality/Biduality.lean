@@ -98,9 +98,6 @@ theorem uncurryComplex_apply
     (r s t : ℤ) (h : r + s = t) (x : A.X r) (y : P.X s) :
     (uncurryComplex f).f t ((ιTensorObj A P r s t h).hom (x ⊗ₜ[S] y)) =
       (((f.f r).hom x).v s t (by lia)).hom y := by
-  change (((((Currying.curryIso A P M).hom.f 0).hom
-    (Cochain.ofHom f)).v t t (add_zero t)).hom
-      ((ιTensorObj A P r s t h).hom (x ⊗ₜ[S] y))) = _
   have he := Currying.curryIso_hom_apply A P M 0 r s t t h (add_zero t)
     (Cochain.ofHom f) x y
   have hf (q : ℤ) (hq : r + 0 = q) (hst : s + q = t) :
@@ -221,8 +218,6 @@ private theorem biduality_model_of_uncurry
   have he := homEquiv_uncurryComplex E P M b hP (𝟙 E)
   dsimp only at he
   rw [CategoryTheory.Functor.map_id, Category.id_comp] at he
-  change D.homEquiv _ _ _ (p.iso P M b).inv =
-    (D.tensorIso E P hP).hom ≫ DerivedCategory.Q.map (uncurryComplex (𝟙 E)) at he
   rw [← he, ← D.homEquiv_naturality_left]
   exact congrArg (D.homEquiv _ _ _) (p.iso P M b).hom_inv_id
 
@@ -282,9 +277,6 @@ private theorem unitToEndComplex_apply
     simpa only [smul_eq_mul, mul_one] using (e.inv.hom.map_smul r (1 : ULift.{v} R))
   rw [hr, TensorProduct.tmul_smul, map_smul]
   rw [map_smul]
-  change r • (ρ_ (unitComplex (R := R))).hom.f 0
-    ((ιTensorObj (unitComplex (R := R)) (unitComplex (R := R)) 0 0 0 _).hom
-      (e.inv.hom 1 ⊗ₜ[ULift.{v} R] e.inv.hom 1)) = _
   rw [hi]
 
 omit [HasDerivedCategory.{w} (ModuleCat.{max u v} (ULift.{v} R))] in
@@ -306,9 +298,6 @@ private theorem bidualityComplex_apply
     (unitToEndComplex (R := R)) P 0 n n (zero_add n)
   have ht' := ConcreteCategory.congr_hom ht (one ⊗ₜ[S] x)
   simp only [ModuleCat.comp_apply] at ht'
-  change ((((chainEvaluation P U U).f n).hom
-    (((unitToEndComplex (R := R) ▷ P).f n).hom
-      ((ιTensorObj U P 0 n n (zero_add n)).hom (one ⊗ₜ[S] x)))).v (-n) 0 _).hom ψ = _
   refine (congrArg (fun z ↦ (((((chainEvaluation P U U).f n).hom z).v (-n) 0 (by lia)).hom ψ))
     ht').trans ?_
   refine Eq.trans (chainEvaluation_tmul P U U 0 n n (-n) 0 0
@@ -348,8 +337,6 @@ private theorem uncurryComplex_bidualityComplex
     intro x
     apply LinearMap.ext
     intro ψ
-    change (uncurryComplex (bidualityComplex P)).f 0
-      ((ιTensorObj P _ p (-p) 0 _).hom (x ⊗ₜ[ULift.{v} R] ψ)) = _
     refine ((uncurryComplex_apply _ _ _ _ _ _ _).trans (bidualityComplex_apply P p x ψ)).trans ?_
     change _ = (uncurryComplex (𝟙 _)).f 0
       ((Model.complexSwap (ULift.{v} R) P _).hom.f 0
@@ -387,9 +374,6 @@ private theorem bidualityComplex_isIso
       refine funext fun x ↦ LinearMap.ext fun ψ ↦ ?_
       refine ((heE _ _).trans (congrArg _ (bidualityComplex_apply P n x ψ))).trans ?_
       simp only [Units.smul_def, map_zsmul]
-      change (n.negOnePow : ℤ) •
-        (singleObjXSelf (ComplexShape.up ℤ) 0 (ModuleCat.of S S)).hom.hom
-          ((ψ.v n 0 _).hom x) = (n.negOnePow : ℤ) • (eP ψ) x
       exact congrArg ((n.negOnePow : ℤ) • ·) (heP ψ x).symm
     have hb := (MulAction.toPerm (β := Module.Dual S (E.X (-n))) n.negOnePow).bijective.comp
       e.bijective

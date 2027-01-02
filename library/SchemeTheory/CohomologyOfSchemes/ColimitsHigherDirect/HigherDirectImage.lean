@@ -16,6 +16,7 @@ public import Preliminaries.CohomologyOnSites.HigherDirectImage.FilteredColimits
 public import Preliminaries.CohomologyOnSites.HigherDirectImage.SheafifiedCohomologyPresheaf
 public import Preliminaries.SitesAndSheaves.LocallyBijective
 public import SchemeTheory.CohomologyOfSchemes.TopDegreeBaseChange.CohomologyDirectSums
+import Mathlib.AlgebraicGeometry.Properties
 
 /-!
 # Higher direct images and colimits
@@ -45,14 +46,6 @@ open scoped AlgebraicGeometry
 universe u
 
 namespace DCAG.Cohomology.SchemeColimits
-
-/-- The compact opens of a scheme form a basis. -/
-private theorem hasBasisOfCompactOpens_of_quasiSeparatedScheme (T : AlgebraicGeometry.Scheme.{u})
-    [QuasiSeparatedSpace T.carrier] : PrespectralSpace T.carrier := by
-  refine PrespectralSpace.of_isTopologicalBasis (B := (↑) '' T.affineOpens) ?_ ?_
-  · exact T.isBasis_affineOpens
-  · rintro _ ⟨U, hU, rfl⟩
-    exact hU.isCompact
 
 /-- The constant presheaf of rings `ℤ` on a space. -/
 private abbrev integerPresheaf (X : TopCat.{u}) : (Opens X)ᵒᵖ ⥤ RingCat.{u} :=
@@ -344,7 +337,7 @@ private theorem preservesColimitsOfShape_higherDirectImage
     AlgebraicGeometry.quasiSeparatedSpace_of_quasiSeparated (f.resLE V W le_rfl)
   let Y : TopCat.{u} := (Opens.toTopCat (integerSheafedSpace X).carrier).obj W
   have : CompactSpace Y := isCompact_iff_compactSpace.mp (f.isCompact_preimage hV.isCompact)
-  have : PrespectralSpace Y := hasBasisOfCompactOpens_of_quasiSeparatedScheme W.toScheme
+  have : PrespectralSpace Y := inferInstanceAs (PrespectralSpace W.toScheme)
   have : QuasiSeparatedSpace Y := hW
   exact (preservesColimitsOfShape_cohomologyOver X.toTopCat W p I (h Y _)).preservesColimit
 

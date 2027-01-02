@@ -62,7 +62,6 @@ theorem cyclesComparison_comp_cyclesMap_counit_adjunctionCounitHomology :
   rw [Category.assoc, HomologicalComplex.cyclesMap_i, Category.assoc,
     ← adj.counit_naturality, Functor.cyclesComparisonRightExactHomologyComparison,
     HomologicalComplex.liftCycles_i_assoc, hφ]
-  change _ = L.map _ ≫ L.map (G.map _) ≫ _
   rw [← L.map_comp_assoc, HomologyComparison.cyclesComparison_comp_map_iCycles]
 
 include hφ in

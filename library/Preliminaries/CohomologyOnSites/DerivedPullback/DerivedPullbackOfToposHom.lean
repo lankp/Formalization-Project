@@ -140,7 +140,7 @@ noncomputable abbrev derivedPullbackComparison :
 
 /-- The functor `Lf^*` commutes with the shifts. -/
 @[stacks 06YY "compatibility with shifts for a morphism of ringed topoi"]
-noncomputable instance derivedPullback_commShift : (derivedPullback f).CommShift ℤ :=
+noncomputable instance instCommShiftDerivedPullback : (derivedPullback f).CommShift ℤ :=
   DCAG.PseudoCoherence.leftDerivedCommShift (derivedPullback f)
     (derivedPullbackComparison f) (quasiIsoTarget (Y := Y)) ℤ
 

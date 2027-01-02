@@ -43,7 +43,6 @@ noncomputable def toFinal {X : AlgebraicSpaces B S hS} (U : SpacesEtale B S hS X
     (Category.comp_id _))
 
 /-- The morphism of algebraic spaces underlying `toFinal U` is the structure morphism of `U`. -/
-@[simp]
 theorem toSpaces_map_toFinal {X : AlgebraicSpaces B S hS} (U : SpacesEtale B S hS X) :
     (toSpaces B S hS X).map (toFinal B S hS U) = U.obj.hom := rfl
 

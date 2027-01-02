@@ -340,10 +340,7 @@ theorem nonempty_powCoherence (F : D ⥤ D) [F.IsEquivalence]
       (mul_zero_left L n (Int.zero_add n))
   · exact (mul_reindex L n 0 (n + 0) n rfl (Int.add_zero n) (Int.add_zero n)).trans
       (mul_zero_right L n (Int.add_zero n))
-  · change mul L n 1 (n + 1) rfl =
-      whiskerLeftIso (pow L n) (powOneIso L) ≪≫
-        DCAG.Equivalence.powSuccIso (tensorRightEquiv L) n (𝟙_ D)
-    rw [mul_one_right L n (n + 1) rfl, powSuccIso, powSuccFunctorIso]
+  · rw [mul_one_right L n (n + 1) rfl, powSuccIso, powSuccFunctorIso]
     exact congrArg (fun z ↦ whiskerLeftIso (pow L n) (powOneIso L) ≪≫ z)
       (DCAG.Equivalence.powSucc_app (tensorRightEquiv L) n (𝟙_ D))
   · change whiskerRightIso (mul L n m (n + m) rfl) (pow L k) ≪≫ mul L (n + m) k (n + m + k) rfl =

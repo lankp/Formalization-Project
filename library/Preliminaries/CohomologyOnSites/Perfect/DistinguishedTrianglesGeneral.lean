@@ -47,11 +47,11 @@ variable [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
 variable [∀ V : X.C, HasSheafify (X.J.over V) AddCommGrpCat.{w}]
 variable [∀ V : X.C, (X.J.over V).WEqualsLocallyBijective AddCommGrpCat.{w}]
 
-attribute [local instance] ovFunctorLimits ovFunctorColimits overMapLimits overMapColimits
+attribute [local instance] ovFunctorColimits overMapLimits overMapColimits
 
 /-- The category of sheaves of modules over the restriction of the structure sheaf to `V` has a
 derived category. -/
-local instance trianglesHasDerivedOver_general (V : X.C) :
+local instance instHasDerivedCategoryRingSheafOver (V : X.C) :
     HasDerivedCategory (SheafOfModules.{w} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over V)) :=
   HasDerivedCategory.standard _
 
@@ -163,7 +163,6 @@ private theorem modelSieveGeneral_mem_of_distinguished
   obtain ⟨S, hS, hm⟩ :=
     SheafOfModules.exists_coveringSieve_Q_map hP (eP.hom ≫ T'.mor₁ ≫ eQ.inv)
   refine X.J.transitive hS (modelSieveGeneral X E V) fun {W} g hg => ?_
-  change modelSieveGeneral X E W ∈ X.J W
   obtain ⟨β, hβ⟩ := hm g hg
   let H := SheafOfModules.overMap.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) g
   obtain ⟨c⟩ := exists_cone_iso H T' (R.mapDerivedCategory.map_distinguished T hT) eP eQ β hβ
@@ -198,7 +197,6 @@ theorem isPerfect_obj₃_of_distinguished_general
     ((isPerfectComplex_iff_modelSieve_general X A).mp hA U)
     ((isPerfectComplex_iff_modelSieve_general X B).mp hB U))
     (modelSieveGeneral X E U) fun {V} f hf => ?_
-  change modelSieveGeneral X E V ∈ X.J V
   obtain ⟨P, hP, p, hp⟩ := hf.1
   obtain ⟨Q, hQ, q, hq⟩ := hf.2
   exact modelSieveGeneral_mem_of_distinguished X T hT a b e hP p hQ q

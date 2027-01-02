@@ -109,11 +109,11 @@ lemma isSchemeTheoreticallyDense_toImage {Z X : Scheme.{u}} (h : Z ⟶ X)
     have : IsReduced V.toScheme := inferInstance
     exact IsSchemeTheoreticallyDominant.of_isDominant _
 
-/-- **Stacks 01RG.** An immersion that is quasi-compact or has a reduced source has dense image in
-its scheme-theoretic image. -/
+/-- **Stacks 01RG.** A morphism that is quasi-compact or has a reduced source has dense image in its
+scheme-theoretic image. -/
 @[stacks 01RG "topological density", ega "I 9.5.10" "topological density"]
 lemma isDominant_toImage {Z X : Scheme.{u}} (h : Z ⟶ X)
-    [IsImmersion h] (hq_or_hr : QuasiCompact h ∨ IsReduced Z) :
+    (hq_or_hr : QuasiCompact h ∨ IsReduced Z) :
     IsDominant h.toImage := by
   rcases hq_or_hr with _ | _ <;> infer_instance
 

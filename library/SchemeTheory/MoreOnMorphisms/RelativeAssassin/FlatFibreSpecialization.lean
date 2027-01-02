@@ -47,7 +47,6 @@ namespace DCAG.RelativeAssassin
 /-- The inverse image of a quasi-coherent module along a morphism of schemes is quasi-coherent. -/
 theorem isQuasicoherent_pullbackObj {X Z : Scheme.{u}} (p : Z ⟶ X) (F : X.Modules)
     [F.IsQuasicoherent] : ((Scheme.Modules.pullback p).obj F).IsQuasicoherent := by
-  change ((modulePullback p.toLRSHom.toShHom).obj F).IsQuasicoherent
   have hF : F.IsQuasicoherent := inferInstance
   exact @SheafOfModules.modulePullback_isQuasicoherent _ _ p.toLRSHom.toShHom F hF
 
@@ -175,15 +174,12 @@ theorem exists_valuation_base_change_associated_flat
       ((Scheme.Modules.pullback p).obj F) := by
     rw [AlgebraicGeometry.mem_relativeAssassin_pullback_iff]
     refine ⟨?_, exists_isGenericPoint_specOfPoint_of_fibre_comap f g Y _ η hη ?_⟩
-    · change p y' ∈ DCAG.Divisors.relativeAssassin f F
-      rw [hpy]
+    · rw [hpy]
       exact hy
-    · change p y' ∈ Y.support
-      rw [hpy, hY]
+    · rw [hpy, hY]
       exact DCAG.ClosedFibreGenericPoint.mem_support_vanishingIdeal_closure y
-  have hflat'' := @AlgebraicGeometry.modulePullback_isFlatOverAt
-    X S (Spec (.of A)) X' f g p q (IsPullback.of_hasPullback f g) F
-    (inferInstance : F.IsQuasicoherent)
+  have hflat'' := AlgebraicGeometry.modulePullback_isFlatOverAt
+    (f' := q) (IsPullback.of_hasPullback f g) F
     (Y'.subschemeι ((Y'.subschemeι ≫ q).fiberι (closedPoint A) ξ')) (by rw [hpx]; exact hflat)
   exact ⟨A, hA, hDom, hVal, g, hg, hgs, η, hη, hpy, hInt, hAssoc, ξ', hξ', hpx, hflat''⟩
 

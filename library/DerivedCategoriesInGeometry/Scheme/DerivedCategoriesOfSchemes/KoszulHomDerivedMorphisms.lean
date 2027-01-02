@@ -215,7 +215,6 @@ def koszulHomologyDiagramIso {r : ℕ} (f : Fin r → A)
       apply AddCommGrpCat.hom_ext
       apply AddMonoidHom.ext
       intro x
-      change ULift.{u + 1} (((koszulCochain f i).HomComplex K).homology 0) at x
       let g : koszulCochain f j ⟶ koszulCochain f i := (koszulCochainDiagram f).map h.op
       change homologyHomComplexZeroEquiv (koszulCochain f j) K
         ((HomologicalComplex.homologyFunctor AddCommGrpCat (.up ℤ) 0).map
@@ -253,7 +252,6 @@ def koszulHomologyDiagramNatIso {r : ℕ} (f : Fin r → A) :
     apply AddCommGrpCat.hom_ext
     apply AddMonoidHom.ext
     intro x
-    change ULift.{u + 1} (((koszulCochain f e).HomComplex K).homology 0) at x
     change homologyHomComplexZeroEquiv (koszulCochain f e) L
         ((HomologicalComplex.homologyFunctor AddCommGrpCat (.up ℤ) 0).map
           (((forget₂ (ModuleCat A) AddCommGrpCat).mapHomologicalComplex (.up ℤ)).map

@@ -216,7 +216,7 @@ functor. -/
 @[instance_reducible]
 noncomputable def sliceCompSheafifyMonoidal :
     (sliceFunctor 𝒪 U ⋙ sliceSheafify 𝒪 h𝒪 U).Monoidal :=
-  letI := DCAG.SheafOfModules.sheafifyFunctor_monoidal (sliceRingPresheaf 𝒪 U)
+  letI := DCAG.SheafOfModules.instMonoidalSheafifyFunctor (sliceRingPresheaf 𝒪 U)
     (isSheaf_sliceRingPresheaf 𝒪 h𝒪 U)
   inferInstance
 
@@ -231,7 +231,7 @@ noncomputable instance lifting :
 monoidal structure on each side. -/
 @[instance_reducible]
 noncomputable def overFunctorMonoidalLocalized : (overFunctor 𝒪 h𝒪 U).Monoidal :=
-  letI := DCAG.SheafOfModules.sheafifyFunctor_monoidal 𝒪 h𝒪
+  letI := DCAG.SheafOfModules.instMonoidalSheafifyFunctor 𝒪 h𝒪
   letI := sliceCompSheafifyMonoidal 𝒪 h𝒪 U
   Localization.Monoidal.functorMonoidalOfComp (sheafifyFunctor 𝒪 h𝒪) (localIso (J := J) 𝒪)
     (overFunctor 𝒪 h𝒪 U) (sliceFunctor 𝒪 U ⋙ sliceSheafify 𝒪 h𝒪 U)

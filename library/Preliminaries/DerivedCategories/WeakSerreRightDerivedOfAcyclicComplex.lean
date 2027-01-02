@@ -175,7 +175,6 @@ theorem prop_rightDerived_cycles (n : ℕ) (hP : ∀ q ≤ n, P (K.homology q))
   · exact Q.prop_of_isZero (isZero_rightDerived_one_cycles T hX hK k)
   have hδ := isIso_δ_cyclesSES T hX k (m + 1) (by lia)
   refine Q.prop_of_iso (@asIso _ _ _ _ ((rδ T).δ (cyclesSES_shortExact K k) (m + 1)) hδ) ?_
-  change Q ((T.rightDerived (m + 1)).obj (cokernel (K.iCycles k)))
   have hB := boundariesSES_shortExact K k
   have e₁ := (rδ T).exact_δ₂ hB m
   have e₂ := (rδ T).exact_map hB (m + 1)

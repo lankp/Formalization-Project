@@ -66,8 +66,6 @@ namespace DCAG.TorAmplitude
 
 universe u v
 
-attribute [local instance] HasDerivedCategory.standard
-
 /-- Tensoring on the left with a fixed complex preserves homotopy equivalences. -/
 noncomputable def tensorLeftHomotopyEquiv
     {R : Type u} [CommRing R] (L : CochainComplex (ModuleCat.{u} R) ℤ)

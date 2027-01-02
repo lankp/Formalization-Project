@@ -111,8 +111,6 @@ universe v u
 
 namespace AlgebraicGeometry
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 /-- Let `B` be an `A`-algebra that is finite projective and faithfully flat as a module.  Then there
 is an `A`-linear map `B → A` with `1 ↦ 1`. -/
 public theorem exists_linearMap_eq_one_of_faithfullyFlat {A B : Type u} [CommRing A] [CommRing B]

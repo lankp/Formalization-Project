@@ -49,8 +49,6 @@ variable {C : Type t} [Category.{v} C] [LocallySmall.{w} C]
   [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   (p : J.Point.{w}) (O : Sheaf J CommRingCat.{w})
 
-attribute [local instance] FinallySmall.preservesColimitsOfShape_of_isFiltered
-
 /-- The stalk of a sheaf of commutative rings as a module over itself is the stalk of the rings. -/
 noncomputable def unitModuleStalkIso :
     moduleStalk p O (SheafOfModules.unit (commRingSheafToRingSheaf O)) ≅

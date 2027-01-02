@@ -54,9 +54,6 @@ namespace DCAG.Examples
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] MvPolynomial.gradedAlgebra
-
 /-- Every element `t` of a field `k` of characteristic `3` is a cube in a finite purely inseparable
 extension of `k`. -/
 theorem exists_isPurelyInseparable_pow_three_eq (k : Type u) [Field k] [CharP k 3] (t : k) :

@@ -36,8 +36,6 @@ universe u
 
 namespace AlgebraicGeometry.DerivedPullbackAmplitude
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 section Stalks
 
 open DCAG.ModuleSkyscraper

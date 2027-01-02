@@ -96,10 +96,10 @@ private lemma cardinalMk_le_of_injective_of_notMem_range {α β : Type u} {j : �
   push_cast at hle
   exact Cardinal.add_one_le_add_one_iff.mp hle
 
-/-- Let `f : X ⟶ Y` be étale, `V` an open of `X ×_Y X` disjoint from the diagonal, and `g` a point
-of `X` with values in a field. If the fibre of `X ×_Y X` over `g` has at most `n + 1` points, that
-of `V` has at most `n`. -/
-private theorem cardinalMk_pullback_succ_le_of_disjoint_range_diagonal [Etale f]
+/-- Let `V` be an open of `X ×_Y X` disjoint from the diagonal of `f : X ⟶ Y`, and `g` a point of
+`X` with values in a field. If the fibre of `X ×_Y X` over `g` has at most `n + 1` points, that of
+`V` has at most `n`. -/
+private theorem cardinalMk_pullback_succ_le_of_disjoint_range_diagonal
     (V : (pullback f f).Opens)
     (hV : Disjoint (V : Set (pullback f f : Scheme.{u}))
       (Set.range (pullback.diagonal f).base))

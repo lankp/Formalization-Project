@@ -76,10 +76,6 @@ attribute [local instance] DCAG.SheafOfModules.monoidalSpace'
   DCAG.SheafOfModules.symmetricSpace' DCAG.SheafOfModules.monoidalPreadditiveSpace'
   DCAG.SheafOfModules.monoidalClosedSpace'
 
-attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
-  SheafOfModules.monoidalPreadditiveSheafTensor SheafOfModules.symmetricCategorySheafTensor
-  SheafOfModules.monoidalClosedSheafTensor
-
 /-- The tensor product of modules on a ringed space. -/
 @[instance_reducible]
 local instance monoidalCategoryModUL :

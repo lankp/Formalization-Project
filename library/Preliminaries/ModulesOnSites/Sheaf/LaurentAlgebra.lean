@@ -92,12 +92,6 @@ theorem mulBilinear_assoc (n m k : ℤ) (U : Cᵒᵖ)
   let ρ := tensorPowerReindex O hO L (Int.add_assoc n m k).symm
   have happ := congrArg (fun f ↦ (f.val.app U) (s (s x y) z))
     (congrArg Iso.hom (coherentMulIso_assoc O hO L n m k))
-  change (μ₂.hom.val.app U)
-      ((Invertible.tensorProductIso O hO μ₁ (Iso.refl _)).hom.val.app U (s (s x y) z)) =
-    (ρ.hom.val.app U) ((μ₄.hom.val.app U)
-      ((Invertible.tensorProductIso O hO (Iso.refl _) μ₃).hom.val.app U
-        ((Invertible.tensorProductAssociator O hO (T n) (T m) (T k)).hom.val.app U
-          (s (s x y) z)))) at happ
   have leftProduct := tensorSections_tensorProductIsoAt O hO U _ _ _ _ μ₁ (Iso.refl (T k)) (s x y) z
   have rightProduct := (congrArg
     ((Invertible.tensorProductIso O hO (Iso.refl (T n)) μ₃).hom.val.app U)

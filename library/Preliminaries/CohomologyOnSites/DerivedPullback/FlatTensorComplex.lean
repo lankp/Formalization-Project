@@ -40,8 +40,6 @@ namespace DCAG.Sheaves.DerivedPullback
 
 universe v u w
 
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   (O : Sheaf J CommRingCat.{w})

@@ -62,8 +62,6 @@ attribute [local instance] MvPolynomial.gradedAlgebra
 
 namespace DCAG.AlgebraicGeometry.ProjectiveTwistAcyclicity
 
-attribute [local instance] HasDerivedCategory.standard
-
 /-! ### The base-change model over a ring -/
 
 /-- For a commutative ring `R`, `Hᵖ(ℙⁿ_R, 𝒪(d)) = 0` for `d ≥ 0` and `p > 0`. -/

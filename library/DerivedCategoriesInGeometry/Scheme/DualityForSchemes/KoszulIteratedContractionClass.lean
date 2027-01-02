@@ -306,8 +306,6 @@ theorem iteratedContractionMor_comp_d (i : ℕ) (f : Fin (i + 1) → ULift.{u} (
         (endComplex Rc (cochain Rc K)).d ((i + 1 : ℕ) : ℤ) (((i + 1 : ℕ) : ℤ) + 1) = 0 := by
   refine ((endComplex Rc (cochain Rc K)).X (((i + 1 : ℕ) : ℤ) + 1)).unitHomEquiv.injective ?_
   refine PresheafOfModules.sections_ext _ _ fun U ↦ ?_
-  change ((endComplex Rc (cochain Rc K)).d ((i + 1 : ℕ) : ℤ) (((i + 1 : ℕ) : ℤ) + 1)).val.app U
-    ((iteratedContractionMor Rc K i f).val.app U (1 : (structureSheaf Rc).obj.obj U)) = _
   exact (congrArg (((endComplex Rc (cochain Rc K)).d ((i + 1 : ℕ) : ℤ)
     (((i + 1 : ℕ) : ℤ) + 1)).val.app U) (iteratedContractionMor_val_app_one Rc K i f U)).trans
       (d_iteratedContractionSection Rc K i f U.unop)
@@ -341,8 +339,6 @@ noncomputable def iteratedContractionClassOn (i : ℕ) (f : Fin (i + 1) → ULif
     ((endComplex Rc (cochain Rc K)).homology ((i + 1 : ℕ) : ℤ)).val.obj U :=
   (((endComplex Rc (cochain Rc K)).homologyπ ((i + 1 : ℕ) : ℤ)).val.app U)
     ((iteratedContractionCycle Rc K i f).val.app U (1 : (structureSheaf Rc).obj.obj U))
-
-attribute [local instance] RingedSite.ringSheafSectionsCommRing
 
 /-- Two cycles with the same image in the complex have the same homology class. -/
 private theorem homologyπ_app_eq_of_iCycles_app_eq (n : ℤ) (U : (Opens ↥X)ᵒᵖ)

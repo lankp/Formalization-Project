@@ -145,7 +145,6 @@ end General
 /-! ### Relative compactness -/
 
 attribute [local instance] isGrothendieckAbelian_modules_ringUniverse
-  DCAG.SmallDerivedCategory.hasColimitsOfShape_discrete_derivedCategory
 
 attribute [local instance] etaleModulePullback_additive
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
@@ -258,9 +257,6 @@ theorem isQcohCompact_unitDerived_of_isAffineSpace (W : AlgebraicSpaces B S hS)
     (bijective_cofanMap _ hc ι' hι')
 
 section Square
-
-attribute [local instance] smallEtaleRingedSite_hasSheafify_addCommGrpCat
-  smallEtaleRingedSite_wEqualsLocallyBijective_addCommGrpCat
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
   {Uo : Subfunctor W.1} {fV : V ⟶ W.1}

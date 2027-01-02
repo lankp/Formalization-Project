@@ -181,12 +181,6 @@ lemma subsetΓSpecLift_eq {T Y : Scheme.{u}} (m : T ⟶ Y) (E : Set Y)
       Spec.map (Scheme.sectionsRingOnSubsetMap m E (Set.univ : Set T) hm) := by
   refine Scheme.Hom.ext' ?_
   rw [Scheme.Hom.comp_toLRSHom]
-  change (ofSubsetUnivIso T.toLocallyRingedSpace).inv ≫
-      subsetLocallyRingedSpaceMap m E (Set.univ : Set T) hm ≫
-        (subsetLocallyRingedSpace Y.toLocallyRingedSpace E).toΓSpec =
-    ((ofSubsetUnivIso T.toLocallyRingedSpace).inv ≫
-      (subsetLocallyRingedSpace T.toLocallyRingedSpace (Set.univ : Set T)).toΓSpec) ≫
-        Spec.locallyRingedSpaceMap (Scheme.sectionsRingOnSubsetMap m E (Set.univ : Set T) hm)
   exact (congrArg (_ ≫ ·) (subsetLocallyRingedSpaceMap_comp_toΓSpec m E Set.univ hm)).trans
     (Category.assoc _ _ _).symm
 

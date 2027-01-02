@@ -116,8 +116,6 @@ instance tildeStalkBaseChange_additive : (tildeStalkBaseChange R x).Additive :=
 
 section Skyscraper
 
-attribute [local instance] AlgebraicGeometry.SheafOfModules.skyscraperModule
-
 /-- The global sections of the skyscraper sheaf at `x` with value `N` are `N`, with scalars
 restricted along the germ map. -/
 def specSkyscraperSectionsObjIso

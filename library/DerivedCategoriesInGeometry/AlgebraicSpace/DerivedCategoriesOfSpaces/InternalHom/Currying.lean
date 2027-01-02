@@ -40,8 +40,6 @@ namespace DCAG.AlgebraicSpace
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
 
 /-- `R𝓗om(Q, R𝓗om(K, M)) ≅ R𝓗om(Q ⊗^L K, M)`, naturally in `M` ([Stacks, Tag 08J9]): both sides

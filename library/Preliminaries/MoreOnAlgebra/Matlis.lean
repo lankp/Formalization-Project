@@ -75,7 +75,6 @@ lemma exists_smul_mem_range_of_isEssentialMono
     let e : M ≃ₗ[R] LinearMap.range i.hom :=
       LinearEquiv.ofInjective i.hom ((ModuleCat.mono_iff_injective i).mp inferInstance)
     have hs : (ModuleCat.subobjectModule N).symm (LinearMap.range i.hom) = Subobject.mk i := by
-      change Subobject.mk (ModuleCat.ofHom (LinearMap.range i.hom).subtype) = Subobject.mk i
       apply Subobject.mk_eq_mk_of_comm _ _ e.symm.toModuleIso
       ext x
       simp [e]
@@ -201,7 +200,6 @@ theorem support_subset_of_isInjectiveHull_residueField [IsNoetherianRing R]
   obtain ⟨n, hn⟩ := (Ideal.primaryComponent_mem E p x).mp hxm
   have hpow : p ^ n ≤ Ideal.torsionOf R E x := by
     intro a ha
-    change a • x = 0
     simp only [Submodule.mem_torsionBySet_iff] at hn
     exact hn ⟨a, ha⟩
   have hn0 : n ≠ 0 := by
@@ -256,7 +254,7 @@ private lemma torsionOf_map_eq_of_injective {M N : Type*} [AddCommGroup M] [Modu
 
 /-- Stacks Project, Tag 08YA. If `p` does not lie in `T`, then an injective hull of the
 residue field at `p` has no nonzero section with support in `T`. -/
-theorem sectionsWithSupportIn_eq_bot_of_isInjectiveHull_residueField [IsNoetherianRing R]
+theorem sectionsWithSupportIn_eq_bot_of_isInjectiveHull_residueField
     (p : Ideal R) [p.IsPrime] (K E : ModuleCat.{v} R)
     (e : K ≃ₗ[R] p.ResidueField) (i : K ⟶ E) [Mono i]
     (hE : Module.IsInjectiveHull i) (T : Set (PrimeSpectrum R))

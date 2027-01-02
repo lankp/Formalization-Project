@@ -71,7 +71,6 @@ theorem smoothOfRelativeDimension_of_fiberDimensionAt_eq {X S : Scheme.{u}} (f :
   have hdimChart := fiberDimensionAt_eq_card_sub_card P.toPresentation q
   have hchart := fiberDimensionAt_eq_of_open_square j f g i hcomp q
   have hPn : (P.dimension : WithBot ℕ∞) = (n : WithBot ℕ∞) := by
-    change _ = ((Nat.card ι - Nat.card σ : ℕ) : WithBot ℕ∞) at hdimChart
     rw [show ((P.dimension : ℕ) : WithBot ℕ∞) = ((Nat.card ι - Nat.card σ : ℕ) : WithBot ℕ∞) from
       rfl, ← hdimChart, hchart, hq]
     exact hdim x

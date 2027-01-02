@@ -180,11 +180,9 @@ private lemma top_le_preimage_basicOpen {k : Type u} [Field k] {S : Scheme.{u}}
     (hr : (f.appLE U ⊤ hU ≫ (Scheme.ΓSpecIso (.of k)).hom).hom r ≠ 0) :
     (⊤ : (Spec (.of k)).Opens) ≤ f ⁻¹ᵁ S.basicOpen r := by
   intro x _
-  change f x ∈ S.basicOpen r
   rw [← specMap_appLE_fromSpec f U hU]
   change Spec.map _ x ∈ U.2.fromSpec ⁻¹ᵁ S.basicOpen r
   rw [U.2.fromSpec_preimage_basicOpen]
-  change (f.appLE U ⊤ hU ≫ (Scheme.ΓSpecIso (.of k)).hom).hom r ∉ x.asIdeal
   rw [Subsingleton.elim x (IsLocalRing.closedPoint k)]
   change (f.appLE U ⊤ hU ≫ (Scheme.ΓSpecIso (.of k)).hom).hom r ∉ IsLocalRing.maximalIdeal k
   simpa only [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff, isUnit_iff_ne_zero, not_not] using hr

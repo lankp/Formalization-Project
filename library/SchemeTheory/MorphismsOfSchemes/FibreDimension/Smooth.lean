@@ -69,7 +69,6 @@ theorem fiberDimensionAt_eq_of_smoothOfRelativeDimension {X S : Scheme.{u}} (f :
   have : P.toPresentation.IsRelativeGlobalCompleteIntersection :=
     P.isRelativeGlobalCompleteIntersection
   have hdim := fiberDimensionAt_eq_card_sub_card P.toPresentation q
-  change _ = ((Nat.card ι - Nat.card σ : ℕ) : WithBot ℕ∞) at hdim
   rw [← hq, ← fiberDimensionAt_eq_of_open_square hV.fromSpec f g hU.fromSpec hcomp q, ← hPn]
   exact hdim
 

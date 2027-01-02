@@ -38,7 +38,6 @@ universe u
 namespace DCAG.Blowup
 
 attribute [local instance] DCAG.Algebraization.sectionsModuleΓ
-  DCAG.Algebraization.sectionsModuleΓSheaf
 
 open DCAG.AlgebraicGeometry.IdealPower
 

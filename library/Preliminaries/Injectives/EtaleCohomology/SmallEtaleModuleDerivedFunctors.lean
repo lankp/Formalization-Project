@@ -39,8 +39,6 @@ section Coefficients
 
 variable (Λ : Type r) [Ring Λ]
 
-attribute [local instance] ModuleCat.hasLimitsOfSize
-
 /-- The category of modules over a ring satisfies AB5, in every universe. -/
 instance moduleCat_ab5 : AB5 (ModuleCat.{s} Λ) where
   ofShape J _ _ := by
@@ -55,8 +53,8 @@ instance moduleCat_isGrothendieckAbelian [Small.{s} Λ] :
     IsGrothendieckAbelian.{s} (ModuleCat.{s} Λ) where
 
 /-- Presheaves of modules on a small site have a sheafification. -/
-instance moduleCat_hasSheafify {C : Type s} [SmallCategory C] (J : GrothendieckTopology C)
-    [Small.{s} Λ] : HasSheafify J (ModuleCat.{s} Λ) := by
+instance moduleCat_hasSheafify {C : Type s} [SmallCategory C] (J : GrothendieckTopology C) :
+    HasSheafify J (ModuleCat.{s} Λ) := by
   let : PreservesColimits (forget₂ (ModuleCat.{s} Λ) AddCommGrpCat.{s}) :=
     ModuleCat.forget₂PreservesColimitsOfSize.{s, r, s, s} Λ
   let : PreservesFilteredColimits (forget (ModuleCat.{s} Λ)) :=
@@ -69,8 +67,6 @@ end Coefficients
 section Category
 
 variable (Λ : Type r) [Ring Λ] (X : Scheme.{u})
-
-attribute [local instance] ModuleCat.hasLimitsOfSize
 
 /-- Presheaves of modules on the small étale site of a scheme have a sheafification. -/
 instance etaleModules_hasSheafify :

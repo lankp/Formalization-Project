@@ -57,5 +57,3 @@ theorem dplusQc_upperShriek {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (c : Co
     ObjectProperty.FullSubcategory.property _⟩
 
 end DCAG.Duality
-
-#print axioms DCAG.Duality.dplusQc_upperShriek

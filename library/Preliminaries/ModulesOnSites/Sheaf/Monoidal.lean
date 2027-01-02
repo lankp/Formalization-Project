@@ -185,7 +185,7 @@ def symmetricCategory :
       (DCAG.SheafOfModules.Tensor.ringSheaf R).obj)) (Iso.refl _)
 
 /-- Module sheafification is a monoidal functor. -/
-instance sheafification_monoidal :
+instance instMonoidalSheafification :
     letI : MonoidalCategory
         (PresheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf R).obj) :=
       PresheafOfModulesOfCommRing.monoidalCategory (R := R.obj)

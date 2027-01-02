@@ -29,11 +29,6 @@ public import SchemeTheory.CohomologyOfSchemes.CoefficientScalars
 * [Stacks Project, Tag 01XC](https://stacks.math.columbia.edu/tag/01XC)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits

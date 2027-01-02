@@ -105,8 +105,6 @@ def isoOfSectionsIso (e : A.sections ⊤ ≅ B.sections ⊤)
     inv := algebraHom B A he'
     hom_inv_id := by
       refine Under.UnderMorphism.ext (Sheaf.hom_ext (hom_ext_app_top A ?_))
-      change (algebraHom A B he).right.hom.app (op ⊤) ≫
-        (algebraHom B A he').right.hom.app (op ⊤) = _
       exact (congrArg₂ (· ≫ ·) (algebraHom_right_app_top A B he)
         (algebraHom_right_app_top B A he')).trans e.hom_inv_id
     inv_hom_id := by

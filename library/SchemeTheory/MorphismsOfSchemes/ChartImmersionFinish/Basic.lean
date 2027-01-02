@@ -132,8 +132,6 @@ end Reindex
 
 section Subcover
 
-attribute [local instance] MvPolynomial.gradedAlgebra
-
 variable {X : Scheme.{u}} {L : X.Modules} [DCAG.Ample.IsInvertibleModule X L] {n : ℕ}
 
 open DCAG.SectionsToProjectiveSpace in
@@ -218,16 +216,7 @@ end Transport
 
 section Main
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-  DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
-  DCAG.SheafInternalHom.isMonoidal_localIso
-  DCAG.SheafInternalHom.isLocalization_sheafify DCAG.SheafInternalHom.monoidalCategory
-  DCAG.SheafInternalHom.sheafifyMonoidal DCAG.SheafInternalHom.braidedCategory
-  DCAG.SheafInternalHom.schemeMonoidalCategory
-  DCAG.SectionRingGeometric.schemeBraidedCategory
-  DCAG.SectionRingGeometric.schemePreadditive
-  DCAG.SectionRingGeometric.schemeTensorRightAdditive
-attribute [local instance] MvPolynomial.gradedAlgebra
+attribute [local instance] DCAG.SheafInternalHom.schemeMonoidalCategory
 
 variable {X S : Scheme.{u}}
 

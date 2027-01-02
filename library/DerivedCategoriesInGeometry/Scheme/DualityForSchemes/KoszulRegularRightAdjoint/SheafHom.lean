@@ -28,8 +28,7 @@ the functor `Ri_* : D_QCoh(𝒪_Z) ⥤ D_QCoh(𝒪_X)` has a right adjoint.
 * [Stacks Project, Tag 0A9E](https://stacks.math.columbia.edu/tag/0A9E)
 -/
 
--- The derived categories in the locally small models, which are not global instances.
-attribute [local instance] SheafOfModules.hasDerivedCategory
+-- The locally small model of `D(𝒪_X)` for a scheme `X`, which is not a global instance.
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 @[expose] public noncomputable section

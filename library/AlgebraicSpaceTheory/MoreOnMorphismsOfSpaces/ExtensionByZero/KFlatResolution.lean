@@ -40,7 +40,6 @@ universe u
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
 attribute [local instance] DCAG.SheafOfModules.KFlatResolution.hasTotal
 attribute [local instance 2000] abelianSmallEtaleModules
 

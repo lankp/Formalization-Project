@@ -362,7 +362,7 @@ noncomputable def openSubspacesOrderIso (hF : IsAlgebraicSpace B S hS F) :
 
 variable (F) in
 /-- The open set corresponding to an open subspace is its set of points. -/
-@[simp, stacks 03BZ "part (1)"]
+@[stacks 03BZ "part (1)"]
 theorem openSubspacesOrderIso_apply (hF : IsAlgebraicSpace B S hS F)
     (G : {G : Subfunctor F // IsOpenSubspace B S hS G}) :
     (openSubspacesOrderIso B S hS F hF G).1 =

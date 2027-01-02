@@ -37,9 +37,10 @@ $E$.
 
 @[expose] public noncomputable section
 
+open AlgebraicGeometry.Scheme.Modules (derivedPullback derivedPushforward)
 open AlgebraicGeometry CategoryTheory Limits
 open DCAG.CategoricalPreliminaries DCAG.IntegralTransform
-open DCAG.Duality
+open DCAG.Duality hiding derivedPullback derivedPushforward
 open DCAG.KunnethLowDegree (flat_of_spec_field)
 open DCAG.CompleteIntersection
 open DCAG.AlgebraicGeometry.ProperSupportCoherent
@@ -60,11 +61,11 @@ theorem derivedSupp_relativeDual_subset {X Y : Scheme.{u}} [AlgebraicGeometry.Is
     Scheme.Modules.derivedSupp (g.relativeDual E) ⊆ Scheme.Modules.derivedSupp E := by
   let V : X.Opens := ⟨(Scheme.Modules.derivedSupp E)ᶜ,
     (Scheme.Modules.isClosed_derivedSupp hE).isOpen_compl⟩
-  have hV : IsZero ((dpull V.ι).obj E) := by
+  have hV : IsZero ((derivedPullback V.ι).obj E) := by
     refine (Scheme.Modules.isZero_iff_derivedSupp_eq_empty _).2
       ((Scheme.Modules.derivedSupp_derivedPullback_of_isOpenImmersion V.ι E).trans ?_)
     exact Set.eq_empty_of_forall_notMem fun x hx ↦ x.2 hx
-  have hD : IsZero ((dpull V.ι).obj (g.relativeDual E)) := by
+  have hD : IsZero ((derivedPullback V.ι).obj (g.relativeDual E)) := by
     refine IsZero.of_iso ?_ (Scheme.Modules.derivedPullbackDerivedSheafHomIso V.ι E _
       (isPseudoCoherent_of_derivedCategoryBBounded_isCoherent X E hE)
       (RingedSpace.isLocallyBoundedBelow_of_isBoundedBelow (X := X.toRingedSpace) _
@@ -72,10 +73,10 @@ theorem derivedSupp_relativeDual_subset {X Y : Scheme.{u}} [AlgebraicGeometry.Is
           (DerivedCategoryB.isBoundedBelow_singleFunctor_zero_obj _))))
     have := RingedSite.additive_derivedSheafHom_flip_obj
       (DCAG.SheafOfModules.ringedSite V.toScheme.sheaf)
-      ((dpull V.ι).obj g.twistedStructureSheaf.obj)
+      ((derivedPullback V.ι).obj g.twistedStructureSheaf.obj)
     exact Functor.map_isZero ((RingedSite.derivedSheafHomBifunctor
       (DCAG.SheafOfModules.ringedSite V.toScheme.sheaf)).flip.obj
-        ((dpull V.ι).obj g.twistedStructureSheaf.obj)) hV.op
+        ((derivedPullback V.ι).obj g.twistedStructureSheaf.obj)) hV.op
   intro p hp
   by_contra h
   have h' := (Scheme.Modules.derivedSupp_derivedPullback_of_isOpenImmersion V.ι
@@ -200,14 +201,15 @@ theorem exists_mem_derivedSupp_fst_eq :
   have := isClosed_singleton_iff_isClosedImmersion.1 hy
   have : AlgebraicGeometry.IsNoetherian (pullback (i ≫ f₁) f₂) :=
     isNoetherian_of_locallyOfFiniteType j
-  have h : (Scheme.Modules.derivedSupp ((dpull j).obj E)).Nonempty := by
+  have h : (Scheme.Modules.derivedSupp ((derivedPullback j).obj E)).Nonempty := by
     rw [Set.nonempty_iff_ne_empty, ne_eq, ← Scheme.Modules.isZero_iff_derivedSupp_eq_empty]
     let p := j ≫ pullback.snd f₁ f₂
-    let : (dpush p).CommShift ℤ := commShift_derivedPushforward p.toLRSHom.toShHom
-    have : (dpush p).IsTriangulated := isTriangulated_derivedPushforward p.toLRSHom.toShHom
+    let : (derivedPushforward p).CommShift ℤ := instCommShiftDerivedPushforward p.toLRSHom.toShHom
+    have : (derivedPushforward p).IsTriangulated :=
+        isTriangulated_derivedPushforward p.toLRSHom.toShHom
     exact fun h0 ↦ hE.not_isZero_fourierMukai_skyscraperObj hy
-      (((dpush p).map_isZero h0).of_iso (integralTransformSkyscraperIso f₁ f₂ hy E))
-  rw [show Scheme.Modules.derivedSupp ((dpull j).obj E) = _ from
+      (((derivedPushforward p).map_isZero h0).of_iso (integralTransformSkyscraperIso f₁ f₂ hy E))
+  rw [show Scheme.Modules.derivedSupp ((derivedPullback j).obj E) = _ from
     Scheme.Modules.derivedSupp_derivedPullback_of_boundedCoherentDerived j
       hE.mem_boundedCoherentDerived] at h
   obtain ⟨w, hw⟩ := h

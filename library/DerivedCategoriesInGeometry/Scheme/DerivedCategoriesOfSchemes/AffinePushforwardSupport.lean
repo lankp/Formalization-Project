@@ -65,13 +65,13 @@ theorem derivedSupp_subset_preimage_of_isAffineHom (f : X ⟶ Y) [IsAffineHom f]
     {K : DerivedCategory X.Modules}
     (hK : ∀ i, ((DerivedCategory.homologyFunctor X.Modules i).obj K).IsQuasicoherent)
     {C : Set Y} (hC : IsClosed C)
-    (h : derivedSupp ((derivedPushforward f.toLRSHom.toShHom).obj K) ⊆ C) :
+    (h : derivedSupp ((derivedPushforward f).obj K) ⊆ C) :
     derivedSupp K ⊆ f ⁻¹' C := by
   let V : Y.Opens := ⟨Cᶜ, hC.isOpen_compl⟩
   let K' : DerivedCategory (f ⁻¹ᵁ V).toScheme.Modules :=
     (derivedPullbackModules (f ⁻¹ᵁ V).ι).obj K
-  let e : (derivedPullbackModules V.ι).obj ((derivedPushforward f.toLRSHom.toShHom).obj K) ≅
-      (derivedPushforward (f ∣_ V).toLRSHom.toShHom).obj K' :=
+  let e : (derivedPullbackModules V.ι).obj ((derivedPushforward f).obj K) ≅
+      (derivedPushforward (f ∣_ V)).obj K' :=
     (derivedPushforwardRestrictIsoCanonical _ _ _ _
       (isPullback_toShHom_of_isOpenImmersion _ _ _ _ (isPullback_morphismRestrict f V).flip)).app K
   have hK' (i : ℤ) :
@@ -81,7 +81,7 @@ theorem derivedSupp_subset_preimage_of_isAffineHom (f : X ⟶ Y) [IsAffineHom f]
       ((restrictFunctorIsoPullback _).app _ ≪≫ ((homologyDerivedPullbackIso _ i).app K).symm)
       (inferInstanceAs ((restrictFunctor (f ⁻¹ᵁ V).ι).obj
         ((DerivedCategory.homologyFunctor X.Modules i).obj K)).IsQuasicoherent)
-  have h₀ : IsZero ((derivedPushforward (f ∣_ V).toLRSHom.toShHom).obj K') := by
+  have h₀ : IsZero ((derivedPushforward (f ∣_ V)).obj K') := by
     refine IsZero.of_iso ((isZero_iff_derivedSupp_eq_empty _).2 ?_) e.symm
     refine (derivedSupp_derivedPullback_of_isOpenImmersion V.ι _).trans ?_
     exact Set.eq_empty_of_forall_notMem fun v hv ↦ v.2 (h hv)

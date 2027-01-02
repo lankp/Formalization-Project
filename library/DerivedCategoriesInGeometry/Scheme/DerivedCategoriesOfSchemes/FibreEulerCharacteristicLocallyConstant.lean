@@ -51,8 +51,6 @@ universe u
 
 namespace AlgebraicGeometry.ProperFlatFibreEulerCharacteristic
 
-attribute [local instance] HasDerivedCategory.standard
-
 /-- The Euler characteristic `∑ (-1)ⁿ dim_K Hⁿ(Y, 𝒢)` of a module on a scheme over a field. -/
 def eulerSum (K : Type u) [Field K] {Y : Scheme.{u}} (g : Y ⟶ Spec (.of K)) (G : Y.Modules) : ℤ :=
   ∑ᶠ n : ℕ, (-1 : ℤ) ^ n * (Module.finrank K (cohomologyOverField K g G n) : ℤ)

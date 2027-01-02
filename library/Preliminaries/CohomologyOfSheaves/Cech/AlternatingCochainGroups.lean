@@ -64,7 +64,6 @@ theorem inter_le_omit {p : ℕ} (i : Fin (p + 1) → I) (j : Fin (p + 1)) :
 /-- The intersection is invariant under permuting the index tuple. -/
 theorem inter_comp_perm {p : ℕ} (i : Fin p → I) (e : Equiv.Perm (Fin p)) :
     inter U (i ∘ e) = inter U i := by
-  change (⨅ k, U (i (e k))) = ⨅ k, U (i k)
   exact e.iInf_comp (g := fun k ↦ U (i k))
 
 /-! ## The (full) Čech complex -/

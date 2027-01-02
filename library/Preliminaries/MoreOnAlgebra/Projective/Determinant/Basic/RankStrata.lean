@@ -213,7 +213,6 @@ theorem invertible_of_rankAtStalk_eq_one [Module.Finite R P]
     | tmul φ x =>
       apply LinearMap.ext
       intro y
-      change (φ x) • y = (φ y) • x
       exact rank_one_dual_smul_commutes h φ x y
     | add x y hx hy => simpa only [map_add] using congrArg₂ (· + ·) hx hy
   have hd : Function.Bijective d := dualTensorHom_bijective
@@ -334,9 +333,9 @@ theorem rankIdempotent_smul_eq_self_of_mem_component
   obtain ⟨y, hy, rfl⟩ := Submodule.mem_map.mp hx
   exact rankIdempotent_smul_smul (R := R) (M := M) n y
 
-/-- A finite clopen rank cover contains every nonempty rank stratum. -/
-theorem rankLocus_eq_empty_of_not_mem_finset_cover [Module.Finite R M]
-    [Module.Projective R M] {s : Finset ℕ}
+/-- A finite cover by rank strata contains every nonempty rank stratum. -/
+theorem rankLocus_eq_empty_of_not_mem_finset_cover
+    {s : Finset ℕ}
     (hs : (Set.univ : Set (PrimeSpectrum R)) ⊆
       ⋃ n ∈ s, rankLocus (R := R) M n) {n : ℕ} (hn : n ∉ s) :
     rankLocus (R := R) M n = ∅ := by
@@ -368,7 +367,6 @@ theorem submodule_eq_iSup_finset_cover [Module.Finite R M]
     (hs : (Set.univ : Set (PrimeSpectrum R)) ⊆
       ⋃ n ∈ s, rankLocus (R := R) M n) :
     submodule (R := R) (M := M) = ⨆ n : s, component (R := R) (M := M) n := by
-  change (⨆ n : ℕ, component (R := R) (M := M) n) = _
   apply le_antisymm
   · refine iSup_le fun n ↦ ?_
     by_cases hn : n ∈ s

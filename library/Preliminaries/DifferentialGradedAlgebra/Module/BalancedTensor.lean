@@ -133,9 +133,6 @@ theorem tensorRawD_mk (n p q : ℤ) (h : p + q = n) (x : M'.grading p) (y : M.gr
             (LeftModule.gradedDifferential A M q y) := by
   have h1 : tensorRawD M' M n (tensorMk M' M n p q h x y) =
       tensorRawDComp M' M n p x (gradingCast M.grading (show q = n - p by lia) y) := by
-    change tensorRawD M' M n (DirectSum.lof R ℤ
-      (fun i ↦ M'.grading i ⊗[R] M.grading (n - i)) p
-      (x ⊗ₜ[R] gradingCast M.grading (show q = n - p by lia) y)) = _
     exact DirectSum.toModule_lof ..
   rw [h1, tensorRawDComp]
   simp only [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.coe_comp,
@@ -241,7 +238,6 @@ theorem tensorMk_split_left (n P q : ℤ) (h : P + q = n) (c : ℤ)
     tensorMk M' M n P q h z y =
       tensorMk M' M n P q h z₁ y + c • tensorMk M' M n P q h z₂ y := by
   obtain rfl : z = z₁ + c • z₂ := Subtype.ext (by simpa using hz)
-  change ((tensorMk M' M n P q h).flip y) (z₁ + c • z₂) = _
   rw [map_add]
   exact congrArg (_ + ·) (map_zsmul ((tensorMk M' M n P q h).flip y) c z₂)
 
@@ -356,7 +352,6 @@ noncomputable def tensorTmul : BalancedBilinear M' M (tensorComplex M' M) where
   balance p i q n h₁ h₂ x a y :=
     (Submodule.Quotient.eq (tensorRel M' M n)).2 (tensorRelator_mem M' M p i q n (by lia) x a y)
   map_d p q n h x y := by
-    change (tensorComplex M' M).d n (n + 1) ((tensorRel M' M n).mkQ (tensorMk M' M n p q h x y)) = _
     rw [tensorComplex_d]
     change tensorDegD M' M n ((tensorRel M' M n).mkQ (tensorMk M' M n p q h x y)) = _
     rw [tensorDegD, Submodule.mkQ_apply, Submodule.mapQ_apply, tensorRawD_mk]

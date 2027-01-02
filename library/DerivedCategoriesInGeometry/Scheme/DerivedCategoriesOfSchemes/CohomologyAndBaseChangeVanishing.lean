@@ -41,8 +41,6 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.ProperFlatGlobalSections
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 section Universal
 
 variable {A : Type u} [CommRing A] {X : Scheme.{u}} (f : X ⟶ Spec (.of A))

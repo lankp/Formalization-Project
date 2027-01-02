@@ -235,8 +235,6 @@ def unitIso :
       unit (DCAG.SheafOfModules.Tensor.ringSheaf R) :=
   counitIso R (unit (DCAG.SheafOfModules.Tensor.ringSheaf R))
 
-variable [HasBinaryBiproducts
-    (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf R))] in
 /-- The localized tensor product of `Mod(O)` is bilinear on morphisms: it is isomorphic to
 `DCAG.SheafOfModules.Tensor.sheafTensor R`, which is additive in each variable. -/
 instance monoidalPreadditiveRingSheaf :
@@ -283,8 +281,6 @@ def symmetricCategorySheafTensor :
   letI := symmetricCategory R
   reseatSymmetric (sheafTensorNatIso R) (unitIso R)
 
-variable [HasBinaryBiproducts
-    (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf R))] in
 /-- The tensor product of `monoidalCategorySheafTensor` is bilinear on morphisms. -/
 lemma monoidalPreadditiveSheafTensor :
     @MonoidalPreadditive _ _ _ (monoidalCategorySheafTensor R) :=
@@ -324,7 +320,6 @@ lemma full_forgetCompRestrictScalars :
   (fullyFaithfulForgetCompRestrictScalars R).full
 
 attribute [local instance] faithful_forgetCompRestrictScalars full_forgetCompRestrictScalars
-  symmetricCategory
 
 /-- The monoidal category of sheaves of modules is closed. -/
 @[instance_reducible]

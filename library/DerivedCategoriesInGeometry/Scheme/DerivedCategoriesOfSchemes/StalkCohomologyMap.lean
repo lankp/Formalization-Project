@@ -55,7 +55,7 @@ universe u w'
 
 namespace AlgebraicGeometry
 
-attribute [local instance] hasDerivedCategory_ringedSpaceModules
+attribute [local instance] instHasDerivedCategoryRingedSpaceModules
 
 /-- The base stalk map of a commutative square of schemes. For a commutative square with
 `f : X ⟶ S`, `g : S' ⟶ S`, `f' : X' ⟶ S'`, `g' : X' ⟶ X` and a point `x'` of `X'`, the two

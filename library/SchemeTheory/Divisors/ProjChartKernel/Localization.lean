@@ -72,7 +72,6 @@ theorem chartFraction_eq_of_cross (hf : f ∈ 𝒮 d) (a b : ℕ) (u : 𝒮 (a �
     (HomogeneousLocalization.val_injective (Submonoid.powers f) ?_)
   rw [HomogeneousLocalization.Away.val_mk, HomogeneousLocalization.Away.val_mk]
   refine Localization.mk_eq_mk_iff.mpr (Localization.r_of_eq ?_)
-  change f ^ b * (u : S) = f ^ a * (v : S)
   rw [mul_comm (f ^ b), mul_comm (f ^ a)]
   exact huv
 

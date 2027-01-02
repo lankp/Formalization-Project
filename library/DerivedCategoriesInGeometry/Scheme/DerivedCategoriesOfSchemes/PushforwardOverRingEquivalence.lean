@@ -225,7 +225,7 @@ def _root_.DerivedCategory.singleFunctorObjIsoQh {C : Type*} [Category C] [Abeli
     ((DerivedCategory.quotientCompQhIso C).app _).symm
 
 /-- `Φ` commutes with the shift, as a right derived functor. -/
-local instance derivedPushforwardOverRing_commShift :
+local instance instCommShiftDerivedPushforwardOverRing :
     (derivedPushforwardOverRing.{w} f).CommShift ℤ :=
   Functor.IsRightDerivedFunctor.commShift (derivedPushforwardOverRing.{w} f)
     (derivedPushforwardOverRingUnit.{w} f)

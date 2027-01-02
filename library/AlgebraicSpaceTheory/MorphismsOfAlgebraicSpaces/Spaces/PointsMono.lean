@@ -40,8 +40,6 @@ private theorem hasCommonExtension_of_map
       (FieldValuedPoint.map B S hS F f q)) :
     FieldValuedPoint.HasCommonExtension B S hS F p q := by
   obtain ⟨r, ⟨i, hi⟩, ⟨j, hj⟩⟩ := h
-  change G.map i.op (f.app _ p.value) = r.value at hi
-  change G.map j.op (f.app _ q.value) = r.value at hj
   let rF : FieldValuedPoint B S hS F := { r with value := F.map i.op p.value }
   refine ⟨rF, ⟨i, rfl⟩, ⟨j, ?_⟩⟩
   apply Eq.symm

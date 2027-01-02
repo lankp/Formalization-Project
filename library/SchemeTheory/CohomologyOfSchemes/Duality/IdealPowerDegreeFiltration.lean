@@ -34,8 +34,6 @@ namespace DCAG.Duality
 
 variable {X : Scheme.{u}}
 
-attribute [local instance] DCAG.Algebraization.sectionsModuleΓSheaf
-
 /-! ### Kernels -/
 
 /-- The submodule of the sections in the kernel of a morphism of quasi-coherent modules is

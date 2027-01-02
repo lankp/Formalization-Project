@@ -44,10 +44,8 @@ abbrev Mod := SheafOfModules.{max u v} (DCAG.SheafOfModules.Tensor.ringSheaf R)
 /-- The category `Comp(Mod(O))` of cochain complexes of `O`-modules. -/
 abbrev Complexes := CochainComplex (Mod R) ℤ
 
-attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
-  SheafOfModules.symmetricCategorySheafTensor SheafOfModules.monoidalPreadditiveSheafTensor
-  SheafOfModules.monoidalClosedSheafTensor
-  SheafOfModules.preservesColimit_tensorRight_sheafTensor
+attribute [local instance] SheafOfModules.symmetricCategorySheafTensor
+  SheafOfModules.monoidalPreadditiveSheafTensor SheafOfModules.monoidalClosedSheafTensor
 
 local instance : HasWeakSheafify J AddCommGrpCat.{max u v} := inferInstance
 

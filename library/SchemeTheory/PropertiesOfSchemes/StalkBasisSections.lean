@@ -102,7 +102,6 @@ theorem bijective_smul_of_isStalkBasis {W : X.Opens} (e : Γ(L, W))
   have e2 : X.presheaf.germ (U ⟨y, hy⟩) y hy' (X.sheaf.obj.map (homOfLE (hUV ⟨y, hy⟩)).op g) =
       X.presheaf.germ V y hy g := X.presheaf.germ_res_apply _ y hy' g
   rw [e2] at e1
-  change L.presheaf.germ V y hy ((show Γ(X, V) from g) • L.presheaf.map (homOfLE hV).op e) = _
   rw [Scheme.Modules.germ_smul L hy, L.presheaf.germ_res_apply]
   exact e1
 

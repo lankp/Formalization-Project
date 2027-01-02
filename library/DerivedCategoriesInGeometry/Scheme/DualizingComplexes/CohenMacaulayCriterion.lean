@@ -174,8 +174,6 @@ private theorem ext_unique_imp_cm
     depth_eq_least_nonzero_negative_ext (M := M) K hK inferInstance
   have hdimle := supportDim_le_of_ext_concentrated K hK d hd.1 fun j hj ↦
     not_nontrivial_iff_subsingleton.mp fun h ↦ hj (hunique j _ h hd.1)
-  change ((Module.depth A (IsLocalRing.maximalIdeal A) M : ℕ∞) : WithBot ℕ∞) =
-    Module.supportDim A M
   refine le_antisymm (mod_cast Module.depth_le_supportDim A (IsLocalRing.maximalIdeal A) M
     (Module.maximalIdeal_smul_top_ne_top M)) ?_
   rwa [hdepth]

@@ -100,11 +100,11 @@ theorem lem_partner1_partner [AlgebraicGeometry.IsIntegral Y₁]
 theorem lem_partner1_category_of_twists (hE : IsPartnerKernel f₁ f₂ E) :
     boundedCoherentDerived (pullback f₁ f₂)
         (((derivedTensorProductFunctor (pullback f₁ f₂).toRingedSpace.sheaf).obj E).obj
-          ((dpull (pullback.fst f₁ f₂)).obj
+          ((Scheme.Modules.derivedPullback (pullback.fst f₁ f₂)).obj
             ((DerivedCategory.singleFunctor _ 0).obj (dualizingSheaf f₁)))) ∧
       boundedCoherentDerived (pullback f₁ f₂)
         (((derivedTensorProductFunctor (pullback f₁ f₂).toRingedSpace.sheaf).obj E).obj
-          ((dpull (pullback.snd f₁ f₂)).obj
+          ((Scheme.Modules.derivedPullback (pullback.snd f₁ f₂)).obj
             ((DerivedCategory.singleFunctor _ 0).obj (dualizingSheaf f₂)))) :=
   DCAG.FieldKernels.IsPartnerKernel.boundedCoherentDerived_tensor_dualizingSheaf hE
 
@@ -112,10 +112,10 @@ theorem lem_partner1_category_of_twists (hE : IsPartnerKernel f₁ f₂ E) :
 theorem lem_partner1_twists (hE : IsPartnerKernel f₁ f₂ E)
     (h₁ : AlgebraicGeometry.IsCohenMacaulay Y₁) (hd : Equidimensional Y₁) :
     Nonempty (((derivedTensorProductFunctor (pullback f₁ f₂).toRingedSpace.sheaf).obj E).obj
-        ((dpull (pullback.fst f₁ f₂)).obj
+        ((Scheme.Modules.derivedPullback (pullback.fst f₁ f₂)).obj
           ((DerivedCategory.singleFunctor _ 0).obj (dualizingSheaf f₁))) ≅
       ((derivedTensorProductFunctor (pullback f₁ f₂).toRingedSpace.sheaf).obj E).obj
-        ((dpull (pullback.snd f₁ f₂)).obj
+        ((Scheme.Modules.derivedPullback (pullback.snd f₁ f₂)).obj
           ((DerivedCategory.singleFunctor _ 0).obj (dualizingSheaf f₂)))) :=
   DCAG.FieldKernels.IsPartnerKernel.nonempty_tensor_dualizingSheaf_iso hE h₁ hd
 
@@ -201,8 +201,8 @@ omit [AlgebraicGeometry.IsProper f₁] [IsOpenImmersion φ] in
 /-- **Lemma 4.11**, by `FieldKernels.nonempty_derivedStalk_genericPoint_iso`. -/
 theorem lem_partner3_stalk_of_kernel
     (hL : DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
-    (e : (dpull (baseChangeInclusion f₁ f₂ i)).obj E ≅
-      (dpush (φ.graphSection f₂ w)).obj (locallyConstantShift L s)) :
+    (e : (Scheme.Modules.derivedPullback (baseChangeInclusion f₁ f₂ i)).obj E ≅
+      (Scheme.Modules.derivedPushforward (φ.graphSection f₂ w)).obj (locallyConstantShift L s)) :
     Nonempty ((derivedStalkFunctor (graphMap w (genericPoint U))).obj E ≅
       ((DerivedCategory.singleFunctor _ 0).obj
         (ModuleCat.of ((pullback f₁ f₂).presheaf.stalk (graphMap w (genericPoint U)))
@@ -300,8 +300,8 @@ theorem lem_partner4_tensor_products
     (h₁ : AlgebraicGeometry.IsCohenMacaulay Y₁) (hd₁ : Equidimensional Y₁)
     (h₂ : AlgebraicGeometry.IsCohenMacaulay Y₂) (hd₂ : Equidimensional Y₂)
     (hL : DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
-    (e : (dpull (baseChangeInclusion f₁ f₂ i)).obj E ≅
-      (dpush (φ.graphSection f₂ w)).obj (locallyConstantShift L s)) :
+    (e : (Scheme.Modules.derivedPullback (baseChangeInclusion f₁ f₂ i)).obj E ≅
+      (Scheme.Modules.derivedPushforward (φ.graphSection f₂ w)).obj (locallyConstantShift L s)) :
     Function.Bijective ((pullback.fst f₁ f₂).tensorStalkProduct (graphMap w (genericPoint U)) E
         (dualizingSheaf f₁) (-s (genericPoint U))) ∧
       Function.Bijective ((pullback.snd f₁ f₂).tensorStalkProduct (graphMap w (genericPoint U)) E
@@ -313,13 +313,13 @@ theorem lem_partner4_comparison
     (h₁ : AlgebraicGeometry.IsCohenMacaulay Y₁) (hd₁ : Equidimensional Y₁)
     (h₂ : AlgebraicGeometry.IsCohenMacaulay Y₂) (hd₂ : Equidimensional Y₂)
     (hL : DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
-    (e : (dpull (baseChangeInclusion f₁ f₂ i)).obj E ≅
-      (dpush (φ.graphSection f₂ w)).obj (locallyConstantShift L s))
+    (e : (Scheme.Modules.derivedPullback (baseChangeInclusion f₁ f₂ i)).obj E ≅
+      (Scheme.Modules.derivedPushforward (φ.graphSection f₂ w)).obj (locallyConstantShift L s))
     (θ : ((derivedTensorProductFunctor (pullback f₁ f₂).toRingedSpace.sheaf).obj E).obj
-        ((dpull (pullback.fst f₁ f₂)).obj
+        ((Scheme.Modules.derivedPullback (pullback.fst f₁ f₂)).obj
           ((DerivedCategory.singleFunctor _ 0).obj (dualizingSheaf f₁))) ≅
       ((derivedTensorProductFunctor (pullback f₁ f₂).toRingedSpace.sheaf).obj E).obj
-        ((dpull (pullback.snd f₁ f₂)).obj
+        ((Scheme.Modules.derivedPullback (pullback.snd f₁ f₂)).obj
           ((DerivedCategory.singleFunctor _ 0).obj (dualizingSheaf f₂)))) :
     ∃! ψ : (modulesStalkFunctor Y₁ (pullback.fst f₁ f₂ (graphMap w (genericPoint U)))).obj
           (dualizingSheaf f₁) ≃+
@@ -340,18 +340,19 @@ theorem lem_partner4_degrees
     (h₁ : AlgebraicGeometry.IsCohenMacaulay Y₁) (hd₁ : Equidimensional Y₁)
     (h₂ : AlgebraicGeometry.IsCohenMacaulay Y₂) (hd₂ : Equidimensional Y₂)
     (hL : DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
-    (e : (dpull (baseChangeInclusion f₁ f₂ i)).obj E ≅
-      (dpush (φ.graphSection f₂ w)).obj (locallyConstantShift L s)) {n : ℤ}
+    (e : (Scheme.Modules.derivedPullback (baseChangeInclusion f₁ f₂ i)).obj E ≅
+      (Scheme.Modules.derivedPushforward (φ.graphSection f₂ w)).obj (locallyConstantShift L s)) {n :
+        ℤ}
     (hn : n ≠ -s (genericPoint U)) :
     IsZero ((DerivedCategory.homologyFunctor _ n).obj
         ((derivedStalkFunctor (graphMap w (genericPoint U))).obj
           (((derivedTensorProductFunctor (pullback f₁ f₂).toRingedSpace.sheaf).obj E).obj
-            ((dpull (pullback.fst f₁ f₂)).obj
+            ((Scheme.Modules.derivedPullback (pullback.fst f₁ f₂)).obj
               ((DerivedCategory.singleFunctor _ 0).obj (dualizingSheaf f₁)))))) ∧
       IsZero ((DerivedCategory.homologyFunctor _ n).obj
         ((derivedStalkFunctor (graphMap w (genericPoint U))).obj
           (((derivedTensorProductFunctor (pullback f₁ f₂).toRingedSpace.sheaf).obj E).obj
-            ((dpull (pullback.snd f₁ f₂)).obj
+            ((Scheme.Modules.derivedPullback (pullback.snd f₁ f₂)).obj
               ((DerivedCategory.singleFunctor _ 0).obj (dualizingSheaf f₂)))))) :=
   DCAG.FieldKernels.isZero_homology_stalk_tensor_dualizingSheaf w h₁ hd₁ h₂ hd₂ hL e hn
 

@@ -54,7 +54,7 @@ variable {X Y : Scheme.{u}} [AlgebraicGeometry.IsNoetherian X] [AlgebraicGeometr
 with coherent cohomology. -/
 abbrev properPushforward (f : X ⟶ Y) [IsProper f] :
     (boundedCoherentDerived X).FullSubcategory ⥤ (boundedCoherentDerived Y).FullSubcategory :=
-  (boundedCoherentDerived Y).lift ((boundedCoherentDerived X).ι ⋙ dpush f)
+  (boundedCoherentDerived Y).lift ((boundedCoherentDerived X).ι ⋙ derivedPushforward f)
     fun M ↦ mem_boundedCoherentDerived_derivedPushforward f M.obj M.property
 
 end Pushforward
@@ -78,9 +78,9 @@ abbrev translatePushforward (l : 𝟙_ (Over (Spec (.of k))) ⟶ G) :
 def translatePushforwardOneIso :
     translatePushforward f₁ (1 : 𝟙_ (Over (Spec (.of k))) ⟶ G) ≅ 𝟭 _ :=
   ((ObjectProperty.fullyFaithfulι _).whiskeringRight _).preimageIso
-    (Functor.isoWhiskerLeft (ObjectProperty.ι _) (eqToIso (congrArg dpush
+    (Functor.isoWhiskerLeft (ObjectProperty.ι _) (eqToIso (congrArg derivedPushforward
       (congrArg CommaMorphism.left (ModObj.translate_one (X := Over.mk f₁) (G := G)))) ≪≫
-        dpushIdIso Y₁))
+        derivedPushforwardIdIso Y₁))
 
 /-- $\mathbf{R}(\mu_{\lambda\lambda'})_*$ is the composition of $\mathbf{R}(\mu_{\lambda'})_*$ and
 $\mathbf{R}(\mu_\lambda)_*$. -/
@@ -146,7 +146,7 @@ def translationTransformIso
     (e.inverse ⋙ translatePushforward f₁ l ⋙ e.functor) ⋙ (boundedCoherentDerived Y₂).ι ≅
       (boundedCoherentDerived Y₂).ι ⋙ translationTransform f₁ f₂ E l :=
   Functor.isoWhiskerLeft (e.inverse ⋙ translatePushforward f₁ l) a ≪≫
-    Functor.isoWhiskerRight b (dpush (translateHom f₁ l) ⋙ fourierMukai f₁ f₂ E)
+    Functor.isoWhiskerRight b (derivedPushforward (translateHom f₁ l) ⋙ fourierMukai f₁ f₂ E)
 
 /-- **Notation 5.12 (equivalence)** (`not:group`).
 

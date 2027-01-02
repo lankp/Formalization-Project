@@ -54,7 +54,7 @@ multi-index `e : Fin c →₀ ℕ` write `|e| = e_0 + ... + e_{c-1}` (`qrMdeg e`
 
 * `Source`: `S = (R/J)[X_0, ..., X_{c-1}] ⊗_{R/J} (M/JM)`.
 * `Target`: `T = ⨁_{n ≥ 0} J^n M / J^{n+1} M`.
-* `Target_MvPoly_Module`: the `(R/J)[X]`-module structure on `T`.
+* `instModuleMvPolynomialTarget`: the `(R/J)[X]`-module structure on `T`.
 * `quasiRegularCanonicalMap`: the map `S → T` with `X^e ⊗ m̄ ↦ f^e m`.
 
 ## Main results
@@ -142,7 +142,7 @@ theorem Tcomp_isTorsion {c : ℕ} (f : Fin c → R) (n : ℕ) :
   exact smul_mem_JpowM_succ hr x.property
 
 /-- The degree-`n` target component `T_n` is an `R̄ = R/J`-module. -/
-noncomputable instance Tcomp_RbarModule {c : ℕ} (f : Fin c → R) (n : ℕ) :
+noncomputable instance instModuleQuotientTcomp {c : ℕ} (f : Fin c → R) (n : ℕ) :
     Module (R ⧸ Jid f) (Tcomp M f n) := (Tcomp_isTorsion f n).module
 
 /-- The scalar tower `R → R/J → T_n` on the degree-`n` target component. -/
@@ -175,7 +175,6 @@ theorem imgTargetLin_vanish {c : ℕ} (f : Fin c → R) (e : Fin c →₀ ℕ) :
       (fun m ↦ fpow_smul_mem f e m) (r • m)) ∈ Tsub M f (qrMdeg e) := by
     simp only [Tsub, Submodule.mem_comap, LinearMap.codRestrict_apply, Submodule.coe_subtype,
       LinearMap.smul_apply, LinearMap.id_coe, id_eq]
-    change fpow f e • (r • m) ∈ JpowM M f (qrMdeg e + 1)
     rw [smul_comm]
     exact smul_mem_JpowM_succ hr (fpow_smul_mem f e m)
   rw [(Tsub M f (qrMdeg e)).mkQ_apply, (Submodule.Quotient.mk_eq_zero _).mpr hmem, map_zero]
@@ -232,7 +231,6 @@ noncomputable def tgtMulComp {c : ℕ} (f : Fin c → R) (i : Fin c) (n : ℕ) :
       (fun x ↦ smul_mem_succ f i n (x : M) x.property)) ?_
   intro x hx
   simp only [Tsub, Submodule.mem_comap, Submodule.coe_subtype] at hx ⊢
-  change (f i) • (x : M) ∈ JpowM M f (n + 1 + 1)
   exact smul_mem_succ f i (n + 1) (x : M) hx
 
 /-- The degree-`n` `X_i`-action promoted to be `R̄`-linear. -/
@@ -318,7 +316,7 @@ noncomputable def tgtActionRingHom {c : ℕ} (f : Fin c → R) :
 
 /-- The `(R/J)[X]`-module structure on `T = ⨁_n J^n M / J^{n+1} M` in which `X_i` acts by
 multiplication by the class of `f_i` in `J/J^2`. -/
-noncomputable instance Target_MvPoly_Module {c : ℕ} (f : Fin c → R) :
+noncomputable instance instModuleMvPolynomialTarget {c : ℕ} (f : Fin c → R) :
     Module (MvPolynomial (Fin c) (qrRbar f)) (Target M f) :=
   Module.compHom (Target M f) (tgtActionRingHom (M := M) f)
 

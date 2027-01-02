@@ -48,7 +48,7 @@ namespace DCAG.Injectives
 variable (C : Type u) [Category.{v} C] [Abelian C] [IsGrothendieckAbelian.{w} C]
 
 /-- The equivalence of the two models extends the localization functor of the locally small one. -/
-instance grothendieckModelEquiv_lifting :
+instance instLiftingGrothendieckModelEquiv :
     Localization.Lifting (@DerivedCategory.Q C _ _ (HasDerivedCategory.standard C))
       (HomologicalComplex.quasiIso C (ComplexShape.up ℤ))
       (@DerivedCategory.Q C _ _ (hasDerivedCategoryOfIsGrothendieckAbelian.{w} C))
@@ -62,8 +62,6 @@ def grothendieckModelEquivCommShift : (grothendieckModelEquiv.{w} C).functor.Com
     (HomologicalComplex.quasiIso C (ComplexShape.up ℤ)) ℤ
     (@DerivedCategory.Q C _ _ (hasDerivedCategoryOfIsGrothendieckAbelian.{w} C))
     (grothendieckModelEquiv.{w} C).functor
-
-attribute [local instance] grothendieckModelEquivCommShift
 
 /-- The equivalence of the two models is additive. -/
 theorem grothendieckModelEquiv_functor_additive :

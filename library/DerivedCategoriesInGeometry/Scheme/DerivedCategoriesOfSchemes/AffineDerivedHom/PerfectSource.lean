@@ -69,7 +69,6 @@ universe u
 namespace AlgebraicGeometry
 
 attribute [local instance] HasDerivedCategory.standard
-  AlgebraicGeometry.tilde.preservesFiniteLimits
   DCAG.AffineTilde.preservesFiniteColimits_tildeFunctor
 
 /-! ### The sheaves attached to finite projective modules -/

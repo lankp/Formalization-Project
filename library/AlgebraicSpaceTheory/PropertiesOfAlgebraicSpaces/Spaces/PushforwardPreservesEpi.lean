@@ -56,8 +56,6 @@ Stacks 04C2, part (1), to the case of a scheme as target.
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [local instance] HasDerivedCategory.standard
-
 universe u
 
 namespace AlgebraicGeometry.Space

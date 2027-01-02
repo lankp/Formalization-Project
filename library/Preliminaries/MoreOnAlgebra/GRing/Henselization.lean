@@ -138,10 +138,6 @@ lemma formalFibersHaveAt_iff_isRegularRingHom
       RingHom.IsRegular
         (algebraMap A (AdicCompletion (IsLocalRing.maximalIdeal A) A)) := by
   let C := AdicCompletion (IsLocalRing.maximalIdeal A) A
-  change (∀ q : PrimeSpectrum A,
-    RingMapProperty.geometricallyRegular.Holds.{u, u, v, v}
-      (Algebra.TensorProduct.includeRight (R := A) (A := C)
-        (B := q.asIdeal.ResidueField)).toRingHom) ↔ _
   constructor
   · refine fun h ↦ isRegularRingHom_algebraMap_of_geometricallyRegular_fibers fun q ↦ ?_
     let : Algebra q.asIdeal.ResidueField (C ⊗[A] q.asIdeal.ResidueField) :=
@@ -389,8 +385,6 @@ open IsLocalRing
 open scoped TensorProduct
 
 universe u v w x
-
-attribute [local instance] Algebra.TensorProduct.rightAlgebra
 
 /-- A Noetherian local ring is a G-ring if and only if the map to its completion at the maximal
 ideal is regular. -/

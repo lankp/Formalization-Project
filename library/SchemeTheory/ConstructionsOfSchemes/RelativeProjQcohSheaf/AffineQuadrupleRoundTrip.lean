@@ -68,9 +68,7 @@ namespace DCAG.SheafOfModules.Invertible
 
 open MonoidalCategory
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-  DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
-  DCAG.SheafOfModules.monoidalCategory DCAG.SheafOfModules.braidedCategory
+attribute [local instance] DCAG.SheafOfModules.monoidalCategory
 
 /-- The counit of the adjunction `sheafificationForgetAdjunction` is that of
 `sheafificationAdjunction`. -/
@@ -103,10 +101,6 @@ private theorem natTensorPowCompare_one_comp_tensorPowerOneIso
       = (DCAG.SheafOfModules.tensorObjIso O hO
           (_root_.SheafOfModules.unit
             (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)) L).hom := by
-    change 𝟙 _ ≫ (𝟙 (tensorPow L 0) ⊗ₘ 𝟙 L) ≫
-        ((DCAG.SheafOfModules.tensorObjIso O hO
-          (_root_.SheafOfModules.unit
-            (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)) L).hom ≫ 𝟙 _) = _
     let comparison := (DCAG.SheafOfModules.tensorObjIso O hO
       (_root_.SheafOfModules.unit
         (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)) L).hom
@@ -125,19 +119,8 @@ end DCAG.SheafOfModules.Invertible
 
 namespace DCAG.AlgebraicGeometry.RelativeProjQcohSheaf
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-  DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
-  DCAG.SheafInternalHom.isMonoidal_localIso
-  DCAG.SheafInternalHom.isLocalization_sheafify DCAG.SheafInternalHom.monoidalCategory
-  DCAG.SheafInternalHom.sheafifyMonoidal DCAG.SheafInternalHom.braidedCategory
+attribute [local instance] DCAG.SheafInternalHom.monoidalCategory
   DCAG.SheafInternalHom.schemeMonoidalCategory
-  DCAG.SectionRingGeometric.schemeBraidedCategory
-
-attribute [local instance] DCAG.Algebraization.sectionsModuleΓ
-  DCAG.Algebraization.sectionsModuleΓSheaf DCAG.Algebraization.sectionsSMulCommClassΓ
-  DCAG.Algebraization.sectionsModuleΓPresheaf
-  DCAG.Algebraization.sectionsModuleΓSheafPresheaf
-  DCAG.Algebraization.sectionsModuleΓSheafVal
 
 variable {T S : Scheme.{u}} {f : T ⟶ S}
   {A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf S.toRingedSpace)} {d : ℤ}
@@ -197,7 +180,6 @@ def congrBase {g g' : T ⟶ S} (h : g = g') (P : Quadruple g A d) : Quadruple g'
 theorem congrBase_eq {g g' : T ⟶ S} (h : g = g') (Q : Quadruple g A d) (P : Quadruple g' A d)
     (hL : Q.L = P.L) (hψ : HEq Q.twisting P.twisting) : congrBase h Q = P := by
   subst h
-  change Q = P
   obtain ⟨L₁, i₁, t₁, e₁⟩ := Q
   obtain ⟨L₂, i₂, t₂, e₂⟩ := P
   cases hL
@@ -273,9 +255,6 @@ theorem AffineTripleSections.structureHom_veroneseSections [IsAffine S]
   change (AffineTripleSections.structureHom B (veroneseSections ψ) hgen).appTop = f.appTop
   rw [AffineTripleSections.structureHom_appTop]
   refine CommRingCat.hom_ext (RingHom.ext fun r ↦ ?_)
-  change degreeZeroHom (B.grading (⊤ : S.Opens)) (veroneseSections ψ)
-      (AffineTripleSections.toFun_zero_eq_unitGlobal B (veroneseSections ψ) hgen)
-      (B.gradeZeroHom ⊤ r) = f.appTop r
   exact degreeZeroHom_veroneseSections ψ
     (AffineTripleSections.toFun_zero_eq_unitGlobal B (veroneseSections ψ) hgen) r
 

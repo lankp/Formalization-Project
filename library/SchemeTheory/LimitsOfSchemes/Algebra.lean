@@ -198,7 +198,6 @@ lemma relB_le_ker_psi : relB B w₀ ≤ LinearMap.ker (psi B w₀) := by
   have h0 : (relA w₀).mkQ (w₀ j) = 0 := by
     rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero, relA]
     exact Submodule.subset_span ⟨j, rfl⟩
-  change psi B w₀ (fun k ↦ algebraMap A B (w₀ j k)) = 0
   rw [psi_algebraMap B w₀ (w₀ j), h0, TensorProduct.tmul_zero]
 
 /-- The `B`-linear map `(Fin n → B) ⧸ relB B w₀ → B ⊗[A] ((Fin n → A) ⧸ relA w₀)` induced by
@@ -211,7 +210,6 @@ noncomputable def psibar :
 lemma theta_psibar : (theta B w₀).comp (psibar B w₀) = LinearMap.id := by
   refine LinearMap.ext fun x ↦ ?_
   obtain ⟨b, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-  change theta B w₀ (psi B w₀ b) = _
   change theta B w₀ (∑ k, b k ⊗ₜ[A]
     (Submodule.Quotient.mk (Pi.single k 1) : ((Fin n → A) ⧸ relA w₀))) = _
   rw [map_sum]

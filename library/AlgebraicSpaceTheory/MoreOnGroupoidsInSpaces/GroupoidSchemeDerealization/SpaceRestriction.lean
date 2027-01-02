@@ -114,7 +114,6 @@ theorem derealize_spec [F.IsRepresentable] {Y : Over S} (hY : C.Contains Y.left)
     (f : F ⟶ yoneda.obj (schemeSiteObject C hS hY)) :
     yoneda.map (schemeSiteMap C hS (contains_representingScheme C hS F) hY
         (derealize C hS F hY f)) = (representingSchemeIso C hS F).inv ≫ f := by
-  change yoneda.map (yoneda.preimage ((representingSchemeIso C hS F).inv ≫ f)) = _
   exact yoneda.map_preimage _
 
 /-- An étale morphism out of an algebraic space identified with a represented presheaf is étale

@@ -187,7 +187,6 @@ lemma blowup_map_eq_span_of_mul
   have hfreg : ∀ z : A, g f * z = 0 → z = 0 := by
     intro z hz
     apply (mem_nonZeroDivisors_iff_left.mp hreg) z
-    change g (f * b) * z = 0
     rw [map_mul, mul_right_comm, hz, zero_mul]
   apply le_antisymm
   · rw [Ideal.map_le_iff_le_comap]
@@ -202,8 +201,6 @@ lemma blowup_map_eq_span_of_mul
     apply sub_eq_zero.mp
     apply hfreg
     rw [mul_sub]
-    change g f * g y - g f * (g b * z) = 0
-    change algebraMap R A (f * y) = algebraMap R A (f * b) * z at hz
     rw [map_mul, map_mul, mul_assoc] at hz
     exact sub_eq_zero.mpr hz
   · rw [Ideal.span_le, Set.singleton_subset_iff, SetLike.mem_coe]

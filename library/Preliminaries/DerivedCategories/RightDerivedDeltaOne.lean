@@ -150,7 +150,6 @@ theorem mono_coaugToOne : Mono (coaugToOne a ha) := by
   obtain ⟨u, hu⟩ := hex.lift' p h0
   refine zero_of_epi_comp π ?_
   rw [hp, ← hu]
-  change (u ≫ a) ≫ cokernel.π a = 0
   rw [assoc, cokernel.condition, comp_zero]
 
 include hex in
@@ -172,7 +171,6 @@ theorem shortExact_cyclesOfCoaug :
     obtain ⟨T', π, hπ, x₁, hx₁⟩ :=
       (K.comp_homologyπ_eq_zero_iff_up_to_refinements 0 1 (by simp) x).1 hx
     refine ⟨T', π, hπ, x₁ ≫ cokernel.π a, ?_⟩
-    change π ≫ x = (x₁ ≫ cokernel.π a) ≫ cyclesOfCoaug a ha
     rw [hx₁, assoc, π_comp_cyclesOfCoaug]
   mono_f := mono_cyclesOfCoaug a ha hex
   epi_g := inferInstance

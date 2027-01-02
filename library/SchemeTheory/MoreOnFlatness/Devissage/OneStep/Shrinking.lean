@@ -184,7 +184,6 @@ lemma purelyTranscendental_resLE {X S : Scheme.{u}} (f : X ⟶ S) (V : S.Opens)
   let _ := (f.residueFieldMap (U.ι x)).hom.toAlgebra
   let _ := (f'.residueFieldMap x).hom.toAlgebra
   have hH : PurelyTranscendental (S.residueField (f (U.ι x))) (X.residueField (U.ι x)) := H
-  change PurelyTranscendental (V.toScheme.residueField (f' x)) (U.toScheme.residueField x)
   have hfx : V.ι (f' x) = f (U.ι x) := Scheme.Hom.coe_resLE_apply f hUV x
   let e : S.residueField (f (U.ι x)) ≅ V.toScheme.residueField (f' x) :=
     (S.residueFieldCongr hfx).symm ≪≫ asIso (V.ι.residueFieldMap (f' x))
@@ -232,8 +231,8 @@ def OneStepDevissage.restrict {X S : Scheme.{u}} {f : X ⟶ S} {F : X.Modules} {
     ⟨MorphismProperty.of_isPullback h D.finite_presentation.1,
       MorphismProperty.of_isPullback h D.finite_presentation.2.1,
       MorphismProperty.of_isPullback h D.finite_presentation.2.2⟩
-  module_iso := (Scheme.Modules.restrictFunctorIsoPullback U.ι).app F ≪≫
-    (Scheme.Modules.pullback U.ι).mapIso D.module_iso ≪≫ pullbackPushforwardResLEIso D.i D.G U T hTU
+  moduleIso := (Scheme.Modules.restrictFunctorIsoPullback U.ι).app F ≪≫
+    (Scheme.Modules.pullback U.ι).mapIso D.moduleIso ≪≫ pullbackPushforwardResLEIso D.i D.G U T hTU
   finite := MorphismProperty.of_isPullback (isPullback_ι_resLE D.π W T hTW) inferInstance
   smooth := inferInstanceAs (Smooth (D.Y.homOfLE hWV ≫ D.g ∣_ V))
   geometrically_irreducible := geometricallyIrreducible_resLE D.g V W hWV
@@ -309,15 +308,15 @@ def standardShrinkingOfOpens {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules) (x
     DCAG.AlgebraicGeometry.CoherentTFAE.isFiniteType_restrict U.ι F
   exact
     { S' := V, X' := U, Z' := T, Y' := W
-      base_section := a, source_section := b, closed_section := c, smooth_section := d
+      baseSection := a, sourceSection := b, closedSection := c, smoothSection := d
       base_standard := hV, source_standard := hU, closed_standard := hT, smooth_standard := hW
       mem_base := hs, mem_source := hx, mem_closed := hz, mem_smooth := hy
       source_over_base := hUV, closed_over_source := hTU.le
       closed_over_smooth := hTW.le, smooth_over_base := hWV
-      restricted_morphism := f.resLE V U hUV, restricted_morphism_eq := rfl
+      restrictedMorphism := f.resLE V U hUV, restrictedMorphism_eq := rfl
       locally_finite_type := inferInstance
       quasi_coherent := inferInstance, finite_type := inferInstance
-      restricted_devissage := D.restrictAt hx hz hy hUV hTU hTW hWV
+      restrictedDevissage := D.restrictAt hx hz hy hUV hTU hTW hWV
       restricted_closed := .rfl, restricted_smooth := .rfl
       restricted_closed_map := .rfl, restricted_finite_map := .rfl
       restricted_smooth_map := .rfl, restricted_closed_module := .rfl

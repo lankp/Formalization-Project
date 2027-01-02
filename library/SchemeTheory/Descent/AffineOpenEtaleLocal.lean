@@ -56,7 +56,6 @@ theorem isAffineOpen_of_finite_etale_cover_preimage_eq_basicOpen
     have := hWaff i
     have : IsAffine (c i ⁻¹ᵁ O) :=
       (ha i).symm ▸ (isAffineOpen_top (W i)).basicOpen (a i)
-    change IsAffineHom (pullback.snd O.ι (c i))
     rw [← (isPullback_morphismRestrict (c i) O).isoPullback_inv_snd]
     infer_instance
   exact isAffine_of_isAffineHom O.ι

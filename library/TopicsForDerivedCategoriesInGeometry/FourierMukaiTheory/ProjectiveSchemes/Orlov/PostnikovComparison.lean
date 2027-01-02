@@ -8,7 +8,7 @@ module
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.CoherentModuleDegreeZero
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DirectImageInDerivedCategory
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.DerivedTensorSymmetry
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.DiagonalTransform
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.PerfectTerms
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.SiblingFunctors.InclusionTriangulated
 public import Preliminaries.CohomologyOfSheaves.MoreMorphisms.PseudoCoherentThree.DerivedChowFourierMukai
 public import SchemeTheory.CohomologyOfSchemes.Coherent.NoetherianCoherent
@@ -75,7 +75,8 @@ def perfectKernelTransform (K : PerfectDerivedCategory A.left) :
       have : IsLocallyNoetherian A.left := LocallyOfFiniteType.isLocallyNoetherian A.hom
       have : CompactSpace A.left := QuasiCompact.compactSpace_of_compactSpace A.hom
       have : IsNoetherian A.left := ⟨⟩
-      exact isPerfect_dpush_of_perfect_of_isProper (pullback.snd A.hom A.hom) _ (isPerfect_dtenR _ _
+      exact isPerfect_derivedPushforward_of_perfect_of_isProper (pullback.snd A.hom A.hom) _
+        (isPerfect_derivedTensor _ _
         (RingedSpace.KFlatDerivedPullback.isPerfect_derivedPullback.{u} _ _ K.property) N.property))
 
 instance (K : PerfectDerivedCategory A.left) : (perfectKernelTransform K).CommShift ℤ :=
@@ -134,7 +135,7 @@ theorem isGE_transformPerfect (n : ℕ) (h : (pushforwardTensor K (R.leftPerfect
     (pushforwardTensor K (R.leftPerfect n)).obj 0 h
   have h' : ((perfectTwist A.hom (pushforwardTensor K (R.leftPerfect n))).obj
       (rightPerfect A R R.isPerfect_single_right n)).obj.IsGE 0 :=
-    isGE_dtenR_single_of_isFlat _ hV (R.right n)
+    isGE_derivedTensor_single_of_isFlat _ hV (R.right n)
       (AlgebraicGeometry.SheafOfModules.isFlat_of_isFiniteLocallyFree _
         (R.right_finiteLocallyFree n))
   exact DerivedCategory.TStructure.t.isGE_of_iso (boxTransformIso K (R.leftPerfect n) A _) 0

@@ -136,8 +136,6 @@ noncomputable def compRepresentative {X Y Z : GermOfScheme.{u}} (f : Representat
     simpa only [f.map_point] using g.mem_source
   hom := (f.source.ι.isoImage _).inv ≫ f.hom ∣_ g.source ≫ g.hom
   map_point := by
-    change g.hom ((f.hom ∣_ g.source)
-      ((f.source.ι.isoImage _).inv ⟨X.point, _⟩)) = Z.point
     calc
       _ = g.hom ⟨Y.point, g.mem_source⟩ := by
         apply congrArg (fun p : g.source.toScheme ↦ g.hom p)

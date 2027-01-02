@@ -48,8 +48,6 @@ theorem isLocalization_atPrime_of_SpecMap_comp_eq_fromSpecStalk {A : CommRingCat
     have h : IsIso (Scheme.stalkClosedPointTo (Spec.map φ ≫ w)) := by
       rw [hfac, Scheme.stalkClosedPointTo_fromSpecStalk]
       infer_instance
-    change IsIso (w.stalkMap ((Spec.map φ) (IsLocalRing.closedPoint C)) ≫
-      Scheme.stalkClosedPointTo (Spec.map φ))
     rw [← Scheme.stalkClosedPointTo_comp]
     exact h
   have : IsIso ρ := (isIso_comp_left_iff _ _).mp hρcomp

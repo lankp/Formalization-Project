@@ -164,8 +164,6 @@ theorem IsRelativeDifferentialsMap.comp {X'' X' X S'' S' S : Scheme.{u}}
       dY.d ((f.app U).hom h) := hc U h
   have hfV' : (Scheme.Modules.Hom.app (adjF.homEquiv N P c') V) (dY.d ((f.app U).hom h)) =
       dX.d ((f'.app V).hom ((f.app U).hom h)) := hc' V ((f.app U).hom h)
-  change (Scheme.Modules.Hom.app (adjF.homEquiv N P c') V)
-      ((Scheme.Modules.Hom.app (adjG.homEquiv M N c) U) (dZ.d h)) = _
   exact (congrArg _ hgU').trans hfV'
 
 /-- A morphism with an isomorphism on each side is itself an isomorphism. -/

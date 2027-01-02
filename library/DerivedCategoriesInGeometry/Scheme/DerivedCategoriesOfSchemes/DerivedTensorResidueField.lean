@@ -8,8 +8,8 @@ module
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedPullbackSupport
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RingCohomologyMapMate
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FibreTensorStalkInstance
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.Basic
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.Composition
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukaiPushforwardTriangulated
 public import Preliminaries.CohomologyOfSheaves.StalkAdicHomologyBridge
 public import Preliminaries.DerivedCategories.Modules.FreeOfFibre
 public import Preliminaries.DerivedCategories.Modules.KunnethField
@@ -91,7 +91,8 @@ theorem nonempty_residueField_twist_iso (p : W ⟶ Y) (v : W) (E : DerivedCatego
     (ω : DerivedCategory Y.Modules) :
     Nonempty ((totalDerivedExtensionScalars.{u, u, u}
         (IsLocalRing.residue (W.presheaf.stalk v))).functor.obj
-          ((derivedStalkFunctor v).obj ((dtenR W ((dpull p).obj ω)).obj E)) ≅
+          ((derivedStalkFunctor v).obj
+            (((derivedTensor W).flip.obj ((derivedPullback p).obj ω)).obj E)) ≅
       ((canonicalDerivedTensorProductFunctor _).obj ((totalDerivedExtensionScalars.{u, u, u}
         (IsLocalRing.residue (W.presheaf.stalk v))).functor.obj
           ((derivedStalkFunctor v).obj E))).obj
@@ -100,7 +101,7 @@ theorem nonempty_residueField_twist_iso (p : W ⟶ Y) (v : W) (E : DerivedCatego
               ((derivedStalkFunctor (p v)).obj ω))) := by
   let D := totalDerivedExtensionScalars.{u, u, u} (IsLocalRing.residue (W.presheaf.stalk v))
   let T := (canonicalDerivedTensorProductFunctor (IsLocalRing.ResidueField (W.presheaf.stalk v)))
-  exact ⟨D.functor.mapIso (derivedStalkTensorIso W v E ((dpull p).obj ω)) ≪≫
+  exact ⟨D.functor.mapIso (derivedStalkTensorIso W v E ((derivedPullback p).obj ω)) ≪≫
     (RingTheory.TorProducts.derivedTensorBaseChangeIso _ D _ _).symm ≪≫
     (T.obj _).mapIso (D.functor.mapIso ((derivedPullbackStalkIso p v).app ω) ≪≫
       (totalDerivedExtensionScalarsCompOfEq (p.stalkMap v).hom
@@ -129,7 +130,8 @@ theorem nonempty_derivedStalk_iso_shift_of_twist_iso {Y₁ Y₂ : Scheme.{u}} [I
     {ω₁ : DerivedCategory Y₁.Modules} {ω₂ : DerivedCategory Y₂.Modules}
     (hE : RingedSpace.IsPseudoCoherent (X := W.toRingedSpace) E)
     (hω₂ : RingedSpace.IsPseudoCoherent (X := Y₂.toRingedSpace) ω₂)
-    (t : (dtenR W ((dpull p₁).obj ω₁)).obj E ≅ (dtenR W ((dpull p₂).obj ω₂)).obj E)
+    (t : ((derivedTensor W).flip.obj ((derivedPullback p₁).obj ω₁)).obj E ≅
+      ((derivedTensor W).flip.obj ((derivedPullback p₂).obj ω₂)).obj E)
     {v : W} (hv : v ∈ derivedSupp E) (n : ℤ)
     (e : (derivedStalkFunctor (p₁ v)).obj ω₁ ≅
       ((DerivedCategory.singleFunctor _ 0).obj

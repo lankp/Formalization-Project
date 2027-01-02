@@ -52,7 +52,6 @@ theorem isDecentSpace_of_isOpenSubspace
   intro y
   obtain ⟨p, hpx, hmono, hqc⟩ := hdec (pointsMap B S hS G.toFunctor G.ι y)
   obtain ⟨g, hg⟩ := (exists_comp_ι_eq_iff_class_mem B S hS hX hG p).2 (hpx ▸ ⟨y, rfl⟩)
-  change g ≫ G.ι = fieldMorphism B S hS X p at hg
   have hfield : fieldMorphism B S hS G.toFunctor
       (FieldValuedPoint.map B S hS _ g (FieldValuedPoint.tautological B S hS p)) = g :=
     (fieldMorphism_map_yoneda B S hS _ g _).trans

@@ -88,7 +88,6 @@ private lemma flat_quotient_of_flat_subquotient
   let G : (B ⧸ Q) →ₗ[B] B ⧸ P := Submodule.factor hQP
   have hI : Function.Injective I := by
     rw [← LinearMap.ker_eq_bot]
-    change I.ker = ⊥
     rw [show I.ker = (Submodule.comap P.subtype Q).map
         (Submodule.comap P.subtype Q).mkQ from Submodule.ker_mapQ _ _ _ _]
     exact Submodule.mkQ_map_self _
@@ -555,8 +554,6 @@ private theorem quasiRegular_baseChange_of_quotient_flat
     IsQuasiRegular (B ⊗[A] A')
       (List.ofFn (KoszulH1.fp (A := A) (A' := A') f)) := by
   have hφ : Function.Bijective (quasiRegularCanonicalMap (M := B) f) := by
-    change Function.Bijective (quasiRegularCanonicalMap (M := B)
-      (fun i : Fin (List.ofFn f).length ↦ (List.ofFn f)[i])) at hf
     exact (bijective_quasiRegularCanonicalMap_congr (by simp) f _
       (fun i ↦ by simpa using List.get_ofFn f i)).mp hf
   have hφ' : Function.Bijective
@@ -574,9 +571,6 @@ private theorem quasiRegular_baseChange_of_quotient_flat
       ((quasiRegularCanonicalMap (M := B ⊗[A] A')
         (KoszulH1.fp (A := A) (A' := A') f)).restrictScalars A')
       (quasiRegularCanonicalMap_srcMap (A := A) (A' := A') f)
-  change Function.Bijective (quasiRegularCanonicalMap (M := B ⊗[A] A')
-    (fun i : Fin (List.ofFn (KoszulH1.fp (A := A) (A' := A') f)).length ↦
-      (List.ofFn (KoszulH1.fp (A := A) (A' := A') f))[i]))
   exact (bijective_quasiRegularCanonicalMap_congr
     (by simp) (KoszulH1.fp (A := A) (A' := A') f) _
     (fun i ↦ by simpa using
@@ -669,11 +663,9 @@ lemma essentiallyOfFinitePresentation_localization
   let : Algebra A T := ψ.toRingHom.toAlgebra
   let : Algebra S A := Algebra.TensorProduct.rightAlgebra
   have : IsScalarTower S A T := .of_algebraMap_eq fun s ↦ by
-    change algebraMap S T s = ψ (1 ⊗ₜ[R] s)
     change algebraMap S T s = algebraMap P T 1 * algebraMap S T s
     simp
   have : IsScalarTower P A T := .of_algebraMap_eq fun p ↦ by
-    change algebraMap P T p = ψ (p ⊗ₜ[R] 1)
     change algebraMap P T p = algebraMap P T p * algebraMap S T 1
     simp
   have : IsLocalization (Algebra.algebraMapSubmonoid S M) A := inferInstance

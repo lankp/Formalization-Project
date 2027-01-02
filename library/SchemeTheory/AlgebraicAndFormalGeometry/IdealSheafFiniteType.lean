@@ -31,8 +31,6 @@ open CategoryTheory Opposite
 open AlgebraicGeometry
 open scoped AlgebraicGeometry
 
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.submoduleCompleteLattice
-
 namespace DCAG.Algebraization
 
 /-- The submodule `I · 𝒪_X` is the kernel of `𝒪_X ⟶ ι_* 𝒪_{V(I)}`. -/

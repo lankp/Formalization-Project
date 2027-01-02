@@ -72,10 +72,10 @@ theorem span_ne_top_of_sections_map_eq_zero {Z X : Scheme.{u}} (j : Z ⟶ X) (U 
 
 /-! ### The affine chart with a Koszul-regular generating family -/
 
-/-- Around every point of the source of a closed immersion with Koszul-regular defining ideal
-sheaf there is an affine open of the target over which the kernel on sections is spanned by a
-Koszul-regular family generating a proper ideal. -/
-theorem exists_affine_koszul_kernel {Z X : Scheme.{u}} (j : Z ⟶ X) [IsClosedImmersion j]
+/-- Around every point of the source of a morphism with Koszul-regular defining ideal sheaf there is
+an affine open of the target over which the kernel on sections is spanned by a Koszul-regular family
+generating a proper ideal. -/
+theorem exists_affine_koszul_kernel {Z X : Scheme.{u}} (j : Z ⟶ X)
     (hj : IsKoszulRegularIdealSheaf X.toRingedSpace (definingIdealOfHom j)) (z : Z) :
     ∃ (U : X.affineOpens) (_hz : j z ∈ U.1) (r : ℕ) (f : Fin r → Γ(X, U.1)),
       Koszul.IsKoszulRegular f ∧
@@ -114,7 +114,6 @@ theorem definingIdealOfHom_comp_iso {Z Z' X : Scheme.{u}} (e : Z' ≅ Z) (i : Z 
   refine eq_definingIdealOfHom_of_mem_iff i _ fun U s ↦ ?_
   change ((e.hom ≫ i).app U) s = 0 ↔ (i.app U) s = 0
   rw [Scheme.Hom.comp_app]
-  change (e.hom.app (i ⁻¹ᵁ U)) ((i.app U) s) = 0 ↔ (i.app U) s = 0
   exact map_eq_zero_iff _ (ConcreteCategory.bijective_of_isIso (e.hom.app _)).injective
 
 end DCAG.AlgebraicGeometry

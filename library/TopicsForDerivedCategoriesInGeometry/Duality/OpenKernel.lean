@@ -69,10 +69,6 @@ open DCAG.WeakApproximability
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
-attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -275,7 +271,3 @@ theorem exists_isCompactObject_hom_biprod_shift
 end Kernel
 
 end DCAG.Duality
-
-#print axioms DCAG.Duality.isIso_openAdj_counit
-#print axioms DCAG.Duality.exists_isCompactObject_isZero_pull_forall_isIso_unit
-#print axioms DCAG.Duality.exists_kill_open

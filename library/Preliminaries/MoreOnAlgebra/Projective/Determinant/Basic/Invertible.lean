@@ -314,7 +314,6 @@ private theorem rankAtStalk_range_smul_id_of_not_mem {R N : Type*} [CommRing R]
     rw [localizedModule_map_comp q i]
     have hfi : i.comp q = f := rfl
     rw [hfi]
-    change LocalizedModule.map S (e • LinearMap.id) = _
     rw [localizedModule_map_smul_id S e, idempotent_localization_eq_one_of_not_mem e he p hp]
     simp
   have hs : Function.Surjective iq := fun x ↦ ⟨qi x, LinearMap.congr_fun hcomp x⟩
@@ -354,7 +353,6 @@ private theorem rankAtStalk_range_smul_id_of_mem {R N : Type*} [CommRing R]
   have hcomp : (LocalizedModule.map S f).comp iq = iq := by
     rw [localizedModule_map_comp i f, hfix]
   have hz : LocalizedModule.map S f = 0 := by
-    change LocalizedModule.map S (e • LinearMap.id) = 0
     rw [localizedModule_map_smul_id S e, idempotent_localization_eq_zero_of_mem e he p hp]
     simp
   have hzero (x : LocalizedModule S P) : iq x = 0 := by
@@ -363,7 +361,6 @@ private theorem rankAtStalk_range_smul_id_of_mem {R N : Type*} [CommRing R]
     simpa using hh.symm
   have hsub : Subsingleton (LocalizedModule S P) :=
     subsingleton_localizedModule_of_injective hi hzero
-  change Module.finrank A (LocalizedModule S P) = 0
   exact Module.finrank_zero_of_subsingleton
 
 /-- A determinant rank component is the range of its idempotent on the

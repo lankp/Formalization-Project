@@ -127,7 +127,7 @@ theorem isBoundedBelow_smallEtaleDerivedModulePullback_representedSpaceMap
     (DCAG.SheafOfModules.canonicalDerivedTensorProduct
       (smallEtaleModelRingedSite B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U))) _ hfin
   have hbM :=
-    DCAG.SheafOfModules.DerivedTensorProduct.isBoundedBelow_tensor_of_hasFiniteTorDimension
+    DCAG.SheafOfModules.DerivedTensorProduct.isBoundedBelow_tensor_of_hasFiniteTorDimension.{u}
       _ _ _ hfinM (isBoundedBelow_smallEtaleModelDerivedEquivalence_functor_obj B S hS _ K hKb)
   have hb := isBoundedBelow_of_isBoundedBelow_smallEtaleModelDerivedEquivalence_functor_obj B S hS
     ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩ _ (DerivedCategoryB.isBoundedBelow_of_iso

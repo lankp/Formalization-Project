@@ -82,7 +82,6 @@ theorem geometricallyIrreducible_irreducibleComponent_of_identity
   have hfixed (σ : MulOpposite (K ≃ₐ[k] K)) :
       ConcreteCategory.hom (Act.ρ σ).asHom ⟨C.1, C.2⟩ = ⟨C.1, C.2⟩ := by
     refine hCunique _ ?_
-    change _ ∈ (ConcreteCategory.hom (Act.ρ σ).asHom ⟨C.1, C.2⟩).1
     exact (galoisActionOnGeometricIrreducibleComponents_ρ_apply_coe k K (Over.mk f) σ
       ⟨C.1, C.2⟩).symm.subset ⟨_, hC, galoisActionOnBaseChange_one_left_closedPoint f K σ.unop⟩
   obtain ⟨T, hT, hTC⟩ := (fixed_geometricComponent_iff_exists_geometricallyIrreducible_component

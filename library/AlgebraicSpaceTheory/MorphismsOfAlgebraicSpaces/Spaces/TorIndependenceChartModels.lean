@@ -226,8 +226,9 @@ theorem torIndependent_yonedaChartSH {U₀ V₀ W₀ : BigFppfOver B S hS} (uw :
 /-- **Flatness of strict henselizations over a pair of affine opens** [Stacks Project, Tag 08HV].
 Let `f : X ⟶ Y` be a morphism of schemes, let `W' ⊆ Y` and `U' ⊆ f ⁻¹ᵁ W'` be affine opens and let
 `u ∈ U'`. Let `Rp`, `Sq` be the local rings of `Y` at `f u` and of `X` at `u`, as localizations of
-the rings of sections, and let `Rsh`, `Ssh` be strict henselizations of them over a local
-homomorphism. Then the induced map `Γ(X, U') ⊗_{Γ(Y, W')} Rsh ⟶ Ssh` is flat. -/
+the rings of sections, and let `Rsh`, `Ssh` be strict henselizations of them in a commutative square
+with a local homomorphism `Rsh ⟶ Ssh`. Then the induced map `Γ(X, U') ⊗_{Γ(Y, W')} Rsh ⟶ Ssh` is
+flat. -/
 theorem flat_tensorProduct_lift_chart {X Y : Scheme.{u}} (f : X ⟶ Y)
     {W' : Y.Opens} (hW' : IsAffineOpen W') {U' : X.Opens} (hU' : IsAffineOpen U')
     (hUW : U' ≤ f ⁻¹ᵁ W') {u : X} (hu : u ∈ U')
@@ -235,14 +236,12 @@ theorem flat_tensorProduct_lift_chart {X Y : Scheme.{u}} (f : X ⟶ Y)
     [CommRing Rp] [IsLocalRing Rp] [CommRing Sq] [IsLocalRing Sq]
     [CommRing Rsh] [IsLocalRing Rsh] [CommRing Ssh] [IsLocalRing Ssh]
     [Algebra ↥Γ(Y, W') ↥Γ(X, U')]
-    [Algebra ↥Γ(Y, W') Rp] [Algebra ↥Γ(X, U') Sq] [Algebra ↥Γ(Y, W') Sq]
-    [Algebra Rp Sq] [IsScalarTower ↥Γ(Y, W') ↥Γ(X, U') Sq]
-    [IsScalarTower ↥Γ(Y, W') Rp Sq]
+    [Algebra ↥Γ(Y, W') Rp] [Algebra ↥Γ(X, U') Sq]
     [IsLocalization.AtPrime Rp (hW'.primeIdealOf ⟨f.base u, hUW hu⟩).asIdeal]
     [IsLocalization.AtPrime Sq (hU'.primeIdealOf ⟨u, hu⟩).asIdeal]
     [Algebra Rp Rsh] [Algebra ↥Γ(Y, W') Rsh] [IsScalarTower ↥Γ(Y, W') Rp Rsh]
     [Algebra Sq Ssh] [Algebra ↥Γ(X, U') Ssh] [IsScalarTower ↥Γ(X, U') Sq Ssh]
-    [Algebra Rp Ssh] [IsScalarTower Rp Sq Ssh] [Algebra ↥Γ(Y, W') Ssh]
+    [Algebra Rp Ssh] [Algebra ↥Γ(Y, W') Ssh]
     [IsScalarTower ↥Γ(Y, W') Rp Ssh] [IsScalarTower ↥Γ(Y, W') ↥Γ(X, U') Ssh]
     [Algebra Rsh Ssh] [IsScalarTower ↥Γ(Y, W') Rsh Ssh]
     [IsLocalHom (algebraMap Rsh Ssh)]
@@ -298,13 +297,7 @@ private theorem flat_tensorProduct_lift_of_ringHom {X Y : Scheme.{u}} (f : X ⟶
       (IsScalarTower.toAlgHom ↥Γ(Y, W') Rsh Ssh) fun _ _ ↦ Commute.all _ _).toRingHom := by
   let := ρ.toAlgebra
   let := σ.toAlgebra
-  let := φ.toAlgebra
-  let : Algebra ↥Γ(Y, W') Sq := (φ.comp ρ).toAlgebra
   let : Algebra Rp Ssh := ((algebraMap Sq Ssh).comp φ).toAlgebra
-  have : IsScalarTower ↥Γ(Y, W') Rp Sq := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
-  have : IsScalarTower ↥Γ(Y, W') ↥Γ(X, U') Sq := IsScalarTower.of_algebraMap_eq fun r ↦
-    (hφ r).trans (congrArg σ (halg r)).symm
-  have : IsScalarTower Rp Sq Ssh := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
   have : IsScalarTower ↥Γ(X, U') Sq Ssh := IsScalarTower.of_algebraMap_eq hSsh
   have : IsScalarTower ↥Γ(Y, W') Rp Rsh := IsScalarTower.of_algebraMap_eq hRsh
   have : IsScalarTower ↥Γ(Y, W') Rp Ssh := IsScalarTower.of_algebraMap_eq fun r ↦ by

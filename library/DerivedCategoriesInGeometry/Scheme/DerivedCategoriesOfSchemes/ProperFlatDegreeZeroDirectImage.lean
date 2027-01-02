@@ -44,10 +44,6 @@ The hypothesis passes to an open of the base.
 
 @[expose] public noncomputable section
 
--- The locally small models of the derived categories, which are not global instances.
-attribute [local instance] SheafOfModules.hasDerivedCategory
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 open RingedSpaceModuleAdjunction
 open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces
@@ -57,9 +53,6 @@ universe u
 attribute [local instance 10000] HasDerivedCategory.standard
 
 namespace AlgebraicGeometry.ProperFlatFibreEulerCharacteristic
-
-attribute [local instance] _root_.DCAG.SchemeCohomology.sheafOfModules_abelian
-  _root_.DCAG.Cohomology.enoughInjectives_sheafOfModules_ringCatSheaf
 
 /-- `Rg_*ℱ` is computed on the chosen injective resolution, for an arbitrary morphism of
 schemes `g`. -/

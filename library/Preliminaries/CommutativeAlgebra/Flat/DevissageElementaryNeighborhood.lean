@@ -107,7 +107,7 @@ theorem left_finitePresentation [Algebra.FinitePresentation R S]
 original module is equivalent to finite presentation of the first stage over its upper
 algebra. -/
 @[stacks 05HY "equivalence of conditions (1) and (2)"]
-theorem finitePresentation_iff_initial_over_upper [Algebra.FinitePresentation R S]
+theorem finitePresentation_iff_initial_over_upper
     (D : CompleteDevissage R S N r) :
     Module.FinitePresentation S N ↔ Module.FinitePresentation (D.A 0) (D.M 0) := by
   let : Module S (D.M 0) := Module.compHom (D.M 0) D.toA₀.toRingHom

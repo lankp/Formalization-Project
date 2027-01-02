@@ -65,8 +65,7 @@ namespace DCAG.ExtensionByZero
 
 open DCAG.Koszul.PowerLift
 
-attribute [local instance] HasDerivedCategory.standard jStar_preservesFiniteLimits
-  jStar_preservesFiniteColimits
+attribute [local instance] HasDerivedCategory.standard
 
 section Restrict
 

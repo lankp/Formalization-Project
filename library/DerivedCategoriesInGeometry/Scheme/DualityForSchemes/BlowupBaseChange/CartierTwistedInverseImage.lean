@@ -87,8 +87,6 @@ open DCAG.AlgebraicGeometry.ProjPolyChart
 
 universe u
 
-attribute [local instance] MvPolynomial.gradedAlgebra
-
 namespace DCAG.Duality
 
 variable {W : Scheme.{u}} (D : W.IdealSheafData) [DCAG.Divisors.IsEffectiveCartierDivisor D]

@@ -104,12 +104,6 @@ end ModuleCat.ExtendScalars
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
-attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
-
-attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
-
 /-- Pasting four commutative squares. -/
 theorem paste_four_squares {C : Type*} [Category C] {x₀ x₁ x₂ x₃ x₄ y₀ y₁ y₂ y₃ y₄ : C}
     (a₀ : x₀ ⟶ y₀) (a₁ : x₁ ⟶ y₁) (a₂ : x₂ ⟶ y₂) (a₃ : x₃ ⟶ y₃) (a₄ : x₄ ⟶ y₄)

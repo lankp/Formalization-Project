@@ -44,8 +44,6 @@ neighbourhood of `s`. But `t` is invertible on the basic open `D(t) ∋ s`, so a
 once more the germ itself vanishes. Quasi-compactness of `f⁻¹V` assembles these finitely many
 neighbourhoods of `s` into one, which says that the germ in `(f_* F)_s` is zero.
 
-Neither quasi-separatedness of `f` nor quasi-coherence of `F` is used.
-
 ## Main definitions
 
 * `IsWeaklyAssociatedPoint`: a point is weakly associated to an `𝒪_X`-module when the maximal
@@ -59,8 +57,8 @@ Neither quasi-separatedness of `f` nor quasi-coherence of `F` is used.
 * `pushforwardGerm_eq_zero_of_notMem_range`: a germ of the pushforward annihilated by powers
   of every element of the prime of `s` vanishes.
 * `not_isWeaklyAssociatedPoint_pushforward_of_not_mem_range`: a point outside the image of a
-  quasi-compact quasi-separated morphism is not weakly associated to the direct image of a
-  quasi-coherent module ([Stacks, Tag 0AVN]).
+  quasi-compact morphism is not weakly associated to the direct image of a module
+  ([Stacks, Tag 0AVN]).
 
 ## References
 
@@ -368,15 +366,11 @@ private theorem not_isWeaklyAssociatedPoint_pushforward_of_not_mem_range_aux2 {X
   rw [← h2]
   exact h1
 
-/-- **Stacks Project, Tag 0AVN.** A point outside the image of a quasi-compact,
-quasi-separated morphism is not weakly associated to the pushforward of a quasi-coherent
-module.
-
-Neither quasi-separatedness nor quasi-coherence is used in the proof. -/
+/-- **Stacks Project, Tag 0AVN.** A point outside the image of a quasi-compact morphism is not
+weakly associated to the pushforward of a module. -/
 @[stacks 0AVN]
 public theorem not_isWeaklyAssociatedPoint_pushforward_of_not_mem_range
-    {X S : Scheme.{u}} (f : X ⟶ S) [QuasiCompact f] [QuasiSeparated f]
-    (F : X.Modules) [F.IsQuasicoherent] (s : S) (hs : s ∉ Set.range f) :
+    {X S : Scheme.{u}} (f : X ⟶ S) [QuasiCompact f] (F : X.Modules) (s : S) (hs : s ∉ Set.range f) :
     ¬ IsWeaklyAssociatedPoint ((Scheme.Modules.pushforward f).obj F) s := by
   rintro ⟨x, hmin⟩
   -- The element witnessing weak association is nonzero.

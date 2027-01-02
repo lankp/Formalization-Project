@@ -51,8 +51,6 @@ theorem etaleBounded_eq_fppfEtaleBounded
   change E.2.presieve₀ ∈
     Scheme.fppfPrecoverage.comap (schemeBelowInclusion B.cutoff) E.1
   rw [Precoverage.mem_comap_iff, ← PreZeroHypercover.presieve₀_map]
-  change (E.2.map (schemeBelowInclusion B.cutoff)).presieve₀ ∈
-    Scheme.etalePrecoverage ((schemeBelowInclusion B.cutoff).obj E.1) at hetale
   exact Scheme.etalePrecoverage_le_fppfPrecoverage _ hetale
 
 /-- The étale coverings of bounded size of a big fppf site form a site. -/
@@ -109,7 +107,6 @@ theorem bigEtaleOverTopology_le_fppfOverTopology
     rw [← PreZeroHypercover.presieve₀_map]
   have heq : Sieve.overEquiv Y (Sieve.generate E.presieve₀) =
       Sieve.generate (E.presieve₀.map p) := by
-    change Sieve.functorPushforward p (Sieve.generate E.presieve₀) = _
     exact Sieve.generate_map_eq_functorPushforward p |>.symm
   rw [heq]
   exact associatedEtaleTopology_le_fppfTopology B Y.left
@@ -125,7 +122,6 @@ instance changeOfTopology_isContinuous
   let J := BigEtaleOver.topology (associatedBigEtaleSite B) X.1 X.2
   let h := bigEtaleOverTopology_le_fppfOverTopology B X
   { op_comp_isSheaf_of_types := fun G ↦ by
-      change Presieve.IsSheaf J G.obj
       exact (isSheaf_iff_isSheaf_of_type _ _).1 (G.property.of_le h) }
 
 end AlgebraicGeometry

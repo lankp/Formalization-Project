@@ -54,12 +54,6 @@ open DCAG.IntegralTransform DCAG.WeakApproximability
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-attribute [local instance] pointTopology
-
-attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
-  preservesFiniteColimits_etaleModulePullback
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -250,7 +244,3 @@ theorem isIso_rho_app_of_isProper_comp (hgf : IsProper B S hS (f ≫ g).hom)
 end Rho
 
 end DCAG.Duality
-
-#print axioms DCAG.Duality.isZero_upperTimes_of_range_subset
-#print axioms DCAG.Duality.isIso_pull_upperTimesBaseChange_app_of_isZero
-#print axioms DCAG.Duality.isIso_rho_app_of_isProper_comp

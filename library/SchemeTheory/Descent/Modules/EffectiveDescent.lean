@@ -109,9 +109,6 @@ theorem descentCounitLinearEquiv_tmul
   have hcmp₂ : DescentData.descentComparisonHom R A D (ULift.up n) =
       a ⊗ₜ[R] (m.1 : restrictModule R A D.module) := by
     rw [DescentData.descentComparisonHom_apply R A D n]
-    change D.transitionRestrictScalars R A
-      (((a • (m.1 : D.module) : D.module) : restrictModule R A D.module)
-        ⊗ₜ[R] (1 : A)) = _
     exact hmul
   exact congrArg ULift.down
     (DescentData.descentComparisonHom_injective R A D (hcmp₁.trans hcmp₂.symm))

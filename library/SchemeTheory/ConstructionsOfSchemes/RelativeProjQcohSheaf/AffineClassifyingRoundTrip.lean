@@ -55,14 +55,6 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.RelativeProjQcohSheaf
 
-attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
-  DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
-  DCAG.SheafInternalHom.isMonoidal_localIso
-  DCAG.SheafInternalHom.isLocalization_sheafify DCAG.SheafInternalHom.monoidalCategory
-  DCAG.SheafInternalHom.sheafifyMonoidal DCAG.SheafInternalHom.braidedCategory
-  DCAG.SheafInternalHom.schemeMonoidalCategory
-  DCAG.SectionRingGeometric.schemeBraidedCategory
-
 variable {T S : Scheme.{u}} {B : SheafGradedAlgebra S} {k : ℕ}
 
 /-- Equal graded maps have the same classifying morphism. -/

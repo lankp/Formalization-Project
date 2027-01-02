@@ -83,8 +83,8 @@ private noncomputable def extEquivHomology {A : Type u} [CommRing A]
       ((DCAG.DerivedHom.ExtComparison.homologyShiftNatIso.{u, u} A i).app K).toLinearEquiv)
 
 /-- `Ext^i(A, K)` vanishes if and only if `H^i(K)` does. -/
-private lemma ext_subsingleton_iff {A : Type u} [CommRing A] [IsNoetherianRing A]
-    [IsLocalRing A] (K : DerivedCategory (ModuleCat.{u} A)) (i : ℤ) :
+private lemma ext_subsingleton_iff {A : Type u} [CommRing A]
+    (K : DerivedCategory (ModuleCat.{u} A)) (i : ℤ) :
     Subsingleton (DerivedCategory.Ext
       ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A)) K i) ↔
       IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).obj K) := by
@@ -92,8 +92,8 @@ private lemma ext_subsingleton_iff {A : Type u} [CommRing A] [IsNoetherianRing A
   exact ModuleCat.isZero_iff_subsingleton.symm
 
 /-- `Ext^i(A, K)` is nonzero if and only if `H^i(K)` is. -/
-private lemma ext_nontrivial_iff {A : Type u} [CommRing A] [IsNoetherianRing A]
-    [IsLocalRing A] (K : DerivedCategory (ModuleCat.{u} A)) (i : ℤ) :
+private lemma ext_nontrivial_iff {A : Type u} [CommRing A]
+    (K : DerivedCategory (ModuleCat.{u} A)) (i : ℤ) :
     Nontrivial (DerivedCategory.Ext
       ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A)) K i) ↔
       Nontrivial ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).obj K) := by

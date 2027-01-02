@@ -268,7 +268,6 @@ theorem pointsMap_pointsEquivScheme_symm_genericPoint (hInt : IsIntegralSpace B 
       rw [Set.image_singleton, (genericPoint_spec ((BigFppfOver.toScheme B S hS).obj V)).def,
         Set.image_univ] at himg
       exact himg
-    change closure {j (_root_.genericPoint ((BigFppfOver.toScheme B S hS).obj V))} = Set.univ
     refine Set.eq_univ_of_univ_subset ?_
     rw [← hdense.closure_eq]
     exact closure_minimal hsub isClosed_closure

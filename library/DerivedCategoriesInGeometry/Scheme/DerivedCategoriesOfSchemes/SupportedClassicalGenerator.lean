@@ -87,14 +87,14 @@ def supportedModelEquiv :
     (funext fun K ↦ propext (quasiCoherentSupported_modelEquiv_functor_obj_iff X T h₁ h₂ K))
 
 /-- The functor of `supportedModelEquiv` commutes with the shift. -/
-instance supportedModelEquiv_functor_commShift :
+instance instCommShiftSupportedModelEquivFunctor :
     (supportedModelEquiv X T h₁ h₂).functor.CommShift ℤ :=
   inferInstanceAs (((@quasiCoherentSupported X T h₂).lift
     ((@quasiCoherentSupported X T h₁).ι ⋙ (Perfect.derivedEquivalence h₁ h₂).functor)
     fun K ↦ (quasiCoherentSupported_modelEquiv_functor_obj_iff X T h₁ h₂ K.obj).2 K.2).CommShift ℤ)
 
 /-- The inverse of `supportedModelEquiv` commutes with the shift. -/
-instance supportedModelEquiv_inverse_commShift :
+instance instCommShiftSupportedModelEquivInverse :
     (supportedModelEquiv X T h₁ h₂).inverse.CommShift ℤ :=
   inferInstanceAs (((@quasiCoherentSupported X T h₁).lift
     ((@quasiCoherentSupported X T h₂).ι ⋙ (Perfect.derivedEquivalence h₁ h₂).inverse)

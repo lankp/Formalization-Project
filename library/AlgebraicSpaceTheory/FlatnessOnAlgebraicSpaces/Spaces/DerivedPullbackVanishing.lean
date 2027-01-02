@@ -31,7 +31,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] pointTopology
 
 /-- Let `E` be an object of the derived category of modules on `X` whose cohomology is supported on
 `Q`.  The derived pullback of `E` along a morphism whose image is disjoint from `Q` is zero. -/

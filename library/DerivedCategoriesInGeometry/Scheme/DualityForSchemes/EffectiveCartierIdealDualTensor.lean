@@ -109,11 +109,11 @@ theorem summandSieve_mem_of_isInvertible
 
 /-- Sheaves of modules have binary biproducts. -/
 local instance hasBinaryBiproducts_sheafOfModules
-    {C' : Type u} [Category.{u} C'] {J' : GrothendieckTopology C'} (R : Sheaf J' RingCat.{u})
-    [HasSheafify J' AddCommGrpCat.{u}] [J'.WEqualsLocallyBijective AddCommGrpCat.{u}] :
+    {C' : Type u} [Category.{u} C'] {J' : GrothendieckTopology C'} (R : Sheaf J' RingCat.{u}) :
     HasBinaryBiproducts (SheafOfModules.{u} R) :=
   ⟨fun P Q ↦ HasBinaryBiproduct.of_hasBinaryProduct P Q⟩
 
+omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- The cone of a map of two modules that are locally direct summands of finite free modules is a
 perfect complex ([Stacks, Tag 08FM]). -/
 theorem isPerfectComplex_mappingCone_single (k : ℤ)

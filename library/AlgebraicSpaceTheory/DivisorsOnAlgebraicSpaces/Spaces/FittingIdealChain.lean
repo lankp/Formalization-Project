@@ -53,8 +53,6 @@ theorem Ideal.mem_of_map_mem_pi_faithfullyFlat {A : Type u} [CommRing A]
   have : Module.FaithfullyFlat A (∀ i, R i) := hff
   have hmap : I.map (RingHom.pi f) = Ideal.pi fun i ↦ I.map (f i) := by
     refine Ideal.piOrderIso.injective (funext fun i ↦ ?_)
-    change (I.map (RingHom.pi f)).map (Pi.evalRingHom R i) =
-      (Ideal.pi fun i ↦ I.map (f i)).map (Pi.evalRingHom R i)
     exact (Ideal.map_map _ _).trans (Ideal.map_evalRingHom_pi (I := fun i ↦ I.map (f i)) i).symm
   exact (Ideal.comap_map_eq_self_of_faithfullyFlat (A := A) (B := ∀ i, R i) I) ▸
     (show RingHom.pi f x ∈ I.map (RingHom.pi f) from hmap ▸ hx)

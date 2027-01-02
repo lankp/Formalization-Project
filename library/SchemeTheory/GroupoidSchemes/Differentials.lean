@@ -108,10 +108,8 @@ itself. -/
 @[sga "3 VIA 0.1" "partial"]
 lemma isPullback_mul : IsPullback (mul f) (pullback.snd f f) f f := by
   refine IsPullback.of_iso_pullback ⟨mul_comp f⟩ ((Over.forget S).mapIso (shearIso f)) ?_ ?_
-  · change ((shearIso f).hom ≫ fst (Over.mk f) (Over.mk f)).left = _
-    simp [shearIso, mul]
-  · change ((shearIso f).hom ≫ snd (Over.mk f) (Over.mk f)).left = _
-    simp [shearIso]
+  · simp [shearIso, mul]
+  · simp [shearIso]
 
 /-- The morphism `(e ∘ f, 1) : G ⟶ G ×_S G`. -/
 noncomputable def unitSection : G ⟶ pullback f f :=

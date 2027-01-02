@@ -59,8 +59,6 @@ open DCAG.Duality (ftsHomToBase)
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- Let `g : V ⟶ U` be a flat morphism of finite type between affine schemes, `U` Noetherian.  For

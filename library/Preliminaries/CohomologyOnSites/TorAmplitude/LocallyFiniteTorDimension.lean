@@ -50,8 +50,6 @@ universe u v w d
 
 namespace AlgebraicGeometry.RingedSite
 
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-
 variable (X : RingedSite.{u, v, w})
   [HasSheafify X.J AddCommGrpCat.{w}]
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
@@ -92,8 +90,6 @@ end AlgebraicGeometry.RingedSite
 namespace DCAG.SheafOfModules.DerivedTensorProduct
 
 open AlgebraicGeometry
-
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
 
 variable {X : RingedSite.{u, v, w}}
   [HasSheafify X.J AddCommGrpCat.{w}]

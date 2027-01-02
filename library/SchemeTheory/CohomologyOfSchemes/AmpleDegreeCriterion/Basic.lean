@@ -71,8 +71,6 @@ private theorem exists_isOpen_isClosed_singleton {X Z : TopCat} (i : Z ⟶ X)
 of `Z`, then `𝒫` has a section `s` with `y ∈ X_s` and `X_s` affine. -/
 theorem exists_sections_mem_isAffineOpen_nonvanishingOpen
     {X Z : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i] (P : X.Modules)
-    [DCAG.SheafOfModules.IsInvertible X.toRingedSpace.presheaf
-      (structureSheafRing X.toRingedSpace).property P]
     [hP' : DCAG.SheafOfModules.IsInvertible X.toRingedSpace.presheaf
       (structureSheafRing X.toRingedSpace).property P]
     (hzero : IsZero (((moduleGlobalSections X).rightDerived 1).obj
@@ -177,7 +175,7 @@ theorem isAmple_of_forall_exists_isZero_h1_idealSheaf {X : Scheme.{u}} [CompactS
       (structureSheafRing X.toRingedSpace).property L (n : ℤ))
     (DCAG.SheafOfModules.TensorPower.isInvertible_tensorPower X.toRingedSpace.presheaf
       (structureSheafRing X.toRingedSpace).property L (n : ℤ))
-    inferInstance hzero U hUaff y hyU hy
+    hzero U hUaff y hyU hy
     (by
       rw [Scheme.IdealSheafData.range_subschemeι,
         Scheme.IdealSheafData.coe_support_vanishingIdeal]

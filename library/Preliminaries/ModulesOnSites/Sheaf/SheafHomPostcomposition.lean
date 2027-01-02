@@ -121,25 +121,20 @@ def postcomp (u : G ⟶ G₁) (H : SheafHom Rc F G) (H' : SheafHom Rc F G₁) : 
         have hle : V.unop ≤ U.unop := f.unop.le
         have hf : f = (homOfLE hle).op := Subsingleton.elim _ _
         rw [hf]
-        change q V (H.obj.val.map (homOfLE hle).op s) =
-          H'.obj.val.map (homOfLE hle).op (q U s)
         exact postcomp_restrict u H H' hle s }
   exact ⟨PresheafOfModules.homMk p (by
     intro U r s
-    change q U (r • s) = r • q U s
     exact postcomp_smul u H H' U.unop r s)⟩
 
 /-- `postcomp u H H'` is the postcomposition with `u` on sections. -/
 lemma isPostcomp_postcomp (u : G ⟶ G₁) (H : SheafHom Rc F G) (H' : SheafHom Rc F G₁) :
     IsPostcomp Rc u H H' (postcomp u H H') := by
   intro U s
-  change H'.sectionsEquiv U ((H'.sectionsEquiv U).symm (H.sectionsEquiv U s ≫ u.over U)) = _
   exact (H'.sectionsEquiv U).apply_symm_apply _
 
 /-- The postcomposition with the identity is the identity. -/
 lemma postcomp_id (H : SheafHom Rc F G) : postcomp (𝟙 G) H H = 𝟙 H.obj := by
   refine eq_of_isPostcomp (isPostcomp_postcomp (𝟙 G) H H) (fun U s ↦ ?_)
-  change H.sectionsEquiv U s = H.sectionsEquiv U s ≫ SheafOfModules.Hom.over (𝟙 G) U
   exact (Category.comp_id _).symm.trans (congrArg (_ ≫ ·)
     ((SheafOfModules.overFunctor (structureSheaf Rc) U).map_id G).symm)
 

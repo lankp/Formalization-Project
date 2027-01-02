@@ -222,9 +222,6 @@ def unitOpenSectionOfMem :
     schemeSiteObject C hS (X := residueOver G u) hK ⟶ fibreOpenSite G C hS hU hR u hK W :=
   Over.homMk (ObjectProperty.homMk (unitOpenLiftOfMem G C hS hU hR u hK hP F W hmem)) (by
     apply ObjectProperty.hom_ext
-    change unitOpenLiftOfMem G C hS hU hR u hK hP F W hmem ≫
-      (fibreOpenImmersion G C hS hU hR u hK W ≫
-        (fibreSiteObject G C hS hU hR u hK).hom.hom) = _
     exact ((Category.assoc _ _ _).symm.trans
       (congrArg (fun k => k ≫ (fibreSiteObject G C hS hU hR u hK).hom.hom)
         (unitOpenLiftOfMem_fac G C hS hU hR u hK hP F W hmem))).trans

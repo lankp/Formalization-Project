@@ -246,9 +246,6 @@ theorem Algebra.isGeometricallyIntegral_tensorProduct_residueField
       (@GeometricallyIntegral : MorphismProperty Scheme.{u}) := by
     rw [GeometricallyIntegral.eq_geometrically, geometrically_eq_universally]
     exact MorphismProperty.universally_respectsIso _
-  change GeometricallyIntegral (Spec.map (CommRingCat.ofHom
-    (Algebra.TensorProduct.includeRight : p.ResidueField →ₐ[R]
-      S ⊗[R] p.ResidueField).toRingHom))
   have h : GeometricallyIntegral ((pullbackSpecIso R S p.ResidueField).inv ≫
       CategoryTheory.Limits.pullback.snd _ _) := by
     rw [MorphismProperty.cancel_left_of_respectsIso (P := @GeometricallyIntegral)]

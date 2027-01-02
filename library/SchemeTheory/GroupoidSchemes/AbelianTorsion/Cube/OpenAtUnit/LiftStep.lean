@@ -43,8 +43,7 @@ open DCAG.Algebraization
 open DCAG.Cohomology.FormalFunctions (baseIdealSheaf)
 open DCAG.Coherent (baseSectionHom baseIdealSheaf_ideal_eq_map)
 
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.submoduleCompleteLattice
-  CategoryTheory.Abelian.hasFiniteBiproducts
+attribute [local instance] CategoryTheory.Abelian.hasFiniteBiproducts
 
 universe u
 

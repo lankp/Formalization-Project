@@ -49,10 +49,6 @@ section Space
 
 variable (Y : RingedSpace.{u, u})
 
-attribute [local instance] DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorAdditive
-  DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorObjAdditive
-  hasMapBifunctorSheafTensor
-
 /-- In a distinguished triangle of `K(O_Y)`, the third object is K-flat if the first two are. -/
 theorem isKFlat_obj₃_of_distTriang
     (T : Triangle
@@ -74,7 +70,7 @@ instance pullbackOnHomotopy_isTriangulated :
 
 /-- The derived pullback commutes with the shift. -/
 @[instance_reducible, stacks 06YJ "compatibility with shifts"]
-instance derivedPullback_commShift :
+instance instCommShiftDerivedPullback :
   (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f).CommShift ℤ :=
   DCAG.PseudoCoherence.leftDerivedCommShift
     (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f)
@@ -172,4 +168,3 @@ end
 end DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces
 
 end
-

@@ -48,7 +48,6 @@ namespace DCAG.AlgebraicSpace.IsBirationalHom
 
 open DCAG.DirectImageLocalization
 
-attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}

@@ -228,7 +228,6 @@ lemma AdicCompletion.ker_evalₐ_eq_pow_maximalIdeal (R : Type*) [CommRing R] [I
   rw [AdicCompletion.maximalIdeal_eq_map, ← Ideal.map_pow]
   ext x
   rw [RingHom.mem_ker]
-  change AdicCompletion.evalₐ (IsLocalRing.maximalIdeal R) n x = 0 ↔ _
   rw [← Submodule.restrictScalars_mem R, ← Ideal.smul_top_eq_map,
     AdicCompletion.pow_smul_top_eq_ker_eval
       (IsLocalRing.maximalIdeal R).fg_of_isNoetherianRing]
@@ -255,11 +254,8 @@ lemma AdicCompletion.quotientEquiv_mk (R : Type*) [CommRing R]
     AdicCompletion.quotientEquiv R n
         (Ideal.Quotient.mk _ (algebraMap R (AdicCompletion (IsLocalRing.maximalIdeal R) R) r)) =
       Ideal.Quotient.mk _ r := by
-  change AdicCompletion.quotientEquiv R n
-      (Ideal.Quotient.mk _ (AdicCompletion.of (IsLocalRing.maximalIdeal R) R r)) = _
   simp only [AdicCompletion.quotientEquiv, RingEquiv.trans_apply, Ideal.quotEquivOfEq_mk,
     RingHom.quotientKerEquivOfSurjective_apply_mk]
-  change AdicCompletion.evalₐ _ n (AdicCompletion.of _ R r) = _
   exact AdicCompletion.evalₐ_of _ n r
 
 private theorem isLocalization_atMaximal (R : Type u) [CommRing R] [IsLocalRing R] :

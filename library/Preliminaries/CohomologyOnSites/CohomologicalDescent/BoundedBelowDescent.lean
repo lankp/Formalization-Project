@@ -126,7 +126,6 @@ theorem isTriangulated_derivedPullback : (derivedPullback f).IsTriangulated :=
 /-- If `f^*` is exact and the cohomology of `K` is zero below degree `n`, then so is that of
 `Rf_* K`. -/
 theorem isGE_derivedPushforward_obj
-    [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     (K : DerivedCategory (SheafOfModules.{w} (ringSheaf X.O)))
     (n : ℤ) (hK : K.IsGE n) : ((derivedPushforward f).obj K).IsGE n :=
   have := isTriangulated_derivedPullback f
@@ -136,8 +135,7 @@ theorem isGE_derivedPushforward_obj
 
 /-- If `f^*` is exact, then the adjunction `Lf^* ⊣ Rf_*` is one of triangulated functors, for the
 shifts of `Rf_*` that come from those of `Lf^*`. -/
-theorem exists_isTriangulated_adjunction
-    [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] :
+theorem exists_isTriangulated_adjunction :
     ∃ (_ : (derivedPushforward f).CommShift ℤ),
       (derivedPullbackPushforwardAdjunctionOfExact f).IsTriangulated := by
   have := isTriangulated_derivedPullback f
@@ -153,7 +151,6 @@ end Exact
 every `q`, then `Lf^* Rf_* K ⟶ K` is an isomorphism. -/
 @[stacks 0D7S]
 theorem isIso_derivedCounit_app_of_isIso_homology
-    [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     (hmos : f.u.IsMorphismOfSites Y.J X.J)
     (hf : SheafOfModules.IsFlatMapULift.{w, w, w}
       (DCAG.PullbackFactorization.auxHomH f).fSharp) :

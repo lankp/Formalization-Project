@@ -111,13 +111,11 @@ noncomputable def pullbackModuleObjRestrictScalarsInv :
     exact moduleSMulObj_restrictScalars α G (Φ ⋙ sectionsFunctor J X) r x
 
 /-- `pullbackModuleObjRestrictScalarsHom` is the identity on the sheaves of sets. -/
-@[simp]
 lemma moduleSheafFunctor_map_pullbackModuleObjRestrictScalarsHom :
     (Sheaf.moduleSheafFunctor (pullbackRingSheaf J Φ S')).map
       (pullbackModuleObjRestrictScalarsHom J Φ α G) = 𝟙 _ := rfl
 
 /-- `pullbackModuleObjRestrictScalarsInv` is the identity on the sheaves of sets. -/
-@[simp]
 lemma moduleSheafFunctor_map_pullbackModuleObjRestrictScalarsInv :
     (Sheaf.moduleSheafFunctor (pullbackRingSheaf J Φ S')).map
       (pullbackModuleObjRestrictScalarsInv J Φ α G) = 𝟙 _ := rfl

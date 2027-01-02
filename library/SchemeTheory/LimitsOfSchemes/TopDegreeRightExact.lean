@@ -73,8 +73,6 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.TopDegreeBaseChange
 
-attribute [local instance] HasDerivedCategory.standard
-
 section General
 
 variable {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]

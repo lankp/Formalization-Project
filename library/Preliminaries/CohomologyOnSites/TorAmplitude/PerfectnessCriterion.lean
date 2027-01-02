@@ -59,8 +59,6 @@ universe u d
 
 namespace DCAG.SheafOfModules.DerivedTensorProduct
 
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-
 variable {X : RingedSite.{u, u, u}} [HasSheafify X.J AddCommGrpCat.{u}]
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   [HasDerivedCategory.{d} (RingedSite.Modules.{u, u, u} X)]
@@ -98,9 +96,6 @@ variable [∀ U : X.C, HasSheafify (X.J.over U) AddCommGrpCat.{u}]
   [∀ U : X.C, (X.J.over U).WEqualsLocallyBijective AddCommGrpCat.{u}]
 
 attribute [local instance] RingedSite.iterHasSheafify RingedSite.iterWEq
-  RingedSite.iterHasSheafifyAll RingedSite.iterWEqAll
-  RingedSite.sliceRestrictionPreservesFiniteLimits
-      RingedSite.sliceRestrictionPreservesFiniteColimits
 
 omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   [HasDerivedCategory.{d} (RingedSite.Modules.{u, u, u} X)]
@@ -143,8 +138,7 @@ variable [hSliceDerived : ∀ U : X.C, HasDerivedCategory.{d} (RingedSite.Module
   [∀ (U : X.C) (K L : CochainComplex (RingedSite.Modules.{u, u, u} (X.over U)) ℤ),
     HomologicalComplex.HasMapBifunctor K L (sheafTensor (X.over U).O) (ComplexShape.up ℤ)]
 
-attribute [local instance] RingedSite.sliceHasDerivedCategory sliceDerived sliceTensorAdditive
-  sliceTensorObjAdditive sliceHasMapBifunctor
+attribute [local instance] RingedSite.sliceHasDerivedCategory
 
 /-- Let `K` be a complex with tor-amplitude in `[a, ∞)`, and let `P ⟶ K|_V` be an approximation in
 the degrees `≥ a - 1` by a strictly perfect complex with terms in the degrees `≤ b`. Then `K` is

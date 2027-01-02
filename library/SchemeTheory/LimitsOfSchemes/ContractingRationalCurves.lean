@@ -60,8 +60,6 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.TopDegreeBaseChange
 
-attribute [local instance] HasDerivedCategory.standard
-
 noncomputable section
 
 variable {X Y : Scheme.{u}}

@@ -38,9 +38,6 @@ under direct sums. So it has direct sums, and they are those of `D(𝒪_X)`.
 * [Stacks Project, Tag 01AH](https://stacks.math.columbia.edu/tag/01AH)
 -/
 
--- The locally small derived categories of sheaves of modules.
-attribute [local instance] SheafOfModules.hasDerivedCategory
-
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits CategoryTheory.ObjectProperty

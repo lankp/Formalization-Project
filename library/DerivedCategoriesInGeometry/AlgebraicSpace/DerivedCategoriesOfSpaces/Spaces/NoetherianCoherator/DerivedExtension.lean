@@ -57,8 +57,6 @@ public import SchemeTheory.ProEtaleCohomology.Spaces.ProetaleComparison
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [local instance] HasDerivedCategory.standard
-
 universe u
 
 namespace AlgebraicGeometry.Space

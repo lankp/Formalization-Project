@@ -41,8 +41,6 @@ namespace DCAG.Duality
 open ChartCompactification DCAG.Duality.ProjectiveSpace AlgebraicGeometry.ProjectiveSpace
   DCAG.AlgebraicGeometry.ProjPolyChart
 
-attribute [local instance] MvPolynomial.gradedAlgebra
-
 variable {S : Scheme.{u}} [AlgebraicGeometry.IsNoetherian S] {X Y : FTS S} (f : X ⟶ Y)
   (j : CompactificationOf (Over.mk f.left))
 

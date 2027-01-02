@@ -47,7 +47,6 @@ variable {X : TopCat.{u}}
 
 /-- The stalk map of a morphism of sheaves of modules sends the germ at `x` of a section to the germ
 at `x` of its image. -/
-@[simp]
 theorem stalkMap_germ {M N : _root_.SheafOfModules.{u} O} (f : M ⟶ N) (U : Opens X)
     (hx : x ∈ U) (s : M.val.obj (op U)) :
     (stalkMap O x f).hom ((TopCat.Presheaf.germ M.val.presheaf U x hx).hom s) =

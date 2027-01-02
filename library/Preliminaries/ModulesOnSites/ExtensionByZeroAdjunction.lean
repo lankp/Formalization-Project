@@ -134,7 +134,6 @@ noncomputable def directSumPresheaf (G : PresheafOfModules.{u} ((Over.forget U).
     rw [presheafRestriction_ι_apply U S G (f ≫ g) φ (g.unop ≫ f.unop ≫ φ)
       (Category.assoc _ _ _), presheafRestriction_ι_apply U S G f φ (f.unop ≫ φ) rfl,
       presheafRestriction_ι_apply U S G g (f.unop ≫ φ) (g.unop ≫ f.unop ≫ φ) rfl]
-    change @Eq (↑(∐ presheafSummands U S G Z)) _ _
     exact congrArg
       (fun t : G.obj (op (Over.mk (g.unop ≫ f.unop ≫ φ))) =>
         Sigma.ι (presheafSummands U S G Z) (g.unop ≫ f.unop ≫ φ) t)
@@ -289,7 +288,6 @@ adjunction at `φ`. The equality is heterogeneous, since the two rings of sectio
 definition only. -/
 @[stacks 03DI "canonical direct-sum comparison"]
 theorem extensionByZeroPresheafSectionIso_inv_ι
-    [HasWeakSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
     (G : SheafOfModules.{u} (R.over U)) (V : C) (φ : V ⟶ U) :
     HEq (Limits.Sigma.ι (extensionByZeroSummands J R U G V) φ ≫
       (extensionByZeroPresheafSectionIso J R U G V).inv)

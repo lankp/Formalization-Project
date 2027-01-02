@@ -111,7 +111,6 @@ theorem canonical_isSmallest {X : Scheme.{u}} (x : X) :
   let φ : X.residueField x ⟶ .of p.carrier :=
     (X.residueFieldCongr he).inv ≫ e.2
   have hfac : Spec.map φ ≫ (canonical X x).map = p.map := by
-    change Spec.map φ ≫ X.fromSpecResidueField x = p.map
     calc
       Spec.map φ ≫ X.fromSpecResidueField x =
           Spec.map e.2 ≫ (Spec.map (X.residueFieldCongr he).inv ≫

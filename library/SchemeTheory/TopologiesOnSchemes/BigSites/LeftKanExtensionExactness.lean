@@ -34,8 +34,7 @@ finite limits. -/
 theorem lan_preservesFiniteLimits_of_representablyFlat.{s₁, s₂, w, x₁, x₂}
     {A : Type x₁} [Category.{s₁} A] {D : Type x₂} [Category.{s₂} D]
     (F : A ⥤ D) [RepresentablyFlat F]
-    [∀ Y : Dᵒᵖ, Small.{w} (CostructuredArrow F.op Y)]
-    [∀ Y : Dᵒᵖ, Small.{w + 1} (CostructuredArrow F.op Y)] :
+    [∀ Y : Dᵒᵖ, Small.{w} (CostructuredArrow F.op Y)] :
     PreservesFiniteLimits (F.op.lan : (Aᵒᵖ ⥤ Type w) ⥤ Dᵒᵖ ⥤ Type w) := by
   apply preservesFiniteLimits_of_preservesFiniteLimitsOfSize.{w}
   intro I _ _

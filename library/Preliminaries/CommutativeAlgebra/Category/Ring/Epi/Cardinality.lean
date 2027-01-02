@@ -153,7 +153,7 @@ private theorem eq_of_factorization {R S : Type*} [CommRing R] [CommRing S] [Alg
 no `c : k` satisfies `algebraMap k A c = t`, there is `φ : A →ₗ[k] k` with `φ 1 = 0` and
 `φ t = 1`. -/
 theorem exists_linearMap_one_eq_zero_of_forall_algebraMap_ne (k A : Type u) [Field k]
-    [CommRing A] [Algebra k A] [Nontrivial A] {t : A} (ht : ∀ c : k, algebraMap k A c ≠ t) :
+    [CommRing A] [Algebra k A] {t : A} (ht : ∀ c : k, algebraMap k A c ≠ t) :
     ∃ φ : A →ₗ[k] k, φ 1 = 0 ∧ φ t = 1 := by
   have hnm : t ∉ Submodule.span k {(1 : A)} := by
     rw [Submodule.mem_span_singleton]

@@ -34,14 +34,10 @@ The fibres of `f` are of finite type over fields, so they are locally Noetherian
 * [Stacks Project, Tag 0BZZ](https://stacks.math.columbia.edu/tag/0BZZ)
 -/
 
--- `D(𝒪_X)` in the locally small model, which is not a global instance.
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 
-attribute [local instance 5000] HasDerivedCategory.standard
 attribute [local instance 10000] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 universe u

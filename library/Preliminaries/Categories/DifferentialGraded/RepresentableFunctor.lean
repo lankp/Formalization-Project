@@ -174,7 +174,7 @@ noncomputable def representableDGFunctor :
     (representableDGFunctor A x).map f = repPostcompHomogeneousMap A x f := rfl
 
 /-- On underlying linear maps, the representable functor is postcomposition. -/
-@[simp] theorem representableDGFunctor_map_val {y z : A.Obj} {m : ℤ} (f : A.Hom y z m) :
+theorem representableDGFunctor_map_val {y z : A.Obj} {m : ℤ} (f : A.Hom y z m) :
     ((representableDGFunctor A x).map f).1 = repPostcomp A x f := rfl
 
 end DGCategory

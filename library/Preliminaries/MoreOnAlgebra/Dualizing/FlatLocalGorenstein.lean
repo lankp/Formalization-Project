@@ -76,7 +76,7 @@ private noncomputable def derivedExtUliftEquiv {R : Type uA} [CommRing R]
 
 /-- The groups `Ext^i(k, R)` vanish for large `i` if and only if they do so in a larger universe. -/
 private lemma residueExtVanish_iff_ulift (R : Type uA) [CommRing R]
-    [IsNoetherianRing R] [IsLocalRing R] :
+    [IsLocalRing R] :
     (∃ b : ℤ, ∀ i : ℤ, b < i →
       Subsingleton (DerivedCategory.Ext
         ((DerivedCategory.singleFunctor (ModuleCat.{uA} R) 0).obj

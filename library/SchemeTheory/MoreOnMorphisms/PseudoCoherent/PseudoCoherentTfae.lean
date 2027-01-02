@@ -41,8 +41,6 @@ namespace AlgebraicGeometry
 
 universe u
 
-attribute [local instance] HasDerivedCategory.standard
-
 variable {X S : Scheme.{u}} (f : X ⟶ S)
 
 /-- For `f` locally of finite type, `𝒪_X` is `m`-pseudo-coherent relative to `S` if and only if, for

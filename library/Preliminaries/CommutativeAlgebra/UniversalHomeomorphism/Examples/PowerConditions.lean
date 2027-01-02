@@ -213,7 +213,6 @@ theorem satisfiesGeneratingCondition_iff_structuralCondition
     Subfield.closure ((k : Set K) ∪ {x : K | ∃ n > 0, x ^ p ^ n ∈ k ∧ (p ^ n : ℕ) • x ∈ k}) = ⊤ ↔
       k = ⊤ ∨ (ringChar K = p ∧ IsPurelyInseparable k K) := by
   have hpf : Fact p.Prime := ⟨hp⟩
-  change Subfield.closure ((k : Set K) ∪ k.powNsmulSet p) = ⊤ ↔ _
   constructor
   · exact eq_top_or_isPurelyInseparable_of_closure_eq_top k p hp
   · rintro (hktop | ⟨hchar, hinsep⟩)

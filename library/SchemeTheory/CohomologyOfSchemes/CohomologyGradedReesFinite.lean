@@ -133,8 +133,7 @@ end SheafOfModules.GradedModule
 
 namespace DCAG.Cohomology.FormalFunctions
 
-attribute [local instance] AlgebraicGeometry.modulesLinear baseSectionsAlgebra
-  DCAG.Algebraization.sectionsModuleΓ DCAG.Algebraization.sectionsModuleΓSheaf
+attribute [local instance] baseSectionsAlgebra
 
 variable {A : Type u} [CommRing A] (I : Ideal A) (X : Over (Spec (.of A)))
 
@@ -589,12 +588,6 @@ theorem transferHom_smul {k n : ℕ} (b : ↥(reesGrading I k))
     transferHom I X F p (k + n)
         (gradedCohomologySmul I X (reesFiltrationModule I X F) p b y) =
       (cohomologyIdealPowerSystem I X F p).gsmul b (transferHom I X F p n y) := by
-  change ((cohomologyFunctor X p).map (filtrationPieceIso I X F (k + n))).hom
-      (((cohomologyFunctor X p).map (actHom I X (reesFiltrationModule I X F) b (n : ℤ)
-        (degree_add_eq k n))).hom y) =
-    ((cohomologyFunctor X p).map
-        (idealPowerSmul I X F (le_refl (k + n)) (reesElt I b) (reesElt_mem I b))).hom
-      (((cohomologyFunctor X p).map (filtrationPieceIso I X F n)).hom y)
   exact (cohomologyFunctor_map_map_apply X p _ _ _
     (actHom_comp_filtrationPieceIso I X F k n b) y).trans
     (cohomologyFunctor_map_comp_apply X p _ _ y).symm
@@ -647,8 +640,6 @@ theorem transferAddHom_surjective : Function.Surjective (transferAddHom I X F p)
         (((cohomologyFunctor X p).map (filtrationPieceIsoInv I X F n)).hom y), ?_⟩
       rw [transferAddHom_of]
       refine congrArg (DirectSum.of _ n) ?_
-      change ((cohomologyFunctor X p).map (filtrationPieceIso I X F n)).hom
-          (((cohomologyFunctor X p).map (filtrationPieceIsoInv I X F n)).hom y) = y
       exact (cohomologyFunctor_map_map_apply X p _ _ _ (filtrationPieceIsoInv_comp I X F n) y).trans
         (cohomologyFunctor_map_id_apply X p y)
   | add z z' hz hz' =>
@@ -680,7 +671,6 @@ theorem isCohomologyReesFinite_of_isCoherent [IsNoetherianRing A]
     h0897 (reesFiltrationModule I X F) inferInstance hX hft
       (isQuasicoherent_piece_reesFiltrationModule I X F)
       (isZero_piece_reesFiltrationModule_of_neg I X F)
-  change Module.Finite (⨁ n, ↥(reesGrading I n)) (⨁ n, cohomologyIdealPower I X F p n)
   exact Module.Finite.of_surjective (transferLinear I X F p) (transferLinear_surjective I X F p)
 
 end Bridge

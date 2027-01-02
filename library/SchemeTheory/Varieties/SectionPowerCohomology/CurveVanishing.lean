@@ -63,10 +63,10 @@ variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
 
 /-! ### Surjectivity on `H¹` from the cokernel alone -/
 
-/-- Let `X` be a proper scheme over a field on which the second cohomology of every module vanishes.
-A morphism of `𝒪_X`-modules, not necessarily injective, whose cokernel has vanishing `H¹` induces a
+/-- Let `X` be a scheme over a field on which the second cohomology of every module vanishes. A
+morphism of `𝒪_X`-modules, not necessarily injective, whose cokernel has vanishing `H¹` induces a
 surjection on `H¹`. -/
-theorem surjective_cohomologyOverFieldMap_one_of_isZero_cokernel [IsProper f]
+theorem surjective_cohomologyOverFieldMap_one_of_isZero_cokernel
     {M N : X.Modules} (φ : M ⟶ N)
     (htwo : ∀ G : X.Modules, IsZero (cohomologyOverField k f G 2))
     (hcoker : IsZero (cohomologyOverField k f (cokernel φ) 1)) :
@@ -112,8 +112,6 @@ attribute [local implicit_reducible] _root_.SheafOfModules.forget
 variable (L : SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
   [DCAG.SheafOfModules.IsInvertible X.presheaf
     (structureSheafRing X.toRingedSpace).property L]
-
-attribute [local instance] DCAG.SheafOfModules.tensorRightEquiv
 
 variable (s : L.sections)
 

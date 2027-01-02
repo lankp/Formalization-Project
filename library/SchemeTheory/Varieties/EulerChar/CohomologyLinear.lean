@@ -121,9 +121,6 @@ def unitHomLinearEquivCohomologyZero (M : X.Modules) :
   exact .ofBijective
     { toFun := ev
       map_add' := fun g h ↦ by
-        change (cohomologyOverFieldZeroIsoSections k f M).inv.hom
-          ((g.val.app (op ⊤)).hom (1 : X.ringCatSheaf.obj.obj (op ⊤)) +
-            (h.val.app (op ⊤)).hom (1 : X.ringCatSheaf.obj.obj (op ⊤))) = _
         exact map_add _ _ _
       map_smul' := fun c g ↦ by
         change (cohomologyOverFieldZeroIsoSections k f M).inv.hom ((g.val.app (op ⊤)).hom

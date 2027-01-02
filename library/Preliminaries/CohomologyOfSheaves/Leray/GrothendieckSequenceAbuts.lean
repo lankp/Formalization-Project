@@ -55,8 +55,6 @@ end CategoryTheory.Abelian.SpectralObject
 
 namespace DCAG.Cohomology.LerayTruncation
 
-attribute [local instance] HasDerivedCategory.standard
-
 attribute [local instance] commShiftRightDerivedFunctorPlus isTriangulatedRightDerivedFunctorPlus
 
 section Generic
@@ -124,11 +122,8 @@ open DCAG.Cohomology.DerivedPushforwardSections
 
 attribute [local instance] HasDerivedCategory.standard
 
--- Otherwise instance search tries to prove that the terms of an unknown complex are injective.
-attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
-
-attribute [local instance] DCAG.Cohomology.PushforwardAcyclic.sheafOfModules_abelian
-  evaluationAdditive RingedSpaceModuleAdjunction.modulePushforward_additive
+attribute [local instance] DCAG.Cohomology.PushforwardAcyclic.instAbelianSheafOfModules
+  evaluationAdditive
 
 /-- The spectral sequence of the Leray spectral object of `f : X ⟶ Y` at `K` abuts to
 `H^n(Y, Rf_* K)`. -/

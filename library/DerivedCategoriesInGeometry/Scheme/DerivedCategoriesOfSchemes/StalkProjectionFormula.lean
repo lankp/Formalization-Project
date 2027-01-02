@@ -128,8 +128,6 @@ end CochainComplex.DerivedTensor
 
 namespace AlgebraicGeometry.Scheme.Hom
 
-attribute [local instance] DCAG.StalkTensor.commRingStalk
-
 section StalkSpellings
 
 variable {Z : Scheme.{u}} (z : Z)
@@ -187,10 +185,6 @@ def pullbackStalkRingCatIso :
           (AlgebraicGeometry.ringCatStalkRingEquiv y).symm.toRingHom).symm)
 
 section ProjectionFormula
-
-attribute [local instance] DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorAdditive
-  DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorObjAdditive
-  DCAG.Topology.SheafTensorAdditiveOnOpens.hasMapBifunctorSheafTensor
 
 variable {X : Scheme.{u}}
 

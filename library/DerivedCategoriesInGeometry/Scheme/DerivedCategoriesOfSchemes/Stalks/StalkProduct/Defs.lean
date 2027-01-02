@@ -25,6 +25,7 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Fo
 
 @[expose] public noncomputable section
 
+open AlgebraicGeometry.Scheme.Modules (derivedPullback)
 open CategoryTheory DerivedCategory RingTheory.TorProducts
   CochainComplex.DerivedTensor CochainComplex.DerivedExtensionScalars
 open DCAG.ModuleSkyscraper (modulesStalkFunctor)
@@ -41,7 +42,7 @@ variable {W Y : Scheme.{u}} (p : W ⟶ Y) (v : W)
 /-- The stalk at `v` of the derived pullback of a module in degree zero is the derived extension of
 scalars of its stalk at `p(v)`. -/
 def derivedPullbackSingleStalkIso (M : Y.Modules) :
-    (derivedStalkFunctor v).obj ((dpull p).obj ((singleFunctor Y.Modules 0).obj M)) ≅
+    (derivedStalkFunctor v).obj ((derivedPullback p).obj ((singleFunctor Y.Modules 0).obj M)) ≅
       (totalDerivedExtensionScalars.{u, u, u} (p.stalkMap v).hom).functor.obj
         ((singleFunctor (ModuleCat.{u} (Y.presheaf.stalk (p v))) 0).obj
           ((modulesStalkFunctor Y (p v)).obj M)) :=
@@ -53,7 +54,8 @@ def derivedPullbackSingleStalkIso (M : Y.Modules) :
 def pullbackStalkClass (M : Y.Modules) :
     (modulesStalkFunctor Y (p v)).obj M →ₛₗ[(p.stalkMap v).hom]
       (homologyFunctor (ModuleCat.{u} (W.presheaf.stalk v)) 0).obj
-        ((derivedStalkFunctor v).obj ((dpull p).obj ((singleFunctor Y.Modules 0).obj M))) :=
+        ((derivedStalkFunctor v).obj
+          ((derivedPullback p).obj ((singleFunctor Y.Modules 0).obj M))) :=
   ((homologyFunctor (ModuleCat.{u} (W.presheaf.stalk v)) 0).map
       (p.derivedPullbackSingleStalkIso v M).inv).hom ∘ₛₗ
     extendClass (p.stalkMap v).hom _ 0 ∘ₛₗ
@@ -68,7 +70,7 @@ def stalkProduct (E : DerivedCategory W.Modules) (M : Y.Modules) (n : ℤ)
       ((derivedStalkFunctor v).obj E)) (m : (modulesStalkFunctor Y (p v)).obj M) :
     (homologyFunctor (ModuleCat.{u} (W.presheaf.stalk v)) (n + 0)).obj ((derivedStalkFunctor v).obj
       (((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor W.toRingedSpace.sheaf).obj
-        E).obj ((dpull p).obj ((singleFunctor Y.Modules 0).obj M)))) :=
+        E).obj ((derivedPullback p).obj ((singleFunctor Y.Modules 0).obj M)))) :=
   (homologyFunctor (ModuleCat.{u} (W.presheaf.stalk v)) (n + 0)).map
     (derivedStalkTensorIso W v E _).inv (product _ _ n 0 e (p.pullbackStalkClass v M m))
 
@@ -83,9 +85,10 @@ def tensorStalkProduct (E : DerivedCategory W.Modules) (M : Y.Modules) (n : ℤ)
       ((homologyFunctor (ModuleCat.{u} (W.presheaf.stalk v)) (n + 0)).obj
         ((derivedStalkFunctor v).obj
           (((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor W.toRingedSpace.sheaf).obj
-            E).obj ((dpull p).obj ((singleFunctor Y.Modules 0).obj M))))) :=
+            E).obj ((derivedPullback p).obj ((singleFunctor Y.Modules 0).obj M))))) :=
   let μ := (product ((derivedStalkFunctor v).obj E)
-    ((derivedStalkFunctor v).obj ((dpull p).obj ((singleFunctor Y.Modules 0).obj M))) n 0).compr₂
+    ((derivedStalkFunctor v).obj ((derivedPullback p).obj ((singleFunctor Y.Modules 0).obj M))) n
+      0).compr₂
       ((homologyFunctor (ModuleCat.{u} (W.presheaf.stalk v)) (n + 0)).map
         (derivedStalkTensorIso W v E _).inv).hom
   TensorProduct.lift (LinearMap.mk₂ _ (p.stalkProduct v E M n)

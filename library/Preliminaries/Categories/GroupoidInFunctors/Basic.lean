@@ -236,7 +236,6 @@ theorem Hom.evaluation_obj {C : Type u} [Category.{v} C]
     (F.evaluation T).obj x = F.mapObjects.app T x := rfl
 
 /-- `Hom.evaluation` on the arrow of a morphism is the map on arrows. -/
-@[simp]
 theorem Hom.evaluation_map_arrow {C : Type u} [Category.{v} C]
     {G H : GroupoidInFunctors C} (F : Hom G H) (T : C)
     {x y : G.Evaluation T} (f : x ⟶ y) :

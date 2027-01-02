@@ -47,7 +47,7 @@ attribute [local instance] HasDerivedCategory.standard
 
 /-- Restriction of scalars along an isomorphism of rings preserves perfect objects. -/
 theorem isPerfect_restrictScalars_ringEquiv
-    {R : Type u} {S : Type v} [CommRing R] [CommRing S] [Small.{w} R] [Small.{w} S] (e : S ≃+* R)
+    {R : Type u} {S : Type v} [CommRing R] [CommRing S] [Small.{w} S] (e : S ≃+* R)
     (K : DerivedCategory (ModuleCat.{w} R)) (hK : IsPerfect K) :
     IsPerfect ((ModuleCat.restrictScalars.{w} e.toRingHom).mapDerivedCategory.obj K) := by
   let F := ModuleCat.restrictScalars.{w} e.toRingHom
@@ -71,8 +71,6 @@ theorem moduleCat_hasExactLimitsOfShape_discrete_nat {R : Type u} [CommRing R] :
     HasExactLimitsOfShape (Discrete ℕ) (ModuleCat.{max u v} R) :=
   HasExactLimitsOfShape.domain_of_functor (Discrete ℕ)
     (DCAG.TorAmplitude.scalarLift.{u, v} (R := R))
-
-attribute [local instance] moduleCat_hasExactLimitsOfShape_discrete_nat
 
 /-- The perfect objects of the derived category of `R`-modules, in a universe larger than that of
 `R`, are the compact objects. -/

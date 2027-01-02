@@ -60,11 +60,9 @@ shifts is zero ([Stacks, Tag 0BQR]).
 * [Stacks Project, Tag 0BQR](https://stacks.math.columbia.edu/tag/0BQR)
 -/
 
--- The locally small models of `D(R)` for modules, of `D(R)` for sheaves of modules on a small site
--- and of `D(𝒪_X)`, which are not global instances.
-attribute [local instance] ModuleCat.hasDerivedCategory
+-- The locally small model of `D(R)` for sheaves of modules on a small site, which is not a global
+-- instance.
 attribute [local instance] SheafOfModules.hasDerivedCategory
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 @[expose] public noncomputable section
 

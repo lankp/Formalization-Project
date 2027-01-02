@@ -88,10 +88,10 @@ attribute [local instance high] HasDerivedCategory.standard
 
 namespace AlgebraicGeometry
 
-/-- In a connected Noetherian sober space, a closed point which is the generic point of an
-irreducible component is the whole space. -/
+/-- In a connected Noetherian space, a closed point which is the generic point of an irreducible
+component is the whole space. -/
 theorem eq_univ_of_isClosed_of_mem_genericPoints {Z : Type*} [TopologicalSpace Z]
-    [NoetherianSpace Z] [QuasiSober Z] [T0Space Z] [ConnectedSpace Z] {x : Z}
+    [NoetherianSpace Z] [ConnectedSpace Z] {x : Z}
     (hx : IsClosed ({x} : Set Z)) (hg : x ∈ genericPoints Z) : ({x} : Set Z) = Set.univ := by
   have hcomp : ({x} : Set Z) ∈ irreducibleComponents Z := by
     rwa [genericPoints, Set.mem_ofPred_eq, hx.closure_eq] at hg

@@ -45,9 +45,7 @@ universe u
 namespace DCAG.Cohomology.LeftDualPerfect
 
 attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
-  SheafOfModules.symmetricCategorySheafTensor SheafOfModules.monoidalPreadditiveSheafTensor
-  SheafOfModules.monoidalClosedSheafTensor
-  SheafOfModules.preservesColimit_tensorRight_sheafTensor
+  SheafOfModules.monoidalPreadditiveSheafTensor
 
 variable {T : TopCat.{u}} (R : Sheaf (Opens.grothendieckTopology T) CommRingCat.{u})
 

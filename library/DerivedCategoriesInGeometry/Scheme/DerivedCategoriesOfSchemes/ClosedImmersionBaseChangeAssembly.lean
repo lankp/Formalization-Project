@@ -222,8 +222,6 @@ section Square
 
 variable {Z' X' Z X : Scheme.{u}} {i' : Z' ⟶ X'} {g : Z' ⟶ Z} {f : X' ⟶ X} {i : Z ⟶ X}
 
-attribute [local instance] isLeftDerived_alphaG isLeftDerived_alphaH
-
 open DCAG.Cohomology.DerivedBaseChange in
 /-- `derivedPullback_diagonal_eq` read at an object of `D(𝒪_X)`.  This is the comparison the
 kernel can afford; see `DCAG.DerivedBaseChangeSplit.eqToIso_hom_app_eq`. -/

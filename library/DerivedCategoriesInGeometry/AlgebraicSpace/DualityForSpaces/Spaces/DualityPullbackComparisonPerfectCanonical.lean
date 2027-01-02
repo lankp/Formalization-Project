@@ -38,8 +38,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
   (f : X ⟶ Y)
   (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS X.1)
@@ -69,7 +67,6 @@ theorem isIso_quasicoherentDerivedCompareWithPullbackTensor_of_exactPairing
     (tensorLeftAdjunction ((quasicoherentDerivedModulePullback f).obj K)
       ((quasicoherentDerivedModulePullback f).obj K'))
     (tensorLeftAdjunction K K') ?_ L
-  change _ = inv (D.projectionFormulaTwoSquare K)
   apply IsIso.eq_inv_of_inv_hom_id
   rw [hπ K, hπ K']
   exact ProjectionFormula.mateEquiv_projection_comp_projection _ D.adj K K'

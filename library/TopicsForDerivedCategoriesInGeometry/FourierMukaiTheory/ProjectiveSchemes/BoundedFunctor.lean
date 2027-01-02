@@ -22,8 +22,8 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Rela
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.CohomologyGapSplitting
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.DiagonalCover
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.ExtVanishingRegular
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.Basic
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.ProjectionDisplay
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukaiPushforwardTriangulated
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.ProjectiveSpace.TwistDetection
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.ProjectiveSpace.TwistTower
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.StrongGenerator.CohomologicalWindow
@@ -80,6 +80,7 @@ range which does not depend on `l`; and for large `l` these groups detect the co
 
 public section
 
+open AlgebraicGeometry.Scheme.Modules (derivedPullback derivedPushforward)
 open CategoryTheory CategoryTheory.Limits CategoryTheory.ObjectProperty Opposite
 open DCAG.AlgebraicGeometry DCAG.Ample
 open DCAG.AlgebraicGeometry.ProjTwistTensorPow (twistOver)
@@ -120,19 +121,20 @@ theorem exists_forall_subsingleton_hom_shift [CompactSpace X] [QuasiSeparatedSpa
     · exact C.isZero_of_isLE 0 _ (by lia)
 
 /-- `Hom(T[i], Rq_*M) = 0` if `Hom(Lq^*T, M[-i]) = 0`. -/
-theorem subsingleton_shift_hom_dpush (q : X ⟶ Y) (T : DerivedCategory Y.Modules)
-    (M : DerivedCategory X.Modules) (i : ℤ) (h : Subsingleton ((dpull q).obj T ⟶ M⟦-i⟧)) :
-    Subsingleton (T⟦i⟧ ⟶ (dpush q).obj M) := by
+theorem subsingleton_shift_hom_derivedPushforward (q : X ⟶ Y) (T : DerivedCategory Y.Modules)
+    (M : DerivedCategory X.Modules) (i : ℤ) (h : Subsingleton ((derivedPullback q).obj T ⟶ M⟦-i⟧)) :
+    Subsingleton (T⟦i⟧ ⟶ (derivedPushforward q).obj M) := by
   let := DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforwardCommShift
     q.toLRSHom.toShHom
   let adj := DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedAdjunction
     q.toLRSHom.toShHom
-  let e₁ : ((dpull q).obj T ⟶ M⟦-i⟧) ≃ (T ⟶ (dpush q).obj (M⟦-i⟧)) := adj.homEquiv _ _
-  let e₂ : (dpush q).obj (M⟦-i⟧) ≅ ((dpush q).obj M)⟦-i⟧ :=
+  let e₁ : ((derivedPullback q).obj T ⟶ M⟦-i⟧) ≃ (T ⟶ (derivedPushforward q).obj (M⟦-i⟧)) :=
+      adj.homEquiv _ _
+  let e₂ : (derivedPushforward q).obj (M⟦-i⟧) ≅ ((derivedPushforward q).obj M)⟦-i⟧ :=
     ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforward
       q.toLRSHom.toShHom).commShiftIso (-i)).app M
   exact (((shiftEquiv' (DerivedCategory Y.Modules) i (-i) (by lia)).toAdjunction.homEquiv T
-    ((dpush q).obj M)).trans (e₁.trans e₂.homToEquiv).symm).subsingleton_congr.2 h
+    ((derivedPushforward q).obj M)).trans (e₁.trans e₂.homToEquiv).symm).subsingleton_congr.2 h
 
 variable (k) in
 /-- There is a `t` such that the cohomology of a bounded complex `N` with coherent cohomology on
@@ -217,7 +219,7 @@ theorem exists_isZero_homology_functor_obj_of_isClosedImmersion {n : ℕ}
   have : IsNoetherian P := Scheme.isNoetherian_of_locallyOfFiniteType_of_quasiCompact k p
   -- The pullbacks of the twists are perfect, and so are their images under the left adjoint.
   have hA (a : ℕ) : IsPerfect (X := Y.toRingedSpace)
-      ((dpull q).obj (twistSingle k n (-(a : ℤ)))) :=
+      ((derivedPullback q).obj (twistSingle k n (-(a : ℤ)))) :=
     RingedSpace.KFlatDerivedPullback.isPerfect_derivedPullback q.toLRSHom.toShHom _
       (isPerfect_single_of_isFiniteLocallyFree _ (isFiniteLocallyFree_twistOver k n _))
   let A (a : ℕ) : ℬ.FullSubcategory := ⟨_, hℬ _ (hA a)⟩
@@ -233,7 +235,7 @@ theorem exists_isZero_homology_functor_obj_of_isClosedImmersion {n : ℕ}
   -- `Hom(𝒪(-a)[j], Rq_* F(C)) = 0` for `a ≤ n` and `j` outside `[c, d]`.
   refine AffinePushforwardTExactness.isZero_homology_of_isZero_homology_derivedPushforward
     q _ hMqc (ht _ (mem_boundedCoherentDerived_derivedPushforward q _ hM) c d
-      (fun a ha j hj ↦ subsingleton_shift_hom_dpush q (twistSingle k n (-(a : ℤ))) _ j
+      (fun a ha j hj ↦ subsingleton_shift_hom_derivedPushforward q (twistSingle k n (-(a : ℤ))) _ j
         (subsingleton_hom_functor_obj_shift adj (A a) C (-j)
           (hcd a ha C.obj hCqc h₀ h₁ j hj))) i ?_)
   simp only [Set.mem_Icc, le_max_iff] at hi ⊢

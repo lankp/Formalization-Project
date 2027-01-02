@@ -402,8 +402,6 @@ theorem isIso_pushforwardTraceTranspose (hf : PseudoCoherent f)
     have hcomm : (F B' ∘ fun x => x ≫ t') =
         (fun g => g ≫ pushforwardTraceTranspose f adj K) ∘ F (Φ.obj (a.obj K)) := by
       funext x
-      change eT.hom.hom ≫ (x.hom ≫ pushforwardTraceTranspose f adj K) ≫ 𝟙 B'.obj =
-        (eT.hom.hom ≫ x.hom ≫ 𝟙 _) ≫ pushforwardTraceTranspose f adj K
       exact ((congrArg (fun k => eT.hom.hom ≫ k) (Category.comp_id _)).trans
         (Category.assoc _ _ _).symm).trans
           (congrArg (fun k => (eT.hom.hom ≫ k) ≫ pushforwardTraceTranspose f adj K)

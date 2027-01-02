@@ -73,14 +73,6 @@ variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
   [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u}]
   [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-attribute [local instance] DCAG.SheafOfModules.monoidalSpace'
-  DCAG.SheafOfModules.symmetricSpace' DCAG.SheafOfModules.monoidalPreadditiveSpace'
-  DCAG.SheafOfModules.monoidalClosedSpace'
-
-attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
-  SheafOfModules.monoidalPreadditiveSheafTensor SheafOfModules.symmetricCategorySheafTensor
-  SheafOfModules.monoidalClosedSheafTensor
-
 attribute [local instance] DCAG.SheafOfModules.monoidalCategoryModUL
   DCAG.SheafOfModules.monoidalClosedModUL DCAG.SheafOfModules.monoidalPreadditiveModUL
   DCAG.SheafOfModules.symmetricCategoryModUL
@@ -298,7 +290,6 @@ private lemma right_unit_law_of_models
       ((derivedSheafHom Rc).map (derivedRightUnitorHom Rc A).op).app M := by
   have hmap : ∀ {A A' B B' : DerivedCategory (StructureSheafModules Rc)} (a : A' ⟶ A) (b : B ⟶ B'),
       IsIso a → IsIso b → IsIso (derivedSheafHomMap Rc a b) := fun a b _ _ ↦ by
-    change IsIso (((derivedSheafHom Rc).map a.op).app _ ≫ ((derivedSheafHom Rc).obj (op _)).map b)
     infer_instance
   have := hmap (((derivedTensor Rc).map e.hom).app
     (RingedSite.derivedStructureSheaf (ringedSite Rc))) f.inv inferInstance inferInstance

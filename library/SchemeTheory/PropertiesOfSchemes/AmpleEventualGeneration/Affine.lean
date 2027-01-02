@@ -44,9 +44,6 @@ universe u
 
 namespace DCAG.AmpleEventualGeneration
 
-attribute [local instance] DCAG.SheafInternalHom.schemeMonoidalCategory
-  DCAG.SectionRingGeometric.schemeBraidedCategory
-
 variable {X : Scheme.{u}}
 
 /-! ### Finite subfamilies of generating sections -/

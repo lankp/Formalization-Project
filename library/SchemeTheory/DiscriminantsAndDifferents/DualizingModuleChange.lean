@@ -263,12 +263,10 @@ noncomputable def finiteAlgebraChangeToF
     letI : Algebra F.middle D := r.toAlgebra
     letI : IsScalarTower A F.middle D := IsScalarTower.of_algebraMap_eq' (by
       ext a
-      change algebraMap A D a = r (algebraMap A F.middle a)
       exact (r.commutes a).symm)
     letI : IsScalarTower F.middle D B := IsScalarTower.of_algebraMap_eq (by
       intro a
       have hh := congrArg (fun f : F.middle →ₐ[A] B ↦ f a) hcomp
-      change algebraMap F.middle B a = algebraMap D B (r a)
       exact hh.symm)
     letI : Module D (Module.Dual A D) := algebraDualModule A D
     letI : Module B (Module.Dual A D ⊗[D] B) :=
@@ -277,12 +275,10 @@ noncomputable def finiteAlgebraChangeToF
   let : Algebra F.middle D := r.toAlgebra
   let : IsScalarTower A F.middle D := IsScalarTower.of_algebraMap_eq' (by
     ext a
-    change algebraMap A D a = r (algebraMap A F.middle a)
     exact (r.commutes a).symm)
   let : IsScalarTower F.middle D B := IsScalarTower.of_algebraMap_eq (by
     intro a
     have hh := congrArg (fun f : F.middle →ₐ[A] B ↦ f a) hcomp
-    change algebraMap F.middle B a = algebraMap D B (r a)
     exact hh.symm)
   let : Module.Flat F.middle B := finiteOpenFactorization_flat F
   let : Algebra.IsEpi F.middle B := isEpi_of_finiteOpenFactorization F

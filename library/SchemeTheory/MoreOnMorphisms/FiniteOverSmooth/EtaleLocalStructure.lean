@@ -81,8 +81,7 @@ private theorem exists_etaleNeighborhoods_geometricallyIntegral_of_finitePresent
     exact isIso_residueFieldMap_comp W.ι _ w' inferInstance
       (isIso_residueFieldMap_pullback_fst_of_right h V.toBase w
         ((V.toBase.isIso_residueFieldMap_congr hwV).2 (V.isElementary_iff.1 hV)))
-  · change (W.ι ≫ pullback.fst h V.toBase) ≫ h = _
-    rw [Category.assoc, Category.assoc, pullback.condition]
+  · rw [Category.assoc, Category.assoc, pullback.condition]
 
 /-- The restriction of a morphism smooth of relative dimension `n` to open subschemes of the source
 and the target is smooth of relative dimension `n`. -/

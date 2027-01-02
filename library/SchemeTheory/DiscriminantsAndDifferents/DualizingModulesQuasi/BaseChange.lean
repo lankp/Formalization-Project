@@ -443,7 +443,6 @@ lemma dual_baseChange_isBaseChange_of_flat_finitePresentation
       (TensorProduct.AlgebraTensorModule.rid R S S))
   refine IsBaseChange.of_equiv e ?_
   intro f
-  change e (1 ⊗ₜ[R] f) = Module.Dual.baseChange S f
   simp only [e, LinearEquiv.trans_apply, IsBaseChange.equiv_tmul, one_smul]
   ext x
   simp [Module.Dual.baseChange, LinearEquiv.arrowCongr_apply]

@@ -190,7 +190,7 @@ def baseChangeResolution :
 include hA hR in
 /-- The comparison at `P`, followed by the class of `baseChangeResolution`, is the derived base
 change of `p`, followed by the isomorphism with `A ⊗_R R'`. -/
-theorem comparisonR_app_comp_Q_map_baseChangeResolution [QuasiIso p] :
+theorem comparisonR_app_comp_Q_map_baseChangeResolution :
     comparisonR.app P ≫ DerivedCategory.Q.map (baseChangeResolution.{uR, uA, uRp, v} baseChangeR
       comparisonR baseChangeA comparisonA P p) =
     baseChangeR.map (DerivedCategory.Q.map p) ≫

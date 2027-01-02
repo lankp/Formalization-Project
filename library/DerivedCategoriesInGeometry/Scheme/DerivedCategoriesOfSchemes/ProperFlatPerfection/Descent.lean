@@ -215,6 +215,7 @@ theorem exists_module_stage {i : I} {Y : Scheme.{u}} (p : Y ⟶ D.obj i)
     isoPullback_hom_comp_baseChangeCone_π D c p hsq j hg''pb.w.symm hg''
   exact ⟨j.left, j.hom, g'', Fj, hg''pb, hFj, ⟨isoPullbackOfIso ψ π' heq F Fj eF⟩⟩
 
+omit [∀ i : I, QuasiSeparatedSpace (D.obj i)] in
 include hc in
 /-- Let `S = lim S_i`, and let `p : Y ⟶ S_i` be of finite presentation with base change `f : X ⟶ S`.
 If the pullback to `X` of a module `G` of finite presentation on `Y` is flat over `S`, then the
@@ -236,7 +237,7 @@ theorem exists_flat_stage {i : I} {Y : Scheme.{u}} (p : Y ⟶ D.obj i)
       ((Scheme.Modules.pullback (pullback.fst X₀.hom (c.π.app i))).obj G) :=
     (isFlatOver_overPullback_map_iff p (c.π.app i) _).2
       (isFlatOver_pullback_snd_of_isPullback hsq G F eG hF)
-  obtain ⟨j, e, hj⟩ := @eventually_isFlatOver_modulePullback _ _ _ _ D c hc _ _ _ i X₀ Y₀ hp
+  obtain ⟨j, e, hj⟩ := @eventually_isFlatOver_modulePullback _ _ _ _ D c hc _ _ i X₀ Y₀ hp
     ⟨inferInstanceAs (LocallyOfFinitePresentation (𝟙 _)),
       inferInstanceAs (QuasiCompact (𝟙 _)), inferInstanceAs (QuasiSeparated (𝟙 _))⟩ f₀ G
     ‹G.IsQuasicoherent› ‹G.IsFinitePresentation› hlim

@@ -73,7 +73,6 @@ def descSections (c : Cocone F) {U : Opens X}
   hU.desc ((sectionsFunctor (C := C) U).mapCocone s)
 
 /-- The map `descSections c hU s` commutes with the maps of the cocones. -/
-@[simp]
 theorem map_descSections (c : Cocone F) {U : Opens X}
     (hU : IsColimit ((sectionsFunctor U).mapCocone c)) (s : Cocone F) (k : K) :
     (sectionsFunctor U).map (c.ι.app k) ≫ descSections c hU s =

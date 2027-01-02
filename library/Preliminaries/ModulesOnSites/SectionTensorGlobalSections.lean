@@ -126,7 +126,6 @@ def isColimitFreeGlobalModuleCofan (I : Type (max u r)) :
         (fun (f : (globalSectionsFunctor.{u, v, max u r, max u r} (ringSheafOfSite O)).obj
             (SheafOfModules.unit (ringSheafOfSite O)) ⟶ t.pt) =>
           f.hom ((globalSectionsUnitHom O).hom (1 : GlobalFunctionRing O))) (hm i)
-      change m.hom (Finsupp.single i (1 : GlobalFunctionRing O)) = _
       exact h)
 
 /-- The map `⨁_I A ⟶ Γ(C, 𝒪^{(I)})` that sends the basis vector of `i` to the global section of `i`.

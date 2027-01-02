@@ -56,8 +56,6 @@ lemma underlyingAdditiveSheafPreservesFiniteLimits
     infer_instance
   exact preservesFiniteLimits_of_reflects_of_preserves _ (sheafToPresheaf J _)
 
-attribute [local instance] underlyingAdditiveSheafPreservesFiniteLimits
-
 /-- A natural isomorphism `F ≅ G` respects the morphisms `F(X × Y) ⟶ F(X) × F(Y)`. -/
 lemma naturalIso_prodComparison_coherence
     {C : Type u} [Category.{v, u} C] {D : Type u'} [Category.{v', u'} D]
@@ -104,9 +102,6 @@ lemma naturalIso_transportedModuleAddition
     have hh := congrArg (fun q ↦ inv (prodComparison F M M) ≫ q ≫
       inv (prodComparison G M M)) hc
     simpa [Category.assoc] using hh.symm
-  change (inv (prodComparison F M M) ≫ F.map (modulePlusHom M)) ≫ α.hom.app M =
-    prod.map (α.hom.app M) (α.hom.app M) ≫
-      (inv (prodComparison G M M) ≫ G.map (modulePlusHom M))
   calc
     (inv (prodComparison F M M) ≫ F.map (modulePlusHom M)) ≫ α.hom.app M =
         (inv (prodComparison F M M) ≫ α.hom.app (M ⨯ M)) ≫ G.map (modulePlusHom M) := by

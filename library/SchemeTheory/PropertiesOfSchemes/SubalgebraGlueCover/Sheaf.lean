@@ -71,7 +71,7 @@ def presheaf : TopCat.Presheaf CommRingCat.{u} X where
     (presheaf C).obj U = CommRingCat.of (C.obj U.unop) := rfl
 
 /-- The restriction maps of `presheaf C` are those of `A`. -/
-@[simp] theorem presheaf_map_coe {U V : X.Opensᵒᵖ} (i : U ⟶ V)
+theorem presheaf_map_coe {U V : X.Opensᵒᵖ} (i : U ⟶ V)
     (x : (presheaf C).obj U) :
     (((presheaf C).map i).hom x).1 = (A.right.obj.map i).hom x.1 := rfl
 
@@ -120,7 +120,7 @@ def toAlgebraSheaf : AlgebraSheaf X :=
     sections (toAlgebraSheaf C) U = CommRingCat.of (C.obj U) := rfl
 
 /-- The structure morphism of `toAlgebraSheaf C` is that of `A`. -/
-@[simp] theorem app_toAlgebraSheaf_coe (U : X.Opens) (a : Γ(X, U)) :
+theorem app_toAlgebraSheaf_coe (U : X.Opens) (a : Γ(X, U)) :
     (((toAlgebraSheaf C).hom.hom.app (op U)).hom a).1 = (A.hom.hom.app (op U)).hom a := rfl
 
 /-- The inclusion of a subalgebra, as a morphism of sheaves of algebras. -/

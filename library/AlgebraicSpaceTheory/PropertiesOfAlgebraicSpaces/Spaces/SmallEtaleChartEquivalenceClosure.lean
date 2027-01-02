@@ -91,7 +91,6 @@ theorem coverPreserving_chartLocalizationInverse (X : SmallEtale B S hS F) :
   rw [over_topology_eq B S hS F X]
   refine coverPreserving_of_generators (chartLocalizationInverse B S hS F X) _ _ ?_
   intro A R hR
-  change R.map (Over.forget X) ∈ precoverage B S hS F ((Over.forget X).obj A) at hR
   obtain ⟨E, hER, hE⟩ := (mem_precoverage_iff B S hS F
     (X := (Over.forget X).obj A) (R := R.map (Over.forget X))).mp hR
   let E' : PreZeroHypercover.{u + 1} A :=
@@ -121,8 +120,6 @@ theorem coverPreserving_chartLocalization (X : SmallEtale B S hS F) :
   obtain ⟨E, rfl, hE⟩ := (mem_precoverage_iff B S hS _).mp hR
   rw [← Sieve.generate_map_eq_functorPushforward]
   refine Precoverage.generate_mem_toGrothendieck ?_
-  change Presieve.map (Over.forget X) (Presieve.map (chartLocalization B S hS F X) E.presieve₀) ∈
-    precoverage B S hS F ((Over.forget X).obj ((chartLocalization B S hS F X).obj A))
   refine (mem_precoverage_iff B S hS F).2
     ⟨E.map (chartLocalization B S hS F X ⋙ Over.forget X), ?_, hE⟩
   simp [PreZeroHypercover.presieve₀_map]

@@ -48,17 +48,12 @@ open scoped ZeroObject
 universe u
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance]
-  CategoryTheory.Limits.preservesBinaryBiproducts_of_preservesBinaryProducts
 
 /-! ### Higher direct images from the cohomology over a basis of the target -/
 
 namespace DCAG.AffineHigherDirectImage
 
 open DCAG.Cohomology.HigherDirectImagePresheaf
-
-attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
-attribute [local instance] RingedSpaceModuleAdjunction.modulePushforward_isRightAdjoint
 
 variable {X S : Scheme.{u}} (f : X ⟶ S)
 

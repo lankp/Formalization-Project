@@ -28,7 +28,7 @@ generic point is not zero, then $L$ has degree zero.
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.Modules.nonempty_homology_tensor_iso_of_dtenR_iso`
+* `AlgebraicGeometry.Scheme.Modules.nonempty_homology_tensor_iso_of_derivedTensor_iso`
 * `AlgebraicGeometry.Scheme.Modules.invertibleCurveDegree_eq_zero_of_tensor_iso`
 
 ## References
@@ -53,30 +53,32 @@ variable {X Y : Scheme.{u}}
 
 /-- The derived tensor product commutes with the shift of the second factor:
 $K \otimes^{\mathbf{L}} A[n] \cong (K \otimes^{\mathbf{L}} A)[n]$. -/
-theorem nonempty_dtenR_shift_iso (K A : DerivedCategory X.Modules) (n : ℤ) :
-    Nonempty ((dtenR X (A⟦n⟧)).obj K ≅ ((dtenR X A).obj K)⟦n⟧) :=
+theorem nonempty_derivedTensor_shift_iso (K A : DerivedCategory X.Modules) (n : ℤ) :
+    Nonempty (((derivedTensor X).flip.obj (A⟦n⟧)).obj K ≅
+      (((derivedTensor X).flip.obj A).obj K)⟦n⟧) :=
   let : (dtenLeft X K).CommShift ℤ :=
     (DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct X.sheaf).commShiftRight K
   ⟨((dtenLeft X K).commShiftIso n).app A⟩
 
 /-- If $K \otimes^{\mathbf{L}} A[n] \cong K[n]$, then $K \otimes^{\mathbf{L}} A \cong K$. -/
-theorem nonempty_dtenR_iso_of_shift {K A : DerivedCategory X.Modules} {n : ℤ}
-    (e : (dtenR X (A⟦n⟧)).obj K ≅ K⟦n⟧) : Nonempty ((dtenR X A).obj K ≅ K) := by
-  obtain ⟨a⟩ := nonempty_dtenR_shift_iso K A n
+theorem nonempty_derivedTensor_iso_of_shift {K A : DerivedCategory X.Modules} {n : ℤ}
+    (e : ((derivedTensor X).flip.obj (A⟦n⟧)).obj K ≅ K⟦n⟧) :
+      Nonempty (((derivedTensor X).flip.obj A).obj K ≅ K) := by
+  obtain ⟨a⟩ := nonempty_derivedTensor_shift_iso K A n
   exact ⟨(shiftFunctor (DerivedCategory X.Modules) n).preimageIso (a.symm ≪≫ e)⟩
 
 /-- $K \otimes^{\mathbf{L}} \mathcal{O}_X[n] \cong K[n]$. -/
-theorem nonempty_dtenR_unit_shift_iso (K : DerivedCategory X.Modules) (n : ℤ) :
-    Nonempty ((dtenR X (((DerivedCategory.singleFunctor X.Modules 0).obj
+theorem nonempty_derivedTensor_unit_shift_iso (K : DerivedCategory X.Modules) (n : ℤ) :
+    Nonempty (((derivedTensor X).flip.obj (((DerivedCategory.singleFunctor X.Modules 0).obj
       (SheafOfModules.unit X.ringCatSheaf))⟦n⟧)).obj K ≅ K⟦n⟧) := by
-  obtain ⟨e⟩ := nonempty_dtenR_shift_iso K ((DerivedCategory.singleFunctor X.Modules 0).obj
+  obtain ⟨e⟩ := nonempty_derivedTensor_shift_iso K ((DerivedCategory.singleFunctor X.Modules 0).obj
     (SheafOfModules.unit X.ringCatSheaf)) n
   exact ⟨e ≪≫ (shiftFunctor _ n).mapIso
-    ((dtenRSwapIso X (derivedUnitObject X)).app K ≪≫ (dtenLeftUnitIso X).app K)⟩
+    ((derivedTensorSwapIso X (derivedUnitObject X)).app K ≪≫ (dtenLeftUnitIso X).app K)⟩
 
 /-- $\mathbf{L}g^*(\mathcal{O}_X[n]) \cong \mathcal{O}_Y[n]$. -/
-theorem nonempty_dpull_unit_shift_iso (g : Y ⟶ X) (n : ℤ) :
-    Nonempty ((dpull g).obj (((DerivedCategory.singleFunctor X.Modules 0).obj
+theorem nonempty_derivedPullback_unit_shift_iso (g : Y ⟶ X) (n : ℤ) :
+    Nonempty ((derivedPullback g).obj (((DerivedCategory.singleFunctor X.Modules 0).obj
       (SheafOfModules.unit X.ringCatSheaf))⟦n⟧) ≅ ((DerivedCategory.singleFunctor Y.Modules 0).obj
         (SheafOfModules.unit Y.ringCatSheaf))⟦n⟧) :=
   ⟨((derivedPullback g).commShiftIso n).app _ ≪≫ (shiftFunctor _ n).mapIso
@@ -86,9 +88,11 @@ theorem nonempty_dpull_unit_shift_iso (g : Y ⟶ X) (n : ℤ) :
 
 /-- If $K \otimes^{\mathbf{L}} L \cong K$ for an invertible sheaf $L$, then
 $\mathcal{H}^i(K) \otimes L \cong \mathcal{H}^i(K)$. -/
-theorem nonempty_homology_tensor_iso_of_dtenR_iso {K : DerivedCategory X.Modules} (L : X.Modules)
+theorem nonempty_homology_tensor_iso_of_derivedTensor_iso {K : DerivedCategory X.Modules} (L :
+    X.Modules)
     [hL : DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
-    (e : (dtenR X ((DerivedCategory.singleFunctor X.Modules 0).obj L)).obj K ≅ K) (i : ℤ) :
+    (e : ((derivedTensor X).flip.obj ((DerivedCategory.singleFunctor X.Modules 0).obj L)).obj K ≅
+      K) (i : ℤ) :
     Nonempty (tensorObjRingedSpace X ((DerivedCategory.homologyFunctor X.Modules i).obj K) L ≅
       (DerivedCategory.homologyFunctor X.Modules i).obj K) :=
   ⟨(homologyTensorSingleFlatIso X K L (isFlat_of_isInvertible L hL) i).symm ≪≫
@@ -105,7 +109,7 @@ theorem nonempty_pullback_tensor_iso (g : Y ⟶ X) {G L : X.Modules}
 /-- $\mathbf{L}g^*L \cong g^*L$ for an invertible sheaf $L$ in degree zero. -/
 theorem nonempty_derivedPullback_single_iso_of_isInvertible (g : Y ⟶ X) (L : X.Modules)
     [hL : DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
-    Nonempty ((dpull g).obj ((DerivedCategory.singleFunctor X.Modules 0).obj L) ≅
+    Nonempty ((derivedPullback g).obj ((DerivedCategory.singleFunctor X.Modules 0).obj L) ≅
       (DerivedCategory.singleFunctor Y.Modules 0).obj ((Scheme.Modules.pullback g).obj L)) :=
   ⟨DCAG.Cohomology.derivedPullbackSingleIso g.toLRSHom.toShHom L
     (isFlat_of_isInvertible L hL)⟩
@@ -115,7 +119,7 @@ then $N \cong g^*L$. -/
 theorem nonempty_iso_pullback_of_derivedPullback_iso (g : Y ⟶ X) (L : X.Modules)
     [hL : DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
     {N : Y.Modules}
-    (e : (dpull g).obj ((DerivedCategory.singleFunctor X.Modules 0).obj L) ≅
+    (e : (derivedPullback g).obj ((DerivedCategory.singleFunctor X.Modules 0).obj L) ≅
       (DerivedCategory.singleFunctor Y.Modules 0).obj N) :
     Nonempty (N ≅ (Scheme.Modules.pullback g).obj L) :=
   ⟨(DerivedCategory.singleFunctor Y.Modules 0).preimageIso (e.symm ≪≫

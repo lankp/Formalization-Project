@@ -46,7 +46,6 @@ namespace Dualizing
 universe uR uA uRp v
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] Algebra.TensorProduct.rightAlgebra
 attribute [local instance] extendScalarsAdditiveOfRingHom
 
 variable {R : Type uR} {A : Type uA} {R' : Type uRp} [CommRing R] [CommRing A] [CommRing R']

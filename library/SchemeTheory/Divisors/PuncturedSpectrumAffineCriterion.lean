@@ -265,7 +265,6 @@ private lemma preimage_puncturedSpectrum (I : Ideal A) [IsLocalRing (A ⧸ I)] :
     Ideal.Quotient.mk_surjective
   apply TopologicalSpace.Opens.ext
   ext q
-  change ¬PrimeSpectrum.comap (Ideal.Quotient.mk I) q = closedPoint A ↔ ¬q = closedPoint (A ⧸ I)
   exact not_congr ⟨fun he => hinj (he.trans hcp.symm), fun he => he ▸ hcp⟩
 
 /-- **Affineness of the punctured spectrum passes to a quotient.**  The punctured spectrum of

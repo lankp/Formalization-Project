@@ -38,10 +38,9 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- Let `f : X ⟶ Y` be a birational morphism of schemes with finitely many irreducible components.
-The preimage of the generic points of `Y` is the set of generic points of `X`. -/
+/-- Let `f : X ⟶ Y` be a birational morphism of schemes. The preimage of the generic points of `Y`
+is the set of generic points of `X`. -/
 theorem preimage_genericPoints_eq_genericPoints_of_isBirational {X Y : Scheme.{u}} (f : X ⟶ Y)
-    [Finite (irreducibleComponents X)] [Finite (irreducibleComponents Y)]
     (hf : IsBirational f) : f ⁻¹' genericPoints Y = genericPoints X := by
   ext x
   refine ⟨fun hx ↦ ?_, fun hx ↦ hf.bijOn.1 hx⟩

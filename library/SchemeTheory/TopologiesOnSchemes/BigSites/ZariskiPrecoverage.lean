@@ -37,7 +37,6 @@ theorem BigZariskiSite.precoverage_eq_comap (B : BigZariskiSite.{u}) :
     B.precoverage = Scheme.zariskiPretopology.toPrecoverage.comap B.inclusion := by
   ext X R
   rw [Precoverage.mem_comap_iff]
-  change (∃ E : PreZeroHypercover X, B.IsCovering ⟨X, E⟩ ∧ R = E.presieve₀) ↔ _
   constructor
   · rintro ⟨E, hE, hR⟩
     rw [hR, ← PreZeroHypercover.presieve₀_map]
@@ -81,9 +80,6 @@ theorem BigZariskiOver.precoverage_eq_comap
       rw [hR, ← hmap, ← PreZeroHypercover.presieve₀_map]
     have hR' : R = E'.presieve₀ := (Presieve.overEquiv U).injective hpresieve
     refine ⟨E', hR', ?_⟩
-    change B.IsCovering
-      ⟨(Over.forget (⟨S.obj, S.property⟩ : B.Schemes)).obj U,
-        (E'.map (Over.forget (⟨S.obj, S.property⟩ : B.Schemes)))⟩
     simpa [BigZariskiOver.IsCovering, hmap] using hE
 
 /-- An isomorphism is a covering in a big Zariski site. -/

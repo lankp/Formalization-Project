@@ -29,8 +29,9 @@ public import SchemeTheory.MoreOnMorphisms.PerfectMorphism.RegularImmersion
 
 @[expose] public noncomputable section
 
+open AlgebraicGeometry.Scheme.Modules (derivedPullback derivedPushforward)
 open CategoryTheory CategoryTheory.Limits
-open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces
+open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces hiding derivedPullback derivedPushforward
 open DCAG.DerivedTensor.RingedSite
 open DCAG.Cohomology.PerfectComplexes (IsPerfect)
 
@@ -50,13 +51,13 @@ three derived functors the convolution is built from being a functor. -/
 def fourierMukaiConvolutionCongr {K L : DerivedCategory (pullback f g).Modules} (e : K ≅ L)
     {K' L' : DerivedCategory (pullback g h).Modules} (e' : K' ≅ L') :
     fourierMukaiConvolution f g h K K' ≅ fourierMukaiConvolution f g h L L' :=
-  (dpush (fourierMukaiPr13 f g h)).mapIso
+  (derivedPushforward (fourierMukaiPr13 f g h)).mapIso
     (((derivedTensorProductFunctor _).mapIso
-        ((dpull (fourierMukaiPr12 f g h)).mapIso e)).app
-          ((dpull (fourierMukaiPr23 f g h)).obj K') ≪≫
+        ((derivedPullback (fourierMukaiPr12 f g h)).mapIso e)).app
+          ((derivedPullback (fourierMukaiPr23 f g h)).obj K') ≪≫
       ((derivedTensorProductFunctor _).obj
-        ((dpull (fourierMukaiPr12 f g h)).obj L)).mapIso
-          ((dpull (fourierMukaiPr23 f g h)).mapIso e'))
+        ((derivedPullback (fourierMukaiPr12 f g h)).obj L)).mapIso
+          ((derivedPullback (fourierMukaiPr23 f g h)).mapIso e'))
 
 end Congr
 

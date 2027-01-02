@@ -95,9 +95,6 @@ def chartBaseChangeArrowIsInitial (f : X ⟶ Y) (hf : yoneda.relativelyRepresent
   have hm := congrArg Quiver.Hom.unop (StructuredArrow.w m)
   have hd := congrArg Quiver.Hom.unop
     (StructuredArrow.w (chartBaseChangeArrowHom B S hS f hf V j))
-  change (comparisonFunctor B S hS X).map m.right.unop ≫ _ = j.hom.unop at hm
-  change (comparisonFunctor B S hS X).map
-    (chartBaseChangeArrowHom B S hS f hf V j).right.unop ≫ _ = j.hom.unop at hd
   exact (cancel_mono _).mp (hm.trans hd.symm)
 
 /-- The morphism from the base change of `V` to `V` is the projection. -/

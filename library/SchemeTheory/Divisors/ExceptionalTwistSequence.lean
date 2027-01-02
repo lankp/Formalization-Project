@@ -40,9 +40,6 @@ effective Cartier divisor.
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits MonoidalCategory Opposite
 open AlgebraicGeometry.ProjectiveSpectrum.Proj (twistingSheaf)
 
-attribute [local instance] AlgebraicGeometry.schemeModulesMonoidal
-  AlgebraicGeometry.schemeModulesSymmetric
-
 universe u
 
 namespace DCAG.Blowup

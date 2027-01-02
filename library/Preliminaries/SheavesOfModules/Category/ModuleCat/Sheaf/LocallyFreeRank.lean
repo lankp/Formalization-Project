@@ -200,10 +200,8 @@ noncomputable def stalkLEquivOfIso {X : TopCat.{u}} {R : TopCat.Presheaf RingCat
       ((PresheafOfModules.toPresheaf R).mapIso e) with hEE
   refine LinearEquiv.ofLinearMap (stalkLMap e.hom x) (stalkLMap e.inv x) ?_ ?_
   · ext z
-    change (ConcreteCategory.hom EE.hom) ((ConcreteCategory.hom EE.inv) z) = z
     exact EE.inv_hom_id_apply z
   · ext z
-    change (ConcreteCategory.hom EE.inv) ((ConcreteCategory.hom EE.hom) z) = z
     exact EE.hom_inv_id_apply z
 
 /-- The structure of `𝒪_x`-module on the stalk of `F`. -/
@@ -447,7 +445,6 @@ theorem Trivialization.rank_eq_of_mem
     (es.symm.trans et).rank_eq
   rw [rank_finsupp_self, rank_finsupp_self] at hrank
   simp only [Cardinal.lift_id] at hrank
-  change Cardinal.mk t.ι = Cardinal.mk s.ι
   exact hrank.symm
 
 /-- Let the stalks of `𝒪` be nonzero and `F` locally free.  Then there is a locally constant

@@ -156,13 +156,10 @@ def gradePieceLinearEquiv (W : s.base.Opens) (n : ℕ) :
   map_add' a b := Subtype.ext (map_add (DirectSum.of (s.sectionPieces W) n) a b)
   map_smul' r a := Subtype.ext ((s.of_smul W n r a).trans (_root_.mul_comm _ _))
   left_inv a := by
-    change (DirectSum.of (s.sectionPieces W) n a) n = a
     exact DirectSum.of_eq_same (β := s.sectionPieces W) n a
   right_inv x := by
     obtain ⟨a, ha⟩ : ∃ a, DirectSum.of (s.sectionPieces W) n a = (x : s.sectionRing W) := x.2
     refine Subtype.ext ?_
-    change DirectSum.of (s.sectionPieces W) n ((x : s.sectionRing W) n)
-      = (x : s.sectionRing W)
     exact (congrArg (DirectSum.of (s.sectionPieces W) n)
       ((congrArg (fun z : s.sectionRing W ↦ z n) ha).symm.trans
         (DirectSum.of_eq_same (β := s.sectionPieces W) n a))).trans ha

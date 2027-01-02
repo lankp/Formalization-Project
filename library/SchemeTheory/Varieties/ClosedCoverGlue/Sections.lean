@@ -119,7 +119,6 @@ theorem isIso_restrict_pushforward_restrict_map {X : Scheme.{u}} {F G : X.Module
       ((Scheme.Modules.restrictFunctor W.ι ⋙ Scheme.Modules.pushforward W.ι).map a)) := by
   apply Scheme.Modules.Hom.isIso_iff_isIso_app.mpr
   intro V
-  change IsIso (a.app (W.ι ''ᵁ (W.ι ⁻¹ᵁ (U.ι ''ᵁ V))))
   apply (isIso_over_iff_app a (U ⊓ W)).mp inferInstance
   refine le_inf ?_ ?_
   · exact le_trans (W.ι.image_preimage_le _) (by simpa using U.ι.image_le_opensRange V)
@@ -217,14 +216,12 @@ theorem isIso_restrict_iff_over {X : Scheme.{u}} {F G : X.Modules}
   · intro h V hV
     have he : U.ι ''ᵁ (U.ι ⁻¹ᵁ V) = V := by
       ext x
-      change x ∈ U.ι '' (U.ι ⁻¹' (V : Set X)) ↔ x ∈ V
       constructor
       · rintro ⟨y, hy, rfl⟩
         exact hy
       · intro hx
         exact ⟨⟨x, hV hx⟩, hx, rfl⟩
     have hi := h (U.ι ⁻¹ᵁ V)
-    change IsIso (a.app (U.ι ''ᵁ (U.ι ⁻¹ᵁ V))) at hi
     exact Eq.mp (congrArg (fun V ↦ IsIso (a.app V)) he) hi
   · intro h V
     exact h (U.ι ''ᵁ V) (by simpa using U.ι.image_le_opensRange V)
@@ -298,13 +295,13 @@ theorem isIso_restrict_adjoint_of_section {X Y : Scheme.{u}} (f : Y ⟶ X)
   exact IsIso.of_isIso_comp_left (R.map ((Scheme.Modules.pullback f).map a)) (R.map α)
 
 /-- The product of the direct images `(f i)_* (L i)`. -/
-noncomputable abbrev closedCoverModule {ι : Type v} [Finite ι] [Small.{u} ι]
+noncomputable abbrev closedCoverModule {ι : Type v} [Finite ι]
     {X : Scheme.{u}} (Z : ι → Scheme.{u}) (f : ∀ i, Z i ⟶ X)
     (L : ∀ i, (Z i).Modules) : X.Modules :=
   ∏ᶜ fun i ↦ (Scheme.Modules.pushforward (f i)).obj (L i)
 
 /-- The morphism `𝒪_X ⟶ ∏ (f i)_* (L i)` given by the sections `s i`. -/
-noncomputable def closedCoverSection {ι : Type v} [Finite ι] [Small.{u} ι]
+noncomputable def closedCoverSection {ι : Type v} [Finite ι]
     {X : Scheme.{u}} (Z : ι → Scheme.{u}) (f : ∀ i, Z i ⟶ X)
     (L : ∀ i, (Z i).Modules) (s : ∀ i, (L i).sections) :
     SheafOfModules.unit X.ringCatSheaf ⟶ closedCoverModule Z f L :=
@@ -339,13 +336,13 @@ theorem adjoint_section_eq {X Y : Scheme.{u}} (f : Y ⟶ X)
 
 /-- The product of the direct images of the `L i`, with its restriction to `W` replaced by `𝒪_W`
 along the morphism given by the sections. -/
-noncomputable abbrev patchedClosedCoverModule {ι : Type v} [Finite ι] [Small.{u} ι]
+noncomputable abbrev patchedClosedCoverModule {ι : Type v} [Finite ι]
     {X : Scheme.{u}} (Z : ι → Scheme.{u}) (f : ∀ i, Z i ⟶ X)
     (L : ∀ i, (Z i).Modules) (s : ∀ i, (L i).sections) (W : X.Opens) : X.Modules :=
   replaceOnOpen (closedCoverSection Z f L s) W
 
 /-- The global section of `patchedClosedCoverModule` given by the sections `s i`. -/
-noncomputable def patchedClosedCoverSection {ι : Type v} [Finite ι] [Small.{u} ι]
+noncomputable def patchedClosedCoverSection {ι : Type v} [Finite ι]
     {X : Scheme.{u}} (Z : ι → Scheme.{u}) (f : ∀ i, Z i ⟶ X)
     (L : ∀ i, (Z i).Modules) (s : ∀ i, (L i).sections) (W : X.Opens) :
     (patchedClosedCoverModule Z f L s W).sections :=
@@ -354,7 +351,7 @@ noncomputable def patchedClosedCoverSection {ι : Type v} [Finite ι] [Small.{u}
 
 /-- The morphism from the pullback of `patchedClosedCoverModule` to `L i`, adjoint to the projection
 to `(f i)_* (L i)`. -/
-noncomputable def patchedClosedCoverComparison {ι : Type v} [Finite ι] [Small.{u} ι]
+noncomputable def patchedClosedCoverComparison {ι : Type v} [Finite ι]
     {X : Scheme.{u}} (Z : ι → Scheme.{u}) (f : ∀ i, Z i ⟶ X)
     (L : ∀ i, (Z i).Modules) (s : ∀ i, (L i).sections) (W : X.Opens) (i : ι) :
     (Scheme.Modules.pullback (f i)).obj (patchedClosedCoverModule Z f L s W) ⟶ L i :=
@@ -362,7 +359,7 @@ noncomputable def patchedClosedCoverComparison {ι : Type v} [Finite ι] [Small.
     (pullback.fst _ _ ≫ Pi.π (fun j ↦ (Scheme.Modules.pushforward (f j)).obj (L j)) i)
 
 /-- The `i`-th component of the morphism given by `patchedClosedCoverSection` is given by `s i`. -/
-private theorem replaceOnOpenLift_comp_fst_pi_π {ι : Type v} [Finite ι] [Small.{u} ι]
+private theorem replaceOnOpenLift_comp_fst_pi_π {ι : Type v} [Finite ι]
     {X : Scheme.{u}} (Z : ι → Scheme.{u}) (f : ∀ i, Z i ⟶ X)
     (L : ∀ i, (Z i).Modules) (s : ∀ i, (L i).sections) (W : X.Opens) (i : ι) :
     replaceOnOpenLift (closedCoverSection Z f L s) W ≫ (pullback.fst _ _ ≫
@@ -374,7 +371,7 @@ private theorem replaceOnOpenLift_comp_fst_pi_π {ι : Type v} [Finite ι] [Smal
       (replaceOnOpenLift_fst (closedCoverSection Z f L s) W))).trans (Pi.lift_comp_π _ _)
 
 /-- The comparison with `L i` takes `patchedClosedCoverSection` to `s i`. -/
-theorem patchedClosedCoverComparison_section {ι : Type v} [Finite ι] [Small.{u} ι]
+theorem patchedClosedCoverComparison_section {ι : Type v} [Finite ι]
     {X : Scheme.{u}} (Z : ι → Scheme.{u}) (f : ∀ i, Z i ⟶ X)
     (L : ∀ i, (Z i).Modules) (s : ∀ i, (L i).sections) (W : X.Opens) (i : ι) :
     (patchedClosedCoverComparison Z f L s W i).val.app (op ⊤)
@@ -386,7 +383,7 @@ theorem patchedClosedCoverComparison_section {ι : Type v} [Finite ι] [Small.{u
 
 /-- The restriction of `patchedClosedCoverModule` to `W` is `𝒪_W`. -/
 noncomputable def patchedClosedCoverModuleRestrictIsoUnit
-    {ι : Type v} [Finite ι] [Small.{u} ι] {X : Scheme.{u}}
+    {ι : Type v} [Finite ι] {X : Scheme.{u}}
     (Z : ι → Scheme.{u}) (f : ∀ i, Z i ⟶ X) (L : ∀ i, (Z i).Modules)
     (s : ∀ i, (L i).sections) (W : X.Opens) :
     (patchedClosedCoverModule Z f L s W).restrict W.ι ≅
@@ -399,7 +396,7 @@ noncomputable def patchedClosedCoverModuleRestrictIsoUnit
 /-- If `s i` trivializes `L i` over the preimage of `W`, then the comparison with `L i` is an
 isomorphism there. -/
 theorem patchedClosedCoverComparison_isIso_restrict
-    {ι : Type v} [Finite ι] [Small.{u} ι] {X : Scheme.{u}}
+    {ι : Type v} [Finite ι] {X : Scheme.{u}}
     (Z : ι → Scheme.{u}) (f : ∀ i, Z i ⟶ X) (L : ∀ i, (Z i).Modules)
     (s : ∀ i, (L i).sections) (W : X.Opens) (i : ι)
     [IsIso (((L i).unitHomEquiv.symm (s i)).over (f i ⁻¹ᵁ W))] :
@@ -544,7 +541,7 @@ theorem isIso_restrict_unitToPushforward {X Y : Scheme.{u}} (f : Y ⟶ X)
 
 /-- If only the `i`-th member of the cover meets `U`, then the projection of the product of the
 direct images to the `i`-th one is an isomorphism over `U`. -/
-private theorem isIso_restrict_pi_π_of_preimage_eq_bot {ι : Type v} [Finite ι] [Small.{u} ι]
+private theorem isIso_restrict_pi_π_of_preimage_eq_bot {ι : Type v} [Finite ι]
     {X : Scheme.{u}} (Z : ι → Scheme.{u}) (f : ∀ i, Z i ⟶ X) (L : ∀ i, (Z i).Modules)
     (i : ι) (U : X.Opens) (hzero : ∀ j, j ≠ i → f j ⁻¹ᵁ U = ⊥) :
     IsIso ((Scheme.Modules.restrictFunctor U.ι).map
@@ -562,7 +559,7 @@ private theorem isIso_restrict_pi_π_of_preimage_eq_bot {ι : Type v} [Finite ι
 /-- Let `f i ∣_ U` be an isomorphism, let no other member of the cover meet `U`, and let `s i`
 trivialize `L i` over the preimage of `W`. Then `closedCoverSection` is an isomorphism over `U ⊓ W`.
 -/
-theorem isIso_closedCoverSection_over {ι : Type v} [Finite ι] [Small.{u} ι]
+theorem isIso_closedCoverSection_over {ι : Type v} [Finite ι]
     {X : Scheme.{u}} (Z : ι → Scheme.{u}) (f : ∀ i, Z i ⟶ X)
     (L : ∀ i, (Z i).Modules) (s : ∀ i, (L i).sections)
     (i : ι) (U W : X.Opens) [IsIso (f i ∣_ U)]
@@ -590,10 +587,6 @@ theorem isIso_closedCoverSection_over {ι : Type v} [Finite ι] [Small.{u} ι]
     (Pi.lift_comp_π (f := fun j ↦ (Scheme.Modules.pushforward (f j)).obj (L j)) _ i).trans
       (unitHomEquiv_symm_pushforwardSections (f i) (L i) (s i))
   have he' := congrArg (fun a ↦ a.over (U ⊓ W)) he
-  change (closedCoverSection Z f L s).over (U ⊓ W) ≫ (Pi.π A i).over (U ⊓ W) =
-    (SheafOfModules.unitToPushforwardObjUnit (f i).toRingCatSheafHom).over (U ⊓ W) ≫
-      ((Scheme.Modules.pushforward (f i)).map
-        ((L i).unitHomEquiv.symm (s i))).over (U ⊓ W) at he'
   have hi : IsIso ((closedCoverSection Z f L s).over (U ⊓ W) ≫
       (Pi.π A i).over (U ⊓ W)) :=
     Eq.mpr (congrArg IsIso he') (IsIso.comp_isIso' hu' hs')
@@ -609,7 +602,7 @@ private theorem isOpenImmersion_restrict_ι_comp {X Y : Scheme.{u}} (f : Y ⟶ X
 trivialize `L i` over the preimage of `W`. Then the comparison with `L i` is an isomorphism over the
 preimage of `U`. -/
 theorem patchedClosedCoverComparison_isIso_of_single_component
-    {ι : Type v} [Finite ι] [Small.{u} ι] {X : Scheme.{u}}
+    {ι : Type v} [Finite ι] {X : Scheme.{u}}
     (Z : ι → Scheme.{u}) (f : ∀ i, Z i ⟶ X) [∀ i, IsClosedImmersion (f i)]
     (L : ∀ i, (Z i).Modules) (s : ∀ i, (L i).sections) (W U : X.Opens) (i : ι)
     [IsIso (f i ∣_ U)] (hzero : ∀ j, j ≠ i → f j ⁻¹ᵁ U = ⊥)
@@ -636,7 +629,7 @@ theorem patchedClosedCoverComparison_isIso_of_single_component
 
 section Glue
 
-variable {ι : Type v} [Finite ι] [Small.{u} ι] {X : Scheme.{u}} [IsReduced X]
+variable {ι : Type v} [Finite ι] {X : Scheme.{u}} [IsReduced X]
   {Z : ι → Scheme.{u}} {f : ∀ i, Z i ⟶ X} [∀ i, IsClosedImmersion (f i)]
   {L : ∀ i, (Z i).Modules} {s : ∀ i, (L i).sections} {W : X.Opens}
 

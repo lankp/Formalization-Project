@@ -73,7 +73,7 @@ variable {C : Type u} [Category.{v} C] {O : Cᵒᵖ ⥤ RingCat.{r}}
 /-- In a preadditive category that is locally small in the universe `q`, a coproduct has a `q`-small
 set of nonzero summands. -/
 private lemma small_nonzero_support_of_isColimit
-    {D : Type*} [Category* D] [Preadditive D] [HasZeroObject D]
+    {D : Type*} [Category* D] [Preadditive D]
     [LocallySmall.{q} D] {J : Type j} {K : Discrete J ⥤ D}
     {s : Cocone K} (hs : IsColimit s) :
     Small.{q} {i : J // ¬ IsZero (K.obj ⟨i⟩)} := by
@@ -259,7 +259,6 @@ private theorem mapDerivedCategory_preservesDiscreteColimits
     [Category B] [Abelian B] [HasDerivedCategory B]
     (F : A ⥤ B) [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
     (J : Type*) [HasColimitsOfShape (Discrete J) A]
-    [HasColimitsOfShape (Discrete J) (DerivedCategory A)]
     [PreservesColimitsOfShape (Discrete J) F]
     [PreservesColimitsOfShape (Discrete J) (DerivedCategory.Q (C := A))]
     [PreservesColimitsOfShape (Discrete J) (DerivedCategory.Q (C := B))] :

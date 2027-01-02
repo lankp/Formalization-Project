@@ -35,10 +35,6 @@ universe u
 
 namespace Dualizing
 
-attribute [local instance] DifferentialGradedModule.absModRightModule
-  DifferentialGradedModule.absModRightScalarTower
-  DifferentialGradedModule.absModDecomposition
-
 variable {R : Type u} [CommRing R] (B : DifferentialGradedAlgebra.{u, u} R)
 
 /-- The homomorphism `baseAbsForward` is natural in `K`. -/

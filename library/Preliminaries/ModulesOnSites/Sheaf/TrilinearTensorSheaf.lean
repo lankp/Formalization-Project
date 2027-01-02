@@ -212,7 +212,6 @@ def tensorHomOfPairing₃
     exact (pairingApp₃_naturality (commRingSheaf J O hO) p g a b c).symm
 
 /-- `tensorHomOfPairing₃ hp` sends `(a ⊗ b) ⊗ c` to `p(a, b, c)`. -/
-@[simp]
 lemma tensorHomOfPairing₃_app_tmul_tmul
     {p : (moduleSheaf (commRingSheaf J O hO) A ⨯ moduleSheaf (commRingSheaf J O hO) B) ⨯
       moduleSheaf (commRingSheaf J O hO) D ⟶ moduleSheaf (commRingSheaf J O hO) N}

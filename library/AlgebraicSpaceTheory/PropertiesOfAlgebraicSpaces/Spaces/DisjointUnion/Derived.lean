@@ -59,7 +59,7 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] modules_abelian
+attribute [-instance] instAbelianModules
 
 attribute [local instance] etaleModulePullback_additive
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback

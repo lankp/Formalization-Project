@@ -8,6 +8,7 @@ this library needs; names of modules.
 module
 
 public import Mathlib.RingTheory.Ideal.IdempotentFG
+public import Preliminaries.CommutativeAlgebra.GradedAlgebra.DegreeAction
 public import Preliminaries.CommutativeAlgebra.Spectrum.Prime.Topology
 public import Preliminaries.CommutativeAlgebra.ProjectiveSpectrum.Topology
 public import Preliminaries.CommutativeAlgebra.Module.Localization.Exactness
@@ -49,7 +50,6 @@ public import Mathlib.Algebra.Order.Interval.Basic
 public import Mathlib.Algebra.Order.Floor.Extended
 public import Mathlib.Algebra.Module.LocalizedModule.Away
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjStructureSheaf
-public import SchemeTheory.ConstructionsOfSchemes.GradedLocalization.ModuleMaps
 
 /-!
 # Functoriality of the sheaf associated to a graded module
@@ -84,13 +84,10 @@ localization of `φ`. This is a functor on the category of graded modules.
 
 open CategoryTheory TopologicalSpace Opposite TopCat DirectSum
 open AlgebraicGeometry
-open DCAG.GradedLocalization
-
 namespace DCAG.AlgebraicGeometry.ProjSheafFunctoriality
 
 universe u v w t t'
 
-attribute [local instance] ProjectiveSpectrum.isPrime
 attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 attribute [local instance_reducible] ProjectiveSpectrum.top
 

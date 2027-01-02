@@ -58,19 +58,6 @@ attribute [local instance] DCAG.PullbackGradedAlgebra.monoidalCategory
 
 namespace DCAG.AlgebraicGeometry.RelativeProjQcohSheaf
 
-/-- Sheaves of modules on the ringed space of a scheme form an abelian category. -/
-@[instance_reducible]
-def modulesAbelian (X : Scheme.{u}) :
-    Abelian (SheafOfModules.{u} (structureRingSheaf X.toRingedSpace)) :=
-  inferInstanceAs (Abelian X.Modules)
-
-/-- Sheaves of modules on the ringed space of a scheme have coproducts. -/
-theorem modulesHasCoproducts (X : Scheme.{u}) :
-    HasCoproducts.{0} (SheafOfModules.{u} (structureRingSheaf X.toRingedSpace)) :=
-  inferInstanceAs (HasCoproducts.{0} X.Modules)
-
-attribute [local instance] modulesAbelian modulesHasCoproducts
-
 variable {T S : Scheme.{u}}
 
 /-- The morphism of ringed spaces of a morphism of schemes. -/

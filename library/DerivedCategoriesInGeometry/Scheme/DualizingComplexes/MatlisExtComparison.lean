@@ -58,7 +58,7 @@ private lemma extPrecomp_apply_comp {A : Type u} [CommRing A]
 /-- The isomorphism `Ext^0(N, ω) ≃ Hom(N, E)` induced by an isomorphism of `RHom(-, ω)` with Matlis
 duality. -/
 private noncomputable def finiteLengthExtMatlisEquiv
-    (A : Type u) [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
+    (A : Type u) [CommRing A]
     (ω : DerivedCategory (ModuleCat.{max v u} A))
     (E : Type (max v u)) [AddCommGroup E] [Module A E]
     (e : derivedHomFiniteLengthFunctor A ω ≅
@@ -110,7 +110,7 @@ private lemma homologyMap_matlisDual_naturality
 
 /-- The isomorphism `Ext^0(N, ω) ≃ Hom(N, E)` is natural in `N`. -/
 private lemma finiteLengthExtMatlisEquiv_naturality
-    (A : Type u) [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
+    (A : Type u) [CommRing A]
     (ω : DerivedCategory (ModuleCat.{max v u} A))
     (E : Type (max v u)) [AddCommGroup E] [Module A E]
     (e : derivedHomFiniteLengthFunctor A ω ≅

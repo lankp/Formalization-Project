@@ -211,9 +211,6 @@ private theorem overlapToTensor_one_tmul
     overlapToTensor S f N
       ((1 : Localization.Away (algebraMap R S f)) ⊗ₜ[Localization.Away f,algebraMap _ _] n) =
       (1 : S) ⊗ₜ[R] (show restrictFromAway (fun _ : Fin 1 ↦ f) 0 N from n) := by
-  change Algebra.IsPushout.cancelBaseChange R S (Localization.Away f)
-    (Localization.Away (algebraMap R S f)) (restrictFromAway (fun _ : Fin 1 ↦ f) 0 N)
-    (1 ⊗ₜ[Localization.Away f] (show restrictFromAway (fun _ : Fin 1 ↦ f) 0 N from n)) = _
   exact Algebra.IsPushout.cancelBaseChange_tmul R S (Localization.Away f)
     (Localization.Away (algebraMap R S f)) (restrictFromAway (fun _ : Fin 1 ↦ f) 0 N) n
 
@@ -395,7 +392,6 @@ private noncomputable def localExtensionEquiv (M : ModuleCat.{w} R) :
 private theorem localExtensionEquiv_one_tmul (M : ModuleCat.{w} R) (m : M) :
     localExtensionEquiv f M ((1 : Localization.Away f) ⊗ₜ[R,algebraMap R _] m) =
       canonicalLocalMk (fun _ : Fin 1 ↦ f) M 0 m := by
-  change (LocalizedModule.equivTensorProduct _ M).symm (1 ⊗ₜ[R] m) = _
   exact (LocalizedModule.equivTensorProduct_symm_apply_tmul_one ..)
 
 private theorem canonicalAlphaIJ_self {r : ℕ} (fs : Fin r → R)

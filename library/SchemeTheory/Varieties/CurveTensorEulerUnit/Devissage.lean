@@ -77,7 +77,6 @@ theorem topologicalKrullDim_le_zero_of_isClosed_of_ne_univ {X : Type*} [Topologi
   have hne' (W : IrreducibleCloseds Z) : g W ≠ ⊤ := by
     intro he
     have hsub : (g W : Set X) ⊆ Z := by
-      change closure (Subtype.val '' (W : Set Z)) ⊆ Z
       exact closure_minimal (Subtype.coe_image_subset Z _) hZ
     rw [he] at hsub
     exact hne (Set.eq_univ_of_univ_subset hsub)

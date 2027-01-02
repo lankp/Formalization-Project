@@ -88,12 +88,9 @@ def homothetyAddGrp (I : CochainComplex (ModuleCat.{w} R) ℤ) :
     (fun k hk ↦ by
       obtain rfl : (1 : ℤ) = k := by simpa using hk
       ext a
-      change CochainComplex.HomComplex.δ 0 1
-        (a • CochainComplex.HomComplex.Cochain.ofHom (𝟙 I)) = 0
       simp)
 
 /-- In degree zero the morphism `homothetyAddGrp I` sends `a` to `a • 𝟙`. -/
-@[simp]
 theorem homothetyAddGrp_f_zero_apply (I : CochainComplex (ModuleCat.{w} R) ℤ)
     (a : ((CochainComplex.singleFunctor AddCommGrpCat 0).obj (AddCommGrpCat.of R)).X 0) :
     ((homothetyAddGrp I).f 0).hom a =

@@ -175,7 +175,6 @@ def pushforwardUnitDatum {B : Type u} [CommRing B] {W : T.Opensᵒᵖ}
 
 /-- In every degree `n`, `pushforwardUnitDatum g φ` sends a section `x` of `g_*𝒪_X` over `W` to
 `φ x`, with `x` read in `Γ(X, g⁻¹W)`. -/
-@[simp]
 theorem pushforwardUnitDatum_toFun {B : Type u} [CommRing B] {W : T.Opensᵒᵖ}
     (φ : X.ringCatSheaf.obj.obj (op (g ⁻¹ᵁ W.unop)) →+* B) (n : ℤ)
     (x : (pushforwardUnit g).val.obj W) :

@@ -170,7 +170,6 @@ theorem tensorRight_mapIso {M N : SheafOfModules.{u} (structureRingSheaf X.toRin
 end SchemeBridge
 
 attribute [local instance] DCAG.PullbackGradedAlgebra.monoidalCategory
-attribute [local instance] DCAG.SheafOfModules.TensorPower.isEquivalence_tensorRightFunctor
 attribute [local implicit_reducible] TopCat.Presheaf.IsSheaf
 
 variable {T' T : Scheme.{u}} (k : T' ⟶ T)

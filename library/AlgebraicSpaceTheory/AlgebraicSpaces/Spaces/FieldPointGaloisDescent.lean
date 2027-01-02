@@ -59,7 +59,6 @@ theorem exists_isGalois_of_finiteDimensional_of_isSeparable (K E : Type u) [Fiel
   have (f : E →ₐ[K] A) : Algebra.IsSeparable K f.fieldRange :=
     AlgEquiv.Algebra.isSeparable (AlgEquiv.ofInjectiveField f)
   have : Algebra.IsSeparable K M := by
-    change Algebra.IsSeparable K (↑(⨆ f : E →ₐ[K] A, f.fieldRange : IntermediateField K A))
     infer_instance
   have : IsGalois K M := isGalois_iff.2 ⟨inferInstance, inferInstance⟩
   exact ⟨M, inferInstance, inferInstance, inferInstance, inferInstance,

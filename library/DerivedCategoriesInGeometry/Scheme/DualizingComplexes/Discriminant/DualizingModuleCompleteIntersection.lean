@@ -89,9 +89,7 @@ private theorem isKInjective_single_self (k : Type u) [Field k] :
     · subst i
       have : Module.Injective k k := Module.injective_of_isSemisimpleRing k _
       exact Module.injective_object_of_injective_module k _
-    · change Injective (((HomologicalComplex.single (ModuleCat k)
-        (ComplexShape.up ℤ) 0).obj (ModuleCat.of k k)).X i)
-      exact (HomologicalComplex.isZero_single_obj_X
+    · exact (HomologicalComplex.isZero_single_obj_X
         (ComplexShape.up ℤ) 0 (ModuleCat.of k k) i hi).injective
   exact CochainComplex.isKInjective_of_injective I 0
 
@@ -200,7 +198,6 @@ private theorem rankAtStalk_homology_eq_one_of_away_iso_single {R : Type u} [Com
   obtain ⟨q, hq⟩ : ∃ q : PrimeSpectrum (Localization.Away f),
       q.comap (algebraMap R (Localization.Away f)) = p :=
     (PrimeSpectrum.localization_away_comap_range (Localization.Away f) f).symm.le hf
-  change Module.rankAtStalk H0 p = 1
   rw [← hq, ← Module.rankAtStalk_isBaseChange
     (LocalizedModule.isBaseChange (Submonoid.powers f) H0) q]
   have : Nontrivial (Localization.Away f) := q.nontrivial
@@ -267,7 +264,7 @@ private theorem faithfulSMul_dual
 /-- Transport of a dual along a ring isomorphism of the base, on underlying functions. -/
 private def dualMapOfRingEquiv
     {K B : Type v} {k : Type u} [CommRing K] [CommRing k] [CommRing B]
-    [Algebra K k] [Algebra k B] [Algebra K B] [IsScalarTower K k B]
+    [Algebra k B] [Algebra K B]
     (e : K ≃+* k) (hcomp : ∀ x : K,
       algebraMap K B x = algebraMap k B (e x)) (φ : Module.Dual K B) :
     Module.Dual k B := {
@@ -287,7 +284,7 @@ private def dualMapOfRingEquiv
 /-- The inverse transport of a dual along a ring isomorphism of the base. -/
 private def invDualMapOfRingEquiv
     {K B : Type v} {k : Type u} [CommRing K] [CommRing k] [CommRing B]
-    [Algebra K k] [Algebra k B] [Algebra K B] [IsScalarTower K k B]
+    [Algebra k B] [Algebra K B]
     (e : K ≃+* k) (hcomp : ∀ x : K,
       algebraMap K B x = algebraMap k B (e x)) (ψ : Module.Dual k B) :
     Module.Dual K B := {
@@ -306,7 +303,7 @@ private def invDualMapOfRingEquiv
 /-- Transport of a dual along a ring isomorphism of the base is linear over the algebra. -/
 private def dualFwdLinearOfRingEquiv
     {K B : Type v} {k : Type u} [CommRing K] [CommRing k] [CommRing B]
-    [Algebra K k] [Algebra k B] [Algebra K B] [IsScalarTower K k B]
+    [Algebra k B] [Algebra K B]
     [Module B (Module.Dual K B)] [Module B (Module.Dual k B)]
     (e : K ≃+* k) (hcomp : ∀ x : K,
       algebraMap K B x = algebraMap k B (e x))
@@ -326,7 +323,7 @@ private def dualFwdLinearOfRingEquiv
 /-- The inverse transport of a dual along a ring isomorphism of the base is linear. -/
 private def dualInvLinearOfRingEquiv
     {K B : Type v} {k : Type u} [CommRing K] [CommRing k] [CommRing B]
-    [Algebra K k] [Algebra k B] [Algebra K B] [IsScalarTower K k B]
+    [Algebra k B] [Algebra K B]
     [Module B (Module.Dual K B)] [Module B (Module.Dual k B)]
     (e : K ≃+* k) (hcomp : ∀ x : K,
       algebraMap K B x = algebraMap k B (e x))
@@ -347,7 +344,7 @@ private def dualInvLinearOfRingEquiv
 algebra. -/
 private noncomputable def dualEquivOfRingEquiv
     {K B : Type v} {k : Type u} [CommRing K] [CommRing k] [CommRing B]
-    [Algebra K k] [Algebra k B] [Algebra K B] [IsScalarTower K k B]
+    [Algebra k B] [Algebra K B]
     [Module B (Module.Dual K B)] [Module B (Module.Dual k B)]
     (e : K ≃+* k) (hcomp : ∀ x : K,
       algebraMap K B x = algebraMap k B (e x))

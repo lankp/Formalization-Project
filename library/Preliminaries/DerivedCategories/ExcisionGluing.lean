@@ -58,10 +58,11 @@ private theorem isIso_map_unit_of_isIso_counit {C' D' : Type*} [Category* C'] [C
     IsIso (L.map (adj.unit.app X)) :=
   isIso_of_comp_hom_eq_id (adj.counit.app (L.obj X)) (adj.left_triangle_components X)
 
+omit [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C] [Pretriangulated CU] in
 /-- If `L(K) = 0`, then every morphism from a shift of `K` to an object in the image of the right
 adjoint of `L` is zero. -/
 private theorem eq_zero_of_isZero_obj {L : C ⥤ CU} {G : CU ⥤ C} [L.CommShift ℤ]
-    [L.IsTriangulated] (adj : L ⊣ G) {K : C} (hK : IsZero (L.obj K)) {Y : CU} (n : ℤ)
+    (adj : L ⊣ G) {K : C} (hK : IsZero (L.obj K)) {Y : CU} (n : ℤ)
     (z : K⟦n⟧ ⟶ G.obj Y) : z = 0 := by
   have := adj.isRightAdjoint
   obtain ⟨w, rfl⟩ := (adj.homEquiv _ _).surjective z
@@ -148,6 +149,7 @@ private theorem eq_zero_of_iso_biprod {L : C ⥤ CU} {G : CU ⥤ C} [L.CommShift
   rw [← cancel_mono (inv (adj.unit.app M)), hE n (_ ≫ inv (adj.unit.app M)), adj.homEquiv_unit,
     Functor.map_zero, comp_zero, zero_comp]
 
+omit [Pretriangulated CP] in
 /-- In the situation of the module docstring, let an object of `C` with zero images in `C_U` and
 `C_V` be zero. Let `G` be a weak generator of `C_U` and `E` an object of `C` with
 `a_U(E) ≅ G ⊞ G⟦1⟧`. Let `K` be an object of `C_V` with `b_V(K) = 0`, such that an object `N` with
@@ -155,7 +157,7 @@ private theorem eq_zero_of_iso_biprod {L : C ⥤ CU} {G : CU ⥤ C} [L.CommShift
 the shifts of `E` to `M` and from the shifts of `K` to `a_V(M)` are zero, then `M = 0`. -/
 theorem isZero_of_orthogonal_glue {aU : C ⥤ CU} {aV : C ⥤ CV} {bU : CU ⥤ CP} {bV : CV ⥤ CP}
     [aU.CommShift ℤ] [aU.IsTriangulated] [aV.CommShift ℤ] [aV.IsTriangulated]
-    [bV.CommShift ℤ] [bV.IsTriangulated] [bU.PreservesZeroMorphisms]
+    [bV.CommShift ℤ] [bU.PreservesZeroMorphisms]
     {RU : CU ⥤ C} {SV : CP ⥤ CV} (adjU : aU ⊣ RU) (adjι : bV ⊣ SV) [IsIso adjU.counit]
     (γ : aU ⋙ bU ≅ aV ⋙ bV) (β : ∀ A : CU, aV.obj (RU.obj A) ≅ SV.obj (bU.obj A))
     (hloc : ∀ N : C, IsZero (aU.obj N) → IsZero (aV.obj N) → IsZero N)

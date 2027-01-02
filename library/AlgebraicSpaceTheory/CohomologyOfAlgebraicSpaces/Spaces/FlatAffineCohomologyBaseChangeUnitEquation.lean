@@ -67,10 +67,6 @@ theorem unitIso_inv_comp_map_spanHom_app (M : ModuleCat.{w₂} R) (m : M) (X : C
       TensorProduct.tmul (O.obj.obj X) s
         (TensorProduct.tmul R (1 : O.obj.obj X) m) := by
   let := coefficientAlgebraOfHom R J O θ X
-  change TensorProduct.tmul (O.obj.obj X) s
-      (Hom.app ((changeOfRings θ).map ((constantModulePresheaf R).map (spanHom m))) X
-        (Hom.app ((changeOfRings θ).map (constantModuleUnitIso R).inv) X
-          (Hom.app (changeOfRingsUnitIso R J O θ).inv X (1 : O.obj.obj X)))) = _
   refine congrArg (TensorProduct.tmul (O.obj.obj X) s) ?_
   have hunit := changeOfRingsAdjunction_unit_app_apply θ
     (unit (ringPresheaf (constantRingPresheaf (C := C) R))) X

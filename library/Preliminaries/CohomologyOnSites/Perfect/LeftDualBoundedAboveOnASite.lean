@@ -53,13 +53,9 @@ namespace AlgebraicGeometry.RingedSite
 open DCAG.SheafOfModules.DerivedMonoidal
 open DCAG.DerivedTensor.ExtensionByZero (restriction)
 
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
-  SheafOfModules.symmetricCategorySheafTensor SheafOfModules.monoidalPreadditiveSheafTensor
-  SheafOfModules.monoidalClosedSheafTensor
-  SheafOfModules.preservesColimit_tensorRight_sheafTensor
-  CochainComplex.symmetricCategory
+  SheafOfModules.monoidalPreadditiveSheafTensor
 
 variable (X : RingedSite.{u, u, u})
   [HasSheafify X.J AddCommGrpCat.{u}]

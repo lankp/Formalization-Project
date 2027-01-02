@@ -166,7 +166,6 @@ lemma exists_minimalPrimes_mem_of_notMem_nonZeroDivisors
   have hw : DCAG.Divisors.IsWeaklyAssociatedPoint (SheafOfModules.unit X.ringCatSheaf) y := by
     apply (AlgebraicGeometry.isWeaklyAssociatedPrime_iff_isWeaklyAssociatedPoint
       (SheafOfModules.unit X.ringCatSheaf) U hU y y.2).mp
-    change IsWeaklyAssociatedPrime Γ(X, U) Γ(X, U) (hU.primeIdealOf y).asIdeal
     rw [hyp]; exact ⟨z, hq⟩
   have hgen : (y : X) ∈ genericPoints X := hass hw
   have hmin := (genericPointsInOpenEquivMinimalPrimes hU ⟨⟨(y : X), hgen⟩, y.2⟩).2

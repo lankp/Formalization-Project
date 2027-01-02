@@ -102,7 +102,6 @@ theorem isInvertedBy_homToDerivedCategory_of_bijective_q_map
       (ConcreteCategory.isIso_iff_bijective _).2
         (bijective_comp_right_of_bijective_q_map B N hN (s⟦n⟧') hshift)
     exact (NatIso.isIso_map_iff (homShiftCoyonedaIso A B N L n) s).2 hcoyoneda
-  change IsIso ((quasiIsomorphisms A).Q.map ((homHomotopyCategoryFunctor A B N L).map s))
   exact Localization.inverts (quasiIsomorphisms A).Q (quasiIsomorphisms A) _ hhom
 
 namespace DerivedHomData

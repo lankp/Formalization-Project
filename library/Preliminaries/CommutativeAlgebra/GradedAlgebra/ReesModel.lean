@@ -13,6 +13,7 @@ public import Mathlib.Algebra.GradedMulAction
 public import Mathlib.Algebra.Polynomial.AlgebraMap
 public import Mathlib.GroupTheory.GroupAction.Ring
 public import Mathlib.RingTheory.GradedAlgebra.Basic
+public import Preliminaries.CommutativeAlgebra.GradedAlgebra.DegreeAction
 
 /-!
 # A graded model for a finite module over an algebra of finite type
@@ -40,17 +41,14 @@ constructs a graded ring `S ⊆ R × R'[X]`, generated in degree `1` over `R`, a
 
 universe uR uB uM uS uN
 
-/-- The additive action of `ℕ` on `ℤ` given by `n +ᵥ z = ↑n + z`. -/
-local instance natVAddInt : VAdd ℕ ℤ := ⟨fun n z ↦ (n : ℤ) + z⟩
-
 open Polynomial in
 /-- The element `f = (0, X)` of `R × R'[X]`. -/
-noncomputable def reesF (R : Type uR) [CommRing R] (R' : Type uB) [CommRing R'] [Algebra R R'] :
+noncomputable def reesF (R : Type uR) [CommRing R] (R' : Type uB) [CommRing R'] :
     R × Polynomial R' := (0, Polynomial.X)
 
 open Polynomial in
 /-- The element `(0, y X)` of `R × R'[X]`. -/
-noncomputable def reesG (R : Type uR) [CommRing R] (R' : Type uB) [CommRing R'] [Algebra R R']
+noncomputable def reesG (R : Type uR) [CommRing R] (R' : Type uB) [CommRing R']
     (y : R') : R × Polynomial R' := (0, Polynomial.C y * Polynomial.X)
 
 open Polynomial in
@@ -178,6 +176,7 @@ omit [Algebra R R'] in
 lemma pcomp_zero (d : ℕ) : pcomp R R' d (0 : R × Polynomial R') = 0 := by
   unfold pcomp; split <;> simp
 
+omit [Algebra R R'] in
 /-- `f = (0, X)` is `X`-homogeneous of degree `1`. -/
 lemma pcomp_reesF_eq (d : ℕ) :
     pcomp R R' d (reesF R R') = if d = 1 then reesF R R' else 0 := by
@@ -189,6 +188,7 @@ lemma pcomp_reesF_eq (d : ℕ) :
     · subst h1; simp
     · rw [ite_eq_right h1, Polynomial.coeff_X, ite_eq_right (by lia)]; simp
 
+omit [Algebra R R'] in
 /-- Each generator `gᵧ = (0, C y · X)` is `X`-homogeneous of degree `1`. -/
 lemma pcomp_reesG_eq (y : R') (d : ℕ) :
     pcomp R R' d (reesG R R' y) = if d = 1 then reesG R R' y else 0 := by
@@ -379,7 +379,6 @@ lemma reesS_coeff_zero (gens : Finset R') (z : R × Polynomial R') (hz : z ∈ r
     · subst hx; unfold reesF; simp
     · unfold reesG; simp
   · intro r
-    change (Polynomial.C (algebraMap R R' r)).coeff 0 = algebraMap R R' r
     simp
   · intro a b ha hb iha ihb
     rw [Prod.snd_add, Prod.fst_add, Polynomial.coeff_add, iha, ihb, map_add]
@@ -552,7 +551,6 @@ theorem reesS_algebraMap_range
       ReesGrad.reesS_coeff_zero R R' gens s.val s.property
     refine ⟨s.val.fst, ?_⟩
     apply Subtype.ext
-    change algebraMap R (R × Polynomial R') s.val.fst = s.val
     have : (s.val.fst, Polynomial.C (s.val.snd.coeff 0)) = s.val := by
       unfold pcomp at hself
       rw [ite_eq_left rfl] at hself
@@ -603,7 +601,6 @@ theorem exists_finset_adjoin_reesGrading_one_eq_top
     · rw [Finset.mem_image] at hg
       obtain ⟨y, hy, rfl⟩ := hg
       refine ReesGrad.mem_reesGrading_of_eq R R' gens 1 one_ne_zero y.val _ ?_
-      change reesG R R' y.val = (0, Polynomial.C y.val * Polynomial.X ^ 1)
       unfold reesG
       simp
   · have hcoe :
@@ -1052,7 +1049,6 @@ theorem reesNfin_homogeneous (gens : Finset R') {x : reesN M}
 /-- The `n`-th component of any element of `reesN M` is homogeneous of degree `n`. -/
 theorem reesComp_mem_reesB (n : ℕ) (x : reesN M) :
     reesComp M n x ∈ reesB M (n : ℤ) := by
-  change Finsupp.single n ((Finsupp.applyAddHom n) x) ∈ reesB M (n : ℤ)
   exact mem_reesB_of_single M n _
 
 /-- Let `N` be the direct sum of the subgroups `ℬ i`, and `f : S → N` injective. If `S` is the sum
@@ -1175,11 +1171,9 @@ theorem reesValSum_f_smul (gens : Finset R') (y : reesN M) :
   rw [hsh]
   change reesValSum M (Finsupp.lmapDomain M R' (· + 1) y) = reesValSum M y
   rw [Finsupp.lmapDomain_apply]
-  change reesValSum M (Finsupp.mapDomain (· + 1) y) = reesValSum M y
   change (Finsupp.liftAddHom (fun _ : ℕ ↦ (AddMonoidHom.id M))) (Finsupp.mapDomain (· + 1) y)
       = (Finsupp.liftAddHom (fun _ : ℕ ↦ (AddMonoidHom.id M))) y
   rw [Finsupp.liftAddHom_apply, Finsupp.liftAddHom_apply]
-  change (Finsupp.mapDomain (· + 1) y).sum (fun _ m ↦ m) = y.sum (fun _ m ↦ m)
   rw [Finsupp.sum_mapDomain_index (by intro b; rfl) (by intro b m₁ m₂; rfl)]
 
 end ReesGrad

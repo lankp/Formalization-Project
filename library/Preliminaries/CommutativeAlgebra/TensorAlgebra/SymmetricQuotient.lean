@@ -180,8 +180,6 @@ is built from the semiring structure, to which the `R`-algebra structure refers.
 abbrev quotCommSemiring : CommSemiring ((symSubCon R M).Quotient) where
   mul_comm := by
     refine Quotient.ind₂ fun x y ↦ ?_
-    change ((x * y : TensorAlgebra R M) : (symSubCon R M).Quotient) =
-      ((y * x : TensorAlgebra R M) : (symSubCon R M).Quotient)
     exact (symSubCon R M).eq.2 ((symSubCon_iff R M).2 (sub_comm_mem_symSub x y))
 
 variable {R M}
@@ -199,8 +197,6 @@ private theorem mem_symSub_of_algHom_eq_zero (x : TensorAlgebra R M)
     | ι m =>
         have h1 : SymmetricAlgebra.algHom R M (ι R m) = SymmetricAlgebra.ι R M m := rfl
         rw [h1]
-        change SymmetricAlgebra.lift (π.toLinearMap ∘ₗ (ι R : M →ₗ[R] TensorAlgebra R M))
-            (SymmetricAlgebra.ι R M m) = π (ι R m)
         rw [SymmetricAlgebra.lift_ι_apply, LinearMap.comp_apply, AlgHom.toLinearMap_apply]
     | mul a b ha hb => rw [map_mul, map_mul, ha, hb, ← map_mul]
     | add a b ha hb => rw [map_add, map_add, ha, hb, ← map_add]

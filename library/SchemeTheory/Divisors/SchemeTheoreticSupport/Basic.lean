@@ -138,7 +138,7 @@ theorem exists_isCoherent_pushforward_iso_subschemeι_annihilatorIdeal [IsLocall
 /-- On an affine open, the zero locus of the annihilator of the module of sections is the support of
 that module. -/
 @[sga "2 III 1.2" "special case"]
-private theorem mem_zeroLocus_annihilator_iff [IsLocallyNoetherian X]
+private theorem mem_zeroLocus_annihilator_iff
     (F : X.Modules) [F.IsCoherent] (U : X.affineOpens) {x : X} (hxU : x ∈ U.1) :
     x ∈ X.zeroLocus (U := U.1) (Module.annihilator Γ(X, U.1) Γ(F, U.1)) ↔
       U.2.primeIdealOf ⟨x, hxU⟩ ∈ Module.support Γ(X, U.1) Γ(F, U.1) := by
@@ -158,7 +158,7 @@ private theorem mem_zeroLocus_annihilator_iff [IsLocallyNoetherian X]
 /-- The support of a coherent module is the support of its annihilator ideal sheaf ([Stacks, Tag
 02OM]). -/
 @[ega "III 4.1.10" "partial"]
-theorem supp_eq_support_annihilatorIdeal [IsLocallyNoetherian X] (F : X.Modules) [F.IsCoherent] :
+theorem supp_eq_support_annihilatorIdeal (F : X.Modules) [F.IsCoherent] :
     SheafOfModules.supp F = ((annihilatorIdeal F).support : Set X) := by
   have _ : F.IsQuasicoherent := (isQuasicoherent_isFiniteType_of_isCoherent F).1
   ext x
@@ -172,7 +172,7 @@ theorem supp_eq_support_annihilatorIdeal [IsLocallyNoetherian X] (F : X.Modules)
 
 /-- A module on the scheme-theoretic support of a coherent module `ℱ` whose direct image is `ℱ` has
 full support ([Stacks, Tag 02OM]). -/
-theorem supp_eq_univ_of_pushforward_iso_annihilatorIdeal [IsLocallyNoetherian X]
+theorem supp_eq_univ_of_pushforward_iso_annihilatorIdeal
     (F : X.Modules) [F.IsCoherent] (G : (annihilatorIdeal F).subscheme.Modules)
     (e : (Scheme.Modules.pushforward (annihilatorIdeal F).subschemeι).obj G ≅ F) :
     SheafOfModules.supp G = Set.univ := by
@@ -193,7 +193,6 @@ theorem supp_eq_univ_of_pushforward_iso_annihilatorIdeal [IsLocallyNoetherian X]
   have _ : IsIso ψ := inferInstance
   have hpush :
       Nontrivial ((i.base _* (Scheme.Modules.toPresheaf _).obj G).stalk (i.base z)) := by
-    change Nontrivial (T.obj ((Scheme.Modules.pushforward i).obj G))
     obtain ⟨a, b, hab⟩ := exists_pair_ne (T.obj F)
     exact ⟨ConcreteCategory.hom ψ a, ConcreteCategory.hom ψ b,
       fun heq ↦ hab ((ConcreteCategory.bijective_of_isIso ψ).1 heq)⟩

@@ -39,8 +39,6 @@ open DCAG.AlgebraicSpace DCAG.Duality DCAG.BaseChange
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000]
-  DCAG.SheafOfModules.Small.isGrothendieckAbelian_sheafOfModules
 
 section Site
 
@@ -87,7 +85,7 @@ theorem nonempty_twistedStructureSheaf_iso_site {W T₁ T₂ P : BigFppfOver B S
     (structureQcObj (schemeSpace P)) (dplusQc_structureQcObj _)
   let bc := asIso ((upperTimesBaseChange sq hf₀ (hN T₂).1 (hN T₂).2.1
     ((Stack.isFlat_yoneda_map_iff B S hS g).2 hg)).app (structureQcObj (schemeSpace P)))
-  let c : (associatedQc W).functor.obj ⟨_, isQCohAll_dpull ((toScheme B S hS).map p)
+  let c : (associatedQc W).functor.obj ⟨_, isQCohAll_derivedPullback ((toScheme B S hS).map p)
       ((toScheme B S hS).map f).twistedStructureSheaf.property⟩ ≅
       (pullQc (schemeSpaceMap p)).obj
         ((associatedQc T₁).functor.obj ((toScheme B S hS).map f).twistedStructureSheaf) :=

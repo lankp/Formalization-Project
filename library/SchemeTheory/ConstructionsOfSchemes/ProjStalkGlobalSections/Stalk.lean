@@ -7,6 +7,7 @@ Changed by Pat Lank: revised to the conventions of this library; names of module
 module
 
 public import Mathlib.RingTheory.Ideal.IdempotentFG
+public import Preliminaries.CommutativeAlgebra.GradedAlgebra.DegreeAction
 public import Preliminaries.CommutativeAlgebra.Spectrum.Prime.Topology
 public import Preliminaries.CommutativeAlgebra.ProjectiveSpectrum.Topology
 public import Preliminaries.CommutativeAlgebra.Module.Localization.Exactness
@@ -48,7 +49,6 @@ public import Mathlib.Algebra.Order.Interval.Basic
 public import Mathlib.Algebra.Order.Floor.Extended
 public import Mathlib.Algebra.Module.LocalizedModule.Away
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjStructureSheaf
-public import SchemeTheory.ConstructionsOfSchemes.GradedLocalization.ModuleMaps
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
@@ -85,13 +85,10 @@ the module to the ring.
 
 open CategoryTheory TopologicalSpace Opposite TopCat DirectSum
 open AlgebraicGeometry
-open DCAG.GradedLocalization
-
 namespace DCAG.AlgebraicGeometry.ProjStalkGlobalSections
 
 universe u v w t
 
-attribute [local instance] ProjectiveSpectrum.isPrime
 attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {S : Type u} {M : Type v} {σ : Type w} {τ : Type t}
@@ -191,8 +188,6 @@ theorem associatedModuleSheafStalkEval_germ
       ((ProjectiveSpectrum.Proj.associatedModuleSheafSectionsEquiv 𝒮 𝒨 U).toFun s).1 ⟨x, hx⟩ := by
   have h := congrArg (fun f ↦ f s)
     (Limits.colimit.ι_desc (associatedModuleSheafStalkEvalCocone 𝒮 𝒨 x) (op ⟨U, hx⟩))
-  change associatedModuleSheafStalkEval 𝒮 𝒨 x
-      (associatedModuleSheafGerm 𝒮 𝒨 x U hx s) = _ at h
   exact congrArg Subtype.val h
 
 omit [Decomposition 𝒨] in
@@ -287,7 +282,7 @@ theorem smul_mem_graded_nat {R : Type*} [CommRing R] {A : Type*} [AddCommGroup A
     [SetLike α A] (ℳ : ℤ → α) [SetLike.GradedSMul 𝒜 ℳ] {r : R} {a : A} {i d : ℕ}
     (hr : r ∈ 𝒜 i) (ha : a ∈ ℳ (d : ℤ)) :
     r • a ∈ ℳ ((i + d : ℕ) : ℤ) := by
-  simpa only [vadd_nat_int, Nat.cast_add] using
+  simpa only [Nat.vadd_int, Nat.cast_add] using
     SetLike.GradedSMul.smul_mem (A := 𝒜) (B := ℳ) hr ha
 
 omit [AddSubgroupClass τ M] [Decomposition 𝒨] [SetLike.GradedSMul 𝒮 𝒨] in
@@ -369,7 +364,6 @@ theorem exists_associatedModuleSheafStalkEval_eq_mk (x : ProjectiveSpectrum.top 
   refine ⟨associatedModuleSheafGerm 𝒮 𝒨 x (ProjectiveSpectrum.basicOpen 𝒮 g) hxg a, ?_⟩
   rw [associatedModuleSheafStalkEval_germ 𝒮 𝒨 x
     (ProjectiveSpectrum.basicOpen 𝒮 g) hxg a]
-  change aFun ⟨x, hxg⟩ = _
   exact LocalizedModule.mk_eq.mpr ⟨1, by simp only [smul_smul, Submonoid.smul_def, g]⟩
 
 omit [Decomposition 𝒨] in

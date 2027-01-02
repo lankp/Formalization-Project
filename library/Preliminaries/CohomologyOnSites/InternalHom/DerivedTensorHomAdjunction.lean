@@ -23,7 +23,8 @@ shifts.
 
 * `AlgebraicGeometry.RingedSite.derivedTensorRight`: the functor `- ⊗ᴸ B`.
 * `AlgebraicGeometry.RingedSite.derivedTensorSheafHomAdjunction`: the adjunction.
-* `AlgebraicGeometry.RingedSite.commShift_derivedSheafHom`: `RSheafHom(B, -)` commutes with shifts.
+* `AlgebraicGeometry.RingedSite.instCommShiftDerivedSheafHom`: `RSheafHom(B, -)` commutes with
+  shifts.
 
 ## Main results
 
@@ -78,7 +79,7 @@ theorem derivedTensorSheafHomAdjunction_counit_app
 
 /-- The functor `RSheafHom(B, -)` commutes with shifts: the structure is the one of the right
 adjoint of `- ⊗ᴸ B`. -/
-instance commShift_derivedSheafHom :
+instance instCommShiftDerivedSheafHom :
     (((derivedSheafHomBifunctor X).obj (op B))).CommShift ℤ :=
   (derivedTensorSheafHomAdjunction X B).rightAdjointCommShift ℤ
 

@@ -37,9 +37,9 @@ universe u
 
 namespace DCAG.Cohomology.DerivedPullbackTensor
 
-attribute [local instance] abelianModulesSheafTensor monoidalModules symmetricModules
-  monoidalPreadditiveModules monoidalClosedModules hasTensorModules monoidalComplexes
-  modulePullback_preservesAntidiagonalCoproducts liftMonoidal CochainComplex.symmetricCategory
+attribute [local instance] monoidalModules symmetricModules monoidalPreadditiveModules
+  monoidalClosedModules hasTensorModules monoidalComplexes
+  modulePullback_preservesAntidiagonalCoproducts CochainComplex.symmetricCategory
 
 attribute [local implicit_reducible] structureSheafRing
   DCAG.KFlat.modulePullback

@@ -52,12 +52,7 @@ private theorem hasTorAmplitudeCanonical_of_le_of_le {A : Type u} [CommRing A]
   exact (hasTorAmplitudeCanonical_iff_hasFlatRepresentative A K a' b').mpr
     ⟨P, hflat, P.isStrictlyGE_of_ge a' a ha, P.isStrictlyLE_of_le b b' hb, e⟩
 
-/-- The stalks of `f⁻¹𝒪_S` are commutative rings. -/
-local instance instCommRingStalkInverseImageBase (y : X) :
-    CommRing (ToType (TopCat.Presheaf.stalk (C := RingCat.{u})
-      (structureSheafOfRings.{u}
-        (RingedSpace.inverseImage S.toRingedSpace f.base)).obj y)) :=
-  RingedSpace.commRingStalkStructureSheafOfRings _ _
+attribute [local instance] instCommRingStalkInverseImage
 
 /-- **One interval contains the Tor amplitude of the stalks on a compact subset.**  If `E` locally
 has finite Tor dimension over `f⁻¹𝒪_S` and `W` is a compact subset of `X`, there is an interval

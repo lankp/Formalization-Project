@@ -26,8 +26,6 @@ open scoped AlgebraicGeometry
 
 universe v₁ v₂ u₁ u₂ u
 
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.submoduleCompleteLattice
-
 namespace DCAG.Algebraization
 
 /-- Let `L ⊣ R` be an adjunction and `q : A ⟶ Q` an epimorphism through which the unit `A ⟶ R(L(A))`

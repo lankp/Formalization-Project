@@ -60,7 +60,7 @@ def extensionOfScalarsComplex [HasDerivedCategory.{wA} (ModuleCat.{max uA (max u
   (ModuleCat.extendScalars.{uR, uA, max uA (max uR v)} f).mapHomologicalComplex
     (ComplexShape.up ℤ) ⋙ DerivedCategory.Q
 
-instance extensionOfScalarsComplex_commShift
+instance instCommShiftExtensionOfScalarsComplex
     [HasDerivedCategory.{wA} (ModuleCat.{max uA (max uR v)} A)] :
     (extensionOfScalarsComplex.{uR, uA, v, wA} f).CommShift ℤ :=
   inferInstanceAs (((ModuleCat.extendScalars.{uR, uA, max uA (max uR v)} f).mapHomologicalComplex
@@ -75,10 +75,10 @@ def extensionOfScalarsComplexGeneral [HasDerivedCategory.{wA} (ModuleCat.{max v 
     CochainComplex (ModuleCat.{max v u w} R) ℤ ⥤ DerivedCategory (ModuleCat.{max v u w} A) :=
   extensionOfScalarsComplex.{u, w, v, wA} f
 
-instance extensionOfScalarsComplexGeneral_commShift
+instance instCommShiftExtensionOfScalarsComplexGeneral
     [HasDerivedCategory.{wA} (ModuleCat.{max v u w} A)] :
     (extensionOfScalarsComplexGeneral.{u, v, w, wA} f).CommShift ℤ :=
-  extensionOfScalarsComplex_commShift.{u, w, v, wA} f
+  instCommShiftExtensionOfScalarsComplex.{u, w, v, wA} f
 
 /-- The commutation with shifts is that of extension of scalars, then that of `Q`. -/
 lemma extensionOfScalarsComplexGeneral_commShiftIso_hom_app

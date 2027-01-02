@@ -110,11 +110,6 @@ namespace AlgebraicGeometry
 universe u
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] additive_restrictScalarsRingSheafStalk
-  preservesFiniteLimits_restrictScalarsRingSheafStalk
-  preservesFiniteColimits_restrictScalarsRingSheafStalk
-  preservesFiniteLimits_restrictScalars_stalkRingMap'
-  preservesFiniteColimits_restrictScalars_stalkRingMap'
 
 variable {Z X : Scheme.{u}} (i : Z ⟶ X) [AlgebraicGeometry.IsClosedImmersion i] (z : Z)
 

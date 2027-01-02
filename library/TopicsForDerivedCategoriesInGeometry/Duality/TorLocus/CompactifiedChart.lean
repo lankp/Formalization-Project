@@ -50,8 +50,6 @@ namespace DCAG.Duality
 
 open DCAG.AlgebraicSpace
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The composite of an étale morphism and a morphism of finite Tor-dimension, locally of finite

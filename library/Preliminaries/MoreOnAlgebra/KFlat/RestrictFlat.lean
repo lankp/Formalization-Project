@@ -33,8 +33,7 @@ universe u
 
 section SameRing
 
-attribute [local instance] ModuleCat.liftedModuleMonoidalStruct ModuleCat.liftedModuleMonoidal
-  ModuleCat.liftedModuleMonoidalPreadditive ModuleCat.liftedModuleSymmetric
+attribute [local instance] ModuleCat.liftedModuleMonoidal
 
 variable {R : Type u} [CommRing R]
 

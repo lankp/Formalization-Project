@@ -34,7 +34,6 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.ProjectiveSpaceHigherDirectImage
 
-attribute [local instance] MvPolynomial.gradedAlgebra
 attribute [local instance 2000] HasDerivedCategory.standard
 
 /-- For `f : ℙⁿ_S ⟶ S` with `n ≥ 1` and `-n ≤ d ≤ -1` one has `R^q f_* 𝒪(d) = 0` for all `q`. -/

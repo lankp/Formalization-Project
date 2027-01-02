@@ -56,9 +56,6 @@ complex of sheaves of a dualizing complex over a ring, which is bounded.
 
 @[expose] public noncomputable section
 
--- The locally small derived categories, which are not global instances.
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace
 
 universe w u

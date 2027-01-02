@@ -32,7 +32,6 @@ theorem isZero_of_restrictModules (X : RingedSpace.{u, u}) (M : OXMod.{u, u} X)
     (hM : ∀ i, IsZero ((restrictModules.{u, u, u} X (U i)).obj M)) : IsZero M := by
   refine (IsZero.iff_id_eq_zero M).2 (SheafOfModules.hom_ext ?_)
   ext V s
-  change s = 0
   apply (show TopCat.Presheaf.IsSheaf M.val.presheaf from M.isSheaf).section_ext
     (U := V) (s := s) (t := 0)
   intro x hx

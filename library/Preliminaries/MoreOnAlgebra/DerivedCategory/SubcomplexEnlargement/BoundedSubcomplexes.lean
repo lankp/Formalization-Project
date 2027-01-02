@@ -281,10 +281,8 @@ private lemma mk_extendScalars_obj_le
     (P : ModuleCat.{max u v w} A) {κ : Cardinal.{max u v w}}
     (hκ : ℵ₀ ≤ κ) (hB : lift.{max u w} #B ≤ κ) (hP : #P ≤ κ) :
     #((ModuleCat.extendScalars f).obj P) ≤ κ := by
-  change #(TensorProduct A ((ModuleCat.restrictScalars f).obj (ModuleCat.of B B)) P) ≤ κ
   apply mk_tensorProduct_le_of_le hκ
-  · change lift.{max u v w} #B ≤ κ
-    rwa [lift_umax.{v, max u w}]
+  · rwa [lift_umax.{v, max u w}]
   · rwa [lift_id'.{v, max u w}]
 
 /-- A morphism `φ` of complexes factors through a monomorphism `ψ` if the image of `φ` lies in the
@@ -312,19 +310,6 @@ lemma exists_lift_of_range_subset
 lemma mk_term_le_mk_sigma
     {ι : Type} {X : ι → Type v} (i : ι) : #(X i) ≤ #(Σ j, X j) :=
   mk_le_of_injective (f := Sigma.mk i) (by intro x y h; simpa using h)
-
-/-- Extension of scalars carries zero morphisms to zero morphisms. -/
-private lemma extendScalars_preservesZeroMorphisms
-    {A : Type u} {B : Type v} [CommRing A] [CommRing B] (f : A →+* B) :
-    (ModuleCat.extendScalars.{u, v, w} f).PreservesZeroMorphisms := by
-  constructor
-  intro M N
-  apply ModuleCat.hom_ext
-  dsimp [ModuleCat.extendScalars, ModuleCat.ExtendScalars.map']
-  let := ((algebraMap B B).comp f).toAlgebra
-  exact LinearMap.baseChange_zero
-
-attribute [local instance] extendScalars_preservesZeroMorphisms
 
 /-- Let `M₁ ⊆ M` and `N₁ ⊆ N` be subcomplexes, and `s_i ⊆ M_i` and `t_i ⊆ N_i` sets that contain
 their terms. If the sets and the rings have size at most an infinite cardinal `κ`, then there are
@@ -429,8 +414,6 @@ lemma mk_tensorRight_term_le
     {κ : Cardinal.{u}} (hκ : ℵ₀ ≤ κ)
     (hK : ∀ i, #(K.X i) ≤ κ) (hP : ∀ i, #(P.X i) ≤ κ) (i : ℤ) :
     #(((CategoryTheory.MonoidalCategory.tensorRight P).obj K).X i) ≤ κ := by
-  change #(∐ (fun p : {p : ℤ × ℤ // p.1 + p.2 = i} ↦
-    ModuleCat.of R (TensorProduct R (K.X p.1.1) (P.X p.1.2))) : ModuleCat.{u} R) ≤ κ
   exact mk_countable_coproduct_le _ hκ fun p ↦
     mk_tensorProduct_le_of_le hκ (by simpa using hK p.1.1) (by simpa using hP p.1.2)
 

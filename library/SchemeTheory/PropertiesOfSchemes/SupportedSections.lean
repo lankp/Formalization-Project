@@ -102,8 +102,6 @@ noncomputable def supportedSectionsSubmodule (Z : Set X)
           (hs x (i.unop.le hx) hxZ) }
   isSheaf := by
     intro U s hs
-    change ∀ (x : X) (hx : x ∈ unop U), x ∉ Z →
-      TopCat.Presheaf.germ (modulePresheaf F).presheaf (unop U) x hx s = 0
     rw [Opens.mem_grothendieckTopology] at hs
     intro x hx hxZ
     obtain ⟨W, g, hg, hxW⟩ := hs x hx
@@ -112,7 +110,6 @@ noncomputable def supportedSectionsSubmodule (Z : Set X)
 
 /-- A section lies in `supportedSectionsSubmodule Z F` if and only if its germs outside `Z` are
 zero. -/
-@[simp]
 lemma mem_supportedSectionsSubmodule_iff (Z : Set X) (F : X.Modules) (U : X.Opens)
     (s : Γ(F, U)) :
     s ∈ (supportedSectionsSubmodule Z F).toSubmodule.obj (op U) ↔

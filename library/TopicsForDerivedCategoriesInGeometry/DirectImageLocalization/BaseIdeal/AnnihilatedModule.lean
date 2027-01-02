@@ -72,10 +72,8 @@ private theorem kerIdealSmul_le_ker_of_epi (j : V ⟶ Z)
     kerIdealSmul B S hS j M ≤ SheafOfModules.Submodule.ker ψ := by
   refine idealPowSubmodule_le _ 1 fun C a ha m ↦ ?_
   obtain ⟨T, hT, hsec⟩ := DCAG.SheafOfModules.EpiMono.exists_covering_of_epi q (V := C.unop) m
-  change ψ.val.app C (a • m) = 0
   refine DCAG.eq_of_isSeparated _ hT fun A g hg ↦ ?_
   obtain ⟨t, ht⟩ := hsec g hg
-  change ↑(M'.val.obj (op A)) at t
   have h1 := h (op A) (smul_mem_kerIdealSmul B S hS j
     ((SheafOfModules.kerIdeal (structureSharp B S hS j)).map_mem g.op
       ((DCAG.Sites.idealPow_one _).le C ha)) t)

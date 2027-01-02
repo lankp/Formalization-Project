@@ -390,7 +390,6 @@ theorem _root_.IsAnalyticallyUnramified.of_associatedPrimes_quotient_span_single
       maximalIdeal (AdicCompletion (maximalIdeal R) R) := by
     rw [AdicCompletion.maximalIdeal_eq_map]
     exact Ideal.mem_map_of_mem _ hxm
-  change IsReduced (AdicCompletion (maximalIdeal R) R)
   refine isReduced_of_forall_mul_self_eq_zero ?_
   -- the divisibility step, with the square-zero condition carried along
   have core :

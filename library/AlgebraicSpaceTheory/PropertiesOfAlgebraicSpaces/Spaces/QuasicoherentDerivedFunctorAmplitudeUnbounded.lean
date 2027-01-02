@@ -75,12 +75,6 @@ attribute [local instance] HasDerivedCategory.standard
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hX : IsAlgebraicSpace B S hS X)
 
-/-- The `𝒪_X`-modules on an algebraic space have countable products. -/
-theorem hasProductsOfShape_nat_modules_ringUniverse :
-    HasProductsOfShape ℕ (Modules.{u, u} B S hS X hX) :=
-  SheafOfModules.hasLimitsOfShape.{u, u, 0, u + 1, 0, u} (Discrete ℕ)
-    ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X hX).O))
-
 /-- The category of `𝒪_X`-modules on an algebraic space has enough injectives. -/
 theorem enoughInjectives_modules_ringUniverse :
     EnoughInjectives (Modules.{u, u} B S hS X hX) :=
@@ -94,7 +88,6 @@ theorem isGrothendieckAbelian_modules_ringUniverse :
     infer_instance
   exact SheafOfModules.isGrothendieckAbelian_of_essentiallySmall _
 
-attribute [local instance] hasProductsOfShape_nat_modules_ringUniverse
 attribute [local instance] enoughInjectives_modules_ringUniverse
 attribute [local instance] isGrothendieckAbelian_modules_ringUniverse
 

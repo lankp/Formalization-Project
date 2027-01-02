@@ -40,8 +40,7 @@ variable {A B D : Type*} [Category A] [Category B] [Category D]
 
 omit [Abelian B] in
 /-- The complex `p ↦ F(G^p, N)` is `F(-, N)` applied termwise to `G`. -/
-theorem rowComplex_eq_mapHomologicalComplex (G : CochainComplex A ℤ) (N : B)
-    [(F.flip.obj N).Additive] :
+theorem rowComplex_eq_mapHomologicalComplex (G : CochainComplex A ℤ) (N : B) :
     rowComplex F G N = ((F.flip.obj N).mapHomologicalComplex (ComplexShape.up ℤ)).obj G :=
   rfl
 
@@ -52,7 +51,7 @@ variable [∀ X, (F.obj X).Additive]
 
 /-- Two factors concentrated in degree zero make the total complex their image in degree
 zero: `Tot(F(M[0], N[0])) ≅ F(M, N)[0]`. -/
-def mapBifunctorSingleBothIso (M : A) (N : B) [(F.flip.obj N).Additive] :
+def mapBifunctorSingleBothIso (M : A) (N : B) :
     HomologicalComplex.mapBifunctor ((HomologicalComplex.single A (ComplexShape.up ℤ) 0).obj M)
         ((HomologicalComplex.single B (ComplexShape.up ℤ) 0).obj N) F (ComplexShape.up ℤ) ≅
       (HomologicalComplex.single D (ComplexShape.up ℤ) 0).obj ((F.obj M).obj N) :=

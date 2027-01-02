@@ -54,8 +54,6 @@ universe u
 
 namespace DCAG.Models.GenusZero
 
-attribute [local instance] MvPolynomial.gradedAlgebra
-
 variable {R : Type u} [CommRing R] (a : R)
 
 /-- The quadratic form `T₁T₂ - aT₀²`. -/

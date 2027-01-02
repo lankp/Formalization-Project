@@ -56,7 +56,6 @@ section HomComplexHomology
 
 universe u v w
 
-attribute [local instance] CochainComplex.HomComplex.Cochain.isScalarTower
 open scoped ModuleCat.Algebra ChangeOfRings
 universe t
 
@@ -271,14 +270,10 @@ private lemma tensorComplexFunctor_map_comp
   let := f.toAlgebra
   let := (g.comp f).toAlgebra
   ext n z
-  change B ⊗[A] (E.X n) at z
   induction z using TensorProduct.inductionOn with
   | add x y hx hy =>
     exact (map_add _ x y).trans ((congrArg₂ (· + ·) hx hy).trans (map_add _ x y).symm)
   | tmul b m =>
-    change g b ⊗ₜ[A, g.comp f] m =
-      (ModuleCat.extendScalarsComp.{u, max u v} f g).inv.app (E.X n)
-        ((1 : C) ⊗ₜ[B, g] (b ⊗ₜ[A, f] m))
     exact (extendScalarsComp_inv_app_one_tmul_tmul f g (E.X n) b m).symm
 
 /-- The base change map of the Hom complex is natural on homology in degree zero. -/
@@ -624,7 +619,6 @@ lemma isIso_tensorBaseChange_comparison_app_of_flat
     Algebra.TensorProduct.congr (AlgEquiv.refl : S ≃ₐ[S] S) ULift.algEquiv
   have : Algebra.IsPushout R S A' B := Algebra.IsPushout.of_equiv e (by
     ext x
-    change e (1 ⊗ₜ[R] x) = f x
     change (Algebra.TensorProduct.map (AlgHom.id S S)
       (ULift.algEquiv : A' ≃ₐ[R] A).toAlgHom) (1 ⊗ₜ[R] x) = _
     rw [Algebra.TensorProduct.map_tmul]

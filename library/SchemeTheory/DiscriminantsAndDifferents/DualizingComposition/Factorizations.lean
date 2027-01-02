@@ -100,8 +100,7 @@ lemma finiteType_of_finiteOpenFactorization {A : Type u} {B : Type v}
   obtain ⟨e⟩ := nonempty_away_algEquiv F g hg
   exact Algebra.FiniteType.equiv inferInstance e
 
-attribute [local instance high] Algebra.TensorProduct.leftAlgebra Algebra.toModule
-    IsScalarTower.right in
+attribute [local instance high] Algebra.toModule in
 /-- Let `r ∈ S` avoid a prime of the fibre of `S` over `P`. Then the localization of the fibre at
 this prime receives a map from the fibre of `S_r`. -/
 private lemma exists_comp_fiber_map_eq {R : Type u} {S : Type v} [CommRing R] [CommRing S]

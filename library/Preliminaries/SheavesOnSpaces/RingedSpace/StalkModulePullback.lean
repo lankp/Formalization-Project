@@ -96,8 +96,6 @@ section PushforwardSkyscraper
 
 variable {X Y : AlgebraicGeometry.RingedSpace.{u, u}} (f : X ⟶ Y) (x : X.carrier)
 
-attribute [local instance] AlgebraicGeometry.SheafOfModules.skyscraperModule
-
 /-- The pushforward by `f` of the skyscraper sheaf at `x` with value `N` is the skyscraper sheaf at
 `f(x)` with value `N`. -/
 def pushforwardSkyscraperObjIso

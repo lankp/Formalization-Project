@@ -39,8 +39,6 @@ universe u
 
 namespace AlgebraicGeometry.ProperFlatFibreEulerCharacteristic
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 /-- Let $g : Y \to \operatorname{Spec} K$ be proper and of finite presentation, and let
 $\mathcal{F}$ be a module of finite presentation on $Y$ that is flat over $K$. If
 $\dim_K H^i(Y, \mathcal{F}) = r$ and $\dim_K H^j(Y, \mathcal{F}) = 0$ for all $j \ne i$, then

@@ -44,8 +44,6 @@ open DCAG.AlgebraicSpace
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 variable {V Y : AlgebraicSpaces B S hS} (t : V ⟶ Y)
@@ -103,7 +101,3 @@ def selfFibreSndIso (hét : IsEtale B S hS t.hom) :
     upperTimesCongr hm1 hmq hidq ≪≫ eId
 
 end DCAG.Duality
-
-#print axioms DCAG.Duality.pullQcIdIso
-#print axioms DCAG.Duality.selfFibreFstIso
-#print axioms DCAG.Duality.selfFibreSndIso

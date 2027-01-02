@@ -32,8 +32,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] pointTopology
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {X' X : AlgebraicSpaces B S hS}
 
 /-- The pullback of a module of finite presentation along a morphism of algebraic spaces is of

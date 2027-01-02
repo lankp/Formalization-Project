@@ -532,11 +532,6 @@ theorem cechModuleObjBaseChangeIso_comm (p : ℕ) :
       (ModuleCat.extendScalars φ).map (cechModuleDiff f U F p) ≫
         (cechModuleObjBaseChangeIso g U U' e F hU' φ f f' hbase hsq hUaff (p + 1)).hom := by
   refine ModuleCat.ExtendScalars.hom_ext fun s ↦ ?_
-  change cechModuleDiff f' U' ((Scheme.Modules.pullback g).obj F) p
-      ((cechModuleObjBaseChangeIso g U U' e F hU' φ f f' hbase hsq hUaff p).hom
-        ((1 : A') ⊗ₜ[A] s)) =
-    (cechModuleObjBaseChangeIso g U U' e F hU' φ f f' hbase hsq hUaff (p + 1)).hom
-      ((ModuleCat.extendScalars φ).map (cechModuleDiff f U F p) ((1 : A') ⊗ₜ[A] s))
   refine Eq.trans (congrArg (fun x ↦ cechModuleDiff f' U' ((Scheme.Modules.pullback g).obj F) p x)
     (cechModuleObjBaseChangeIso_hom_one_tmul g U U' e F hU' φ f f' hbase hsq hUaff p s)) ?_
   refine Eq.trans (cochainBaseChange_cechD g U U' e F hU' p s) ?_
@@ -635,11 +630,6 @@ theorem alternatingCechModuleObjBaseChangeIso_comm (p : ℕ) :
         (alternatingCechModuleObjBaseChangeIso g U U' e F hU' φ f f' hbase hsq hUaff
           (p + 1)).hom := by
   refine ModuleCat.ExtendScalars.hom_ext fun s ↦ ?_
-  change alternatingCechModuleDiff f' U' ((Scheme.Modules.pullback g).obj F) p
-      ((alternatingCechModuleObjBaseChangeIso g U U' e F hU' φ f f' hbase hsq hUaff p).hom
-        ((1 : A') ⊗ₜ[A] s)) =
-    (alternatingCechModuleObjBaseChangeIso g U U' e F hU' φ f f' hbase hsq hUaff (p + 1)).hom
-      ((ModuleCat.extendScalars φ).map (alternatingCechModuleDiff f U F p) ((1 : A') ⊗ₜ[A] s))
   have h2 : alternatingCechModuleDiff f' U' ((Scheme.Modules.pullback g).obj F) p
         (alternatingCochainBaseChangeₗ g U U' e F hU' φ f f' hbase p s) =
       alternatingCochainBaseChangeₗ g U U' e F hU' φ f f' hbase (p + 1)
@@ -675,12 +665,6 @@ theorem baseChangeIso_inclusion_commutes :
       alternatingCechModuleComplexInclusion f' U' ((Scheme.Modules.pullback g).obj F) := by
   refine HomologicalComplex.hom_ext _ _ (fun p ↦ ?_)
   refine ModuleCat.ExtendScalars.hom_ext fun s ↦ ?_
-  change (cechModuleComplexBaseChangeIso g U U' e F hU' φ f f' hbase hsq hUaff).hom.f p
-      ((ModuleCat.extendScalars φ).map (alternatingCechModuleSubtype f U F p)
-        ((1 : A') ⊗ₜ[A] s)) =
-    alternatingCechModuleSubtype f' U' ((Scheme.Modules.pullback g).obj F) p
-      ((alternatingCechModuleComplexBaseChangeIso g U U' e F hU' φ f f' hbase hsq
-        hUaff).hom.f p ((1 : A') ⊗ₜ[A] s))
   refine Eq.trans (cechModuleObjBaseChangeIso_hom_one_tmul g U U' e F hU' φ f f' hbase hsq hUaff
     p s.1) ?_
   exact congrArg Subtype.val (alternatingCechModuleObjBaseChangeIso_hom_one_tmul g U U' e F hU'

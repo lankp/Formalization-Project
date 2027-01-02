@@ -347,9 +347,6 @@ private theorem targetUnitSection_comp_untwistMap_aux1 {C : BigFppfSite} {S : Sc
               V)).toFun
         y =
       (ConcreteCategory.hom (F.arrowMap.hom.app V)).toFun y := by
-  change G.comp.hom.app V
-      ((untwistPair G F.arrowMap (F.arrowMap ≫ G.target) rfl).app V
-        (F.targetUnitSection.app V y)) = F.arrowMap.hom.app V y
   exact ((comp_hom_app G V _ hcondUp).trans
     (compose_congr G V _ _ _ _ hcondUp hid hfstUp hsndUp)).trans
     (compose_identity_app G V _ hid)

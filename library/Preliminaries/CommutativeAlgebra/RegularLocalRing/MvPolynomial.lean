@@ -31,8 +31,6 @@ open MvPolynomial
 
 namespace MvPolynomial
 
-attribute [local instance] algebraMvPolynomial
-
 variable {R : Type*} [CommRing R]
 
 /-- Let `Q` be a prime ideal of a polynomial ring over `R` in finitely many variables such that `R`

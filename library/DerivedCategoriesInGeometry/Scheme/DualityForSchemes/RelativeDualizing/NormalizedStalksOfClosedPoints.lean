@@ -266,7 +266,6 @@ theorem isMaximal_primeIdealOf_of_isClosed {X : Scheme.{u}} {U : X.Opens} (hU : 
   rw [← PrimeSpectrum.isClosed_singleton_iff_isMaximal]
   have heq : (hU.fromSpec : Spec Γ(X, U) → X) ⁻¹' {x} = {hU.primeIdealOf ⟨x, hx⟩} := by
     ext q
-    change hU.fromSpec q = x ↔ q = hU.primeIdealOf ⟨x, hx⟩
     refine ⟨fun h ↦ hU.fromSpec.isOpenEmbedding.injective
       (by rw [h, hU.fromSpec_primeIdealOf]), ?_⟩
     rintro rfl

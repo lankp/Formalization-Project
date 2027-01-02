@@ -67,8 +67,6 @@ theorem isZero_etaleModulePullback_mapDerivedCategory_of_disjoint
   intro n
   refine IsZero.of_iso ?_
     (((etaleModulePullback.{u, u} B S hS g hg).mapDerivedCategoryHomologyIso n).app E)
-  change IsZero ((etaleModulePullback.{u, u} B S hS g hg).obj
-    ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) n).obj E))
   have hsupp := supportOfSheaf_toSheaf_etaleModulePullback B S hS g hg
     ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) n).obj E)
   exact (supportOfSheaf_eq_empty_iff_isZero B S hS Y _).mp

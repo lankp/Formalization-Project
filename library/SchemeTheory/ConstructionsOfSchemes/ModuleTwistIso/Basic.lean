@@ -40,7 +40,6 @@ open AlgebraicGeometry.ProjectiveSpectrum.Proj
 open DCAG.AlgebraicGeometry.ProjInvertibleLocus
 open DCAG.AlgebraicGeometry.ProjSheafFunctoriality
 open DCAG.AlgebraicGeometry.ProjShifted
-open DCAG.GradedLocalization
 open DCAG.GradedModule (shiftedGrading)
 open scoped TensorProduct
 
@@ -202,7 +201,6 @@ lemma ratioInvSMul_mem (hp : p ∈ 𝒮 (e + d)) (hq : q ∈ 𝒮 e) {n c : ℤ}
     (fun x ↦ numMonomial_mem_primeCompl 𝒮 (hW x.2) n.toNat (-n).toNat) (fun k m hm ↦ by
       have hm' : m ∈ 𝒨 ((k : ℤ) + c) := hm
       have hsm := SetLike.GradedSMul.smul_mem (A := 𝒮) (B := 𝒨) (ratioDen_mem 𝒮 hp hq n) hm'
-      change _ ∈ 𝒨 ((numDeg e d n + k : ℕ) : ℤ)
       rw [show ((numDeg e d n + k : ℕ) : ℤ)
           = (denDeg e d n : ℕ) +ᵥ ((k : ℤ) + c) from by
         change _ = ((denDeg e d n : ℕ) : ℤ) + ((k : ℤ) + c)

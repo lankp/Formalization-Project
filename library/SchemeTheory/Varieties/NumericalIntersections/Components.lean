@@ -42,8 +42,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-attribute [local instance] twistedSheaf_isCoherent isCoherent_pushforward_of_isClosedImmersion
-  DCAG.AlgebraicGeometry.CoherenceCriteria.structureSheaf_isCoherent
+attribute [local instance] twistedSheaf_isCoherent
 
 /-! ### The intersection number as a sum over the components -/
 

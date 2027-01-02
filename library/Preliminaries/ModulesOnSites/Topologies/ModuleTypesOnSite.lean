@@ -465,7 +465,6 @@ theorem hasFiniteGlobalGenerators_over_iff_exists_generates (F : SheafOfModules.
       F.val.restrictₛₗ (g ≫ f).op ((σ i).eval (op (Over.mk (𝟙 Z)))) :=
     ((σ i).property
       (Over.homMk (g ≫ f) (Category.comp_id _) : Over.mk (g ≫ f) ⟶ Over.mk (𝟙 Z)).op).symm
-  change ∑ i, c i • (σ i).eval (op (Over.mk (g ≫ f))) = F.val.restrictₛₗ g.op t at hceq
   simp only [hs] at hceq
   exact hceq
 

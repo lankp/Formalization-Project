@@ -71,9 +71,6 @@ namespace DCAG.Cohomology.ModuleDirectImageOnACover
 
 universe v₁ u₁ v₂ u₂ uRing uMod w w'
 
-attribute [local instance 2000]
-  HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
-
 section Reflect
 
 variable {Dsite : Type u₁} [Category.{v₁} Dsite] {J𝒟 : GrothendieckTopology Dsite}

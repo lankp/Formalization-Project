@@ -42,10 +42,6 @@ by external tensor products of finite locally free modules.
 
 @[expose] public noncomputable section
 
--- The locally small models of the derived categories.
-attribute [local instance] SheafOfModules.hasDerivedCategory
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 open CategoryTheory CategoryTheory.Limits
 
 universe u

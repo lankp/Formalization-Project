@@ -192,8 +192,6 @@ theorem relativeSpecPointsMap_comp_π {A₁ A₂ : AlgebraSheaf.{u, u} B S hS X.
     relativeSpecPointsMap B S hS a ≫ relativeSpecPointsπ B S hS A₁ =
       relativeSpecPointsπ B S hS A₂ := by
   refine NatTrans.ext (funext fun T ↦ ConcreteCategory.hom_ext _ _ fun p ↦ ?_)
-  change (relativeSpecPointsπ B S hS A₁).app T ((relativeSpecPointsMap B S hS a).app T p) =
-    (relativeSpecPointsπ B S hS A₂).app T p
   exact (relativeSpecPointsπ_app B S hS A₁ T.unop _).trans
     ((congrArg RelativeSpecPoint.pt
       (relativeSpecPointsEquiv_relativeSpecPointsMap_app B S hS a T.unop p)).trans

@@ -106,7 +106,6 @@ theorem isSeparated_of_comp (g : Z ⟶ Y) (f : Y ⟶ X)
       (BigFppfOver.toScheme B S hS)
   have _ : P.presheaf.IsStableUnderBaseChange :=
     MorphismProperty.relative_isStableUnderBaseChange P
-  change IsClosedImmersion B S hS (pullback.diagonal (g ≫ f)) at hgf
   change IsClosedImmersion B S hS (pullback.diagonal g)
   exact MorphismProperty.of_isPullback (pullback.diagonal_comp_isPullback g f) hgf
 

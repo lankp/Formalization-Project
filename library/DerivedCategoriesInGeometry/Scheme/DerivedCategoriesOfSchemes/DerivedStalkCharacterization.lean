@@ -39,7 +39,7 @@ universe u w
 
 namespace AlgebraicGeometry
 
-attribute [local instance] hasDerivedCategory_ringedSpaceModules
+attribute [local instance] instHasDerivedCategoryRingedSpaceModules
 
 variable {X Y : Scheme.{u}} (f : X ⟶ Y) (x : X)
   [HasDerivedCategory.{w} X.Modules] [HasDerivedCategory.{w} Y.Modules]

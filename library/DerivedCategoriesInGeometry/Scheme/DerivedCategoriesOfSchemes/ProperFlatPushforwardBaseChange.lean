@@ -93,8 +93,6 @@ universe u
 
 namespace AlgebraicGeometry.ProperFlatBaseChange
 
-attribute [local instance] HasDerivedCategory.standard
-
 attribute [local implicit_reducible] structureSheafRing
   DCAG.KFlat.modulePullback StrictlyPerfect.structureSheafOfRings
   StrictlyPerfect.structureModule

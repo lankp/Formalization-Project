@@ -188,8 +188,6 @@ theorem app_chain_d_eq_zero (U : Opens ↥X) (q q' : ℤ) (hq : q' = q + 1)
 
 section HomComplex
 
-attribute [local instance] HasDerivedCategory.standard
-
 variable [HasSheafify (Opens.grothendieckTopology ↥X) AddCommGrpCat.{u}]
   [(Opens.grothendieckTopology ↥X).WEqualsLocallyBijective AddCommGrpCat.{u}]
 

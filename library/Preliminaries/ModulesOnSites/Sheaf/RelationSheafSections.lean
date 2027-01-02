@@ -62,7 +62,6 @@ lemma map_relationCoeff_ambientMk (a : Fin n → (sectionsFunctor J X).obj (ring
   rw [relationCoeff, Functor.map_comp_apply, ambientMk, map_fst_prodObjMk, map_piπ_piObjMk]
 
 /-- The `i`-th element of `ambientMk a s` is `s i`. -/
-@[simp]
 lemma map_relationElt_ambientMk (a : Fin n → (sectionsFunctor J X).obj (ringSheaf R))
     (s : Fin n → (sectionsFunctor J X).obj (moduleSheaf R M)) (i : Fin n) :
     (sectionsFunctor J X).map (relationElt R M n i) (ambientMk R M n X a s) = s i := by
@@ -222,9 +221,6 @@ def relationSheafIso :
     intro X Y g
     apply TypeCat.homEquiv.injective
     funext y
-    change relationSheafSectionsEquiv O F n Y
-        ((relationSheaf (DCAG.commRingSheafToRingSheaf O) F n).obj.map g y) =
-      DCAG.SheafOfModules.relationRestrict O F g (relationSheafSectionsEquiv O F n X y)
     refine DCAG.SheafOfModules.RelationData.ext (funext fun i => ?_) (funext fun i => ?_)
     · refine (congrArg (fun z => (sectionsFunctor J Y).map
           (relationCoeff (DCAG.commRingSheafToRingSheaf O) F n i) z)

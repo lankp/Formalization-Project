@@ -32,9 +32,6 @@ An isomorphism `e : F ⋙ G ≅ H` of exact functors between abelian categories 
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [local instance] CategoryTheory.Limits.comp_preservesFiniteLimits
-  CategoryTheory.Limits.comp_preservesFiniteColimits
-
 namespace Dualizing
 
 universe w₁ w₂ w₃ w₄ v₁ v₂ v₃ v₄ u₁ u₂ u₃ u₄

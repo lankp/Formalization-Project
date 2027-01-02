@@ -124,8 +124,7 @@ restricts to an isomorphism of a dense open of `X` with a dense open of `Y` ([St
 @[stacks 0BAC "dense open isomorphism"]
 theorem exists_dense_opens_isIso_resLE_of_isBirational
     {X Y : Scheme.{u}} (f : X ⟶ Y)
-    [Finite (irreducibleComponents X)] [Finite (irreducibleComponents Y)]
-    (hf : IsBirational f)
+    [Finite (irreducibleComponents Y)] (hf : IsBirational f)
     (hfin : (LocallyOfFiniteType f ∧ IsReduced Y) ∨ LocallyOfFinitePresentation f) :
     ∃ (U : X.Opens) (V : Y.Opens) (hUV : U ≤ f ⁻¹ᵁ V),
       Dense (U : Set X) ∧ Dense (V : Set Y) ∧ IsIso (f.resLE V U hUV) := by
@@ -134,12 +133,12 @@ theorem exists_dense_opens_isIso_resLE_of_isBirational
   refine exists_isOpenImmersion_of_isIso_stalkMap f x (hfin.imp_left fun ⟨h, hY⟩ ↦ ⟨h, ?_⟩)
   exact Y.isGermInjective_of_isReduced_of_finite_irreducibleComponents (Set.toFinite _) (f x)
 
-/-- Let `f : X ⟶ Y` be a birational morphism over `S` of schemes with finitely many irreducible
+/-- Let `f : X ⟶ Y` be a birational morphism over `S`, where `Y` has finitely many irreducible
 components. If `f` is locally of finite presentation, or locally of finite type with `Y` reduced,
 then `X` and `Y` are birational over `S`. -/
 theorem birationalOver_of_isBirational
     {S X Y : Scheme.{u}} (sX : X ⟶ S) (sY : Y ⟶ S) (f : X ⟶ Y)
-    [Finite (irreducibleComponents X)] [Finite (irreducibleComponents Y)]
+    [Finite (irreducibleComponents Y)]
     (hf : IsBirational f) (hfS : f ≫ sY = sX)
     (hfin : (LocallyOfFiniteType f ∧ IsReduced Y) ∨ LocallyOfFinitePresentation f) :
     Scheme.BirationalOver sX sY := by

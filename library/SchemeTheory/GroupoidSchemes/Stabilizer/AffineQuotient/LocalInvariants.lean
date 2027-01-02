@@ -321,7 +321,6 @@ private theorem exists_finrank_quotient_tensor_eq {S : Scheme.{u}} (G : Groupoid
   · exact ⟨0, isEmptyElim⟩
   refine ⟨G.source.left.finrank (G.objects.left.isoSpec.inv P₀.toPrimeSpectrum), fun P ↦ ?_⟩
   rw [finrank_quotient_tensor_eq_rankAtStalk]
-  change G.source.left.appTop.hom.finrank P.toPrimeSpectrum = _
   refine (finrank_appTop G.source.left P.toPrimeSpectrum).trans ?_
   obtain ⟨a, ht, hs⟩ := (base_objectsToInvariantSpectrum_eq_iff G _ _).mp
     (objectsToInvariantSpectrum_base_eq_of_maximal G P P₀)

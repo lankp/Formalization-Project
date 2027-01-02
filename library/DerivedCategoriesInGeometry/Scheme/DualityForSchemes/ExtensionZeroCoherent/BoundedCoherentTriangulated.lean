@@ -38,7 +38,6 @@ The derived category is the model `HasDerivedCategory.standard`.
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-attribute [local instance] CategoryTheory.uliftCategory
 attribute [local instance] HasDerivedCategory.standard
 
 universe u

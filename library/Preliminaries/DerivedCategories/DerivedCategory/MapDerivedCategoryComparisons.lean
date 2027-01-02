@@ -44,9 +44,6 @@ namespace DCAG.DerivedCategoryComparisons
 
 section Descent
 
-attribute [local instance] CategoryTheory.Limits.comp_preservesFiniteLimits
-  CategoryTheory.Limits.comp_preservesFiniteColimits
-
 variable {C₁ : Type*} [Category C₁] [Abelian C₁] [HasDerivedCategory.{w₁} C₁]
   {C₂ : Type*} [Category C₂] [Abelian C₂] [HasDerivedCategory.{w₂} C₂]
   {C₃ : Type*} [Category C₃] [Abelian C₃] [HasDerivedCategory.{w₃} C₃]
@@ -226,12 +223,12 @@ end Descent
 
 /-! ### The shift on a localization -/
 
-/-- The isomorphism `F'(X⟦n⟧) ≅ F'(X)⟦n⟧` for a functor `F'` on a localization, in terms of that for
-the functor `F` that it lifts. -/
+/-- The isomorphism `F'(X⟦n⟧) ≅ F'(X)⟦n⟧` for a functor `F'` that lifts a functor `F` along `L`, in
+terms of that for `F`. -/
 private lemma commShiftIso_lifting_hom_app
     {A B E : Type*} [Category A] [Category B] [Category E]
     [HasShift A ℤ] [HasShift B ℤ] [HasShift E ℤ]
-    (L : A ⥤ B) (W : MorphismProperty A) [L.IsLocalization W]
+    (L : A ⥤ B) (W : MorphismProperty A)
     (F : A ⥤ E) (F' : B ⥤ E) [Localization.Lifting L W F F']
     [L.CommShift ℤ] [F.CommShift ℤ] [F'.CommShift ℤ]
     [NatTrans.CommShift (Localization.Lifting.iso L W F F').hom ℤ] (n : ℤ) (X : A) :
@@ -379,9 +376,6 @@ lemma isIso_app_colimit_of_preserves
     (isColimitOfPreserves G (colimit.isColimit K)) h
 
 section CompCommShift
-
-attribute [local instance] CategoryTheory.Limits.comp_preservesFiniteLimits
-  CategoryTheory.Limits.comp_preservesFiniteColimits
 
 variable {C₁ : Type*} [Category C₁] [Abelian C₁] [HasDerivedCategory.{w₁} C₁]
   {C₂ : Type*} [Category C₂] [Abelian C₂] [HasDerivedCategory.{w₂} C₂]

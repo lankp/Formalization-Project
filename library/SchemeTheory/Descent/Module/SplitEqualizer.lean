@@ -169,8 +169,6 @@ private def equalizerRightRetraction (D : DescentData.{u, v, w} R A) :
   toFun x := equalizerRightRetractionR R A D x
   map_add' x y := (equalizerRightRetractionR R A D).map_add x y
   map_smul' a x := map_smul_of_tmul (equalizerRightRetractionR R A D) a (fun p n ↦ by
-    change equalizerRightRetractionR R A D ((a • p) ⊗ₜ[R] n) =
-      a • equalizerRightRetractionR R A D (p ⊗ₜ[R] n)
     simp only [equalizerRightRetractionR, TensorProduct.map_tmul,
       LinearMap.restrictScalars_apply, smul_tmul']
     rw [(equalizerScalarProduct R A).map_smul]) x

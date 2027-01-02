@@ -247,7 +247,6 @@ noncomputable def rightActionAlgHom (C : DifferentialGradedAlgebra R)
     intro a b
     apply MulOpposite.unop_injective
     ext x
-    change MulOpposite.op (a * b) • x = _
     rw [MulOpposite.op_mul]
     simp only [MulOpposite.unop_mul, MulOpposite.unop_op]
     exact (smul_smul (MulOpposite.op b) (MulOpposite.op a) x).symm
@@ -255,7 +254,6 @@ noncomputable def rightActionAlgHom (C : DifferentialGradedAlgebra R)
     intro r
     apply MulOpposite.unop_injective
     ext x
-    change MulOpposite.op (algebraMap R C.A r) • x = _
     simpa [Algebra.smul_def] using (smul_assoc r (1 : MulOpposite C.A) x)
 
 /-- The endomorphism underlying `rightActionAlgHom C M a` is the right action of `a`. -/

@@ -32,6 +32,7 @@ Fourier–Mukai transform, base change, support
 
 public section
 
+open AlgebraicGeometry.Scheme.Modules (derivedPullback)
 open AlgebraicGeometry CategoryTheory Limits
 open DCAG.CategoricalPreliminaries
 
@@ -62,7 +63,7 @@ variable [IsProper f₁] [IsProper f₂] {E : DerivedCategory (pullback f₁ f�
 include hE in
 /-- The support of the derived pullback of $E$ is the inverse image of the support of $E$. -/
 theorem derivedSupp_baseChange :
-    Scheme.Modules.derivedSupp ((dpull (productBaseChangeProj K f₁ f₂)).obj E) =
+    Scheme.Modules.derivedSupp ((derivedPullback (productBaseChangeProj K f₁ f₂)).obj E) =
       productBaseChangeProj K f₁ f₂ ⁻¹' Scheme.Modules.derivedSupp E := by
   have := Scheme.isNoetherian_of_locallyOfFiniteType_of_quasiCompact k (pullback.fst f₁ f₂ ≫ f₁)
   have := Scheme.isNoetherian_of_locallyOfFiniteType_of_quasiCompact K
@@ -74,7 +75,8 @@ theorem derivedSupp_baseChange :
 include hE in
 /-- The derived pullback of $E$ is the kernel of an equivalence for the base changes to $K$. -/
 theorem baseChange : IsPartnerKernel (pullback.snd f₁ (fieldExtensionMap k K))
-    (pullback.snd f₂ (fieldExtensionMap k K)) ((dpull (productBaseChangeProj K f₁ f₂)).obj E) :=
+    (pullback.snd f₂ (fieldExtensionMap k K))
+      ((derivedPullback (productBaseChangeProj K f₁ f₂)).obj E) :=
   (isPartnerKernel_baseChange (k' := K) f₁ f₂ E hE).2.2
 
 /-- The locus $U_1$ of the base change of $E$ is the inverse image of the locus $U_1$ of $E$. -/

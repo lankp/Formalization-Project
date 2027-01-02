@@ -105,11 +105,9 @@ def quotientKerPresheaf : Cᵒᵖ ⥤ RingCat.{w} where
       rw [h, show α.hom.app U a = 0 from ha, map_zero]))
   map_id U := by
     ext a
-    change Ideal.Quotient.mk _ (R.obj.map (𝟙 U) a) = _
     simp
   map_comp f g := by
     ext a
-    change Ideal.Quotient.mk _ (R.obj.map (f ≫ g) a) = _
     simp [Functor.map_comp]
 
 /-- The injection of that sectionwise quotient into the target sheaf of rings. -/

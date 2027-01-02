@@ -56,7 +56,7 @@ public import SchemeTheory.TopologiesOnSchemes.ChangeOfSites.CoverPreserving
 
 ## Main definitions
 
-* `AlgebraicGeometry.dpullSingleIsoOfIsFlat`: `L p^*(ℱ[0]) ≅ (p^*ℱ)[0]` for flat `p`.
+* `AlgebraicGeometry.derivedPullbackSingleIsoOfIsFlat`: `L p^*(ℱ[0]) ≅ (p^*ℱ)[0]` for flat `p`.
 * `AlgebraicGeometry.dtenSingleIsoOfIsFlat`: `A[0] ⊗^𝐋 L[0] ≅ (A ⊗ L)[0]` for flat `L`.
 
 ## References
@@ -67,6 +67,7 @@ public import SchemeTheory.TopologiesOnSchemes.ChangeOfSites.CoverPreserving
 
 @[expose] public noncomputable section
 
+open AlgebraicGeometry.Scheme.Modules (derivedPullback)
 open CategoryTheory CategoryTheory.Limits
 open DCAG.DerivedTensor.RingedSite RingedSpaceModuleAdjunction
 
@@ -78,9 +79,9 @@ attribute [local instance 100000] HasDerivedCategory.standard
 
 /-- The derived pullback along a flat morphism of a module in degree zero is the pullback in
 degree zero: `L p^*(ℱ[0]) ≅ (p^*ℱ)[0]`, naturally in `ℱ`. -/
-def dpullSingleIsoOfIsFlat {V W : Scheme.{u}} (p : V ⟶ W)
+def derivedPullbackSingleIsoOfIsFlat {V W : Scheme.{u}} (p : V ⟶ W)
     (hp : AlgebraicGeometry.IsFlat p.toLRSHom.toShHom) :
-    DerivedCategory.singleFunctor W.Modules 0 ⋙ dpull p ≅
+    DerivedCategory.singleFunctor W.Modules 0 ⋙ derivedPullback p ≅
       Scheme.Modules.pullback p ⋙ DerivedCategory.singleFunctor V.Modules 0 :=
   Functor.isoWhiskerRight (DerivedCategory.singleFunctorIsoCompQh _ 0) _ ≪≫
     Functor.associator _ _ _ ≪≫

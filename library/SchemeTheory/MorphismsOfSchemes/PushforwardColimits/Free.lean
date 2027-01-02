@@ -49,7 +49,6 @@ variable {X S : Scheme.{u}} (f : X ⟶ S)
 /-- For an affine morphism `f : X ⟶ S`, the direct image from `𝒪_X`-modules to `f_* 𝒪_X`-modules
 preserves colimits of quasi-coherent modules. -/
 theorem preservesColimit_pushforwardModules [IsAffineHom f]
-    [HasColimitsOfShape K (SheafOfModules.{u} (pushforwardRing f.base X.ringCatSheaf))]
     {D : K ⥤ SheafOfModules.{u} X.ringCatSheaf} (hD : ∀ k, (D.obj k).IsQuasicoherent) :
     PreservesColimit D (pushforwardModules.{u} f.base X.ringCatSheaf) := by
   have _h1 : PreservesColimit D (pushforwardModules.{u} f.base X.ringCatSheaf ⋙

@@ -97,7 +97,7 @@ immersion. -/
 lemma closedAlgHom_toRingHom :
     letI := algebraSource (f := f)
     letI := D.algebraClosed
-    (D.closedAlgHom).toRingHom = D.i.appTop.hom := rfl
+    RingHomClass.toRingHom D.closedAlgHom = D.i.appTop.hom := rfl
 
 /-- The underlying ring map of `finiteAlgHom` is the map on global sections of the finite
 morphism. -/
@@ -105,7 +105,7 @@ morphism. -/
 lemma finiteAlgHom_toRingHom :
     letI := D.algebraSmooth
     letI := D.algebraClosed
-    (D.finiteAlgHom).toRingHom = D.π.appTop.hom := rfl
+    RingHomClass.toRingHom D.finiteAlgHom = D.π.appTop.hom := rfl
 
 /-- The stage of an algebraic complete dévissage over a prime `r` given by a one-step dévissage and
 a map `alpha` from a finite free module over the ring of the smooth scheme to the global sections of

@@ -84,11 +84,11 @@ section BaseChange
 open DCAG.Duality
 
 /-- Perfectness of `Rf'_*E'` passes to `Rf_*E` for `E ≅ L(g')^*E'` along a cartesian square of
-quasi-compact quasi-separated schemes with `f'` flat: the base change map is invertible there
-[Stacks, Tag 08IB]. -/
+quasi-compact schemes and quasi-compact quasi-separated morphisms with `f'` flat: the base change
+map is invertible there [Stacks, Tag 08IB]. -/
 private theorem isPerfect_derivedPushforward_of_baseChange {X S X' S' : Scheme.{u}}
     (f : X ⟶ S) (f' : X' ⟶ S') (g : S ⟶ S') (g' : X ⟶ X') (sq : IsPullback g' f f' g)
-    [CompactSpace S] [CompactSpace S'] [QuasiSeparatedSpace S']
+    [CompactSpace S] [CompactSpace S']
     [QuasiCompact f] [QuasiSeparated f] [QuasiCompact f'] [QuasiSeparated f'] [QuasiCompact g]
     [QuasiSeparated g] [QuasiCompact g'] [QuasiSeparated g'] [CompactSpace X'] [Flat f']
     (E : DerivedCategory X.Modules) (E' : DerivedCategory X'.Modules)

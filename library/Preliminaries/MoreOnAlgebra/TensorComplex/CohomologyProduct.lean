@@ -49,11 +49,6 @@ theorem tensor_cycles_comp_d (i j : ℤ) :
     ((P.iCycles i ⊗ₘ Q.iCycles j) ≫
         HomologicalComplex.ιTensorObj P Q i j (i + j) rfl) ≫
       (HomologicalComplex.tensorObj P Q).d (i + j) (i + j + 1) = 0 := by
-  change ((P.iCycles i ⊗ₘ Q.iCycles j) ≫
-    HomologicalComplex.ιMapBifunctor P Q (curriedTensor C) (ComplexShape.up ℤ)
-      i j (i + j) rfl) ≫
-    (HomologicalComplex.mapBifunctor P Q (curriedTensor C)
-      (ComplexShape.up ℤ)).d (i + j) (i + j + 1) = 0
   rw [HomologicalComplex.mapBifunctor.d_eq, Preadditive.comp_add]
   simp only [Category.assoc, HomologicalComplex.mapBifunctor.ι_D₁,
     HomologicalComplex.mapBifunctor.ι_D₂]
@@ -165,12 +160,6 @@ theorem tensorCycles_right_boundary (i j : ℤ) :
       x ≫ (HomologicalComplex.tensorObj P Q).toCycles (i + j - 1) (i + j) := by
     rw [← cancel_mono ((HomologicalComplex.tensorObj P Q).iCycles (i + j))]
     simp only [Category.assoc, tensorCycles_i, HomologicalComplex.toCycles_i]
-    change (𝟙 (P.cycles i) ⊗ₘ Q.toCycles (j - 1) j) ≫
-      (P.iCycles i ⊗ₘ Q.iCycles j) ≫
-        HomologicalComplex.ιTensorObj P Q i j (i + j) rfl =
-      (ε • ((P.iCycles i ⊗ₘ 𝟙 (Q.X (j - 1))) ≫
-        HomologicalComplex.ιTensorObj P Q i (j - 1) (i + j - 1) (by lia))) ≫
-          (HomologicalComplex.tensorObj P Q).d (i + j - 1) (i + j)
     rw [Linear.units_smul_comp, tensor_right_boundary_d, smul_smul,
       Int.units_mul_self, one_smul]
     simp only [← Category.assoc, tensorHom_comp_tensorHom,

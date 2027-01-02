@@ -172,7 +172,6 @@ private theorem Pairs.exists_away (A : Pairs R) (g : (A.left.obj : Type u))
   refine ⟨Pairs.ofAug R hEt' aug, Pairs.homOfAlgHom R
     (IsScalarTower.toAlgHom R (A.left.obj : Type u) (Localization.Away g))
     (AlgHom.ext haug), ?_⟩
-  change IsUnit ((IsScalarTower.toAlgHom R (A.left.obj : Type u) (Localization.Away g)) g)
   exact IsLocalization.map_units (M := Submonoid.powers g) (Localization.Away g)
     ⟨g, Submonoid.mem_powers g⟩
 

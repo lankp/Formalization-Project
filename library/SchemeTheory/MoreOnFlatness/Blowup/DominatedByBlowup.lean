@@ -57,7 +57,6 @@ private theorem preimage_subset_range_strictTransformToBlowUp (f : X ⟶ S) [IsP
       ((strictTransformToBlowUp f I).isClosedMap.isClosed_range.isOpen_compl.inter
         (blowUpToBase I ⁻¹ᵁ U).2) ⟨z, hzr, hz⟩
   refine hw.1 (mem_range_strictTransformToBlowUp f I (hf _ hw.2) fun h ↦ hwE ?_)
-  change w ∈ (I.comap (blowUpToBase I)).support
   rwa [Scheme.IdealSheafData.support_comap]
 
 /-- Let `S` be quasi-compact and quasi-separated and `U` a quasi-compact open of `S`.  There is a

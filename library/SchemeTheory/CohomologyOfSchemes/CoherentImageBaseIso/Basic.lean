@@ -40,8 +40,6 @@ open DCAG.Cohomology.ModuleComparison
 
 universe u
 
-attribute [local instance] HasDerivedCategory.standard
-
 namespace DCAG.AlgebraicGeometry.CoherentImageBaseIso
 
 variable {Y T T' : Scheme.{u}}

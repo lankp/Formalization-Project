@@ -130,7 +130,6 @@ private lemma coneD_comp {R : Type u} [CommRing R]
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro x
-  change coneD C a n (coneD C a (n + 1) x) = 0
   cases n with
   | zero =>
     change C.d 1 0 (C.d 2 1 x.1 + a • x.2) + a • (-(C.d 1 0 x.2)) = 0
@@ -324,7 +323,6 @@ private lemma coefficientCone_exactAt_succ {R : Type u} [CommRing R]
       apply (exactAt_succ_iff C n).mp (hC n) c
       rw [coefficientCone_d] at hbc
       have h := congrArg Prod.snd hbc
-      change -(C.d (n + 1) n c) = 0 at h
       exact neg_eq_zero.mp h
   have hbt : C.d (n + 1) n (b + a • t) = 0 := by
     simpa only [map_add, map_smul, ht] using hfst
@@ -537,9 +535,6 @@ private lemma isZero_mapped_shifted_koszul {R : Type u} [CommRing R]
           (ComplexShape.up ℤ) (0 : ℤ)).shiftIso
             (-1) (-(i : ℤ) + 1) (-(i : ℤ)) (by lia)).app
               ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K)
-      change (((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K)⟦(-1 : ℤ)⟧).homology
-          (-(i : ℤ) + 1) ≅
-        ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K).homology (-(i : ℤ)) at e
       exact e
   exact hz.of_iso (e₁ ≪≫ e₂)
 

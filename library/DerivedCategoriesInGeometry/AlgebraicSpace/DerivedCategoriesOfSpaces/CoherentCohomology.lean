@@ -14,6 +14,7 @@ public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.LocallyNoet
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartModuleRestriction
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.NoetherianSpaces
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SliceAssociatedModule
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleTensorInstances
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.PseudoCoherentCohomologyUnconditional
 public import Mathlib.RingTheory.Etale.Finite
 public import Preliminaries.ModulesOnSites.Sheaf.SiteCoherenceCokernels
@@ -81,7 +82,7 @@ category.
 This is Mathlib's `SheafOfModules.instAbelian`. The raised priority puts it before
 `SheafOfModules.instAbelian`, whose universe constraint has no solution here.
 -/
-noncomputable local instance (priority := high) modules_abelian :
+noncomputable local instance (priority := high) instAbelianModules :
     Abelian (SheafOfModules.{w} R) :=
   SheafOfModules.instAbelian R
 
@@ -137,17 +138,6 @@ attribute [local instance] HasDerivedCategory.standard
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F)
-
-/-- The `𝒪_F`-modules on a slice of the small étale site, with sections in the universe of the
-schemes, form an abelian category.
-
-The raised priority puts it before the instance whose module universe is the join of the universes
-of the site, the rings and a free one. -/
-noncomputable local instance (priority := high) modules_over_abelian
-    (V : (smallEtaleRingedSite B S hS F hF).C) :
-    Abelian (SheafOfModules.{u}
-      (((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O)).over V)) :=
-  SheafOfModules.instAbelian _
 
 /-- **The structure sheaf of a locally Noetherian algebraic space is coherent on every slice of its
 small étale site** (compare Stacks 07UB). -/

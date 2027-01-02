@@ -59,7 +59,6 @@ theorem formallyEtale_respectsIso : RingHom.RespectsIso RingHom.FormallyEtale :=
   apply formallyEtale_stableUnderComposition.respectsIso
   intro R S _ _ e
   let : Algebra R S := e.toRingHom.toAlgebra
-  change Algebra.FormallyEtale R S
   exact Algebra.FormallyEtale.of_equiv (A := R) (AlgEquiv.ofRingEquiv (f := e) fun _ ↦ rfl)
 
 /-- A localization is formally étale. -/
@@ -85,7 +84,6 @@ theorem formallyEtale_localizationPreserves :
   have : Algebra.FormallyEtale R S := by
     rw [← RingHom.formallyEtale_algebraMap]
     exact hφ
-  change Algebra.FormallyEtale R' S'
   exact Algebra.FormallyEtale.localization_map (R := R) (S := S) (Rₘ := R') (Sₘ := S') M
 
 /-- The maps of local rings of an étale ring map are formally étale. -/
@@ -94,7 +92,6 @@ theorem formallyEtale_of_etale_localRingHom {R S : Type u} [CommRing R] [CommRin
     RingHom.FormallyEtale (Localization.localRingHom (J.comap φ) J φ rfl) :=
   have hφ' : RingHom.FormallyEtale φ := by
     algebraize [φ]
-    change (algebraMap R S).Etale at hφ
     exact ((RingHom.etale_algebraMap).mp hφ).formallyEtale
   RingHom.HoldsForLocalization.localRingHom formallyEtale_stableUnderComposition
     formallyEtale_localizationPreserves formallyEtale_holdsForLocalization rfl hφ'

@@ -83,7 +83,6 @@ noncomputable def subfunctorIsoPreimage {C : Type v} [Category.{u, v} C]
     Z.toFunctor ≅ (Z.preimage e.inv).toFunctor := by
   have hf : Subfunctor.range (Z.ι ≫ e.hom) ≤ Z.preimage e.inv := by
     rintro U y ⟨x, rfl⟩
-    change e.inv.app U (e.hom.app U ((Z.ι.app U) x)) ∈ Z.obj U
     simp
   refine ⟨Subfunctor.lift (Z.ι ≫ e.hom) hf, Subfunctor.fromPreimage Z e.inv, ?_, ?_⟩
   · ext U x

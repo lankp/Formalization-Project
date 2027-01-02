@@ -59,9 +59,6 @@ namespace DCAG.Examples
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] MvPolynomial.gradedAlgebra
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-! ### Proper schemes over a field -/

@@ -111,7 +111,7 @@ abbrev fSharpStalk := SitePointBaseChange.stalkRingHom (fSharpCommRing f) Φ
 private theorem commRingPresheafFiberIso_ringStalkComparison_germ
     {D : Type u'} [Category.{v'} D] [LocallySmall.{w} D] {K : GrothendieckTopology D}
     (Φ : K.Point.{w})
-    [K.HasSheafCompose (forget RingCat.{w})] [K.HasSheafCompose (forget AddCommGrpCat.{w})]
+    [K.HasSheafCompose (forget RingCat.{w})]
     (A : Dᵒᵖ ⥤ CommRingCat.{w})
     (hA : Presheaf.IsSheaf K (A ⋙ forget₂ CommRingCat RingCat.{w}))
     (W : D) (u : Φ.fiber.obj W) (t : A.obj (Opposite.op W)) :

@@ -95,8 +95,6 @@ theorem morphismPairExact_conj
 
 section Statement
 
-attribute [local instance 2000] CategoryTheory.Abelian.hasBinaryBiproducts
-
 /-- A functorial relative Mayer--Vietoris long exact sequence.  Its maps in degree `n` are
 `R^n f_* → R^n a_*|_U ⊕ R^n b_*|_V → R^n c_*|_{U∩V} → R^(n+1) f_*`.  The three exactness
 fields state exactness at every term of this repeating pattern. -/
@@ -165,7 +163,6 @@ def pushforwardCoverTransition (T U : Opens X.carrier) (hTU : T ≤ U) :
 
 section
 
-attribute [local instance 2000] CategoryTheory.Abelian.hasBinaryBiproducts
 attribute [local instance] preservesBinaryBiproducts_of_preservesBinaryProducts
 
 variable (U V : Opens X.carrier)
@@ -337,9 +334,6 @@ private theorem mono_app_conj {C D : Type*} [Category C] [Category D] {F F' G G'
 
 section Canonical
 
-attribute [local instance 2000] CategoryTheory.Abelian.hasBinaryBiproducts
-attribute [local instance] preservesBinaryBiproducts_of_preservesBinaryProducts
-
 variable {X Y U V W : RingedSpace.{u, u}} (f : X ⟶ Y)
 
 variable (iU : U ⟶ X) (iV : V ⟶ X) (iW : W ⟶ X)
@@ -480,8 +474,6 @@ theorem morphismPairExact_of_isZero_src {C : Type*} [Category C] [Abelian C]
   ⟨by rw [hA.eq_of_src p 0, zero_comp], (ShortComplex.exact_iff_mono _ (hA.eq_of_src p 0)).2 hq⟩
 
 section
-
-attribute [local instance 2000] CategoryTheory.Abelian.hasBinaryBiproducts
 
 /-! ### The shape of the statement -/
 

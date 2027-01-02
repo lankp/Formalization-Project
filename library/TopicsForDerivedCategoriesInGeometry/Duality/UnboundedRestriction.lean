@@ -75,8 +75,6 @@ open DCAG.IntegralTransform
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -301,9 +299,3 @@ theorem isIso_upperTimesBaseChange_app_of_isIso (sq : IsPullback u f g v)
 end Locality
 
 end DCAG.Duality
-
-#print axioms DCAG.Duality.annihilates_of_isPerfect_pull
-#print axioms DCAG.Duality.isZero_pull_upperTimes_of_isPerfect_pull
-#print axioms DCAG.Duality.isIso_upperTimesBaseChange_app_of_isPerfect_pull
-#print axioms DCAG.Duality.isPerfect_pull_push_of_isIso
-#print axioms DCAG.Duality.isIso_upperTimesBaseChange_app_of_isIso

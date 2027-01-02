@@ -59,7 +59,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -278,7 +277,3 @@ theorem isIso_upperTimesBaseChange_app_of_isEtale (sq : IsPullback u f g v)
 end Etale
 
 end DCAG.Duality
-
-#print axioms
-    DCAG.Duality.isIso_upperTimesBaseChangeMap_app_of_isIso_of_reflects
-#print axioms DCAG.Duality.isIso_upperTimesBaseChange_app_of_isEtale

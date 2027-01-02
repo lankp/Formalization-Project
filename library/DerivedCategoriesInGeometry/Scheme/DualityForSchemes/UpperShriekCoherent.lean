@@ -41,9 +41,6 @@ Let `S` be a Noetherian scheme and `f : X ⟶ Y` a morphism of `FTS S`.  Then `f
 * [Stacks Project, Tag 0AU1](https://stacks.math.columbia.edu/tag/0AU1)
 -/
 
--- The locally small derived categories, which are not global instances.
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace
@@ -158,16 +155,14 @@ theorem isCoherent_homology_of_finiteTildeModels {X : Scheme.{u}} [IsLocallyNoet
 open ChartCompactification _root_.DCAG.Duality.ProjectiveSpace
   _root_.AlgebraicGeometry.ProjectiveSpace DCAG.AlgebraicGeometry.ProjPolyChart
 
-attribute [local instance] MvPolynomial.gradedAlgebra
-
 /-- Let `E` on `Y` have coherent cohomology.  Every point `x` of `X` has affine opens `U` and `V`
 with `x ∈ U ⊆ f⁻¹(V)` such that `E` is given on `V` by a complex with finite cohomology. -/
 private theorem exists_chart_finiteTildeModel
-    {S : Scheme.{u}} [AlgebraicGeometry.IsNoetherian S] {X Y : FTS S} (f : X ⟶ Y)
+    {S : Scheme.{u}} {X Y : FTS S} (f : X ⟶ Y)
     (E : quasiCoherentDerivedCategory Y.left)
     (hE : ∀ n : ℤ, _root_.SheafOfModules.IsCoherent
       ((DerivedCategory.homologyFunctor Y.left.Modules n).obj E.obj))
-    [IsLocallyNoetherian X.left] [IsLocallyNoetherian Y.left] (x : X.left) :
+    [IsLocallyNoetherian Y.left] (x : X.left) :
     ∃ (V : Y.left.Opens) (hV : IsAffineOpen V) (U : X.left.Opens),
       IsAffineOpen U ∧ x ∈ U ∧ U ≤ f.left ⁻¹ᵁ V ∧
       letI := HasDerivedCategory.standard V.toScheme.Modules

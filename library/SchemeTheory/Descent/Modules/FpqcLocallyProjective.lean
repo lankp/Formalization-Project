@@ -46,7 +46,6 @@ private lemma fpqc_affine_refinement {X : Scheme.{u}} {I : Type v}
       (⋃ j, f (idx j) '' (V j : Set (X' (idx j)))) = U := by
   let 𝒰 : PreZeroHypercover X := ⟨I, X', f⟩
   have hqc : QuasiCompactCover 𝒰 := by
-    change (Presieve.ofArrows X' f ∈ Scheme.qcPrecoverage X) ∧ _ at hfpqc
     exact Scheme.presieve₀_mem_qcPrecoverage_iff.mp hfpqc.1
   exact QuasiCompactCover.exists_isAffineOpen_of_isCompact 𝒰 hU.isCompact
 

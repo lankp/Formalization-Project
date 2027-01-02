@@ -27,7 +27,7 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] HasDerivedCategory.standard enoughInjectives_modules
+attribute [local instance] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
     {X X' Y Y' : AlgebraicSpaces B S hS}
@@ -52,8 +52,6 @@ theorem isIso_toposModuleDerivedBaseChangeMap_app_of_isEtale {f : X ⟶ Y} {g : 
     {f' : X' ⟶ Y'} {g' : X' ⟶ X}
     [PreservesFiniteLimits (modulePullback B S hS g)]
     [PreservesFiniteColimits (modulePullback B S hS g)]
-    [PreservesFiniteLimits (modulePullback B S hS g')]
-    [PreservesFiniteColimits (modulePullback B S hS g')]
     (sq : IsPullback g' f' f g) (hg : IsEtale B S hS g.hom)
     (M : DerivedCategory.Plus (Modules.{u, u} B S hS X.1 X.2)) :
     IsIso ((toposModuleDerivedBaseChangeMap f g f' g' sq.w).app M) :=

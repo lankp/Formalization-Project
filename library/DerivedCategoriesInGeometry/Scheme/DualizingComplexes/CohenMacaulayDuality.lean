@@ -151,7 +151,7 @@ private theorem ext_subsingleton_off_depth
 Cohen--Macaulay module of depth `d`, that cohomology being `Ext^i_A(M, ω)`. -/
 private theorem dualizingHomology_isZero_off_depth
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
-    {M : Type (max u v)} [AddCommGroup M] [Module A M] [Module.Finite A M]
+    {M : Type (max u v)} [AddCommGroup M] [Module A M]
     (ω : DerivedCategory (ModuleCat.{max u v} A))
     (hω : IsNormalizedDualizingComplex ω)
     (d : ℕ) (hcm : Module.Finite A M ∧
@@ -176,7 +176,7 @@ private theorem dualizingHomology_isZero_off_depth
 depth `d`. -/
 private theorem dualizingHom_isGE_of_cm_depth
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
-    {M : Type (max u v)} [AddCommGroup M] [Module A M] [Module.Finite A M]
+    {M : Type (max u v)} [AddCommGroup M] [Module A M]
     (ω : DerivedCategory (ModuleCat.{max u v} A))
     (hω : IsNormalizedDualizingComplex ω)
     (d : ℕ) (hcm : Module.Finite A M ∧
@@ -194,7 +194,7 @@ private theorem dualizingHom_isGE_of_cm_depth
 depth `d`. -/
 private theorem dualizingHom_isLE_of_cm_depth
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
-    {M : Type (max u v)} [AddCommGroup M] [Module A M] [Module.Finite A M]
+    {M : Type (max u v)} [AddCommGroup M] [Module A M]
     (ω : DerivedCategory (ModuleCat.{max u v} A))
     (hω : IsNormalizedDualizingComplex ω)
     (d : ℕ) (hcm : Module.Finite A M ∧
@@ -1111,7 +1111,7 @@ private noncomputable def cmUniverseLiftFunctor
 /-- Every finite module in the larger universe is, up to isomorphism, a lift: a finite module is
 determined by a small model. -/
 private theorem cmUniverseLiftFunctor_essSurj
-    {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A] (d : ℕ) :
+    {A : Type u} [CommRing A] [IsLocalRing A] (d : ℕ) :
     (cmUniverseLiftFunctor.{u, v} (A := A) d).EssSurj := by
   let L := cmUniverseLiftFunctor.{u, v} (A := A) d
   constructor
@@ -1137,7 +1137,7 @@ private theorem cmUniverseLiftFunctor_essSurj
 /-- Universe lifting identifies the two copies of the category of Cohen--Macaulay modules of
 depth `d`. -/
 private noncomputable def cmUniverseLiftEquivalence
-    {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A] (d : ℕ) :
+    {A : Type u} [CommRing A] [IsLocalRing A] (d : ℕ) :
     CohenMacaulayModulesOfDepth.{u, max u v} A d ≌
       CohenMacaulayModulesOfDepth.{u, max (u + 1) (v + 1)} A d := by
   let L := cmUniverseLiftFunctor.{u, v} (A := A) d

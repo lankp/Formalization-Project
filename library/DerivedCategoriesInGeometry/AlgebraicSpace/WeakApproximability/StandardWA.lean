@@ -128,12 +128,8 @@ universe u
 
 open _root_.AlgebraicGeometry AlgebraicGeometry.Space
 
--- overrides AxiomMath's global `ChaoticComparison.sheafOfModules_hasDerivedCategory`
+-- overrides AxiomMath's global `ChaoticComparison.instHasDerivedCategorySheafOfModules`
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
-attribute [local instance] pointTopology
 
 open DCAG.AlgebraicSpace DCAG.PreferredEquivalence
 
@@ -157,11 +153,6 @@ theorem satisfiesStandardWA_of_isEmpty
       exact DerivedCategory.TStructure.t.isZero E.obj.obj 0 1) _
 
 section Proposition
-
-attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
-  preservesFiniteColimits_etaleModulePullback
-
-attribute [local instance] locallySmall_dqcZ
 
 /-- **The standard `t`-structure on the étale side** ([GL26, Lemma A.6
 (`lem:etale_nbhd_preferred_class_equivalences`)]).  Let `(U ⊆ X, f : Y ⟶ X)` be an elementary
@@ -438,9 +429,6 @@ theorem satisfiesStandardWA_space :
 end AffineBase
 
 section Corollary
-
-attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
-  preservesFiniteColimits_etaleModulePullback
 
 /-- **Standard W.A. (Definition 5.3) is invariant under isomorphisms** of quasi-compact
 quasi-separated algebraic spaces: Proposition 5.8, standard part

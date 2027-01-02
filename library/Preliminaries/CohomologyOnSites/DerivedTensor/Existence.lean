@@ -25,7 +25,7 @@ are recorded by `DCAG.SheafOfModules.DerivedTensorProduct`. They are constructed
 * the canonical map `K ⊗^L L ⟶ Tot(K ⊗ L)`, `DCAG.SheafOfModules.toTensor`, does not depend on the
   resolution (`toTensor_comp_of_kFlat`) and is invertible if a factor is K-flat;
 * the bifunctor commutes with the shifts in both variables,
-  `DCAG.SheafOfModules.derivedTensorBifunctor_commShift₂Int`, and with these commutations it is
+  `DCAG.SheafOfModules.instCommShift₂IntDerivedTensorBifunctor`, and with these commutations it is
   exact in each variable, `derivedTensorBifunctor_isTriangulated_obj` and
   `derivedTensorBifunctor_isTriangulated_flipObj`.
 

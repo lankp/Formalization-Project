@@ -51,8 +51,6 @@ open scoped ChangeOfRings
 
 open scoped ModuleCat.Algebra
 
-attribute [local instance] CochainComplex.HomComplex.Cochain.isScalarTower
-
 /-- The isomorphism for a composition of extensions of scalars on `1 ⊗ (1 ⊗ m)`. -/
 private lemma extendScalarsComp_inv_app_one_tmul
     {A B C : Type u} [CommRing A] [CommRing B] [CommRing C]
@@ -257,7 +255,6 @@ private lemma extensionScalarsUnitComplex_homComplexBaseChange {A : Type u} {B :
         (homComplexBaseChange f P F) =
       homComplexMap (ModuleCat.extendScalars.{u, w, max w v} f) P F := by
   ext n z
-  change homCochainBaseChange f P F n ((1 : B) ⊗ₜ[A, f] z) = z.map _
   let := f.toAlgebra
   change LinearMap.liftBaseChange B (homCochainExtendScalars f P F n)
     ((1 : B) ⊗ₜ[A] z) = _
@@ -346,11 +343,6 @@ private lemma homologyForgetMap_map
     ((HomologicalComplex.shortComplexFunctor (ModuleCat.{v} R) shape i).map φ)
     (forget₂ (ModuleCat.{v} R) Ab)
   dsimp only [homologyForgetMap]
-  change (forget₂ (ModuleCat.{v} R) Ab).map (HomologicalComplex.homologyMap φ i) ≫
-      ((F.sc i).mapHomologyIso (forget₂ (ModuleCat.{v} R) Ab)).inv =
-    ((E.sc i).mapHomologyIso (forget₂ (ModuleCat.{v} R) Ab)).inv ≫
-      HomologicalComplex.homologyMap
-        (((forget₂ (ModuleCat.{v} R) Ab).mapHomologicalComplex shape).map φ) i at h
   exact ((Category.assoc _ _ _).symm.trans (h.symm =≫ _)).trans
     ((Category.assoc _ _ _).trans ((_ ≫= Iso.inv_hom_id _).trans (Category.comp_id _)))
 
@@ -490,13 +482,10 @@ private lemma exists_homologyMap_map_eq_of_isColimit_terms
       ShortComplex.homologyMap (F.map f) x = ShortComplex.homologyMap (F.map f) y := by
   obtain ⟨a, ha, rfl⟩ := homologyClass_surjective (F.obj i) x
   obtain ⟨b, hb, rfl⟩ := homologyClass_surjective (F.obj i) y
-  change ShortComplex.homologyMap (c.ι.app i) _ =
-    ShortComplex.homologyMap (c.ι.app i) _ at hxy
   rw [homologyMap_cyclesMk (c.ι.app i) a ha (shortComplex_map_cycle _ a ha),
     homologyMap_cyclesMk (c.ι.app i) b hb (shortComplex_map_cycle _ b hb)] at hxy
   obtain ⟨z, hz⟩ := (homologyClass_eq_iff c.pt _ _ _ _).mp hxy
   obtain ⟨j, zj, hj⟩ := Types.jointly_surjective _ h₁ z
-  change (c.ι.app j).τ₁ zj = z at hj
   have he : (c.ι.app i).τ₂ (a - b) = (c.ι.app j).τ₂ ((F.obj j).f zj) := by
     rw [map_sub, ← hz]
     exact (congrArg c.pt.f hj).symm.trans
@@ -644,9 +633,6 @@ private lemma homComplexRHomologyEquivDerivedHom_ofHom {A : Type u} [CommRing A]
         (((HomComplexR A P F).sc 0).cyclesMk
           (Cochain.ofHom g)
           (CochainComplex.HomComplex.δ_ofHom g))) = DerivedCategory.Q.map g := by
-  change (Iso.homCongr _ _)
-    (DerivedCategory.Qh.map (CohomologyClass.homAddEquiv
-      (homComplexRHomologyAddEquiv P F 0 _))) = _
   refine (congrArg
     (fun y ↦ Iso.homCongr _ _ (DerivedCategory.Qh.map (CohomologyClass.homAddEquiv y)))
     (homComplexRHomologyAddEquiv_cyclesMk P F 0 (Cocycle.ofHom g))).trans ?_

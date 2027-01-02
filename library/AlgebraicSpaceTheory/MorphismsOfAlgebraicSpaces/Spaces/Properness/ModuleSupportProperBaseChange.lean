@@ -50,8 +50,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] pointTopology
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- Let `X' = X ×_Y Y'` with `X ⟶ Y` locally of finite type, and let `F` be a quasi-coherent

@@ -119,7 +119,6 @@ private theorem res_appTop_apply {Z W : Scheme.{u}} (i : Z ⟶ W) {T : Z.Opens} 
     (h : T ≤ i ⁻¹ᵁ S) (b : Γ(W, ⊤)) :
     (Z.presheaf.map (homOfLE (le_top : T ≤ ⊤)).op).hom (i.appTop.hom b) =
       (i.appLE S T h).hom ((W.presheaf.map (homOfLE (le_top : S ≤ ⊤)).op).hom b) := by
-  change (i.appLE ⊤ T le_top).hom b = _
   exact (ConcreteCategory.congr_hom
     (Scheme.Hom.map_appLE (f := i) (e := h) (homOfLE (le_top : S ≤ ⊤)).op) b).symm
 

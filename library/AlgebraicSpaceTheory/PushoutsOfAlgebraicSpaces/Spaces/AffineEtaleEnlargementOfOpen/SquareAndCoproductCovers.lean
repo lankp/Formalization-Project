@@ -202,7 +202,6 @@ private lemma sieve_mem_of_fppf
     Precoverage.generate_mem_toGrothendieck
       (show D'.presieve₀ ∈ B.precoverage V.left from ⟨D', rfl, hD'⟩)
   apply (B.topology.mem_over_iff E.sieve₀).mpr
-  change Sieve.overEquiv V (Sieve.ofArrows E.X E.f) ∈ _
   rw [Sieve.overEquiv_ofArrows]
   exact B.topology.superset_covering hle hD'top
 
@@ -346,7 +345,6 @@ theorem isEtale_of_scheme_openCover (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS :
   have hs : IsPullback (yoneda.map (hr.fst' g)) (yoneda.map (hr.snd g)) f g := by
     rw [Functor.relativelyRepresentable.map_fst']
     exact hr.isPullback g
-  change Etale (T.map (hr.snd g))
   let : HasRingHomProperty (@Etale.{u}) RingHom.Etale := inferInstance
   let : IsZariskiLocalAtSource (@Etale.{u}) :=
     HasRingHomProperty.instIsZariskiLocalAtSource (Q := RingHom.Etale)

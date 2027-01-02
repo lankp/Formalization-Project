@@ -66,8 +66,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] pointTopology
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- Let `a : h_U ⟶ X` be étale.  The Krull dimension of the scheme `U` is at most the dimension of

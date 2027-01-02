@@ -41,27 +41,27 @@ open scoped TensorProduct
 
 /-- The map `F j ⊗ F j → c.pt ⊗ c.pt`; reducible, so that `simp` sees the tensor map. -/
 private abbrev tensorMap {A : Type u} [CommRing A]
-    {J : Type v} [SmallCategory J] [IsFiltered J]
+    {J : Type v} [SmallCategory J]
     {F : J ⥤ CommAlgCat.{w} A} (c : Cocone F) (j : J) :
     (F.obj j ⊗[A] F.obj j) →ₐ[A] (c.pt ⊗[A] c.pt) :=
   Algebra.TensorProduct.map (c.ι.app j).hom (c.ι.app j).hom
 
 /-- The map `F j ⊗ F j → F k ⊗ F k` of a transition map; reducible like `tensorMap`. -/
 private abbrev tensorTransition {A : Type u} [CommRing A]
-    {J : Type v} [SmallCategory J] [IsFiltered J]
+    {J : Type v} [SmallCategory J]
     (F : J ⥤ CommAlgCat.{w} A) {j k : J} (g : j ⟶ k) :
     (F.obj j ⊗[A] F.obj j) →ₐ[A] (F.obj k ⊗[A] F.obj k) :=
   Algebra.TensorProduct.map (F.map g).hom (F.map g).hom
 
 /-- A cocone leg composed with a transition map is the cocone leg of the source. -/
 private lemma hom_map_hom_apply {A : Type u} [CommRing A]
-    {J : Type v} [SmallCategory J] [IsFiltered J]
+    {J : Type v} [SmallCategory J]
     {F : J ⥤ CommAlgCat.{w} A} (c : Cocone F) {j k : J} (g : j ⟶ k) (a : F.obj j) :
     (c.ι.app k).hom ((F.map g).hom a) = (c.ι.app j).hom a :=
   congrArg (fun h : (F.obj j) →ₐ[A] c.pt ↦ h a) (congrArg CommAlgCat.Hom.hom (c.w g))
 
 private lemma tensorMap_transition {A : Type u} [CommRing A]
-    {J : Type v} [SmallCategory J] [IsFiltered J]
+    {J : Type v} [SmallCategory J]
     {F : J ⥤ CommAlgCat.{w} A} (c : Cocone F) {j k : J} (g : j ⟶ k)
     (z : F.obj j ⊗[A] F.obj j) :
     tensorMap c k (tensorTransition F g z) = tensorMap c j z := by
@@ -157,7 +157,6 @@ private lemma exists_relation_of_isColimit {A : Type u} [CommRing A]
     fun i ↦ (F.map g).hom ((F.map fk).hom (y i)),
     fun i ↦ (tensorMap_transition c g _).trans (ha' i),
     fun i ↦ (hom_map_hom_apply c g _).trans (hy' i), ?_⟩
-  change (F.map g).hom r = (F.map g).hom 0 at hg
   simpa [r, map_sum, map_mul, lmul_map] using hg
 
 /-- Over a weakly étale algebra a relation `∑ i, μ (a i) * y i = 0` is trivial. -/
@@ -181,7 +180,6 @@ private lemma flat_lmul_of_isColimit {A : Type u} [CommRing A]
     (Algebra.TensorProduct.lmul' A (S := c.pt)).Flat := by
   let L := Algebra.TensorProduct.lmul' A (S := c.pt)
   let : Algebra (c.pt ⊗[A] c.pt) c.pt := L.toRingHom.toAlgebra
-  change Module.Flat (c.pt ⊗[A] c.pt) c.pt
   refine Module.Flat.of_forall_isTrivialRelation fun {n f x} hx ↦ ?_
   obtain ⟨l, a, y, ha, hy, h⟩ := exists_relation_of_isColimit hc hcD f x hx
   have := hF l

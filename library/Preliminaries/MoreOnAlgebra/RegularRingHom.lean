@@ -107,8 +107,6 @@ universe u v w
 
 open scoped TensorProduct
 
-attribute [local instance] Algebra.TensorProduct.rightAlgebra
-
 /-- A geometrically regular algebra over a field is Noetherian. -/
 theorem Algebra.IsGeometricallyRegular.isNoetherianRing {k B : Type*} [Field k] [CommRing B]
     [Algebra k B] (h : Algebra.IsGeometricallyRegular k B) : IsNoetherianRing B :=
@@ -427,7 +425,6 @@ private theorem flat_of_flat_localRingHom_maximal
       (hm : m = m'.comap f),
       (Localization.localRingHom m m' f hm).Flat) : f.Flat := by
   let : Algebra R S := f.toAlgebra
-  change Module.Flat R S
   apply Module.flat_of_isLocalized_maximal S S
     (fun P _ ↦ Localization.AtPrime P)
     (fun P _ ↦ Algebra.linearMap S (Localization.AtPrime P))
@@ -603,7 +600,6 @@ private theorem comap_fiber_prime_eq {R S : Type*} [CommRing R] [CommRing S] [Al
         (B := S)).toRingHom := by
     ext s
     simp [e]
-  change (P.asIdeal.comap e.toRingHom).comap _ = q
   rwa [Ideal.comap_comap, hcomp]
 
 /-- Regularity ascends along a flat map with regular fibres and Noetherian target. -/

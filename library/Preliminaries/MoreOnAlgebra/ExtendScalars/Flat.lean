@@ -95,7 +95,6 @@ def extendScalarsULiftIso {R : Type u} {S : Type (max u v)} [CommRing R] [CommRi
   letI : Module S X := inferInstance
   letI : SMulCommClass R S X := sMulCommClass_mk f X
   letI : IsScalarTower R S X := ⟨fun r s x ↦ by
-    change (f r * s) • x = f r • (s • x)
     exact mul_smul (f r) s x⟩
   letI : IsScalarTower R S S := IsScalarTower.of_algebraMap_eq' rfl
   let e : ULift.{max u v} R ≃ₗ[R] R := ULift.moduleEquiv

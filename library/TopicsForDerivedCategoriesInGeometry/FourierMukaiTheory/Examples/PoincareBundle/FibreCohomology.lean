@@ -115,7 +115,6 @@ theorem invertibleCurveDegree_invertibleSheaf_ker_point
     rw [Scheme.Hom.ker_eq_vanishingIdeal_closure_range]
     congr 1
     refine TopologicalSpace.Closeds.ext ?_
-    change closure (Set.range b.left) = {b.left (IsLocalRing.closedPoint k)}
     rw [(Set.subsingleton_range b.left).eq_singleton_of_mem ⟨IsLocalRing.closedPoint k, rfl⟩]
     exact (isClosed_singleton_of_section A.hom b.left (Over.w b)).closure_eq
   have h := divisorInvertibleDegree_vanishingIdeal_of_section A.hom h0 b.left (Over.w b)
@@ -211,8 +210,6 @@ theorem invertibleCurveDegree_negativeTwist_ker_point
       (L' := SheafOfModules.unit A.left.ringCatSheaf) e).trans
       (invertibleCurveDegree_unit_eq_zero k A.hom hA.le)
   have h1 := invertibleCurveDegree_invertibleSheaf_ker_point A hA b
-  change invertibleCurveDegree k A.hom hA.le
-    (schemeTensor A.left (invertibleSheaf' b.left.ker) (negativeTwist' b.left.ker)) = _ at h
   have h2 := h.symm.trans h0
   rw [h1] at h2
   lia
@@ -298,7 +295,6 @@ include hA in
 theorem finrank_cohomologyOverField_one_invertibleSheaf_ker_point :
     Module.finrank k (cohomologyOverField k A.hom (invertibleSheaf' b.left.ker) 1) = 0 := by
   let F : A.left.Modules := invertibleSheaf' b.left.ker
-  change Module.finrank k (cohomologyOverField k A.hom F 1) = 0
   have : DCAG.SheafOfModules.IsInvertible A.left.sheaf.obj A.left.ringCatSheaf.property F :=
     isInvertible_invertibleSheaf_ker_point A hA b
   have : IsLocallyNoetherian A.left := LocallyOfFiniteType.isLocallyNoetherian A.hom

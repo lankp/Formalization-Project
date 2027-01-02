@@ -93,13 +93,13 @@ set_option linter.unusedVariables false in
 theorem lem_dvr (hE : boundedCoherentDerived (pullback f₁ f₂) E)
     (h₁ : AlgebraicGeometry.IsCohenMacaulay Y₁) (hd₁ : Equidimensional Y₁)
     (hL : DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
-    (e : (dpull (baseChangeInclusion f₁ f₂ i)).obj E ≅
-      (dpush (φ.graphSection f₂ w)).obj (locallyConstantShift L s))
+    (e : (Scheme.Modules.derivedPullback (baseChangeInclusion f₁ f₂ i)).obj E ≅
+      (Scheme.Modules.derivedPushforward (φ.graphSection f₂ w)).obj (locallyConstantShift L s))
     (θ : ((derivedTensorProductFunctor (pullback f₁ f₂).toRingedSpace.sheaf).obj E).obj
-        ((dpull (pullback.fst f₁ f₂)).obj
+        ((Scheme.Modules.derivedPullback (pullback.fst f₁ f₂)).obj
           ((DerivedCategory.singleFunctor _ 0).obj (dualizingSheaf f₁))) ≅
       ((derivedTensorProductFunctor (pullback f₁ f₂).toRingedSpace.sheaf).obj E).obj
-        ((dpull (pullback.snd f₁ f₂)).obj
+        ((Scheme.Modules.derivedPullback (pullback.snd f₁ f₂)).obj
           ((DerivedCategory.singleFunctor _ 0).obj (dualizingSheaf f₂))))
     {ψ} (hψ : IsInducedStalkEquiv w θ (-s (genericPoint U)) ψ)
     {R : Type u} [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] [Algebra R Y₁.functionField]

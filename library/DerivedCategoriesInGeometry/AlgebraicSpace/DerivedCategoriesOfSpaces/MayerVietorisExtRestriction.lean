@@ -50,8 +50,6 @@ namespace CategoryTheory
 
 universe w₁ w₂ w₃ v₁ v₂ v₃ u₁ u₂ u₃
 
-attribute [local instance] HasDerivedCategory.standard
-
 section Comparisons
 
 variable {C₁ : Type u₁} [Category.{v₁} C₁] [Abelian C₁] [HasDerivedCategory.{w₁} C₁]

@@ -172,7 +172,7 @@ theorem lem_family_of_kernels [IsAlgClosed k] [Smooth G.hom]
     ∃ A : DerivedCategory (pullback (G ⊗ Over.mk f₂).hom f₂).Modules,
       boundedCoherentDerived _ A ∧
       ∀ (l : 𝟙_ (Over (Spec (.of k))) ⟶ G) (y : 𝟙_ (Over (Spec (.of k))) ⟶ Over.mk f₂),
-        Nonempty ((dpull (pointInclusion (lift l y) f₂)).obj A ≅
+        Nonempty ((Scheme.Modules.derivedPullback (pointInclusion (lift l y) f₂)).obj A ≅
           (translationTransform f₁ f₂ E l).obj (skyscraperObj Y₂ (imagePoint y))) :=
   DCAG.FieldKernels.exists_iso_translationTransform_skyscraperObj f₁ f₂ E G hE
 

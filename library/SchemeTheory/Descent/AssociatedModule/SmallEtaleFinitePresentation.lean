@@ -117,7 +117,6 @@ theorem isFinitePresentation_associatedModule_of_isFinitePresentation (𝓕 : S.
 /-- A free `𝒪_S`-module is quasi-coherent. -/
 theorem isQuasicoherent_free (I : Type u) :
     (SheafOfModules.free (R := S.ringCatSheaf) I).IsQuasicoherent := by
-  change (∐ fun _ : I ↦ SheafOfModules.unit S.ringCatSheaf).IsQuasicoherent
   exact DCAG.AlgebraicGeometry.QuasicoherentColimits.isQuasicoherent_sigma _
 
 /-- An `𝒪_S`-module that is the cokernel of a morphism of free modules of finite rank is of finite

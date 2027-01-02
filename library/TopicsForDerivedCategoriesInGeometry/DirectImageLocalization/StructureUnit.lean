@@ -102,7 +102,7 @@ private theorem isZero_moduleHigherPushforward_unit_of_iso
     (by exact_mod_cast hi)).of_iso
     ((homologyDerivedModulePushforwardSingleIso B S hS f (SheafOfModules.unit _) 0 i i
       (sub_zero _)).symm ≪≫ ((homologyFunctor _ _).mapIso (e ≪≫
-        (smallEtaleDerivedModulePushforwardIso B S hS f).app _)).symm)
+        (derivedModulePushforwardIsoTotalRightDerived B S hS f).app _)).symm)
 
 /-- The structure map `𝒪_X ⟶ f_*𝒪_Y` for the direct image of small étale ringed topoi is an
 isomorphism if and only if `structureMap f` is. -/

@@ -291,7 +291,7 @@ private theorem idealStalkHom_injective (w : W) : Function.Injective (idealStalk
   exact map_zero (TopCat.Presheaf.germ (C := Ab.{u})
     (DCAG.ClosedImmersion.idealSheaf g.toLRSHom.toShHom).val.presheaf V' w hV').hom
 
-private theorem idealStalkHom_mem_ker [IsImmersion g] (z : Z)
+private theorem idealStalkHom_mem_ker (z : Z)
     (ξ : ToType (TopCat.Presheaf.stalk (C := Ab.{u})
       (DCAG.ClosedImmersion.idealSheaf g.toLRSHom.toShHom).val.presheaf (g.base z))) :
     idealStalkHom g (g.base z) ξ ∈ RingHom.ker (g.stalkMap z).hom := by

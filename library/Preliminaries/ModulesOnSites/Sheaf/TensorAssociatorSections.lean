@@ -44,7 +44,7 @@ namespace DCAG.SheafOfModules
 
 attribute [local implicit_reducible] TensorSheafification.structureSheaf
 
-attribute [local instance] monoidalCategoryPresheafOfModules symmetricCategoryPresheafOfModules
+attribute [local instance] monoidalCategoryPresheafOfModules
 
 section Sections
 

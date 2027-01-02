@@ -334,8 +334,6 @@ public theorem composeMor_assoc {X : (AlgebraicGeometry.BigFppfOver C S hS)ᵒ�
       G.target.hom.app V
         (G.toGroupoidInFunctors.compose V (β.app V x) (δ.app V x) e₂) := by
     rw [← hB]; exact e₄
-  change (composeMor G (composeMor G α β h₁) δ h₃).app V x =
-    (composeMor G α (composeMor G β δ h₂) h₄).app V x
   exact composeMor_assoc_aux hS h₁ h₂ h₃ h₄ e₁ e₂ e₃ e₄ hA hB f₃ f₄
 
 /-- Composing a morphism into the arrow space with the unit at its source returns it. -/

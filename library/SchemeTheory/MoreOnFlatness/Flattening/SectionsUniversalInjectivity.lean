@@ -28,8 +28,8 @@ affine open of `S`.
 
 ## Main results
 
-* `AlgebraicGeometry.mono_of_universallyInjective_sections_of_isAffine`: for `X` and `S` affine, `α`
-  is a monomorphism.
+* `AlgebraicGeometry.mono_of_universallyInjective_sections_of_isAffine`: for `X` affine, `α` is a
+  monomorphism.
 * `AlgebraicGeometry.isFlatOverAt_cokernel_of_universallyInjective_sections`: if the target of `α`
   is flat over `S` at a point, then so is the cokernel.
 * `AlgebraicGeometry.isFlatOver_restrict_cokernel_of_universallyInjective_sections_of_isAffine`: the
@@ -280,7 +280,6 @@ theorem sectionsStalkModule_compHom_eq
     (f.stalkMap x) ((S.presheaf.germ V (f x) hfx) a) • m
   congr 1
   rw [Scheme.Hom.germ_stalkMap_apply]
-  change (X.presheaf.germ U x hx) ((X.presheaf.map (homOfLE hUV).op) ((f.app V) a)) = _
   exact X.presheaf.germ_res_apply (homOfLE hUV) x hx ((f.app V) a)
 
 /-- Let `R` act on `Γ(X, U)`, where `U` is an affine open that contains `x`, and let the map of
@@ -384,8 +383,6 @@ def moduleSpecΓFromSpecIso {X : Scheme.{u}} (M : X.Modules)
     simp only [homOfLE_refl, op_id]
     rw [(Spec Γ(X, U)).presheaf.map_id, CommRingCat.id_apply]
     exact map_fromSpecScalar U hU hi a
-  change M.val.map (eqToHom hi.symm).op (c • x') =
-    (show X.ringCatSheaf.obj.obj (Opposite.op U) from a) • M.val.map (eqToHom hi.symm).op x'
   exact (M.val.map_smul _ _ _).trans
     (congrArg (fun b : X.ringCatSheaf.obj.obj (Opposite.op U) ↦
       b • M.val.map (eqToHom hi.symm).op x') hc)
@@ -460,10 +457,10 @@ theorem universallyInjective_moduleSpecΓ_of_sections
       rw [Iso.symm_hom, Iso.symm_hom, Iso.comp_inv_eq, Category.assoc,
         pullbackFromSpecSectionsIso_naturality, Iso.inv_hom_id_assoc]) hα
 
-/-- Let `X` and `S` be affine.  A homomorphism of quasi-coherent modules on `X` whose map of global
-sections is universally injective over `Γ(S, ⊤)` is a monomorphism. -/
+/-- Let `X` be affine and `f : X ⟶ S` a morphism. A homomorphism of quasi-coherent modules on `X`
+whose map of global sections is universally injective over `Γ(S, ⊤)` is a monomorphism. -/
 theorem mono_of_universallyInjective_sections_of_isAffine
-    {X S : Scheme.{u}} [IsAffine X] [IsAffine S] (f : X ⟶ S) {G F : X.Modules}
+    {X S : Scheme.{u}} [IsAffine X] (f : X ⟶ S) {G F : X.Modules}
     [G.IsQuasicoherent] [F.IsQuasicoherent] (α : G ⟶ F)
     (hUV : (⊤ : X.Opens) ≤ f ⁻¹ᵁ (⊤ : S.Opens))
     (hα : letI : Algebra Γ(S, ⊤) Γ(X, ⊤) := (f.appLE ⊤ ⊤ hUV).hom.toAlgebra

@@ -46,8 +46,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000]
-  DCAG.SheafOfModules.Small.isGrothendieckAbelian_sheafOfModules
 
 /-- **The convolution of pseudo-coherent kernels is pseudo-coherent** ([GL26, Remark 2.27], for
 schemes): pullbacks and derived tensor products of pseudo-coherent complexes are pseudo-coherent,

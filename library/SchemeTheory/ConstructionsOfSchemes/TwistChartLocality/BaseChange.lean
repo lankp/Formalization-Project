@@ -59,7 +59,6 @@ open DCAG.AlgebraicGeometry.ProjPolyChart (integralCoeffHom)
 namespace DCAG.AlgebraicGeometry.TwistChartLocality
 
 attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
-attribute [local instance] ProjectiveSpectrum.isPrime
 attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local instance] MvPolynomial.gradedAlgebra
 

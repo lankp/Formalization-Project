@@ -115,10 +115,7 @@ end DerivedCategory
 namespace AlgebraicGeometry.RingedSite.InvertibleDerived
 
 attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
-  SheafOfModules.symmetricCategorySheafTensor SheafOfModules.monoidalPreadditiveSheafTensor
-  SheafOfModules.monoidalClosedSheafTensor
-  SheafOfModules.preservesColimit_tensorRight_sheafTensor
-  CochainComplex.symmetricCategory
+  SheafOfModules.monoidalPreadditiveSheafTensor
 
 attribute [local instance 10000] HasDerivedCategory.standard
 

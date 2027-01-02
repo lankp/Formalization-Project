@@ -103,8 +103,6 @@ variable {R : Type uR} {A : Type uA} {R' : Type uRp} {A' : Type (max uA uRp)}
   [HasDerivedCategory.{max v uR uA uRp + 1} (ModuleCat.{max v uR uA uRp} R')]
   [HasDerivedCategory.{max v uR uA uRp + 1} (ModuleCat.{max v uR uA uRp} A')]
   (f : R →+* A) (g : R →+* R') (h : A →+* A') (i : R' →+* A')
-  [(ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} g).IsLeftAdjoint]
-  [(ModuleCat.extendScalars.{uA, max uA uRp, max v uR uA uRp} h).IsLeftAdjoint]
   (hc : R →+* A') (h1 : h.comp f = hc) (h2 : i.comp g = hc)
   (L_g : DerivedCategory (ModuleCat.{max v uR uA uRp} R) ⥤
     DerivedCategory (ModuleCat.{max v uR uA uRp} R'))
@@ -174,7 +172,6 @@ variable
     (HomologicalComplex.quasiIso (ModuleCat.{max v uR uA uRp} R') (ComplexShape.up ℤ))]
 
 omit [HasDerivedCategory.{max v uR uA uRp + 1} (ModuleCat.{max v uR uA uRp} A)]
-  [(ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} g).IsLeftAdjoint]
   [L_g.IsLeftDerivedFunctor alpha_g
     (HomologicalComplex.quasiIso (ModuleCat.{max v uR uA uRp} R) (ComplexShape.up ℤ))] in
 /-- The unit along `i` at `L_g P`, followed by the restriction of the comparisons, is the
@@ -212,8 +209,6 @@ private theorem unit_comp_comparison_eq_Q_map (P : CochainComplex (ModuleCat.{ma
   slice_lhs 3 4 => rw [← hq]
   slice_lhs 2 3 => rw [← CategoryTheory.Functor.map_comp]
 
-omit [(ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} g).IsLeftAdjoint]
-  [(ModuleCat.extendScalars.{uA, max uA uRp, max v uR uA uRp} h).IsLeftAdjoint] in
 include h1 h2 in
 /-- The comparison of [stacks 065Z] at the extension of `P` along `f`, followed by the restriction
 of the comparison along `h`, by the comparison of complexes. -/
@@ -251,8 +246,6 @@ private theorem derivedBaseChangeComparison_app_comp_map_eq
               (ComplexShape.up ℤ)).obj P)]
   simp
 
-omit [(ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} g).IsLeftAdjoint]
-  [(ModuleCat.extendScalars.{uA, max uA uRp, max v uR uA uRp} h).IsLeftAdjoint] in
 include h1 h2 in
 /-- The image under `L_g` of the unit along `f`, followed by the comparison of [stacks 065Z] and
 the restriction of the comparisons, is the localization of a map of complexes. -/
@@ -340,8 +333,6 @@ theorem unit_comp_compComparisonOfEq (P : CochainComplex (ModuleCat.{max v uR uA
   rw [unit_comp_derivedBaseChangeComparison_fst_complex.{uR, uA, uRp, v} f g h i hc h1 h2
     L_g L_h alpha_g alpha_h P]
 
-omit [(ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} g).IsLeftAdjoint]
-  [(ModuleCat.extendScalars.{uA, max uA uRp, max v uR uA uRp} h).IsLeftAdjoint] in
 include h1 h2 in
 /-- The inverse of the square isomorphism of models carries the composite comparison along
 `R → A → A'` to the one along `R → R' → A'`. -/

@@ -30,9 +30,8 @@ universe u v w
 
 namespace AlgebraicGeometry
 
-/-- A limit of a finite diagram in `Over S` with affine vertices over an affine `S` has affine
-vertex. -/
-private lemma affine_of_isLimitOverProduct {S : Scheme.{u}} {J : Type w} [Finite J]
+/-- A product in `Over S` of affine schemes over an affine `S` is affine. -/
+private lemma affine_of_isLimitOverProduct {S : Scheme.{u}} {J : Type w}
     (F : Discrete J ⥤ Over S) (c : Cone F) (hc : IsLimit c) [IsAffine S]
     (hF : ∀ j, IsAffine (F.obj j).left) : IsAffine c.pt.left := by
   let e := Over.ConstructProducts.conesEquiv S F

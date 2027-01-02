@@ -33,8 +33,6 @@ abelian. Kernels, cokernels and finite products are those of modules, with the i
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits DirectSum
-open DCAG.GradedLocalization
-
 namespace DCAG.AlgebraicGeometry.ProjSheafFunctoriality.GradedModuleCat
 
 universe u v w
@@ -490,9 +488,6 @@ def normalEpi (hf : Epi f) : NormalEpi f where
       rw [← hxi, hmk ((DirectSum.decompose M.grade x i : M.carrier))]
       exact k.map_grade i _ (DirectSum.decompose M.grade x i).2
     · refine hom_ext (LinearMap.ext fun z ↦ ?_)
-      change (Submodule.liftQ _ k.toLinearMap hle)
-        ((LinearMap.quotKerEquivOfSurjective f.toLinearMap hsurj).symm
-          (f.toLinearMap z)) = k.toLinearMap z
       exact congrArg (Submodule.liftQ _ k.toLinearMap hle) (hmk z)
 
 end Normal

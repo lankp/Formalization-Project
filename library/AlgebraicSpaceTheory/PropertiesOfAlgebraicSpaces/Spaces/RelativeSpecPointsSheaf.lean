@@ -74,7 +74,6 @@ theorem RelativeSpecPoint.ext_of_comp {T : BigFppfOver B S hS}
   obtain ⟨x', α'⟩ := p'
   change x' = x at h
   subst h
-  change compPushforwardAlgebraMap B S hS α (specPointOverEq B S hS rfl) = α' at hh
   rw [compPushforwardAlgebraMap_congr B S hS α (f := specPointOverEq B S hS rfl) (f' := 𝟙 _) rfl,
     compPushforwardAlgebraMap_id] at hh
   rw [hh]
@@ -296,9 +295,7 @@ theorem eq_mk_of_map_eq (hR : R ∈ BigFppfOver.topology B S hS T)
   refine (compPushforwardAlgebraMap_comp_of_left B S hS _ (specPointOverEq B S hS hqx)
     (sieveFamilyHom B S hS x R i)
     (specPointOverEq B S hS h₁ ≫ specPointOverMap B S hS i.2.1 q.pt) ?_).trans ?_
-  · change (specPointOverMap B S hS i.2.1 x).left ≫ 𝟙 _ =
-      (specPointOverEq B S hS h₁ ≫ specPointOverMap B S hS i.2.1 q.pt).left
-    change (ObjectProperty.homMk (yoneda.map i.2.1) :
+  · change (ObjectProperty.homMk (yoneda.map i.2.1) :
         yonedaSpace B S hS i.1 ⟶ yonedaSpace B S hS T) ≫ 𝟙 _ =
       𝟙 _ ≫ (ObjectProperty.homMk (yoneda.map i.2.1) :
         yonedaSpace B S hS i.1 ⟶ yonedaSpace B S hS T)

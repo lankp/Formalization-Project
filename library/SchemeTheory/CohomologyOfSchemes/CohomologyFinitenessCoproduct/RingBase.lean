@@ -35,10 +35,6 @@ of members of `𝒯`.  Then the cohomology of every coherent module is finite ov
 * [Stacks Project, Tag 02O6](https://stacks.math.columbia.edu/tag/02O6)
 -/
 
--- The locally small models of the derived categories, which are not global instances.
-attribute [local instance] ModuleCat.hasDerivedCategory
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
@@ -49,7 +45,6 @@ universe v u
 
 namespace AlgebraicGeometry
 
-attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] Abelian.hasFiniteBiproducts
 
 variable (A : Type u) [CommRing A] {X : Scheme.{u}} (f : X ⟶ Spec (.of A))

@@ -437,11 +437,9 @@ lemma exists_finite_affine_charts {X Y : Scheme.{u}} [CompactSpace X] (f : X ⟶
   let p (j : Ufin.I₀) : Ufin.X j ⟶ V.X (t j) :=
     (Scheme.OpenCover.fromAffineRefinement C).h₀ (k j) ≫ V.pullbackHom f (t j)
   have (q : U.I₀) : IsAffine (U.X q) := by
-    change IsAffine ((Scheme.OpenCover.affineRefinement C).openCover.X q)
     exact Scheme.isAffine_affineOpenCover _ _ q
   refine ⟨Ufin, inferInstance, ?_, fun j ↦ V.X (t j), fun j ↦ V.f (t j), p, ?_, ?_, ?_⟩
   · intro j
-    change IsAffine (U.X (k j))
     infer_instance
   · intro j
     infer_instance

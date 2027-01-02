@@ -42,7 +42,6 @@ class IsGorenstein (X : Scheme.{u}) : Prop extends IsLocallyNoetherian X where
 
 /-- A scheme is Gorenstein if and only if it is locally Noetherian and all its local rings are
 Gorenstein. -/
-@[simp]
 theorem isGorenstein_iff (X : Scheme.{u}) :
     IsGorenstein X ↔
       ∃ h : IsLocallyNoetherian X,

@@ -42,8 +42,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- The support of a coherent module on a locally Noetherian scheme is closed. -/
-private theorem support_isClosed (X : Scheme.{u}) [IsLocallyNoetherian X] (F : X.Modules)
+/-- The support of a coherent module on a scheme is closed. -/
+private theorem support_isClosed (X : Scheme.{u}) (F : X.Modules)
     [F.IsCoherent] : IsClosed (SheafOfModules.supp F) := by
   have : F.IsFiniteType :=
     (DCAG.AlgebraicGeometry.CoherentTFAE.isQuasicoherent_isFiniteType_of_isCoherent F).2

@@ -127,7 +127,7 @@ theorem commStalkRingEquiv_comp_ringStalkMap :
   RingHom.ext fun r ↦ commStalkRingEquiv_ringStalkMap_inverseImageRingToStructure f x r
 
 /-- The stalk ring of the inverse-image ringed space is commutative. -/
-local instance commRing_stalk_inverseImage :
+local instance instCommRingStalkInverseImage :
     CommRing (ToType (TopCat.Presheaf.stalk (C := RingCat.{u})
       (structureSheafOfRings.{u}
         (RingedSpace.inverseImage S.toRingedSpace f.base)).obj x)) :=

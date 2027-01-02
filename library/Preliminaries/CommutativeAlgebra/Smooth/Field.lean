@@ -13,9 +13,8 @@ public import Preliminaries.CommutativeAlgebra.FormallySmooth.Field
 
 ## Main results
 
-* `Algebra.isSmoothAt_bot_iff_isSeparableExtension`: let `R → S` be an injective map of finite type
-  of domains with fraction fields `K ⊆ L`. Then `L` is formally smooth over `R` if and only if `L/K`
-  is separable.
+* `Algebra.isSmoothAt_bot_iff_isSeparableExtension`: let `R → S` be an injective map of domains with
+  fraction fields `K ⊆ L`. Then `L` is formally smooth over `R` if and only if `L/K` is separable.
 * `Algebra.IsSeparableExtension.tfae_exists_smooth`: a finitely generated field extension `K/k` is
   separable if and only if `K` is the fraction field of a smooth `k`-subalgebra, if and only if it
   is a localization of a smooth `k`-algebra.
@@ -61,11 +60,11 @@ private theorem isSmoothAt_iff_formallySmooth (R : Type*) {S : Type*} (Sₚ : Ty
   Algebra.FormallySmooth.iff_of_equiv
     ((IsLocalization.algEquiv p.primeCompl _ Sₚ).restrictScalars R)
 
-/-- Let `R → S` be a map of finite type of domains with fraction fields `K ⊆ L`. Then `S_{(0)} = L`
-is formally smooth over `R` if and only if `L/K` is separable. -/
+/-- Let `R → S` be a map of domains with fraction fields `K ⊆ L`. Then `S_{(0)} = L` is formally
+smooth over `R` if and only if `L/K` is separable. -/
 theorem _root_.Algebra.isSmoothAt_bot_iff_isSeparableExtension (R S K L : Type*)
-    [CommRing R] [CommRing S] [Field K] [Field L] [IsDomain R] [IsDomain S]
-    [Algebra R S] [Algebra.FiniteType R S] [Algebra R K] [IsFractionRing R K]
+    [CommRing R] [CommRing S] [Field K] [Field L] [IsDomain S]
+    [Algebra R S] [Algebra R K] [IsFractionRing R K]
     [Algebra S L] [IsFractionRing S L] [Algebra R L] [Algebra K L]
     [IsScalarTower R S L] [IsScalarTower R K L] :
     Algebra.IsSmoothAt R (⊥ : Ideal S) ↔ Algebra.IsSeparableExtension K L :=

@@ -99,7 +99,6 @@ def specQuotientOverSite (I : Ideal Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
     (specQuotientToBase ((BigFppfOver.toScheme B S hS).obj V) I ≫ B.inclusion.map V.hom)
 
 /-- The scheme of `specQuotientOverSite B S hS V I` is `Spec (Γ(V, ⊤) / I)`. -/
-@[simp]
 theorem toScheme_obj_specQuotientOverSite
     (I : Ideal Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) :
     (BigFppfOver.toScheme B S hS).obj (specQuotientOverSite B S hS V I) =
@@ -113,7 +112,6 @@ def specQuotientSiteHom (I : Ideal Γ((BigFppfOver.toScheme B S hS).obj V, ⊤))
     (ObjectProperty.hom_ext _ rfl)
 
 /-- The morphism of schemes of `specQuotientSiteHom B S hS V I` is `specQuotientToBase`. -/
-@[simp]
 theorem toScheme_map_specQuotientSiteHom
     (I : Ideal Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) :
     (BigFppfOver.toScheme B S hS).map (specQuotientSiteHom B S hS V I) =

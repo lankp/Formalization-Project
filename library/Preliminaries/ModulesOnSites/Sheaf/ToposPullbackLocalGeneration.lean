@@ -396,7 +396,6 @@ def ringSection {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 /-- The section of `Sheaf.moduleAddHom` at a pair of maps into the underlying sheaf. -/
 lemma lift_moduleAddHom_app {C : Type u} [Category.{v} C]
     {J : GrothendieckTopology C} {R : Sheaf J RingCat.{w}}
-    [J.HasSheafCompose (forget RingCat.{w})]
     [J.HasSheafCompose (forget AddCommGrpCat.{w})]
     (M : SheafOfModules.{w} R) {T : Sheaf J (Type w)}
     (α β : T ⟶ Sheaf.moduleSheaf R M) (U : Cᵒᵖ) (x : T.obj.obj U) :
@@ -625,7 +624,6 @@ theorem universalCombination_locallySurjective {C : Type u} [Category.{v} C]
       (fun i ↦ ((prod.snd : Q ⨯ B ⟶ B).hom.app _ z).val i) = _
     dsimp only [z]
     rw [prodSectionEquiv_symm_fst, prodSectionEquiv_symm_snd, NatTrans.naturality_apply]
-    change combinationValue M a (fun i ↦ restr M f.op (p.val i)) = restr M f.op x
     exact ha
   · rw [prod_lift_snd_apply]
     dsimp only [z]
@@ -666,8 +664,6 @@ theorem locallySpans_of_parameterized_surjection
   have hs (i : Fin r) : (s i).hom.app (Opposite.op W) (t.hom.app _ z) =
       restr M g.op (restr M f.op ((s i).hom.app _ p)) := by
     rw [ht]
-    change (s i).hom.app (Opposite.op W) (P.obj.map g.op (P.obj.map f.op p)) =
-      M.val.map g.op (M.val.map f.op ((s i).hom.app (Opposite.op U) p))
     rw [NatTrans.naturality_apply]
     exact congrArg _ (NatTrans.naturality_apply ..)
   have he := eq₁.symm.trans hz₁
@@ -767,7 +763,6 @@ sections of the restriction `M.over U`. -/
 theorem exists_generatingSections_over_of_locallySpans
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     {R : Sheaf J RingCat.{w}}
-    [J.HasSheafCompose (forget AddCommGrpCat.{w})]
     (M : SheafOfModules.{w} R) {r : ℕ} {U : C}
     [HasWeakSheafify (J.over U) AddCommGrpCat.{w}]
     [(J.over U).WEqualsLocallyBijective AddCommGrpCat.{w}]

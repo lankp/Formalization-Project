@@ -88,7 +88,6 @@ private theorem dvd_pow_of_mul_eq_mul_pow {x z : A} (hx : IsSMulRegular A x)
     subst ha₁
     have h₁ : a₁ * z = c * x ^ k := by
       refine hx ?_
-      change x • (a₁ * z) = x • (c * x ^ k)
       simp only [smul_eq_mul]
       linear_combination h
     obtain ⟨e, he⟩ := ih a₁ c h₁
@@ -155,7 +154,6 @@ private theorem isPreconnected_of_two_le_depth_aux2 {A : Type u} [CommRing A] [I
     False := by
   have cancel : ∀ {t : A}, x ^ n * t = 0 → t = 0 := fun ht => by
     refine hx.pow n ?_
-    change x ^ n • _ = x ^ n • (0 : A)
     simpa using ht
   rcases eq_zero_or_one_of_mul_self_eq hidem with h | h
   · refine hIne (le_bot_iff.mp fun t ht => ?_)
@@ -195,7 +193,6 @@ theorem isPreconnected_of_two_le_depth (A : Type u) [CommRing A] [IsLocalRing A]
   have hsq : a * a = a * x ^ n := by linear_combination a * hab - mulzero ha hb
   have hidem : e * e = e := by
     refine hx.pow (2 * n) ?_
-    change x ^ (2 * n) • (e * e) = x ^ (2 * n) • e
     simp only [smul_eq_mul]
     linear_combination hsq - (a + x ^ n * e) * he + x ^ n * he
   exact isPreconnected_of_two_le_depth_aux2 hx mulzero hIne hJne ha hb hab he hidem
@@ -212,7 +209,6 @@ theorem isConnected_of_two_le_depth (A : Type u) [CommRing A] [IsLocalRing A]
     rintro ⟨k, hk⟩
     refine one_ne_zero (α := A) ?_
     refine hx.pow k ?_
-    change x ^ k • (1 : A) = x ^ k • (0 : A)
     simp [hk]
   obtain ⟨P, hP, hxP⟩ : ∃ P : Ideal A, P.IsPrime ∧ x ∉ P := by
     by_contra hcon

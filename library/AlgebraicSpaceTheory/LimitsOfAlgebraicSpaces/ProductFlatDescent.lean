@@ -76,9 +76,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (X₀ : Alge
   {T₀ : BigFppfOver B S hS} {U₀ : BigFppfOver B S hS}
   {a₀ : yoneda.obj U₀ ⟶ (productSpace X₀ T₀).1}
 
-/-- A property of schemes stable under base change passes from a chart to its base change. -/
+/-- If a chart has the property of morphisms given by a property `P` of morphisms of schemes, then
+so has its base change. -/
 private theorem presheaf_productChartMap (P : MorphismProperty Scheme.{u})
-    [P.IsStableUnderBaseChange]
     (h : (MorphismProperty.inverseImage P (BigFppfOver.toScheme B S hS)).presheaf a₀)
     {V : BigFppfOver B S hS} (k : V ⟶ T₀) :
     (MorphismProperty.inverseImage P (BigFppfOver.toScheme B S hS)).presheaf

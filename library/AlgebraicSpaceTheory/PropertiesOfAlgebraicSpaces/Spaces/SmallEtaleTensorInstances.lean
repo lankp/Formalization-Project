@@ -38,8 +38,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F)
 
@@ -72,20 +70,20 @@ instance smallEtaleRingedSite_hasMapBifunctor_sheafTensor
     (J := (smallEtaleRingedSite B S hS F hF).J) (smallEtaleRingedSite B S hS F hF).O K L
 
 /-- The modules on the localized ringed site over $U$ form an abelian category. -/
-instance (priority := high) smallEtaleRingedSite_over_abelian
+instance (priority := high) instAbelianModulesOver
     (U : (smallEtaleRingedSite B S hS F hF).C) :
     Abelian (RingedSite.Modules.{u + 1, u, u} ((smallEtaleRingedSite B S hS F hF).over U)) :=
   SheafOfModules.instAbelian _
 
 /-- The modules over the slice of the sheaf of rings over $U$ form an abelian category. -/
-instance (priority := high) smallEtaleRingedSite_over_abelian'
+instance (priority := high) instAbelianSheafOfModulesRingSheafOver
     (U : (smallEtaleRingedSite B S hS F hF).C) :
     Abelian (SheafOfModules.{u}
       ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O).over U)) :=
   SheafOfModules.instAbelian _
 
 /-- The modules over the sheaf of rings of the slice over $U$ form an abelian category. -/
-instance (priority := high) smallEtaleRingedSite_over_abelian''
+instance (priority := high) instAbelianSheafOfModulesOverRingSheaf
     (U : (smallEtaleRingedSite B S hS F hF).C) :
     Abelian (SheafOfModules.{u}
       (DCAG.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS F hF).O.over U))) :=

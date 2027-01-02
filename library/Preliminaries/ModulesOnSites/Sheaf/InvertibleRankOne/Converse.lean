@@ -167,8 +167,7 @@ theorem bijective_smul_grpGerm_of_tensorPairing_eq_one
     {ψ : (((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj (L)).obj
       (N)) ≅ SheafOfModules.unit (structureSheafRing X)}
     {U : Opens X.carrier} {s : ToType (L.val.obj (op U))} {b : ToType (N.val.obj (op U))}
-    (hsb : tensorPairing ψ U s b = unitSection X U) (y : X.carrier) (hyU : y ∈ U)
-    [IsLocalRing (ringStalk X y)] :
+    (hsb : tensorPairing ψ U s b = unitSection X U) (y : X.carrier) (hyU : y ∈ U) :
     Function.Bijective (fun a : ringStalk X y => a • grpGerm X L.val y U hyU s) := by
   have := module_invertible_grpGerm ψ y
   refine bijective_smul_of_tmul_eq_one (stalkPairing ψ y) _ (grpGerm X N.val y U hyU b) ?_
@@ -227,8 +226,7 @@ theorem nonempty_over_iso_unit_of_tensorPairing_eq_one
     {ψ : (((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj (L)).obj
       (N)) ≅ SheafOfModules.unit (structureSheafRing X)}
     {U : Opens X.carrier} {s : ToType (L.val.obj (op U))} {b : ToType (N.val.obj (op U))}
-    (hsb : tensorPairing ψ U s b = unitSection X U)
-    [∀ y : X.carrier, IsLocalRing (ringStalk X y)] :
+    (hsb : tensorPairing ψ U s b = unitSection X U) :
     Nonempty (L.over U ≅ SheafOfModules.unit ((structureSheafRing X).over U)) := by
   have key (y : X.carrier) (hyU : y ∈ U) := bijective_smul_grpGerm_of_tensorPairing_eq_one hsb y hyU
   obtain ⟨e⟩ := nonempty_over_iso_free_of_inj_of_surj (ι := PUnit.{u + 1}) L (fun _ => s)

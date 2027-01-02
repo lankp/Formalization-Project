@@ -50,8 +50,6 @@ open CategoryTheory CategoryTheory.Limits Opposite TensorProduct
 
 universe u m
 
-attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
-
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -395,9 +393,6 @@ theorem isLocalization_away_chartRing_basicOpen {U : SmallEtale B S hS F}
         (openChartInclusion B S hS F U ((chartScheme U).basicOpen f)) =
       AlgebraicGeometry.ΓRestrictAlgebra ((chartScheme U).basicOpen f) :=
     congrArg RingHom.toAlgebra hring
-  change @IsLocalization.Away (chartRing B S hS F hF U) _ f _ _
-    (chartAlgebra (hF := hF)
-      (openChartInclusion B S hS F U ((chartScheme U).basicOpen f)))
   rw [halg]
   exact AlgebraicGeometry.Γ_restrict_isLocalization (chartScheme U) f
 

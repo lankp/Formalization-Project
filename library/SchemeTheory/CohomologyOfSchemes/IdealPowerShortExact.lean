@@ -38,8 +38,6 @@ open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
 
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.submoduleCompleteLattice
-
 namespace DCAG.Algebraization
 
 variable {X : Scheme.{u}} (I : X.IdealSheafData) (n : ℕ) (M : X.Modules)

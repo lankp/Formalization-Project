@@ -39,8 +39,8 @@ public import SchemeTheory.MoreOnFlatness.Compactification.QuasiAffineSource
   `AlgebraicGeometry.HasCompactification.of_isClosedImmersion`: quasi-compact open subschemes and
   closed subschemes inherit a compactification.
 * `AlgebraicGeometry.HasCompactification.of_isPullback`: so do base changes.
-* `AlgebraicGeometry.HasCompactification.of_isQuasiAffine`: a quasi-affine scheme separated and of
-  finite type over a quasi-compact and quasi-separated scheme has a compactification.
+* `AlgebraicGeometry.HasCompactification.of_isQuasiAffine`: a quasi-affine scheme locally of finite
+  type over a quasi-separated scheme has a compactification.
 
 ## References
 
@@ -111,11 +111,11 @@ theorem of_isPullback {X' : Scheme.{u}} {f : X ⟶ S} {g : S' ⟶ S} {f' : X' �
   have : QuasiCompact l := MorphismProperty.of_isPullback h inferInstance
   exact of_eq hl (of_isOpenImmersion_isProper l (pullback.snd j.toBase g))
 
-/-- A quasi-affine scheme separated and of finite type over a quasi-compact and quasi-separated
-scheme has a compactification.  See also [SGA, 7 XIII 2.1.6]. -/
+/-- A quasi-affine scheme locally of finite type over a quasi-separated scheme has a
+compactification. See also [SGA, 7 XIII 2.1.6]. -/
 @[sga "4 XVII 3.2.2" "(ii)"]
-theorem of_isQuasiAffine (f : X ⟶ S) [CompactSpace S] [QuasiSeparatedSpace S] [IsSeparated f]
-    [LocallyOfFiniteType f] [QuasiCompact f] [X.IsQuasiAffine] : HasCompactification f :=
+theorem of_isQuasiAffine (f : X ⟶ S) [QuasiSeparatedSpace S]
+    [LocallyOfFiniteType f] [X.IsQuasiAffine] : HasCompactification f :=
   exists_quasiCompact_compactificationOf_of_isQuasiAffine f
 
 end HasCompactification

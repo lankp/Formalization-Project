@@ -85,7 +85,7 @@ abbrev ImpurityDiagram.baseChange {P : PrePureSituation.{u}} (D : ImpurityDiagra
   t := t₁
   specializes := h
   mapsToChosenPoint := ht
-  X_T := pullback D.toT (pullback.fst D.g g)
+  XT := pullback D.toT (pullback.fst D.g g)
   toX := pullback.lift (pullback.fst _ _ ≫ D.toX) (pullback.snd _ _ ≫ pullback.snd D.g g) (by
     rw [Category.assoc, D.isPullback.w, pullback.condition_assoc, pullback.condition,
       Category.assoc])
@@ -109,7 +109,7 @@ abbrev ImpurityDiagram.restrict {P : PrePureSituation.{u}} (D : ImpurityDiagram 
   t := v
   specializes := hv'
   mapsToChosenPoint := by rw [Scheme.Hom.comp_apply, hv, D.mapsToChosenPoint]
-  X_T := pullback D.toT h
+  XT := pullback D.toT h
   toX := pullback.fst D.toT h ≫ D.toX
   toT := pullback.snd D.toT h
   isPullback := (IsPullback.of_hasPullback D.toT h).paste_horiz D.isPullback

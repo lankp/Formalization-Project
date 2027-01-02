@@ -40,12 +40,6 @@ universe w w' u
 
 namespace DCAG.Cohomology.DerivedPullbackMonoidal
 
-attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
-  SheafOfModules.symmetricCategorySheafTensor SheafOfModules.monoidalPreadditiveSheafTensor
-  SheafOfModules.monoidalClosedSheafTensor
-  SheafOfModules.preservesColimit_tensorRight_sheafTensor
-  CochainComplex.symmetricCategory
-
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
   [HasDerivedCategory.{w} (SheafOfModules.{u} (structureSheafRing X))]
   [HasDerivedCategory.{w'} (SheafOfModules.{u} (structureSheafRing Y))]

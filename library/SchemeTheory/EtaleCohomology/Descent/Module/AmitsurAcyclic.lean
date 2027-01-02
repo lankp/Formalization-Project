@@ -98,7 +98,6 @@ maps. -/
 lemma alternatingCofaceMapComplex_obj_d (X : CosimplicialObject C) (n : ℕ) :
     ((alternatingCofaceMapComplex C).obj X).d n (n + 1) =
       AlternatingCofaceMapComplex.objD X n := by
-  change (CochainComplex.of _ _ (AlternatingCofaceMapComplex.d_squared X)).d n (n + 1) = _
   exact CochainComplex.of_d (fun n : ℕ ↦ X.obj (.mk n))
     (AlternatingCofaceMapComplex.objD X) n
 

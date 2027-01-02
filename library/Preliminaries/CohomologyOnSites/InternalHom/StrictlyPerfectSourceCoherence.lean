@@ -202,7 +202,6 @@ private lemma isCoherentOnSite_homology_of_retract
       Retract (sheafHomComplex X E L).obj (sheafHomComplex X E' L).obj).map
         (HomologicalComplex.homologyFunctor _ _ j)) (h j)
 
-attribute [local instance] Abelian.hasFiniteBiproducts in
 omit [HasSheafify X.J AddCommGrpCat.{max u v w}]
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{max u v w}] in
 /-- A direct summand of a finite free module is a direct summand of a biproduct `Oⁿ`. -/
@@ -220,7 +219,6 @@ private lemma exists_retract_biproduct_unit
           (g := fun _ ↦ SheafOfModules.unit (ringSheaf X.O)) Equiv.ulift fun _ ↦ Iso.refl _
   exact ⟨n, ⟨(⟨i, r, hir⟩ : Retract Q _).trans e.retract⟩⟩
 
-attribute [local instance] Abelian.hasFiniteBiproducts in
 /-- Let `P` be a strictly perfect complex and let `L` be a complex with coherent cohomology sheaves.
 Then the cohomology sheaves of `SheafHom(P, L)` are coherent. -/
 theorem isCoherentOnSite_homology_sheafHomComplex_of_isStrictlyPerfect

@@ -55,8 +55,7 @@ universe u
 noncomputable section
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SmallEtale.instHasSheafify
-  SmallEtale.instWEqualsLocallyBijective
+attribute [local instance 5000] SmallEtale.instWEqualsLocallyBijective
 
 namespace DCAG.AlgebraicSpace
 

@@ -197,12 +197,6 @@ section Sections
 
 variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X) (U : Opens X)
 
-attribute [local instance] DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorAdditive
-  DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorObjAdditive
-
-attribute [local instance] hasMapBifunctorSheafTensor preservesFiniteLimitsOver
-  preservesFiniteColimitsOver
-
 /-- The identification of sections over `U` with morphisms out of `O_U` is natural in the
 module. Postcomposing a morphism `O_U ⟶ E|_U` of `D(O_U)` with the restriction of
 `g : E ⟶ E'` corresponds to the map induced by `g` on degree-zero hypercohomology over `U`. -/

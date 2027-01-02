@@ -29,8 +29,7 @@ invertible, and so is the projection map of the adjunction `Lf^* ⊣ Rf_*`.
 * [Stacks Project, Tag 08EU](https://stacks.math.columbia.edu/tag/08EU)
 -/
 
--- The derived categories in the locally small models, which are not global instances.
-attribute [local instance] SheafOfModules.hasDerivedCategory
+-- The locally small model of `D(𝒪_X)` for a scheme `X`, which is not a global instance.
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 @[expose] public noncomputable section

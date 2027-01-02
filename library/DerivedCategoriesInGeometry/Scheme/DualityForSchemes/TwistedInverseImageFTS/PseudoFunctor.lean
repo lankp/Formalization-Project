@@ -326,6 +326,7 @@ theorem quasiCoherentDerivedPushforwardIdIsoOfComp_hom_app (x : quasiCoherentDer
   rightAdjointUniq_ofNatIsoLeft_id_hom_app _ _ x
 
 variable (Z) in
+omit [QuasiSeparatedSpace Z] in
 /-- The component of `twistedInverseImageIdIsoOfComp Z` at `x` is the inverse of
 `quasiCoherentDerivedPushforwardIdIsoOfComp Z` at `(𝟙_Z)^× x` followed by the counit of
 `twistedInverseImageAdjunction (𝟙 Z)` at `x`. -/

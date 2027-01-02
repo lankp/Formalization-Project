@@ -355,7 +355,6 @@ private theorem exists_isAffineOpen_containing_image_of_isDominant_comp {T Z X :
     DCAG.AmpleCluster.exists_affineOpen_containing_finite_of_immersion_affine V.ι
       (Set.finite_range s)
   refine ⟨(V.ι ≫ g) ''ᵁ W, hW.image_of_isOpenImmersion (V.ι ≫ g), fun k ↦ ?_⟩
-  change (V.ι ≫ g) (s k) ∈ (V.ι ≫ g) ''ᵁ W
   exact Set.mem_image_of_mem (V.ι ≫ g) (hEW ⟨k, rfl⟩)
 
 /-- [Stacks, Tag 09NI] for reduced schemes. A finite family of points on a reduced affine scheme
@@ -385,7 +384,6 @@ theorem isAffineOpen_image_reductionHomeo {X : Scheme.{u}} {U₀ : X.reduction.O
   let U : X.Opens := ⟨eX '' (U₀ : Set X.reduction), eX.isOpenMap _ U₀.2⟩
   have hpre : rX ⁻¹ᵁ U = U₀ := by
     ext z
-    change rX z ∈ eX '' (U₀ : Set X.reduction) ↔ z ∈ U₀
     refine ⟨?_, fun hz ↦ ⟨z, hz, rfl⟩⟩
     rintro ⟨w, hw, hzw⟩
     simpa [eX.injective (show eX z = eX w from hzw.symm)] using hw

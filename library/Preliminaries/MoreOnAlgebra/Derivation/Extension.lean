@@ -107,7 +107,6 @@ noncomputable def locDeriv : Derivation ℤ L L where
     (((TrivSqZeroExt.sndHom L L).toAddMonoidHom.comp
       (locDualLift D S L).toAddMonoidHom)).toIntLinearMap
   map_one_eq_zero' := by
-    change (locDualLift D S L 1).snd = 0
     simp [map_one]
   leibniz' := by
     intro a b

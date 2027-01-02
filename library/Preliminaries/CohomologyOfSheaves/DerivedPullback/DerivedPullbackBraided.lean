@@ -47,8 +47,7 @@ universe w₁ w₂ u
 namespace DCAG.Cohomology.DerivedPullbackTensor
 
 attribute [local instance] abelianModulesSheafTensor monoidalModules symmetricModules
-  monoidalPreadditiveModules
-  monoidalClosedModules hasTensorModules monoidalComplexes
+  monoidalPreadditiveModules monoidalClosedModules hasTensorModules
   modulePullback_preservesAntidiagonalCoproducts liftMonoidal CochainComplex.symmetricCategory
   abelianStructureSheafRing
 
@@ -81,7 +80,7 @@ section Model
 variable [HasDerivedCategory.{w₁} (SheafOfModules.{u} (structureSheafRing X))]
   [HasDerivedCategory.{w₂} (SheafOfModules.{u} (structureSheafRing Y))]
 
-attribute [local instance] hasDerivedCategoryModulesX hasDerivedCategoryModulesY
+attribute [local instance] hasDerivedCategoryModulesY
 
 /-- The derived pullback `D(O_Y) ⥤ D(O_X)` is a braided monoidal functor, for the monoidal
 structures `derivedMonoidal`. -/

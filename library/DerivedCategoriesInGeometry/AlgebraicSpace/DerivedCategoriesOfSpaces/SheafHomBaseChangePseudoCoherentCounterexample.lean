@@ -115,7 +115,6 @@ theorem periodic_d_comp_reduce (hx : x * x = 0) :
     (periodic x hx).d 1 0 ≫ reduce x = 0 := by
   rw [periodic_d]
   refine ModuleCat.hom_ext (LinearMap.ext fun r => ?_)
-  change (Submodule.Quotient.mk (x * (show R from r)) : R ⧸ Ideal.span {x}) = 0
   exact (Submodule.Quotient.mk_eq_zero _).2
     (Ideal.mul_mem_right (show R from r) _ (Ideal.mem_span_singleton_self x))
 
@@ -140,7 +139,6 @@ theorem periodic_exactAt_succ (hx : x * x = 0)
   intro r hr
   change ((periodic x hx).d (m + 1) m).hom r = 0 at hr
   rw [periodic_d] at hr
-  change x • r = 0 at hr
   obtain ⟨s, hs⟩ := hker r hr
   refine ⟨s, ?_⟩
   change ((periodic x hx).d (m + 2) (m + 1)).hom s = r
@@ -162,7 +160,6 @@ theorem quasiIso_augmentation (hx : x * x = 0)
         intro r hr
         change ((augmentation x hx).f 0).hom r = 0 at hr
         rw [augmentation_f_zero] at hr
-        change (Submodule.Quotient.mk r : R ⧸ Ideal.span {x}) = 0 at hr
         obtain ⟨s, hs⟩ := Ideal.mem_span_singleton'.1 ((Submodule.Quotient.mk_eq_zero _).1 hr)
         refine ⟨s, ?_⟩
         change ((periodic x hx).d 1 0).hom s = r

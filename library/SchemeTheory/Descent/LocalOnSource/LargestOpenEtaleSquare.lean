@@ -105,7 +105,6 @@ theorem mem_largestOpen_iff_of_etaleAt
       _ = h ≫ b := by simp [h, b]
   let z : A.toScheme := ⟨x', hxA⟩
   have hrestr : i ≫ f' = h ≫ V.ι := (Scheme.Hom.resLE_comp_ι f' hAV).symm
-  change a.base z ∈ largestOpen P f ↔ i.base z ∈ largestOpen P f'
   exact (mem_largestOpen_iff_of_etale_square hP f h a b ha hb hSquare z).trans
     (mem_largestOpen_iff_of_etale_square hP f' h i V.ι inferInstance inferInstance
       hrestr z).symm

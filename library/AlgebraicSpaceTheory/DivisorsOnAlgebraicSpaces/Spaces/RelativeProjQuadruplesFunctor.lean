@@ -225,7 +225,7 @@ def functor : (BigFppfOver B S hS)ᵒᵖ ⥤ Type (u + 1) where
 @[simp] theorem functor_obj (T : (BigFppfOver B S hS)ᵒᵖ) : ρ.functor.obj T = r.F T.unop := rfl
 
 /-- The functor `functor` maps `τ` to the restriction along `τ`. -/
-@[simp] theorem functor_map {T T' : (BigFppfOver B S hS)ᵒᵖ} (τ : T ⟶ T') (ξ : r.F T.unop) :
+theorem functor_map {T T' : (BigFppfOver B S hS)ᵒᵖ} (τ : T ⟶ T') (ξ : r.F T.unop) :
     ρ.functor.map τ ξ = ρ.FRestrict τ.unop ξ := rfl
 
 end GradedAlgebraRestriction

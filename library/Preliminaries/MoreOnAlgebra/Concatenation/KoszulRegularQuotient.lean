@@ -135,8 +135,6 @@ private theorem koszul_baseChange_iso
   apply ModuleCat.hom_ext
   apply TensorProduct.ext'
   intro s z
-  change Koszul.d (Koszul.seqDual (fun k ↦ algebraMap A S (f k))) j
-      (β (j + 1) (s ⊗ₜ[A] z)) = β j (s ⊗ₜ[A] Koszul.d (Koszul.seqDual f) j z)
   have h := KoszulC.d_baseChange_comm f β hβ j z
   have hs (k : ℕ) (w : ⋀[A]^k (Fin r → A)) :
       β k (s ⊗ₜ[A] w) = s • β k (1 ⊗ₜ[A] w) := by

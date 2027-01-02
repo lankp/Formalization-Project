@@ -191,7 +191,6 @@ private theorem nonempty_pointwiseGroupoid_restriction (T : (BigFppfOver C S hS)
   let b := restrictionHomEquiv G g T x y f'
   let c := restrictionHomEquiv G g T x z (f' ≫ k')
   have hab := a.2.1.trans b.2.2.symm
-  change c.1 = compSection G g a.1 b.1 hab
   refine restrictionArrows_ext G g ?_ ?_ ?_
   · exact c.2.1.trans ((source_compSection G g _ _ hab).trans b.2.1).symm
   · have hG := (source_restrictionArrowsToArrows G g a.1).trans

@@ -91,10 +91,6 @@ theorem residueFieldMap_comp_genericResidueEquivOfDominant {X Y : Scheme.{u}} (f
       (genericResidueEquiv X).toRingHom.comp f.functionFieldMap.hom := by
   have hnatural := congrArg CommRingCat.Hom.hom
     (Scheme.residue_residueFieldMap f (genericPoint X))
-  change (f.residueFieldMap (genericPoint X)).hom.comp
-      (Y.residue (f (genericPoint X))).hom =
-    (X.residue (genericPoint X)).hom.comp
-      (f.stalkMap (genericPoint X)).hom at hnatural
   simpa only [genericResidueEquivOfDominant, RingEquiv.toRingHom_trans, RingEquiv.toRingHom_trans',
     genericResidueEquiv, f.functionFieldMap_eq_stalkCongr_comp, stalkResidueEquiv_toRingHom,
     TopCat.Presheaf.stalkCongr_hom, commRingCatIsoToRingEquiv_toRingHom,

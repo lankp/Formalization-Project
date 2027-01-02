@@ -118,8 +118,6 @@ theorem rightUnitor_hom_aux
 
 section Braiding
 
-attribute [local instance] DCAG.SheafOfModules.braidedCategory
-
 /-- The braiding of the strict monoidal structure: the braiding of the localized one, conjugated
 by `DCAG.SheafOfModules.tensorObjIso`. -/
 noncomputable def braiding (X Y : SheafOfModules.{w}
@@ -213,8 +211,6 @@ noncomputable def braidedCategory :
     (fun X Y => braiding_aux 𝒪 h𝒪 X Y)
 
 section Payoff
-
-attribute [local instance] monoidalCategory
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
 

@@ -130,12 +130,7 @@ def realizationFinitePart [AlgebraicGeometry.IsSeparated G.source.left]
 
 /-! ### Finite open subspaces from represented opens -/
 
-attribute [local instance] AlgebraicGeometry.schemeSizeBelow_isClosedUnderIsomorphisms
-  AlgebraicGeometry.schemeSizeBelow_isClosedUnderLimitsOfShape_walkingCospan
-  AlgebraicGeometry.BigFppfSite.hasPullbacks_schemes
-  AlgebraicGeometry.Space.preservesLimitsOfShape_walkingCospan_toScheme
-  DCAG.Morphisms.isFinite_isZariskiLocalAtTarget
-  DCAG.Morphisms.isFinite_respectsIso
+attribute [local instance] AlgebraicGeometry.BigFppfSite.hasPullbacks_schemes
 
 /-- The range of a monomorphism of presheaves out of a representable, which is an open immersion
 into the ambient fibre product and whose projection to the base is finite, is a finite open subspace

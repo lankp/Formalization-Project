@@ -93,9 +93,7 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] Space.isGrothendieckAbelian_modules
 attribute [local instance 5000] SmallEtale.instHasSheafify
-  SmallEtale.instWEqualsLocallyBijective
 
 variable (B : BigFppfSite.{u})
 

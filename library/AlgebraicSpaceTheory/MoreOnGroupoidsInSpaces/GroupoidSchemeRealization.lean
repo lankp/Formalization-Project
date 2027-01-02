@@ -215,7 +215,6 @@ theorem yonedaSchemePointEquiv_map {X Y : Over S} (hX : C.Contains X.left)
     (a : (yoneda.obj (schemeSiteObject C hS hX)).obj T) :
     yonedaSchemePointEquiv C hS hY T ((yoneda.map (schemeSiteMap C hS hX hY f)).app T a) =
       yonedaSchemePointEquiv C hS hX T a ≫ f := by
-  change (siteToOver C hS).map (a ≫ schemeSiteMap C hS hX hY f) = (siteToOver C hS).map a ≫ f
   exact ((siteToOver C hS).map_comp _ _).trans
     (congrArg (_ ≫ ·) (siteToOver_map_schemeSiteMap C hS hX hY f))
 

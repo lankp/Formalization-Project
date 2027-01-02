@@ -47,8 +47,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [J.WEqualsLocallyBijective AddCommGrpCat.{wModule}]
   [IsGrothendieckAbelian.{g} (SheafOfModules.{wModule} O)]
 
-attribute [local instance] evaluation_additive sheafification_additive
-  sheafification_preservesFiniteColimits
+attribute [local instance] evaluation_additive
 
 omit [IsGrothendieckAbelian.{g} (SheafOfModules.{wModule} O)] in
 /-- Sheafification of presheaves of `O`-modules is left adjoint to the forgetful functor. -/

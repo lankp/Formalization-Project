@@ -33,8 +33,6 @@ universe u
 
 namespace DCAG.Models.PlaneCurveModel
 
-attribute [local instance] MvPolynomial.gradedAlgebra
-
 variable {k : Type u} [Field k] (F : MvPolynomial (Fin 3) k) {d : ℕ} (hF : F.IsHomogeneous d)
 
 /-- **A plane curve over a field is Gorenstein.**  Let `F` be a form over a field such that some

@@ -45,7 +45,6 @@ open scoped TensorProduct
 
 universe u
 
-attribute [local instance] ProjectiveSpectrum.isPrime
 attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 attribute [local instance_reducible] ProjectiveSpectrum.top
 
@@ -53,8 +52,6 @@ namespace DCAG.RelativeProj.Situation
 
 open DCAG.SheafOfModules DCAG.SheafOfModules.TensorStalkRingedSpace
 open DCAG.AlgebraicGeometry.ModuleHomGlue
-
-attribute [local instance] sectionModuleDecomposition
 
 /-- For opens `U = U'` the restrictions of sections from `U` to `U'` and back are inverse to each
 other. -/

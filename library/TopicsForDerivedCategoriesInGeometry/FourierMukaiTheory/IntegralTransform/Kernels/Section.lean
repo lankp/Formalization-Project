@@ -61,8 +61,6 @@ open DCAG.AlgebraicSpace DCAG.BaseChange
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {Z Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ Z) (f₂ : Y₂ ⟶ Z) (a : Z ⟶ Y₁) (ha : a ≫ f₁ = 𝟙 Z)
 

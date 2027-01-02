@@ -77,7 +77,6 @@ theorem Module.DirectLimit.nonempty_linearEquiv_of_cofinal {R : Type u} [CommRin
     obtain ⟨c', hc'P, hdc'⟩ := hcof d
     have hcc' : c ≤ (⟨c', hc'P⟩ : {i : ι // P i}) := hcd.trans hdc'
     have hkey : fsub c ⟨c', hc'P⟩ hcc' v = 0 := by
-      change f c.val c' hcc' v = 0
       rw [← DirectedSystem.map_map (F := G) (f := fun i j h ↦ f i j h) hcd hdc' v, hfv,
         map_zero]
     rw [← Module.DirectLimit.of_f (hij := hcc'), hkey, map_zero]
@@ -223,7 +222,6 @@ instance LazIdx.finitePresentation_comp (σ : LazIdx R M) :
     have : Module.Finite R (LazIdx.sub σ) := by
       rw [LazIdx.sub]; exact Module.Finite.equiv key.symm
     exact Module.Finite.iff_fg.mp inferInstance
-  change Module.FinitePresentation R (sup ⧸ LazIdx.sub σ)
   refine Module.finitePresentation_of_free_of_surjective (LazIdx.sub σ).mkQ
     (Submodule.mkQ_surjective _) ?_
   rw [Submodule.ker_mkQ]

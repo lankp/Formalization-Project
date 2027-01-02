@@ -206,7 +206,7 @@ private theorem regularKernel_iff_dim
 
 private theorem exists_completionPresentation
     {R : Type u} {A : Type v} [CommRing R] [CommRing A]
-    [IsRegularLocalRing R] [IsNoetherianRing A] [IsLocalRing A]
+    [IsRegularLocalRing R] [IsLocalRing A]
     [IsAdicComplete (maximalIdeal A) A]
     (f : R →+* A) (hf : Function.Surjective f) :
     ∃ g : AdicCompletion (maximalIdeal R) R →+* A,
@@ -229,8 +229,7 @@ private theorem exists_completionPresentation
 
 private theorem regularKernel_iff_completion
     {R : Type u} {A : Type v} [CommRing R] [CommRing A]
-    [IsRegularLocalRing R] [IsNoetherianRing A] [IsLocalRing A]
-    [IsAdicComplete (maximalIdeal A) A]
+    [IsRegularLocalRing R] [IsLocalRing A]
     (f : R →+* A) (hf : Function.Surjective f)
     (g : AdicCompletion (maximalIdeal R) R →+* A)
     (hg : Function.Surjective g)
@@ -254,7 +253,7 @@ private theorem regularKernel_iff_of_completePresentations_of_isAdicComplete
     {R S A : Type*} [CommRing R] [CommRing S] [CommRing A]
     [IsRegularLocalRing R] [IsRegularLocalRing S]
     [IsAdicComplete (maximalIdeal R) R] [IsAdicComplete (maximalIdeal S) S]
-    [IsNoetherianRing A] [IsLocalRing A] [IsAdicComplete (maximalIdeal A) A]
+    [IsLocalRing A] [IsAdicComplete (maximalIdeal A) A]
     (f : R →+* A) (g : S →+* A)
     (hf : Function.Surjective f) (hg : Function.Surjective g) :
     (∃ rs : List R, IsRegular R rs ∧ Ideal.ofList rs = RingHom.ker f) ↔
@@ -276,7 +275,7 @@ private theorem regularKernel_iff_of_completePresentations_of_isAdicComplete
 private theorem regularKernel_iff_of_completePresentations
     {R S A : Type*} [CommRing R] [CommRing S] [CommRing A]
     [IsRegularLocalRing R] [IsRegularLocalRing S]
-    [IsNoetherianRing A] [IsLocalRing A] [IsAdicComplete (maximalIdeal A) A]
+    [IsLocalRing A] [IsAdicComplete (maximalIdeal A) A]
     (f : R →+* A) (g : S →+* A)
     (hf : Function.Surjective f) (hg : Function.Surjective g) :
     (∃ rs : List R, IsRegular R rs ∧ Ideal.ofList rs = RingHom.ker f) ↔

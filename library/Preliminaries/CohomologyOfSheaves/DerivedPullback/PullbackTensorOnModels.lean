@@ -50,8 +50,6 @@ variable [HasSheafify (Opens.grothendieckTopology X.carrier) AddCommGrpCat.{u}]
   [HasSheafify (Opens.grothendieckTopology Y.carrier) AddCommGrpCat.{u}]
   [(Opens.grothendieckTopology Y.carrier).WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-attribute [local instance] kFlatQPair_isLocalization
-
 /-- At a pair of K-flat objects of the homotopy category, the isomorphism `derivedPullbackTensorIso`
 is `modelsComparison`. -/
 theorem derivedPullbackTensorIso_hom_app_kFlatQPair

@@ -48,7 +48,7 @@ quotient of `S' ⊗[S] M` by its `a`-power torsion is free of rank `r` away from
 theorem exists_fg_ideal_forall_blowup_chart_exists_away_basis
     (R S : Type u) [CommRing R] [CommRing S] [Algebra R S]
     [Algebra.FinitePresentation R S] [Module.Flat R S]
-    (M : Type v) [AddCommGroup M] [Module S M] [Module R M] [IsScalarTower R S M]
+    (M : Type v) [AddCommGroup M] [Module S M]
     [Module.Finite S M] (f : R) (r : ℕ)
     (hfibre : ∀ (p : Ideal R) (hp : p.IsPrime),
       letI := hp

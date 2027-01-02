@@ -211,7 +211,6 @@ noncomputable def kerSectionOfRelation (Z : Over A)
     (ρ : (relations N.val (imageSections φ s)).obj (op Z)) :
     (_root_.SheafOfModules.kerObj φ).val.obj (op Z.left) :=
   ⟨∑ i, ρ.val i • M.val.map Z.hom.op (s i), by
-    change Hom.app φ.val (op Z.left) (∑ i, ρ.val i • M.val.map Z.hom.op (s i)) = 0
     refine Eq.trans (map_sum (ConcreteCategory.hom (Hom.app φ.val (op Z.left)))
       (fun i => ρ.val i • M.val.map Z.hom.op (s i)) Finset.univ) ?_
     refine Eq.trans (Finset.sum_congr rfl (fun i (_ : i ∈ Finset.univ) =>

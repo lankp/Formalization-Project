@@ -101,7 +101,7 @@ def derivedTensorProductConstruction : DerivedTensorProduct R :=
     exact_right := fun _ => inferInstance
     toTensor_commShift₂ := by
       let : (DCAG.SheafOfModules.Tensor.tensorComplex R).CommShift₂Int :=
-        Functor.map₂HomologicalComplexReg_commShift₂Int _
+        Functor.instCommShift₂IntMap₂HomologicalComplexReg _
       exact
         { commShift_app := fun K ↦ toTensorSecond_commShift _ hres (exists_kFlatLeft_quasiIso R) K
           commShift_flipApp := fun L ↦

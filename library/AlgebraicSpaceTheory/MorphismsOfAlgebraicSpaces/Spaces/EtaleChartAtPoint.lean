@@ -134,9 +134,7 @@ theorem schemePoint_eq_of_class_eq (U : BigFppfOver B S hS)
       (BigFppfOver.toScheme B S hS).map v.value =
       (BigFppfOver.toScheme B S hS).map r.value
     have hf' : f ≫ v.value = r.value := by
-      change (yoneda.obj U).map f.op v.value = r.value at hf
       simp only [yoneda_obj_map, Quiver.Hom.unop_op] at hf
-      change f ≫ v.value = r.value at hf
       exact hf
     rw [← Functor.map_comp, hf']
   exact (_root_.AlgebraicGeometry.FieldValuedPoint.hasCommonExtension_iff_point_eq
@@ -356,8 +354,6 @@ def etaleChartAtPointOfId (U V : BigFppfOver B S hS) (h : U ⟶ V)
   representative := p
   point := t
   maps_to := by
-    change (FieldValuedPoint.map B S hS (yoneda.obj U) (𝟙 (yoneda.obj U)) p).class
-      B S hS (yoneda.obj U) = p.class B S hS (yoneda.obj U)
     cases p
     rfl
 

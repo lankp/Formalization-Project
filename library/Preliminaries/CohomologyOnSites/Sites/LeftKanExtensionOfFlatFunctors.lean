@@ -68,7 +68,7 @@ theorem lan_preservesFiniteLimits_of_flat
     {C D E : Type*} [Category* C] [Category* D] [Category.{t} E]
     {FE : E → E → Type*} {CE : E → Type t}
     [∀ X Y, FunLike (FE X Y) (CE X) (CE Y)] [ConcreteCategory.{t} E FE]
-    [HasLimits E] [HasColimits E] [ReflectsLimits (forget E)]
+    [HasLimits E] [ReflectsLimits (forget E)]
     [PreservesLimits (forget E)]
     (F : C ⥤ D)
     (hPres : ∀ X : Dᵒᵖ, PreservesColimitsOfShape (CostructuredArrow F.op X) (forget E))

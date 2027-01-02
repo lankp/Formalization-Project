@@ -110,7 +110,7 @@ noncomputable def evenLift (d : ℕ) (hd : 0 < d) (hdeven : Even d) (g : A →+*
   evenLiftAddHom_monomial Dᵢ g δ τ n a
 
 /-- `evenLift` extends $g$. -/
-@[simp] theorem evenLift_coeffEmbedding (d : ℕ) (hd : 0 < d) (hdeven : Even d)
+theorem evenLift_coeffEmbedding (d : ℕ) (hd : 0 < d) (hdeven : Even d)
     (g : A →+* D) (hg : ∀ (m : ℕ) (a : A), a ∈ Aᵢ m → g a ∈ Dᵢ m)
     (δ : DividedPowerStructure Dᵢ) (τ : D) (hτ : τ ∈ Dᵢ d) (a : A) :
     evenLift Aᵢ Dᵢ d hd hdeven g hg δ τ hτ (coeffEmbedding a) = g a := by

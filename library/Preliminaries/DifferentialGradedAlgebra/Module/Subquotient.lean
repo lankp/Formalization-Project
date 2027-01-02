@@ -149,7 +149,7 @@ def Hom.cokernelπ (f : Hom M N) : N ⟶ f.cokernelObj where
   map_d := LinearMap.ext fun _ ↦ rfl
 
 /-- The cokernel projection sends an element of the target to its class. -/
-@[simp] theorem Hom.cokernelπ_toFun_apply (f : Hom M N) (y : N.M) :
+theorem Hom.cokernelπ_toFun_apply (f : Hom M N) (y : N.M) :
     (f.cokernelπ).toFun y = Submodule.Quotient.mk (p := f.range) y := rfl
 
 /-- The homomorphism from the cokernel of `f` given by a homomorphism `g` with `f ≫ g = 0`. -/

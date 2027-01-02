@@ -65,7 +65,6 @@ coefficient ring of a polynomial ring.
 open CategoryTheory AlgebraicGeometry DirectSum HomogeneousIdeal HomogeneousLocalization
 open AlgebraicGeometry.ProjectiveSpectrum.Proj
 open AlgebraicGeometry.Scheme.Modules
-open DCAG.GradedLocalization
 open scoped ChangeOfRings TensorProduct
 open DCAG.AlgebraicGeometry.ProjPolyChart (integralCoeffHom)
 
@@ -245,7 +244,6 @@ def chartTopDegreeZeroEquiv {f : S} {d : ℕ} (hf : f ∈ 𝒜 d) (hd : 0 < d) :
   let Aeq := (AddEquiv.ofBijective I.hom.hom (ConcreteCategory.bijective_of_isIso I.hom)).trans
     E.toAddEquiv
   refine { Aeq with map_smul' := fun r x ↦ ?_ }
-  change E (I.hom (r • x)) = r • E (I.hom x)
   rw [← DCAG.AlgebraicGeometry.SectionsColimit.moduleSpecΓ_smul
     (N.restrict (AlgebraicGeometry.Proj.awayι 𝒜 f hf hd)) r x]
   have hscalar := ConcreteCategory.congr_hom (awayι_appIso_top_inv 𝒜 hf hd) r

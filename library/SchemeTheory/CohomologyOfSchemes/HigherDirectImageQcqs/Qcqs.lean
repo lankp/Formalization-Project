@@ -49,8 +49,6 @@ open CategoryTheory AlgebraicGeometry
 
 universe u
 
-attribute [local instance] HasDerivedCategory.standard
-
 namespace DCAG.AlgebraicGeometry.HigherDirectImageQcoh
 
 /-- The higher direct images of a quasi-coherent module along a quasi-compact and quasi-separated

@@ -229,7 +229,6 @@ lemma exists_tensorProduct_ringEquiv
     intro s b l
     obtain ⟨r, rfl⟩ := e.surjective s
     simp only [Algebra.smul_def]
-    change (algebraMap R B r * b) ⊗ₜ[R] l = b ⊗ₜ[R] (algebraMap R L r * l)
     exact TensorProduct.smul_tmul r b l
   exact ⟨(Algebra.TensorProduct.congr F G).toRingEquiv.trans
     (Algebra.TensorProduct.equivOfCompatibleSMul R S S B L).symm.toRingEquiv, fun _ _ ↦ rfl⟩

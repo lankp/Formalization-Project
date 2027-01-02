@@ -43,10 +43,6 @@ universe u
 
 namespace AlgebraicGeometry.RingedSite
 
-attribute [local instance] ringSheafSectionsCommRing presheafOfModulesMonoidalCategory
-  curriedTensorPreservesZeroMorphisms curriedTensorObjPreservesZeroMorphisms
-  curriedTensorAdditive curriedTensorObjAdditive hasFiniteBiproducts_sheafOfModules
-
 variable (X : RingedSite.{u, u, u})
   (E I : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
 

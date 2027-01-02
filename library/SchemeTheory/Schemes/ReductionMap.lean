@@ -41,7 +41,6 @@ theorem nilradical_le_ker_of_isReduced {X Y : Scheme.{u}}
     [IsReduced X] (f : X ⟶ Y) : Y.nilradical ≤ f.ker := by
   rw [Scheme.Hom.ker, Scheme.IdealSheafData.le_ofIdeals_iff]
   intro U x hx
-  change x ∈ nilradical Γ(Y, U) at hx
   exact (IsNilpotent.map (mem_nilradical.mp hx) (f.app U).hom).eq_zero
 
 /-- The morphism `X_red ⟶ Y_red` of reductions of a morphism `f : X ⟶ Y`. -/

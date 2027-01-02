@@ -101,8 +101,10 @@ This is the vanishing in [Bal09, Lemma 7.5], which the construction of kernels u
 
 @[expose] public section
 
+open AlgebraicGeometry.Scheme.Modules (derivedPullback derivedPushforward)
 open CategoryTheory CategoryTheory.Limits
-open DCAG.DerivedTensor.RingedSite DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces
+open DCAG.DerivedTensor.RingedSite
+open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces hiding derivedPullback derivedPushforward
 open DCAG.Cohomology.PerfectComplexes (IsPerfect)
 
 universe u
@@ -126,7 +128,7 @@ theorem subsingleton_hom_derivedBox_of_kernelIntegralTransform (E : DerivedCateg
   have hV := DCAG.Cohomology.PerfectComplexes.isPerfect_ringedSite_of_isPerfect
     (pullback f g).toRingedSpace V
     (RingedSpace.KFlatDerivedPullback.isPerfect_derivedPullback _ E hE)
-  have h₁ : Subsingleton ((dpull (pullback.snd f g)).obj B ⟶
+  have h₁ : Subsingleton ((derivedPullback (pullback.snd f g)).obj B ⟶
       ((derivedTensorProductFunctor (pullback f g).toRingedSpace.sheaf).obj
         ((fourierMukaiPullback f g).obj D)).obj T) :=
     @Equiv.subsingleton _ _
@@ -149,7 +151,7 @@ noncomputable def derivedBoxShiftIso (E : DerivedCategory X.Modules) (B : Derive
   (((derivedTensorProductFunctor (pullback f g).toRingedSpace.sheaf).obj V).commShiftIso
       t).symm.app _ ≪≫
     ((derivedTensorProductFunctor (pullback f g).toRingedSpace.sheaf).obj V).mapIso
-      (((dpull (pullback.snd f g)).commShiftIso t).symm.app B)
+      (((derivedPullback (pullback.snd f g)).commShiftIso t).symm.app B)
 
 /-- The derived dual of a finite locally free module is perfect. -/
 theorem isPerfect_derivedDual_singleFunctor (E : X.Modules)
@@ -166,10 +168,10 @@ variable [IsProper f]
 /-- For finite locally free modules `ℰ` and `ℰ'` on a proper `k`-scheme `X` with structure morphism
 `f`, the complex `Rf_*(ℰ^∨ ⊗ ℰ')` is built from the shifts `𝒪[-p]` with `0 ≤ p ≤ b`, for some
 `b`, by finite sums and direct summands. -/
-theorem exists_specFieldSums_dpush_derivedDual (E E' : X.Modules)
+theorem exists_specFieldSums_derivedPushforward_derivedDual (E E' : X.Modules)
     (hE : SheafOfModules.IsFiniteLocallyFree (R := X.ringCatSheaf) E)
     (hE' : SheafOfModules.IsFiniteLocallyFree (R := X.ringCatSheaf) E') :
-    ∃ b : ℤ, specFieldSums k 0 b ((dpush f).obj
+    ∃ b : ℤ, specFieldSums k 0 b ((derivedPushforward f).obj
       (((derivedTensorProductFunctor X.toRingedSpace.sheaf).obj
         (DCAG.SheafOfModules.derivedDual X.toRingedSpace.sheaf
           ((DerivedCategory.singleFunctor X.Modules 0).obj E))).obj
@@ -181,15 +183,16 @@ theorem exists_specFieldSums_dpush_derivedDual (E E' : X.Modules)
     ((DerivedCategory.singleFunctor X.Modules 0).obj E')
   have hD : IsPerfect (X := X.toRingedSpace) D := isPerfect_derivedDual_singleFunctor E hE
   have hP : IsPerfect (X := X.toRingedSpace) P :=
-    isPerfect_dtenR D _ hD (isPerfect_singleFunctor_of_isFiniteLocallyFree X E' hE')
+    isPerfect_derivedTensor D _ hD (isPerfect_singleFunctor_of_isFiniteLocallyFree X E' hE')
   obtain ⟨hWcoh, -, b, -, hWb⟩ :=
     DCAG.AlgebraicGeometry.PerfectProperDirectImage.isCoherent_homology_and_bounds_of_isPerfect
-      (𝟙 (Spec (.of k))) ((dpush f).obj P) (isPerfect_dpush_of_perfect_of_isProper f P hP)
-  have : ((dpush f).obj P).IsGE 0 :=
+      (𝟙 (Spec (.of k))) ((derivedPushforward f).obj P)
+        (isPerfect_derivedPushforward_of_perfect_of_isProper f P hP)
+  have : ((derivedPushforward f).obj P).IsGE 0 :=
     DCAG.AlgebraicGeometry.ProperSupportCoherent.isGE_derivedPushforward f P 0
-      (isGE_dtenR_single_of_isFlat D (isGE_derivedDual_single E) E'
+      (isGE_derivedTensor_single_of_isFlat D (isGE_derivedDual_single E) E'
         (AlgebraicGeometry.SheafOfModules.isFlat_of_isFiniteLocallyFree E' hE'))
-  have : ((dpush f).obj P).IsLE (max b 0) :=
+  have : ((derivedPushforward f).obj P).IsLE (max b 0) :=
     DerivedCategory.TStructure.t.isLE_of_le _ b _ (le_max_left _ _)
   exact ⟨max b 0, specFieldSums_of_isGE_of_isLE _ 0 _ (le_max_right _ _) hWcoh⟩
 
@@ -204,7 +207,7 @@ theorem subsingleton_hom_shift_derivedBox_of_isProper (E E' : X.Modules)
     Subsingleton ((derivedBox f g ((DerivedCategory.singleFunctor X.Modules 0).obj E) B)⟦t⟧ ⟶
       derivedBox f g ((DerivedCategory.singleFunctor X.Modules 0).obj E') B') := by
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
-  obtain ⟨b, hW⟩ := exists_specFieldSums_dpush_derivedDual f E E' hE hE'
+  obtain ⟨b, hW⟩ := exists_specFieldSums_derivedPushforward_derivedDual f E E' hE hE'
   have h₀ := subsingleton_hom_of_shiftSums (B⟦t⟧) B' 0 b (fun p hp _ ↦ by
     have := hvan (t + p) (by lia)
     exact @Equiv.subsingleton _ _ (Iso.homCongr ((shiftFunctorAdd' (DerivedCategory Y.Modules) t p

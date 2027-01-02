@@ -98,7 +98,6 @@ private theorem exists_generatingSections_of_span_sections_aux {R : CommRingCat.
     Epi ψ := by
   intro ψ
   classical
-  change Epi (e₁.inv ≫ (AlgebraicGeometry.tilde.functor R).map qhom ≫ e₂.hom)
   exact epi_comp'
     (show Epi e₁.inv from inferInstance)
     (epi_comp' (show Epi ((AlgebraicGeometry.tilde.functor R).map qhom) from inferInstance)

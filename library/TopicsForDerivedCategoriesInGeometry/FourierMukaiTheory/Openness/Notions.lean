@@ -110,8 +110,6 @@ open DCAG.AlgebraicSpace DCAG.Openness
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 /-! ### Restricting a functor to full subcategories -/
 
 section Restriction

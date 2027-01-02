@@ -359,7 +359,6 @@ private lemma hom_ext_of_over_eq {X : Scheme.{u}}
       ((PresheafOfModules.toPresheaf (O.over (W i)).obj).map q.val).app
         (op (Over.mk c))) (h i)
     exact he
-  change F.app Z ≫ N.val.presheaf.map b.op = G.app Z ≫ N.val.presheaf.map b.op
   exact (F.naturality b.op).symm.trans
     ((congrArg (fun k ↦ M.val.presheaf.map b.op ≫ k) hh).trans (G.naturality b.op))
 
@@ -394,8 +393,6 @@ private lemma nonempty_generatingSections_of_unitHom_epi_over {X : Scheme.{u}}
       exact congrArg M.unitHomEquiv.symm (congrFun (M.freeHomEquiv.apply_symm_apply s) i)
     have hcomp : (SheafOfModules.ιFree i).over (W i) ≫ p.over (W i) =
         (M.unitHomEquiv.symm (s i)).over (W i) := by
-      change (SheafOfModules.overFunctor O (W i)).map (SheafOfModules.ιFree i) ≫
-          (SheafOfModules.overFunctor O (W i)).map p = _
       rw [← Functor.map_comp, hi]
     have : Epi ((SheafOfModules.ιFree i).over (W i) ≫ p.over (W i)) := by
       rw [hcomp]

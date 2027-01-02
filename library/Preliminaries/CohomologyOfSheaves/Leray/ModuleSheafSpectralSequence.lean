@@ -54,9 +54,6 @@ namespace DCAG.Cohomology.LerayModules
 
 attribute [local instance] HasDerivedCategory.standard
 
--- Otherwise instance search tries to prove that the terms of an unknown complex are injective.
-attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
-
 /-- Sections over an open subset of a ringed space form an additive functor. -/
 local instance evaluationAdditive (X : RingedSpace.{u, u}) (V : Opens X.carrier) :
     (SheafOfModules.evaluation (structureSheafRing X) (op V)).Additive := by

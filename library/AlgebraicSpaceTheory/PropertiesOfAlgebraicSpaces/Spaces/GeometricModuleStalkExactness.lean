@@ -145,8 +145,6 @@ theorem isZero_iff_subsingleton_geometricModuleStalk (F : Modules.{u, m} B S hS 
 
 section Stalkwise
 
-attribute [local instance 10000] smallEtaleModulesAbelian
-
 /-- A monomorphism of `𝒪_X`-modules is injective on geometric stalks. -/
 theorem injective_geometricModuleStalkMap_of_mono (x : GeometricPoint B S hS X.1)
     {F G : Modules.{u, u} B S hS X.1 X.2} (φ : F ⟶ G) [Mono φ] :

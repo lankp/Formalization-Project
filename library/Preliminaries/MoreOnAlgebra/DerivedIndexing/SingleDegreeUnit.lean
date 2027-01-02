@@ -44,8 +44,6 @@ theorem singleFunctorIsoCompQh_hom_app (q : ℤ) (Z : C) :
     (DerivedCategory.singleFunctorIsoCompQh C q).hom.app Z =
       (DerivedCategory.quotientCompQhIso C).inv.app
         ((CochainComplex.singleFunctor C q).obj Z) := by
-  change (DerivedCategory.quotientCompQhIso C).inv.app
-      ((CochainComplex.singleFunctor C q).obj Z) ≫ 𝟙 _ = _
   exact Category.comp_id _
 
 end DCAG.DerivedIndexing

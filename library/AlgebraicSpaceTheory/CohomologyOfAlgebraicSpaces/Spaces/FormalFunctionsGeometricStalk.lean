@@ -35,8 +35,6 @@ public import Preliminaries.ModulesOnSites.Sheaf.SiteFiniteTypeBridge
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
-
 universe u
 
 /-! ### Towers of quotients and adic completions -/
@@ -76,7 +74,6 @@ def towerLimitCongr (Q : ℕ → Type*) [∀ n, AddCommGroup (Q n)] [∀ n, Modu
   right_inv x := Subtype.ext (funext fun n ↦ (e n).apply_symm_apply _)
 
 /-- The isomorphism `towerLimitCongr` is `e n` on the `n`-th component. -/
-@[simp]
 theorem towerLimitCongr_proj (Q : ℕ → Type*) [∀ n, AddCommGroup (Q n)] [∀ n, Module A (Q n)]
     (P : ℕ → Type*) [∀ n, AddCommGroup (P n)] [∀ n, Module A (P n)]
     (U : ∀ m n : ℕ, m ≤ n → Q n →ₗ[A] Q m) (T : ∀ m n : ℕ, m ≤ n → P n →ₗ[A] P m)

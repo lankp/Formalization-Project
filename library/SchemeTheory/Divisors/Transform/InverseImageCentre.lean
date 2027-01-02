@@ -333,9 +333,6 @@ lemma preimage_exceptionalPreimage_strictTransformBlowUpι :
   ext z
   have hz := congrArg (fun k : baseChange (𝟙 X) (blowUpToBase (ℐ.comap f)) ⟶ X ↦ k z)
     (strictTransformBlowUpι_fst f ℐ)
-  change (strictTransformBlowUpι f ℐ ≫ pullback.fst f (blowUpToBase ℐ)) z ∈
-      ((ℐ.comap f).support : Set X) ↔
-    (pullback.fst (𝟙 X) (blowUpToBase (ℐ.comap f))) z ∈ ((ℐ.comap f).support : Set X)
   exact Iff.of_eq (congrArg (fun x ↦ x ∈ ((ℐ.comap f).support : Set X)) hz)
 
 /-- The inverse image under `strictTransformBlowUpι f ℐ` of the complement of the exceptional

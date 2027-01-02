@@ -67,7 +67,6 @@ noncomputable abbrev equivariantActionArrowBase {S : Scheme.{u}} {G : GroupoidSc
 noncomputable def equivariantActionArrowIdentity {S : Scheme.{u}} {G : GroupoidScheme S}
     (V : EquivariantScheme G) : equivariantObjectOver V ⟶ equivariantActionArrows V :=
   pullback.lift (𝟙 (equivariantObjectOver V)) (V.obj.hom ≫ G.identity) (by
-    change V.obj.hom = (V.obj.hom ≫ G.identity) ≫ G.target
     rw [Category.assoc, G.target_identity]
     simp)
 
@@ -254,9 +253,6 @@ theorem equivariantActionArrowComposition_source_eq_snd {S : Scheme.{u}}
         (f ≫ equivariantActionArrowBase V) (equivariantActionArrowCondition V f) ≫ V.obj.hom =
       (g ≫ equivariantActionArrowBase V) ≫ G.target :=
     (V.action_comp_hom _ _ _).trans hbase
-  change V.action (f ≫ equivariantActionArrowTarget V)
-      (G.compose (f ≫ equivariantActionArrowBase V) (g ≫ equivariantActionArrowBase V) hbase) _ =
-    g ≫ equivariantActionArrowSource V
   calc
     _ = V.action
           (V.action (f ≫ equivariantActionArrowTarget V) (f ≫ equivariantActionArrowBase V)

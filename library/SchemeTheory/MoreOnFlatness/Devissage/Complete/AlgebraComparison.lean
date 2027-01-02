@@ -169,7 +169,7 @@ instance finite_sections_closedModule : Module.Finite Γ(D.Z, ⊤) Γ(D.G, ⊤) 
 subscheme. -/
 def closedSectionsLinearEquiv :
     Γ(F, ⊤) ≃ₗ[Γ(X, ⊤)] Γ((Scheme.Modules.pushforward D.i).obj D.G, (⊤ : X.Opens)) :=
-  Scheme.Modules.sectionsLinearEquiv D.module_iso ⊤
+  Scheme.Modules.sectionsLinearEquiv D.moduleIso ⊤
 
 end OneStepDevissage
 

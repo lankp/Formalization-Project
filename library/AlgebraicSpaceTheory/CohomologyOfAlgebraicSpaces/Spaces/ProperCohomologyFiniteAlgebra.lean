@@ -177,10 +177,6 @@ private theorem exists_iso_modulePushforward_moduleOfAction
   have := isIso_toPushforwardModuleOfAction B S hS p q F ρ hrep sq hF hρ
   refine ⟨asIso (toPushforwardModuleOfAction B S hS pr' pr F ρ hrep) ≪≫
     ((modulePushforwardChartIso B S hS pr hrep).app _).symm, fun r ↦ ?_⟩
-  change (ρ r).asHom ≫ toPushforwardModuleOfAction B S hS pr' pr F ρ hrep ≫
-      (modulePushforwardChartIso B S hS pr hrep).inv.app _ =
-    (toPushforwardModuleOfAction B S hS pr' pr F ρ hrep ≫
-      (modulePushforwardChartIso B S hS pr hrep).inv.app _) ≫ _
   exact (comp_comp_eq_of_comm
     (toPushforwardModuleOfAction_comp_globalSmul B S hS pr' pr F ρ hrep r).symm
     ((modulePushforwardChartIso B S hS pr hrep).inv.naturality _)).trans
@@ -325,8 +321,6 @@ theorem moduleFinite_cohomology_of_isProper_of_algebra_of_isAffine [IsNoetherian
     intro x
     change (ρ (e ((specAlgebraToAffine B S hS A α R).appTop x))).asHom = _
     rw [specAlgebraToAffine_appTop]
-    change (ρ ((Scheme.ΓSpecIso (.of R)).hom.hom ((Scheme.ΓSpecIso (.of R)).inv.hom
-      (algebraMap A R (α.symm x))))).asHom = _
     rw [← CommRingCat.comp_apply, Iso.inv_hom_id, CommRingCat.id_apply, hρ, α.apply_symm_apply]
   refine (spaceCohomology B S hS X i).moduleFinite_endActionModule_of_comp ρ e he.2 ?_
   exact moduleFinite_cohomology_of_isProper_of_action B S hS

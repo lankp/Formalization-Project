@@ -184,7 +184,6 @@ theorem exists_isCovering_tautologicallyEquivalent_openCover
     exact U.mem_pretopology
   obtain ⟨⟨T', V⟩, hV, hT, hcomb⟩ := B.covering_representative ⟨T, E⟩ hE
   cases hT
-  change E.CombinatoriallyEquivalent V at hcomb
   refine ⟨V, hV, ?_⟩
   apply PreZeroHypercover.tautologicallyEquivalent_trans _ S _
   · refine ⟨⟨U.toPreZeroHypercover.toShrink.s₀, fun i ↦ ?_⟩,

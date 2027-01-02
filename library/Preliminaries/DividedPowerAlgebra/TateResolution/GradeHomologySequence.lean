@@ -270,9 +270,6 @@ noncomputable def gradeComplexMap : gradeComplex h𝒜 ⟶ gradeComplex hℬ whe
   comm' i j hij := by
     obtain rfl : j + 1 = i := hij
     refine ModuleCat.hom_ext (LinearMap.ext fun x ↦ ?_)
-    change (gradeComplex hℬ).d (j + 1) j (gradeComplex.mk hℬ (f.restrict (hf.map_mem _) x)) =
-      gradeComplex.mk hℬ
-        (f.restrict (hf.map_mem _) ((gradeComplex h𝒜).d (j + 1) j (gradeComplex.mk h𝒜 x)))
     refine (gradeComplex_d_mk hℬ _).trans ?_
     refine Eq.trans ?_ (congrArg (fun t : 𝒜 j ↦ gradeComplex.mk hℬ (f.restrict (hf.map_mem j) t))
       (gradeComplex_d_mk h𝒜 x)).symm

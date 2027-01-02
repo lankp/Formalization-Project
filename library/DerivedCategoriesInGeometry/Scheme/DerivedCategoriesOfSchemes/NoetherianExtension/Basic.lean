@@ -97,10 +97,10 @@ instance quasicoherentPushforwardToDerivedCategory_hasPointwiseRightDerivedFunct
     (exists_quasiIso_isKInjective_quasicoherentModules X)).1
 
 /-- **The right derived functor `Φ : D(QCoh(𝒪_X)) ⥤ D(QCoh(𝒪_Y))`** of direct image on
-quasi-coherent modules, for a morphism of Noetherian schemes ([Stacks, Tag 09T3]). -/
+quasi-coherent modules, for a morphism from a Noetherian scheme ([Stacks, Tag 09T3]). -/
 @[stacks 09T3]
 def noetherianPushforwardExtension {X Y : Scheme.{u}} (f : X ⟶ Y)
-    [IsNoetherian X] [IsNoetherian Y] :
+    [IsNoetherian X] :
     DerivedCategory (Scheme.QuasicoherentModules X) ⥤
       DerivedCategory (Scheme.QuasicoherentModules Y) :=
   (quasicoherentPushforwardToDerivedCategory f).totalRightDerived DerivedCategory.Qh
@@ -109,7 +109,7 @@ def noetherianPushforwardExtension {X Y : Scheme.{u}} (f : X ⟶ Y)
 /-- The unit of `noetherianPushforwardExtension`: the natural transformation from termwise direct
 image to `Φ`. -/
 def noetherianPushforwardExtensionUnit {X Y : Scheme.{u}} (f : X ⟶ Y)
-    [IsNoetherian X] [IsNoetherian Y] :
+    [IsNoetherian X] :
     quasicoherentPushforwardToDerivedCategory f ⟶
       DerivedCategory.Qh ⋙ noetherianPushforwardExtension f :=
   (quasicoherentPushforwardToDerivedCategory f).totalRightDerivedUnit DerivedCategory.Qh
@@ -118,7 +118,7 @@ def noetherianPushforwardExtensionUnit {X Y : Scheme.{u}} (f : X ⟶ Y)
 /-- **`Φ` is a total right derived functor of direct image on quasi-coherent modules.** -/
 @[stacks 09T3]
 instance noetherianPushforwardExtension_isRightDerivedFunctor {X Y : Scheme.{u}} (f : X ⟶ Y)
-    [IsNoetherian X] [IsNoetherian Y] :
+    [IsNoetherian X] :
     (noetherianPushforwardExtension f).IsRightDerivedFunctor
       (noetherianPushforwardExtensionUnit f)
       (HomotopyCategory.quasiIso (Scheme.QuasicoherentModules X) (ComplexShape.up ℤ)) :=
@@ -138,9 +138,6 @@ theorem rightAcyclic_pushforward_of_isFlasque {X Y : Scheme.{u}} (f : X ⟶ Y) (
   let : TopCat.Sheaf.IsFlasque ((SheafOfModules.toSheaf
       (structureSheafRing X.toLocallyRingedSpace.toRingedSpace)).obj M) :=
     inferInstanceAs (TopCat.Sheaf.IsFlasque ((SheafOfModules.toSheaf X.ringCatSheaf).obj M))
-  change IsZero (((RingedSpaceModuleAdjunction.modulePushforward
-    (X := X.toLocallyRingedSpace.toRingedSpace) (Y := Y.toLocallyRingedSpace.toRingedSpace)
-      f.toLRSHom.toShHom).rightDerivedPlus i).obj M)
   exact DCAG.Cohomology.FlasquePushforward.isZero_rightDerivedPlus_modulePushforward_of_isFlasque
     f.toLRSHom.toShHom M i hi
 
@@ -276,6 +273,7 @@ private def extensionInclusionUnit :
       (quasicoherentModulesInclusion Y).mapDerivedCategory ≫
     (Functor.associator _ _ _).hom
 
+omit [IsNoetherian Y] in
 /-- `extensionInclusionUnit` is invertible at every K-injective complex. -/
 private theorem isIso_extensionInclusionUnit_app
     (K : CochainComplex (Scheme.QuasicoherentModules X) ℤ) (hK : K.IsKInjective) :

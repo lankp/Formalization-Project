@@ -116,7 +116,6 @@ theorem Matrix.minorIdeal_mul_le {R : Type*} [CommRing R] {l o : Type*}
       ext i k
       simp [Matrix.mul_apply, Matrix.submatrix]
     rw [h1]
-    change (Matrix.detRowAlternating) (fun i k ↦ ∑ j, C (f i) j * A j (g k)) = _
     have h2 : (fun i ↦ (fun k ↦ ∑ j, C (f i) j * A j (g k)))
         = (fun i ↦ ∑ j, C (f i) j • (fun k ↦ A j (g k))) := by
       funext i

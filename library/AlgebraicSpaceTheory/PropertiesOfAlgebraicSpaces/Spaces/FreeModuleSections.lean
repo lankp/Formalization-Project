@@ -103,7 +103,6 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- Presheaves of abelian groups on the small étale ringed site have sheafifications. -/
 instance smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat :
     HasWeakSheafify (smallEtaleRingedSite B S hS F hF).J AddCommGrpCat.{u} := by
-  change HasWeakSheafify (SmallEtale.topology B S hS F) AddCommGrpCat.{u}
   infer_instance
 
 /-- An affine étale chart is a quasi-compact object of the small étale site. -/

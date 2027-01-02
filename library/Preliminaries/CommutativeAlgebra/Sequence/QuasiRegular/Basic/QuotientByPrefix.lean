@@ -409,7 +409,6 @@ theorem _root_.RingTheory.Sequence.IsQuasiRegular.quasiRegular_drop_mod_prev {R 
   · have h' : i + (a : ℕ) = i + (b : ℕ) := congrArg Fin.val hab
     exact Fin.ext (by lia)
   · intro j
-    change ((rs.drop i).map (Ideal.Quotient.mk (Ideal.ofList (rs.take i))))[(j : ℕ)] = _
     exact (List.getElem_map _).trans (congrArg _ List.getElem_drop)
   · refine fun j ↦
       ⟨?_, fun hj ↦

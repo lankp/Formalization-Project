@@ -31,7 +31,6 @@ universe w u
 
 namespace DCAG.Duality
 
-attribute [local instance] HasDerivedCategory.standard in
 /-- The bounded-below objects of `D_QCoh(𝒪_Z)`, as a property of its objects. -/
 abbrev isBoundedBelowQuasiCoherentAtModel (Z : Scheme.{u}) [HasDerivedCategory.{w} Z.Modules] :
     ObjectProperty (quasiCoherentDerivedCategory Z) :=

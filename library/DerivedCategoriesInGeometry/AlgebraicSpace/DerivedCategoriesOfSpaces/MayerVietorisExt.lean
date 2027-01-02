@@ -55,8 +55,6 @@ universe u
 
 namespace CategoryTheory
 
-attribute [local instance] HasDerivedCategory.standard
-
 section Transport
 
 variable {C : Type*} [Category* C] [Preadditive C] [HasZeroObject C] [HasShift C ℤ]

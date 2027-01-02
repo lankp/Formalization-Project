@@ -47,8 +47,6 @@ public import SchemeTheory.PropertiesOfSchemes.RegularCharacterization
 
 open CategoryTheory IsLocalRing
 
-attribute [local instance] HasDerivedCategory.standard
-
 universe u
 
 namespace Dualizing

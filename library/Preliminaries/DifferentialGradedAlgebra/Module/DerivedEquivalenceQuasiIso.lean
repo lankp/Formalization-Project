@@ -59,7 +59,6 @@ variable {R : Type u} [CommRing R] {A B : DifferentialGradedAlgebra R}
 /-- The image of a cocycle of degree `k` under a homomorphism of differential graded algebras. -/
 def Hom.cocycleMap (φ : A.Hom B) (k : ℤ) (a : A.Cocycle k) : B.Cocycle k :=
   ⟨⟨φ.toAlgebraHom a.1, φ.map_grading k a.1 a.1.property⟩, by
-    change B.d (φ.toAlgebraHom (a.1 : A.A)) = 0
     rw [← φ.map_d, show A.d (a.1 : A.A) = 0 from a.2, map_zero]⟩
 
 /-- The value of `cocycleMap` on a cocycle is its image. -/

@@ -94,10 +94,6 @@ theorem extRes_add (ρ : A →+* B) (n : ℕ) (x y : ⋀[A]^n (Fin r → A)) :
     extRes ρ n (x + y) = extRes ρ n x + extRes ρ n y := by
   let _i : Algebra A B := ρ.toAlgebra
   refine Subtype.ext ?_
-  change KoszulC.extBaseChange
-      ((x : ExteriorAlgebra A (Fin r → A)) + (y : ExteriorAlgebra A (Fin r → A)))
-    = KoszulC.extBaseChange (x : ExteriorAlgebra A (Fin r → A))
-      + KoszulC.extBaseChange (y : ExteriorAlgebra A (Fin r → A))
   exact map_add _ _ _
 
 /-- `extRes ρ n` is `ρ`-semilinear: `extRes ρ n (c • x) = ρ c • extRes ρ n x`. -/
@@ -189,7 +185,6 @@ variable (T : Submonoid A) [IsLocalization T S]
 
 /-- Over a localization, `S ⊗[A] ⋀ⁿ(Aʳ)` is the localization of the module `⋀ⁿ(Aʳ)`. -/
 instance isLocalizedModule_tmulExt (n : ℕ) : IsLocalizedModule T (tmulExt S n (r := r)) := by
-  change IsLocalizedModule T (TensorProduct.mk A S (⋀[A]^n (Fin r → A)) 1)
   exact IsLocalization.tensorProduct_isLocalizedModule T S
 
 /-- Every element of `⋀ⁿ(Sʳ)` becomes a base-changed element of `⋀ⁿ(Aʳ)` after multiplication by an

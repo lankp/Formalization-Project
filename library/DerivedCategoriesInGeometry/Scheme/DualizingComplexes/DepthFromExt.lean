@@ -64,7 +64,6 @@ private lemma positive_ext_subsingleton_normalized
 private lemma apply_mem_maximalIdealPowerTorsion {A : Type u} [CommRing A] [IsLocalRing A]
     {M : Type (max v u)} [AddCommGroup M] [Module A M] (f : IsLocalRing.ResidueField A →ₗ[A] M)
     (x : IsLocalRing.ResidueField A) : f x ∈ maximalIdealPowerTorsion (A := A) M := by
-  change f x ∈ (IsLocalRing.maximalIdeal A).primaryComponent M
   rw [Ideal.primaryComponent_mem]
   refine ⟨1, ?_⟩
   rw [Submodule.mem_torsionBySet_iff]

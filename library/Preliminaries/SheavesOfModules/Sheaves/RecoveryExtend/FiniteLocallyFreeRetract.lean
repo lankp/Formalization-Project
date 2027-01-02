@@ -132,7 +132,6 @@ noncomputable def presentationOfRetractFree
     Limits.CokernelCofork.IsColimit.ofπ r hfg
       (fun k _ ↦ i ≫ k)
       (fun k hk ↦ by
-        change (𝟙 _ - r ≫ i) ≫ k = 0 at hk
         rw [Preadditive.sub_comp, Category.id_comp, sub_eq_zero] at hk
         simpa only [Category.assoc] using hk.symm)
       (fun k _ m hm ↦ by

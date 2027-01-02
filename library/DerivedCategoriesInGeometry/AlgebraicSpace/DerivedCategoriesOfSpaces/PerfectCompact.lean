@@ -72,9 +72,6 @@ theorem isQcohCompact_lowerShriek_restrict_of_isPerfect {Z W : AlgebraicSpaces B
 
 section Square
 
-attribute [local instance] smallEtaleRingedSite_hasSheafify_addCommGrpCat
-  smallEtaleRingedSite_wEqualsLocallyBijective_addCommGrpCat
-
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
   {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
   (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
@@ -129,8 +126,6 @@ theorem isCompactObject_quasicoherentDerivedModulePullback {X Y : AlgebraicSpace
 /-! ### Compact objects on an affine algebraic space are perfect -/
 
 section Affine
-
-attribute [local instance 10000] HasDerivedCategory.standard
 
 /-- The image of a compact object of `D_QCoh` of a represented affine algebraic space under the
 inverse of the equivalence with the derived category of modules is perfect. -/

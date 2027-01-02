@@ -48,8 +48,6 @@ universe u
 
 namespace LocalCompleteIntersection
 
-attribute [local instance] Algebra.TensorProduct.rightAlgebra
-
 /-- A regular local ring is a complete intersection. -/
 @[ega "IV 19.3.1"]
 theorem isCompleteIntersectionRing_of_isRegularLocalRing (A : Type u) [CommRing A]

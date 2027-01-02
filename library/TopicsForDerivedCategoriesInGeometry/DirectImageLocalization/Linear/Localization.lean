@@ -50,7 +50,6 @@ namespace DCAG.DirectImageLocalization
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {U U' : BigFppfOver B S hS}
   [IsAffine ((toScheme B S hS).obj U)] [IsAffine ((toScheme B S hS).obj U')]

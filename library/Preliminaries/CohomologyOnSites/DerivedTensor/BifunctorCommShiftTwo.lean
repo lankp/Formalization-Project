@@ -23,7 +23,7 @@ in each variable.
 
 ## Main results
 
-* `DCAG.SheafOfModules.derivedTensorBifunctor_commShift₂Int`: **the derived tensor product
+* `DCAG.SheafOfModules.instCommShift₂IntDerivedTensorBifunctor`: **the derived tensor product
   commutes with the shifts in both variables.**
 * `DCAG.SheafOfModules.derivedTensorBifunctor_isTriangulated_obj` and
   `derivedTensorBifunctor_isTriangulated_flipObj`: **it is exact in each variable**, at
@@ -151,20 +151,20 @@ attribute [local implicit_reducible] DCAG.SheafOfModules.Tensor.tensorComplex
 
 /-- The total tensor complex `Tot(- ⊗_O -)` on cochain complexes of `O`-modules commutes with the
 shifts in both variables, with Mathlib's sign coherence. -/
-instance tensorComplex_commShift₂Int :
+instance instCommShift₂IntTensorComplex :
     (DCAG.SheafOfModules.Tensor.tensorComplex X.O).CommShift₂Int :=
-  Functor.map₂HomologicalComplexReg_commShift₂Int _
+  Functor.instCommShift₂IntMap₂HomologicalComplexReg _
 
 /-- The functor sending a K-flat complex `K` and a complex `L` to the image of `Tot(K ⊗_O L)` in
 the derived category commutes with the shifts in both variables. -/
-instance kFlatTensorToDerived_commShift₂Int : (kFlatTensorToDerived X).CommShift₂Int :=
+instance instCommShift₂IntKFlatTensorToDerived : (kFlatTensorToDerived X).CommShift₂Int :=
   (inferInstance : ((kFlatComplexes X).ι ⋙
     (DCAG.SheafOfModules.Tensor.tensorComplex X.O ⋙
       (Functor.whiskeringRight _ _ _).obj DerivedCategory.Q)).CommShift₂Int)
 
 /-- The derived tensor product `- ⊗^L_O -` on `D(Mod(O))` commutes with the shifts in both
 variables, with Mathlib's sign coherence. -/
-instance derivedTensorBifunctor_commShift₂Int :
+instance instCommShift₂IntDerivedTensorBifunctor :
     (derivedTensorBifunctor X).CommShift₂Int :=
   Functor.CommShift₂.ofLocalizationInt (kFlatComplexQ X) DerivedCategory.Q
     (kFlatComplexQuasiIso X)
@@ -177,7 +177,7 @@ instance derivedTensorBifunctor_commShift₂Int :
 
 /-- The quotient from K-flat complexes to K-flat objects of the homotopy category commutes
 with the shifts. -/
-instance complexSubcategoryQuotient_commShift :
+instance instCommShiftComplexSubcategoryQuotient :
     (ObjectProperty.complexSubcategoryQuotient (kFlatObjects.{c, u, u} X.O)).CommShift ℤ :=
   Functor.CommShift.ofComp (ObjectProperty.liftCompιIso (kFlatObjects.{c, u, u} X.O)
     ((kFlatComplexes X).ι ⋙
@@ -185,7 +185,7 @@ instance complexSubcategoryQuotient_commShift :
         (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{c, u, u} X.O))
         (ComplexShape.up ℤ)) (fun Y ↦ Y.2)) ℤ
 
-/-- The isomorphism of `complexSubcategoryQuotient_commShift` is itself compatible with the
+/-- The isomorphism of `instCommShiftComplexSubcategoryQuotient` is itself compatible with the
 shifts. -/
 instance complexSubcategoryQuotient_liftCompιIso_commShift :
     NatTrans.CommShift (ObjectProperty.liftCompιIso (kFlatObjects.{c, u, u} X.O)
@@ -252,7 +252,7 @@ private theorem quotientCompPhiQhIso_commShift (A : CochainComplex
         (DerivedCategory.quotientCompQhIso _).hom) ℤ)
 
 /-- For each object `N` of `D(Mod(O))`, the functor `N ⊗^L_O -` is triangulated, for the
-commutation with the shift given by `derivedTensorBifunctor_commShift₂Int`. -/
+commutation with the shift given by `instCommShift₂IntDerivedTensorBifunctor`. -/
 instance derivedTensorBifunctor_isTriangulated_obj
     (N : DerivedCategory
       (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{c, u, u} X.O))) :
@@ -288,8 +288,7 @@ instance derivedTensorBifunctor_isTriangulated_obj
 
 /-! ### Exactness in the first variable, at the canonical structure -/
 
-attribute [local instance] kFlatQuasiIso_hasLeftCalculusOfFractions
-  kFlatQ_mapArrow_essSurj
+attribute [local instance] kFlatQ_mapArrow_essSurj
 
 /-- For a complex `B`, the functor `K(Mod(O)) ⥤ D(Mod(O))` given by `Tot(- ⊗_O B)`, on complexes. -/
 private def quotientCompPhiRQhIso (B : CochainComplex
@@ -360,7 +359,7 @@ private theorem subcategoryQuotientCompPhiRQhIso_commShift (B : CochainComplex
       Functor.whiskerLeft (kFlatComplexes X).ι (quotientCompPhiRQhIso X B).hom) ℤ)
 
 /-- For each object `M` of `D(Mod(O))`, the functor `- ⊗^L_O M` is triangulated, for the
-commutation with the shift given by `derivedTensorBifunctor_commShift₂Int`. -/
+commutation with the shift given by `instCommShift₂IntDerivedTensorBifunctor`. -/
 instance derivedTensorBifunctor_isTriangulated_flipObj
     (M : DerivedCategory
       (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{c, u, u} X.O))) :

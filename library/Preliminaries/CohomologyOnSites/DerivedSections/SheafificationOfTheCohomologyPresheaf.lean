@@ -55,9 +55,7 @@ section RingedSite
 
 /-- The forgetful functor to presheaves of modules on the homotopy category, with values in the
 derived category. -/
-abbrev homotopySectionsPresheaf (X : RingedSite.{u, v, w})
-    [HasSheafify X.J AddCommGrpCat.{w}]
-    [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}] :
+abbrev homotopySectionsPresheaf (X : RingedSite.{u, v, w}) :
     HomotopyCategory (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) (.up ℤ) ⥤
       DerivedCategory (PresheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj) :=
   letI : (SheafOfModules.forget.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)).Additive :=

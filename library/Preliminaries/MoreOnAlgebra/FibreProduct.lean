@@ -131,7 +131,6 @@ private theorem isIntegral_snd_of_isIntegral {toBase : B →+* A} (surjection : 
     rw [degree_eq_natDegree hq.ne_zero, hqdeg, natDegree_mul_X hp.ne_zero]
     exact_mod_cast Nat.succ_le_succ (Nat.zero_le p.natDegree)
   · rw [eval₂_sub, eval₂_C]
-    change e - e = 0
     exact sub_self e
 
 /-- The second projection `B ×_A A' → A'` is integral when `B → A` is integral and
@@ -147,7 +146,6 @@ theorem pullback_snd_isIntegral_of_surjective (toBase : B →+* A) (surjection :
   let snd : cone.pt →+* A' := cone.snd.hom
   have hfst : Function.Surjective fst :=
     RingHom.surjective_pullbackFst_of_surjective toBase surjection hSurjective
-  change snd.IsIntegral
   rcases subsingleton_or_nontrivial B with hB | hB
   · have hzero : (0 : A) = 1 := by
       rw [← map_zero toBase, ← map_one toBase, Subsingleton.elim (0 : B) 1]
@@ -156,7 +154,6 @@ theorem pullback_snd_isIntegral_of_surjective (toBase : B →+* A) (surjection :
     let y : cone.pt := ⟨(0, a'), Subsingleton.elim _ _⟩
     refine ⟨X - C y, monic_X_sub_C y, ?_⟩
     rw [eval₂_sub, eval₂_X, eval₂_C]
-    change a' - a' = 0
     exact sub_self a'
   exact isIntegral_snd_of_isIntegral surjection hIntegral hfst hB
 

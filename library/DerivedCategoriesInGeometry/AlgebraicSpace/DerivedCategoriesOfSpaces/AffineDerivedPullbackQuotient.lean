@@ -189,7 +189,7 @@ theorem nonempty_pullback_representedAffineDerivedAssociated_quotSMulTop_iso
 affine objects is `R'^~`, for `R'` as a module over `R` (AxiomMath's
 `AlgebraicGeometry.Space.isIso_representedAffineTransportUnit`). -/
 def pushforwardStructureDerivedIso :
-    (smallEtaleDerivedModulePushforward B S hS (representedSpaceMap B S hS g)).obj
+    (derivedModulePushforward B S hS (representedSpaceMap B S hS g)).obj
         (structureDerived (yonedaSpace B S hS U')) ≅
       (representedAffineDerivedAssociated B S hS U).obj
         ((DerivedCategory.singleFunctor _ 0).obj
@@ -200,7 +200,7 @@ def pushforwardStructureDerivedIso :
     (ModuleCat.of Γ((BigFppfOver.toScheme B S hS).obj U', ⊤)
       Γ((BigFppfOver.toScheme B S hS).obj U', ⊤))
   have hT := isIso_representedAffineTransportUnit B S hS g (isAffineHom_yoneda_map B S hS g) M
-  (smallEtaleDerivedModulePushforward B S hS (representedSpaceMap B S hS g)).mapIso
+  (derivedModulePushforward B S hS (representedSpaceMap B S hS g)).mapIso
       (representedAffineDerivedAssociatedSingleUnitIso B S hS U' 0).symm ≪≫
     (@asIso _ _ _ _ (representedAffineTransportUnit B S hS g M) hT).symm ≪≫
     (representedAffineDerivedAssociated B S hS U).mapIso
@@ -212,7 +212,7 @@ theorem nonempty_pushforward_structureDerived_iso
     {r : Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)}
     (ht : Function.Surjective (representedAffineCommRingCatHom B S hS g).hom)
     (hr : RingHom.ker (representedAffineCommRingCatHom B S hS g).hom = Ideal.span {r}) :
-    Nonempty ((smallEtaleDerivedModulePushforward B S hS (representedSpaceMap B S hS g)).obj
+    Nonempty ((derivedModulePushforward B S hS (representedSpaceMap B S hS g)).obj
         (structureDerived (yonedaSpace B S hS U')) ≅
       (representedAffineDerivedAssociated B S hS U).obj
         ((DerivedCategory.singleFunctor _ 0).obj

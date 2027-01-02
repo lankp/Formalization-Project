@@ -42,7 +42,6 @@ theorem isBaseChange_of_isPushout
     induction x using TensorProduct.inductionOn with
     | add x y hx hy => simp only [map_add, hx, hy]
     | tmul s m =>
-      change l ((Algebra.IsPushout.cancelBaseChange R S C D M).symm (s ⊗ₜ[R] m)) = _
       rw [Algebra.IsPushout.cancelBaseChange_symm_tmul, LinearMap.liftBaseChange_tmul,
         IsBaseChange.equiv_tmul, IsScalarTower.algebraMap_smul]
       rfl

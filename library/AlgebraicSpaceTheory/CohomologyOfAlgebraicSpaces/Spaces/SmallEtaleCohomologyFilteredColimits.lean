@@ -365,8 +365,6 @@ private lemma exists_quasiCompact_quasiSeparated_cover
     rw [pointsMap_comp, Function.comp_apply, hz]
     exact hy
   · rintro ⟨i⟩
-    change IsQuasiCompactSpace B S hS (yoneda.obj (T i)) ∧
-      IsAbsolutelyQuasiSeparated B S hS (yoneda.obj (T i))
     have := hAff i
     exact ⟨isQuasiCompactSpace_yoneda_of_isAffine B S hS (T i) (hAff i),
       isAbsolutelyQuasiSeparated_of_isQuasiSeparatedScheme B S hS _
@@ -472,8 +470,7 @@ private lemma exists_finite_quasiCompact_quasiSeparated_refinement
       _ ⟨H, rfl, ht⟩
   · rintro ⟨⟨i, j⟩, hij⟩
     exact hqcqs i j
-  · change Sieve.generate H.presieve₀ ≤ R
-    rw [Sieve.generate_le_iff, Presieve.ofArrows_le_iff]
+  · rw [Sieve.generate_le_iff, Presieve.ofArrows_le_iff]
     rintro ⟨⟨i, j⟩, hij⟩
     exact R.downward_closed (hle _ _ ⟨i⟩) ((F i).f j)
 

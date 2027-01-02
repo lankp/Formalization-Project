@@ -62,9 +62,7 @@ variable {X : TopCat.{u}}
     (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R))]
   [HasDerivedCategory.{u + 1} (ModuleCat.{u} (stalkRing R x))]
 
-attribute [local instance] DCAG.SheafOfModules.KFlatStalkCriterion.monoidalStalkModuleCat
-  DCAG.SheafOfModules.KFlatStalkCriterion.monoidalPreadditiveStalkModuleCat
-  stalkKFlatQ_isLocalization stalkKFlatQLeft_isLocalization
+attribute [local instance] stalkKFlatQ_isLocalization stalkKFlatQLeft_isLocalization
 
 /-- The derived stalk functor `D(𝒪) ⥤ D(𝒪_x)`, induced by the exact stalk functor. -/
 abbrev derivedStalk :

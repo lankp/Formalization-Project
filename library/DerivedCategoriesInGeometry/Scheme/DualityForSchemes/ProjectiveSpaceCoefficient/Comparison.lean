@@ -41,8 +41,6 @@ open DCAG.Cohomology.AffineBase
 
 universe u
 
-attribute [local instance] MvPolynomial.gradedAlgebra
-
 namespace DCAG.Duality.ProjCoeff
 
 variable (R : Type u) [CommRing R] (n : ℕ)

@@ -394,8 +394,6 @@ theorem isOpenSubfunctor_chartSubfunctor (W : Fin d → MvPolynomial n Γ(S, ⊤
   rw [mem_chartSubfunctor_iff]
   constructor
   · rintro hZ _ ⟨t', rfl⟩
-    change ∀ (T'' : Over S) (h : T'' ⟶ T), IsAffine T''.left → ∀ hK : IsField Γ(T''.left, ⊤),
-      g.left t' ∈ Set.range h.left → IsChart (baseChange _ h Z) W
     rintro T'' h _ hK ⟨x, hx⟩
     have hK₀ := isField_residueFieldOver T' t'
     obtain ⟨x₀, hx₀⟩ := exists_residueFieldOver_point T' t'

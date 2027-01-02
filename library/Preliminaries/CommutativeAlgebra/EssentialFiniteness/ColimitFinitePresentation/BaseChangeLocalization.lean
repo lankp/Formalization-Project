@@ -166,7 +166,6 @@ theorem IsLocalization.AtPrime.exists_of_tensorProduct {K A A' P B B' : Type*} [
     | add x y hx hy => rw [map_add, map_add, hx, hy, map_add]
     | tmul a p =>
       have : a ⊗ₜ[K] p = f (1 ⊗ₜ p) * a ⊗ₜ 1 := by simp [f]
-      change algebraMap _ B' (θ (a ⊗ₜ p)) = _
       rw [hθt, hC, hBB', hB', this, map_mul]
   · induction x with
     | add x y hx hy =>

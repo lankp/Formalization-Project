@@ -51,11 +51,9 @@ open DCAG.HighTwistDevissage (isZero_obj_X₁_succ isZero_obj_X₂ isZero_obj_X�
 namespace DCAG.AlgebraicGeometry.LerayAffineBase
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
 
--- For modules over `X.ringCatSheaf`: an abelian category with enough injectives.
-attribute [local instance] _root_.DCAG.SchemeCohomology.sheafOfModules_abelian
-  _root_.DCAG.Cohomology.enoughInjectives_sheafOfModules_ringCatSheaf
+-- The modules over `X.ringCatSheaf` form an abelian category.
+attribute [local instance] _root_.DCAG.SchemeCohomology.instAbelianSheafOfModules
 
 variable {X Y : Scheme.{u}} (f : X ⟶ Y)
 

@@ -69,7 +69,7 @@ private lemma isIso_map_app_of_isIso {C D E : Type*} [Category* C] [Category* D]
 section Exact
 
 variable {X Y : RingedTopos.{u, u, u}} [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
-  [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] [HasSheafify X.J AddCommGrpCat.{u}]
+  [HasSheafify X.J AddCommGrpCat.{u}]
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasSheafify Y.J AddCommGrpCat.{u}]
   [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}] (f : RingedToposSiteHom X Y)
   (A : ObjectProperty (SheafOfModules.{u} (ringSheaf X.O)))
@@ -84,7 +84,6 @@ variable (hA : ∀ M, A' M → A (f.pullbackTopos.obj M))
 
 include hEquiv in
 omit [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
-  [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify Y.J AddCommGrpCat.{u}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- If `f^*` induces an equivalence `A' ⟶ A`, then it reflects isomorphisms of objects of `A'`. -/
 theorem isIso_of_isIso_pullbackTopos_map {M N : SheafOfModules.{u} (ringSheaf Y.O)} (g : M ⟶ N)
@@ -106,7 +105,6 @@ variable [PreservesFiniteLimits f.pullbackTopos] [PreservesFiniteColimits f.pull
 section
 
 omit [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
-  [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
 
 include hA in
 /-- The functor `Lf^*` sends `D_{A'}(O')` to `D_A(O)`. -/
@@ -304,8 +302,6 @@ end Exact
 /-! ### Flat morphisms of ringed sites -/
 
 section Relative
-
-attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
 
 variable {X Y : RingedSite.{u, u, u}} [HasSheafify X.J AddCommGrpCat.{u}]
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasSheafify Y.J AddCommGrpCat.{u}]

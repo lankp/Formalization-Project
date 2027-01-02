@@ -85,8 +85,6 @@ def restrictModuleUnitIso :
   @asIso _ _ _ _ (SheafOfModules.unitToPushforwardObjUnit (structureMap B S hS))
     (SheafOfModules.isIso_unitToPushforwardObjUnit (structureMap B S hS))
 
-attribute [local instance] hasSheafify_smallEtale wEqualsLocallyBijective_smallEtale
-
 /-- The restriction from the small étale site to the small Zariski site preserves strictly perfect
 complexes. -/
 theorem isStrictlyPerfect_restrictModule
@@ -105,15 +103,6 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (U : BigFppfOver B S hS)
 
 attribute [local instance 10000] HasDerivedCategory.standard
-
-attribute [local instance] SmallEtale.preservesFiniteLimits_associatedModule
-
-attribute [local instance 10000] SmallEtale.hasSheafify_smallEtale
-  SmallEtale.wEqualsLocallyBijective_smallEtale smallEtaleRingedSite_hasSheafify
-  smallEtaleRingedSite_wEqualsLocallyBijective
-
-attribute [local instance 10000] smallEtaleModulesAbelianAtSchemeUniverse
-  smallEtaleModulesHasDerivedCategory
 
 /-- The equivalence from modules on the small étale site of `h_U` to modules on that of its scheme
 takes the structure sheaf to the structure sheaf. -/

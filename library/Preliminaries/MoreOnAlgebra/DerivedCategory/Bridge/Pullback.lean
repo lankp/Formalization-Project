@@ -27,9 +27,6 @@ correspond to each other under the equivalences `DCAG.Perfect.derivedEquivalence
   for the standard and the locally small model.
 -/
 
-attribute [local instance] SheafOfModules.hasDerivedCategory
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Functor CategoryTheory.Limits

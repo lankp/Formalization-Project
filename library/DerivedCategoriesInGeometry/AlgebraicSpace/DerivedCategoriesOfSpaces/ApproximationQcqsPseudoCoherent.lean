@@ -193,9 +193,6 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [local instance] etaleModulePullback_additive
-  preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The support of a module that restricts to zero on the slice at a chart `V` does not meet the
@@ -233,7 +230,6 @@ private theorem exists_mem_range_pointsMap_of_generate_mem_topology {X : Algebra
   have hV : V'.1.hom = yoneda.map ((SmallEtale.toOver B S hS X.1).map h) ≫ C₀.1.hom :=
     (CostructuredArrow.w h.hom).symm
   rw [← hu]
-  change pointsMap B S hS _ V'.1.hom _ = _
   refine (congrFun (pointsMap_comp B S hS _ (yoneda.map
     ((SmallEtale.toOver B S hS X.1).map k)) V'.1.hom) w').symm.trans (Eq.trans ?_
       (congrFun (pointsMap_comp B S hS _ (yoneda.map

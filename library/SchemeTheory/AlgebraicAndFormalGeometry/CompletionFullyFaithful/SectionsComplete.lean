@@ -63,18 +63,15 @@ open scoped AlgebraicGeometry
 
 universe u
 
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.submoduleCompleteLattice
-
 namespace DCAG.Algebraization
 
 section Comparison
 
 variable {X : Scheme.{u}} (I : X.IdealSheafData) (n : ℕ)
 
-/-- Let `v` be a closed immersion with ideal sheaf `I ^ n`. Then `I ^ n` annihilates direct images
-along `v`. -/
+/-- Let `v` be a morphism with kernel `I ^ n`. Then `I ^ n` annihilates direct images along `v`. -/
 theorem idealPower_smul_pushforward_eq_bot_of_ker {V : Scheme.{u}} (v : V ⟶ X)
-    [IsClosedImmersion v] (hv : v.ker = I ^ n) (M : V.Modules) (U : X.affineOpens) :
+    (hv : v.ker = I ^ n) (M : V.Modules) (U : X.affineOpens) :
     I.ideal U ^ n •
         (⊤ : Submodule Γ(X, U) Γ((Scheme.Modules.pushforward v).obj M, U)) = ⊥ := by
   refine le_antisymm (Submodule.smul_le.mpr fun a ha t _ ↦ ?_) bot_le
@@ -83,13 +80,11 @@ theorem idealPower_smul_pushforward_eq_bot_of_ker {V : Scheme.{u}} (v : V ⟶ X)
   exact (Submodule.mem_bot _).mpr (pushforward_smul_eq_zero v
     (RingHom.mem_ker.mp (Scheme.Hom.ideal_ker_le v U ha')) t)
 
-variable (F : X.Modules) {V : Scheme.{u}} (v : V ⟶ X) [IsClosedImmersion v]
-  (hv : v.ker = I ^ n)
+variable (F : X.Modules) {V : Scheme.{u}} (v : V ⟶ X) (hv : v.ker = I ^ n)
 
 include hv
 
-/-- Let `v` be a closed immersion with ideal sheaf `I ^ n`. Every morphism `F ⟶ v_* M` is zero on `I
-^ n F`. -/
+/-- Let `v` be a morphism with kernel `I ^ n`. Every morphism `F ⟶ v_* M` is zero on `I ^ n F`. -/
 theorem idealPowerMultiple_ι_comp_eq_zero_of_ker {M : V.Modules}
     (u : F ⟶ (Scheme.Modules.pushforward v).obj M) :
     ((idealPowerMultiple I n F).ι :
@@ -99,7 +94,7 @@ theorem idealPowerMultiple_ι_comp_eq_zero_of_ker {M : V.Modules}
     ((idealPowerMultiple_eq_bot_iff_affine_smul_top I n _).2
       (idealPower_smul_pushforward_eq_bot_of_ker I n v hv M))
 
-/-- The morphism `F / I ^ n F ⟶ v_* v^* F` for a closed immersion `v` with ideal sheaf `I ^ n`. -/
+/-- The morphism `F / I ^ n F ⟶ v_* v^* F` for a morphism `v` with kernel `I ^ n`. -/
 def idealQuotientPushforwardMap :
     idealPowerQuotient I n F ⟶ (Scheme.Modules.pushforward v).obj
       ((Scheme.Modules.pullback v).obj F) :=
@@ -121,6 +116,8 @@ theorem isIso_pullback_map_cokernel_π_of_ker :
       (cokernel.π (C := X.Modules) (idealPowerMultiple I n F).ι)) :=
   isIso_map_of_unit_fac (Scheme.Modules.pullbackPushforwardAdjunction v) _
     (idealQuotientPushforwardMap I n F v hv) (idealQuotientPushforwardMap_π I n F v hv)
+
+variable [IsClosedImmersion v]
 
 /-- For a quasi-coherent module `F`, the unit `F / I ^ n F ⟶ v_* v^*(F / I ^ n F)` is an
 isomorphism. -/

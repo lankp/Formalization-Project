@@ -82,7 +82,6 @@ theorem nontrivial_stalk_unit (W : Scheme.{u}) (x : W) :
   let D := (OpenNhds.inclusion x).op ⋙ W.ringCatSheaf.obj
   let eCR := preservesColimitIso (forget₂ CommRingCat RingCat) D₀
   let eAb := preservesColimitIso (forget₂ RingCat AddCommGrpCat) D
-  change Nontrivial ↑(colimit (D ⋙ forget₂ RingCat AddCommGrpCat))
   have h₀ : Nontrivial ((forget₂ CommRingCat RingCat).obj (colimit D₀)) := by
     change Nontrivial ↑(W.presheaf.stalk x)
     infer_instance

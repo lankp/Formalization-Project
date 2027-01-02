@@ -170,15 +170,11 @@ def iSupQuotientPresheaf (ι : P → IdealSubsheaf O) : Cᵒᵖ ⥤ CommRingCat.
     apply CommRingCat.hom_ext
     apply Ideal.Quotient.ringHom_ext
     ext a
-    change Ideal.Quotient.mk (iSupSectionIdeal ι X) (O.obj.map (𝟙 X) a) =
-      Ideal.Quotient.mk (iSupSectionIdeal ι X) a
     exact congrArg (Ideal.Quotient.mk _) (ConcreteCategory.congr_hom (O.obj.map_id X) a)
   map_comp {X Y Z} f g := by
     apply CommRingCat.hom_ext
     apply Ideal.Quotient.ringHom_ext
     ext a
-    change Ideal.Quotient.mk (iSupSectionIdeal ι Z) (O.obj.map (f ≫ g) a) =
-      Ideal.Quotient.mk (iSupSectionIdeal ι Z) (O.obj.map g (O.obj.map f a))
     exact congrArg (Ideal.Quotient.mk _) (ConcreteCategory.congr_hom (O.obj.map_comp f g) a)
 
 /-- The comparison `O/I_p ⟶ O/⨆ I` of the quotient by one member of the family with the quotient by

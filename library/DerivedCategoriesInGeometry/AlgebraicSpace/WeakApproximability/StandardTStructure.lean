@@ -95,10 +95,6 @@ theorem hasInducedTStructure_inverseImage (t : TStructure C) (P : ObjectProperty
 end General
 
 attribute [local instance] HasDerivedCategory.standard
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
-  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
-
-attribute [local instance] pointTopology
 
 open DCAG.AlgebraicSpace
 

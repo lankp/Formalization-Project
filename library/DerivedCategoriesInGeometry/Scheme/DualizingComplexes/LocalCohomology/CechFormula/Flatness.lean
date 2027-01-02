@@ -46,9 +46,6 @@ namespace DCAG.LocalCohomology.CechFormula
 open CochainComplex.DerivedTensor
 open Dualizing.Coreflection (isZero_iff_homology)
 
-attribute [local instance] ModuleCat.liftedModuleMonoidalStruct
-  ModuleCat.liftedModuleMonoidal ModuleCat.liftedModuleMonoidalPreadditive
-
 /-- A complex concentrated in one degree on a flat module is K-flat. -/
 theorem single_isKFlat {A : Type u} [CommRing A]
     (M : ModuleCat.{max u v} A) [Module.Flat A M] (n : ℤ) :

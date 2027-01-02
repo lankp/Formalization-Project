@@ -112,8 +112,6 @@ theorem ulift_preservesSheafification :
     PreservesFilteredColimitsOfSize.preserves_filtered_colimits _
   exact GrothendieckTopology.instPreservesSheafification J AddCommGrpCat.uliftFunctor.{w, u}
 
-attribute [local instance] ulift_preservesSheafification
-
 /-- There are enough injective sheaves of abelian groups in a larger universe on a small site. -/
 theorem enoughInjectives_sheaf_lift : EnoughInjectives (Sheaf J Ab.{max u w}) :=
   (Sheaf.isGrothendieckAbelian_of_essentiallySmall.{max u w} J Ab.{max u w}).enoughInjectives

@@ -45,8 +45,6 @@ universe u
 
 namespace DCAG.Curves.InseparableGenus
 
-attribute [local instance] MvPolynomial.gradedAlgebra
-
 variable (k : Type u) [Field k] [CharP k 3] {L : Type u} [Field L] [Algebra k L]
 
 omit [CharP k 3] in

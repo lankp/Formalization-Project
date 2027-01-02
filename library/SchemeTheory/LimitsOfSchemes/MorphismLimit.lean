@@ -106,8 +106,6 @@ theorem exists_pullback_map_eq_of_isAffine (i : I)
       (congrArg Scheme.Hom.appTop (c.w l.unop.hom)))
     M N (T.preimage (eF.hom ≫ ψ₁ ≫ eG.inv)) (T.preimage (eF.hom ≫ ψ₂ ≫ eG.inv))
     ((pullback_map_tildeOf_eq_iff (p i) _ _).mp (by
-      change (Scheme.Modules.pullback (p i)).map (T.map _) =
-        (Scheme.Modules.pullback (p i)).map (T.map _)
       rw [T.map_preimage, T.map_preimage]
       simp only [Functor.map_comp]
       exact congrArg (fun x ↦ _ ≫ x ≫ _) h))

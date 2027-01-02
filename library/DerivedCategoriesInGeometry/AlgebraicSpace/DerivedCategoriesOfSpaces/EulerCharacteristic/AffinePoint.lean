@@ -147,7 +147,7 @@ theorem finrank_homology_derivedSections_push_single (hp : IsProperHom p)
   exact ((DCAG.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u} _ ⋙
     ModuleCat.restrictScalars (scalars hS hk σ)).mapIso
       ((DerivedCategory.homologyFunctor _ (q : ℤ)).mapIso
-        ((smallEtaleDerivedModulePushforwardIso B S hS p).app _))).toLinearEquiv.finrank_eq
+        ((derivedModulePushforwardIsoTotalRightDerived B S hS p).app _))).toLinearEquiv.finrank_eq
 
 /-- For `p : P ⟶ Spec k` proper and `G` a coherent module on `P`, the cohomology of
 `RΓ(Spec k, Rp_*G)` vanishes in negative degrees. -/

@@ -73,8 +73,6 @@ open scoped TensorProduct
 
 universe u v
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 namespace DCAG.AlgebraicSpace
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}

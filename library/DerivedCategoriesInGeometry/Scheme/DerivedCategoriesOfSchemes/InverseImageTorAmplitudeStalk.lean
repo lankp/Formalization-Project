@@ -48,8 +48,6 @@ open scoped AlgebraicGeometry
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] CategoryTheory.Limits.comp_preservesFiniteLimits
-  CategoryTheory.Limits.comp_preservesFiniteColimits
 
 namespace DCAG.TorAmplitude
 
@@ -109,8 +107,6 @@ local instance preservesFiniteColimits_stalkFunctor_inverseImage_torAmplitude (y
       (structureSheafOfRings.{u} (RingedSpace.inverseImage S.toRingedSpace f.base)) y) :=
   RingedSpace.preservesFiniteColimits_stalkFunctor
     (RingedSpace.inverseImage S.toRingedSpace f.base) y
-
-attribute [local instance] commRing_stalk_inverseImage_at
 
 /-! ### The stalkwise reading under restriction to an open -/
 

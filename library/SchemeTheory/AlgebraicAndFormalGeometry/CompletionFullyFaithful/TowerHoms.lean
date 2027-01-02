@@ -41,7 +41,6 @@ instance isIso_presheaf_map_eqToHom {Z : Scheme.{u}} (M : Z.Modules) {U V : Z.Op
 theorem bijective_app_of_isIso {Z : Scheme.{u}} {M N : Z.Modules} (φ : M ⟶ N) [IsIso φ]
     (W : Z.Opens) : Function.Bijective (φ.app W) := by
   have : IsIso (φ.app W) := by
-    change IsIso (((Scheme.Modules.toPresheaf Z).map φ).app (.op W))
     infer_instance
   exact (ConcreteCategory.isIso_iff_bijective _).1 this
 

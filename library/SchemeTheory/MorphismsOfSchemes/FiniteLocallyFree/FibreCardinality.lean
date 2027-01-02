@@ -45,7 +45,6 @@ private lemma finite_residueField_of_finite_over_field
   rw [← p.SpecMap_residueFieldMap_fromSpecResidueField z] at hcomp
   simp only [Scheme.fromSpecResidueField, Spec.fromSpecStalk_eq, Spec.map_comp] at hcomp
   simp only [← Spec.map_comp] at hcomp
-  change LocallyOfFiniteType (Spec.map _) at hcomp
   rw [AlgebraicGeometry.HasRingHomProperty.Spec_iff
     (P := @LocallyOfFiniteType)] at hcomp
   let : Algebra k (Z.residueField z) :=

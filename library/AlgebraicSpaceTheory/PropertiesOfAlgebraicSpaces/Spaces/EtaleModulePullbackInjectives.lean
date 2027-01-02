@@ -156,8 +156,6 @@ theorem exists_iso_smallEtaleToElements (hi : IsEtale B S hS i.hom)
     rw [ht, yoneda.map_id, Category.id_comp]))
   refine ⟨⟨CostructuredArrow.mk (yonedaEquiv.symm s.1), hA⟩,
     ⟨(Functor.Elements.isoMk e.op (Subtype.ext ?_)).op⟩⟩
-  change X'.1.map (𝟙 ((SmallEtale.toOver B S hS X.1).obj W)).op s.1 =
-    yonedaEquiv (yonedaEquiv.symm s.1)
   exact (congrArg (fun φ ↦ φ s.1) (X'.1.map_id _)).trans (Equiv.apply_symm_apply _ _).symm
 
 /-- The functor from the small étale site of $X'$ to the category of elements is essentially

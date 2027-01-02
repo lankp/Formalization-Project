@@ -69,7 +69,6 @@ lemma supported_iff_restrict_eq_zero {X : Scheme.{u}} (Z : Set X)
     F.presheaf.map (homOfLE hW).op s = 0
   rw [section_map_eq_zero_iff_germs F U W hW s]
   have hWmem (x : X) : x ∈ W ↔ x ∈ U ∧ x ∉ Z := by
-    change x ∈ Set.image j.base {y : V.toScheme | j.base y ∈ U} ↔ _
     constructor
     · rintro ⟨y, hy, rfl⟩
       exact ⟨by simpa [j] using hy, y.2⟩

@@ -70,7 +70,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J
   [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
 
 /-- The morphism of free sheaves of modules of a matrix. -/
-private noncomputable def freeMatrix {I L : Type w} [Fintype I] [Fintype L]
+private noncomputable def freeMatrix {I L : Type w} [Fintype L]
     (A : I → L → (_root_.SheafOfModules.unit R ⟶ _root_.SheafOfModules.unit R)) :
     _root_.SheafOfModules.free (R := R) I ⟶ _root_.SheafOfModules.free (R := R) L :=
   (_root_.SheafOfModules.freeHomEquiv _).symm fun i ↦
@@ -78,7 +78,7 @@ private noncomputable def freeMatrix {I L : Type w} [Fintype I] [Fintype L]
       (∑ l, A i l ≫ _root_.SheafOfModules.ιFree (R := R) l)
 
 /-- The rows of `freeMatrix A` are those of `A`. -/
-private lemma ιFree_comp_freeMatrix {I L : Type w} [Fintype I] [Fintype L]
+private lemma ιFree_comp_freeMatrix {I L : Type w} [Fintype L]
     (A : I → L → (_root_.SheafOfModules.unit R ⟶ _root_.SheafOfModules.unit R)) (i : I) :
     _root_.SheafOfModules.ιFree (R := R) i ≫ freeMatrix A =
       ∑ l, A i l ≫ _root_.SheafOfModules.ιFree (R := R) l := by
@@ -100,7 +100,7 @@ private lemma free_hom_ext {I : Type w} {M : _root_.SheafOfModules.{w} R}
   exact congrArg (_root_.SheafOfModules.unitHomEquiv _) (h i)
 
 /-- Two matrices with product zero give morphisms with composition zero. -/
-private lemma freeMatrix_comp_eq_zero {I L P : Type w} [Fintype I] [Fintype L] [Fintype P]
+private lemma freeMatrix_comp_eq_zero {I L P : Type w} [Fintype L] [Fintype P]
     (A : I → L → (_root_.SheafOfModules.unit R ⟶ _root_.SheafOfModules.unit R))
     (B : L → P → (_root_.SheafOfModules.unit R ⟶ _root_.SheafOfModules.unit R))
     (h : ∀ i p, ∑ l, A i l ≫ B l p = 0) :
@@ -169,8 +169,6 @@ private lemma unitHomEquiv_comp_val_smul {M : _root_.SheafOfModules.{w} R}
       (1 : R.obj.obj T)) : R.obj.obj T) = r := hr.symm
   have hg : ((g.val.app T).hom (show (_root_.SheafOfModules.unit R).val.obj T from
       (1 : R.obj.obj T)) : M.val.obj T) = m := hm.symm
-  change (g.val.app T).hom ((a.val.app T).hom
-    (show (_root_.SheafOfModules.unit R).val.obj T from (1 : R.obj.obj T))) = r • m
   calc
     (g.val.app T).hom ((a.val.app T).hom
           (show (_root_.SheafOfModules.unit R).val.obj T from (1 : R.obj.obj T)))
@@ -311,17 +309,17 @@ section Presentation
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{w}}
   [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
 
-/-- The matrix of a finite presentation. -/
+/-- The matrix of a presentation. -/
 private noncomputable def presentationMatrix {M : _root_.SheafOfModules.{w} R}
-    (P : M.Presentation) [Fintype P.generators.I] [Fintype P.relations.I] :
+    (P : M.Presentation) :
     P.relations.I → P.generators.I →
       (_root_.SheafOfModules.unit R ⟶ _root_.SheafOfModules.unit R) :=
   fun j i ↦ ((kernel P.generators.π).unitHomEquiv.symm (P.relations.s j) ≫
     kernel.ι P.generators.π) ≫ _root_.SheafOfModules.freeProjection (R := R) i
 
-/-- The relations of a finite presentation are the morphism of its matrix. -/
+/-- The relations of a presentation with finitely many generators are the morphism of its matrix. -/
 private lemma presentation_relations_eq_freeMatrix {M : _root_.SheafOfModules.{w} R}
-    (P : M.Presentation) [Fintype P.generators.I] [Fintype P.relations.I] :
+    (P : M.Presentation) [Fintype P.generators.I] :
     P.relations.π ≫ kernel.ι P.generators.π = freeMatrix (presentationMatrix P) := by
   refine free_hom_ext fun j ↦ ?_
   rw [← Category.assoc, ιFree_comp_freeMatrix]
@@ -338,7 +336,7 @@ private lemma presentation_relations_eq_freeMatrix {M : _root_.SheafOfModules.{w
 
 /-- The matrix of a presentation annihilates the morphisms of the generators. -/
 private lemma sum_presentationMatrix_comp_eq_zero {M : _root_.SheafOfModules.{w} R}
-    (P : M.Presentation) [Fintype P.generators.I] [Fintype P.relations.I] (j : P.relations.I) :
+    (P : M.Presentation) [Fintype P.generators.I] (j : P.relations.I) :
     ∑ i, presentationMatrix P j i ≫
       _root_.SheafOfModules.ιFree (R := R) i ≫ P.generators.π = 0 := by
   classical
@@ -352,9 +350,9 @@ private lemma sum_presentationMatrix_comp_eq_zero {M : _root_.SheafOfModules.{w}
         ιFree_comp_freeMatrix (R := R) (presentationMatrix P) j]
     _ = 0 := by simp
 
-/-- The matrix of a finite presentation annihilates the generators. -/
+/-- The matrix of a presentation with finitely many generators annihilates the generators. -/
 private lemma presentationMatrix_smul_sum_eq_zero {M : _root_.SheafOfModules.{w} R}
-    (P : M.Presentation) [Fintype P.generators.I] [Fintype P.relations.I]
+    (P : M.Presentation) [Fintype P.generators.I]
     (j : P.relations.I) (T : Cᵒᵖ) :
     ∑ i, (show R.obj.obj T from ((_root_.SheafOfModules.unit R).unitHomEquiv
         (presentationMatrix P j i)).val T) •
@@ -425,7 +423,7 @@ image. -/
 private lemma map_freeMatrix
     (G : _root_.SheafOfModules.{w} R ⥤ _root_.SheafOfModules.{w} S) [G.Additive]
     (η : _root_.SheafOfModules.unit S ≅ G.obj (_root_.SheafOfModules.unit R))
-    {I L : Type w} [Fintype I] [Fintype L]
+    {I L : Type w} [Finite I] [Fintype L]
     (A : I → L → (_root_.SheafOfModules.unit R ⟶ _root_.SheafOfModules.unit R)) :
     (_root_.SheafOfModules.mapFreeIso G I η).hom ≫ G.map (freeMatrix A) ≫
         (_root_.SheafOfModules.mapFreeIso G L η).inv =
@@ -450,7 +448,7 @@ private lemma exists_retract_free_of_factorization
     [PreservesFiniteColimits G]
     (η : _root_.SheafOfModules.unit S ≅ G.obj (_root_.SheafOfModules.unit R))
     {M : _root_.SheafOfModules.{w} R} (P : M.Presentation)
-    [Fintype P.generators.I] [Fintype P.relations.I] {L : Type w} [Fintype L]
+    [Fintype P.generators.I] [Finite P.relations.I] {L : Type w} [Fintype L]
     (B : L → P.generators.I →
       (_root_.SheafOfModules.unit S ⟶ _root_.SheafOfModules.unit S))
     (t : L → (_root_.SheafOfModules.unit S ⟶ G.obj M))
@@ -549,16 +547,13 @@ private lemma overMap_map_eq_sum_scalarHom_comp (O : Sheaf J CommRingCat.{w})
   apply unitHom_ext_isTerminal (Over.mk (𝟙 V)) Over.mkIdTerminal
   rw [moduleHom_restrict_val, unitHomEquiv_sum_val]
   refine h.trans (Finset.sum_congr rfl fun k _ ↦ ?_)
-  change _ = ((F.over V).unitHomEquiv
-    (scalarHomOfSection (commRingSheafToRingSheaf O) V (B k) ≫
-      moduleHomOfSection V (t k))).val (op (Over.mk (𝟙 V)))
   exact (scalarHomOfSection_comp_moduleHomOfSection_val V _ _).symm
 
 /-- If `∑ i, B i * a i` vanishes for the restrictions `a i` of the entries of a row of the matrix of
 a presentation, then so does the corresponding sum of morphisms. -/
 private lemma sum_presentationMatrix_comp_scalarHom_eq_zero (O : Sheaf J CommRingCat.{w})
     {F : _root_.SheafOfModules.{w} (commRingSheafToRingSheaf O)} {V W : C} (f : V ⟶ W)
-    (P : (F.over W).Presentation) [Fintype P.generators.I] [Fintype P.relations.I]
+    (P : (F.over W).Presentation) [Fintype P.generators.I]
     (j : P.relations.I) (B : P.generators.I → (commRingSheafToRingSheaf O).obj.obj (op V))
     (h : ∑ i, B i * ((commRingSheafToRingSheaf O).obj.map f.op).hom
       (((_root_.SheafOfModules.unit ((commRingSheafToRingSheaf O).over W)).unitHomEquiv

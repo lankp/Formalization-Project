@@ -413,10 +413,6 @@ theorem moduleFMapSection_naturality (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.
     moduleFMapSection B S hS f F G ξ W (G.val.map g.op s) =
       ((modulePushforward B S hS f).obj F).val.map g.op
         (moduleFMapSection B S hS f F G ξ V s) := by
-  change (moduleFMapSetHom B S hS f F G ξ).hom.app (op W)
-      ((moduleSetSheaf B S hS Y G).obj.map g.op s) =
-    ((smallEtaleDirectImage B S hS f).obj (moduleSetSheaf B S hS X F)).obj.map g.op
-      ((moduleFMapSetHom B S hS f F G ξ).hom.app (op V) s)
   exact ConcreteCategory.congr_hom
     ((moduleFMapSetHom B S hS f F G ξ).hom.naturality g.op) s
 

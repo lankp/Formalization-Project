@@ -8,6 +8,7 @@ this library needs; names of modules.
 module
 
 public import Mathlib.RingTheory.Ideal.IdempotentFG
+public import Preliminaries.CommutativeAlgebra.GradedAlgebra.DegreeAction
 public import Preliminaries.CommutativeAlgebra.Spectrum.Prime.Topology
 public import Preliminaries.CommutativeAlgebra.ProjectiveSpectrum.Topology
 public import Preliminaries.CommutativeAlgebra.Module.Localization.Exactness
@@ -50,7 +51,6 @@ public import Mathlib.Algebra.Order.Floor.Extended
 public import Mathlib.Algebra.Module.LocalizedModule.Away
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorStalkRingedSpace
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjStructureSheaf
-public import SchemeTheory.ConstructionsOfSchemes.GradedLocalization.ModuleMaps
 public import SchemeTheory.ConstructionsOfSchemes.ProjTwists.Basic
 public import SchemeTheory.GroupoidSchemes.OverField.GroupoidBaseChange
 
@@ -83,7 +83,6 @@ add up, and there is a canonical morphism `M̃ ⊗ Ñ ⟶ (M ⊗[S] N)~` of shea
 
 open CategoryTheory TopologicalSpace Opposite TopCat DirectSum
 open AlgebraicGeometry
-open DCAG.GradedLocalization
 open DCAG.GradedModule (tensorGrading)
 open scoped TensorProduct
 
@@ -91,7 +90,6 @@ namespace DCAG.AlgebraicGeometry.ProjSheafFunctoriality
 
 universe u w t t'
 
-attribute [local instance] ProjectiveSpectrum.isPrime
 attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 attribute [local instance_reducible] ProjectiveSpectrum.top
 
@@ -405,8 +403,8 @@ def tensorGradingDecomposition
     rw [DirectSum.coeAddMonoidHom_of]
     exact tensorGradingDecomposeAddHom_of_mem (S := S) 𝒨 𝒩 𝒮 k x x.property
 
-omit [AddSubgroupClass σ S] [GradedRing 𝒮] [Decomposition 𝒨] [Decomposition 𝒩]
-  [SetLike.GradedSMul 𝒮 𝒩] in
+omit [AddSubgroupClass σ S] [GradedRing 𝒮] [AddSubgroupClass τ M] [Decomposition 𝒨]
+  [AddSubgroupClass υ N] [Decomposition 𝒩] [SetLike.GradedSMul 𝒮 𝒩] in
 /-- The tensor grading is compatible with the graded scalar action of `𝒮`. -/
 theorem tensorGrading_gradedSMul :
     SetLike.GradedSMul 𝒮 (tensorGrading (S := S) 𝒨 𝒩) := by

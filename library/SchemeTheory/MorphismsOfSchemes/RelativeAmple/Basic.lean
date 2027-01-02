@@ -48,9 +48,6 @@ namespace DCAG.RelativeAmple
 
 section Monoidal
 
-attribute [local instance] DCAG.SheafInternalHom.monoidalCategory
-  DCAG.SheafInternalHom.braidedCategory
-
 /-- Every tensor power of an invertible module isomorphic to `𝒪_X` is isomorphic to `𝒪_X`. -/
 def tensorPowModuleIsoUnitModule (X : Scheme.{u}) (L : X.Modules)
     [DCAG.Ample.IsInvertibleModule X L] (e : L ≅ DCAG.Ample.unitModule X) (n : ℤ) :

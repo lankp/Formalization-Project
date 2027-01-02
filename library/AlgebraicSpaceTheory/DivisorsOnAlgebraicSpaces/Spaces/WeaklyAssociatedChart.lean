@@ -47,8 +47,6 @@ theorem ModuleCat.extendScalarsRingEquivAddEquiv_apply {R T : Type*} [CommRing R
     (e : R ≃+* T) (M : ModuleCat R) (x : M) :
     ModuleCat.extendScalarsRingEquivAddEquiv e M x = (1 : T) ⊗ₜ[R, e.toRingHom] x := by
   let : Algebra R T := e.toRingHom.toAlgebra
-  change (TensorProduct.congr (Module.compHom.toLinearEquiv e)
-    (LinearEquiv.refl R M)) ((TensorProduct.lid R M).symm x) = _
   exact congrArg (· ⊗ₜ[R] x) (map_one e)
 
 /-- The map `extendScalarsRingEquivAddEquiv` is semilinear along the ring isomorphism. -/

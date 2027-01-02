@@ -46,7 +46,6 @@ universe u
 namespace DCAG.AlgebraicGeometry.AffineFromFiniteSurjective
 
 attribute [local instance_reducible] AlgebraicGeometry.Scheme.Modules
-attribute [local instance] HasDerivedCategory.standard
 
 /-! ### Properties of the cohomology groups -/
 

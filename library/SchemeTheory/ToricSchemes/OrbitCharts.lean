@@ -97,8 +97,6 @@ private theorem exists_monoidScheme_hom [Infinite k] {W : Z.left.Opens} (hW : Is
   · exact (inferInstance : IsOpenImmersion (Spec.map e.hom ≫ j))
   · exact (Scheme.Hom.opensRange_comp_of_isIso (Spec.map e.hom) j).trans hjW
 
-attribute [local instance] coneAction
-
 /-- A morphism from an affine toric variety that is the identity on the torus commutes with the
 action of the points of the torus. -/
 private theorem smul_comp {S : AddSubmonoid M} {j : monoidScheme k S ⟶ Z}

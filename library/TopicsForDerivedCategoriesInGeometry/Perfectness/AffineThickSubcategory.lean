@@ -120,7 +120,7 @@ section Affine
 
 variable (T : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).obj T)]
 
-attribute [local instance] instMonoidalCategoryDYonedaSpace instMonoidalPreadditiveDYonedaSpace
+attribute [local instance] instMonoidalCategoryDYonedaSpace
 
 /-- The spectrum of a quotient of the ring of `T` lies in the site. -/
 theorem contains_spec_quotient (I : Ideal Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)) :

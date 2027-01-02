@@ -129,7 +129,7 @@ def derivedPushforwardOXMod :
   (pushforwardOXMod i).mapDerivedCategory
 
 /-- The functor `Ri_*` commutes with the shift. -/
-instance commShift_derivedPushforwardOXMod : (derivedPushforwardOXMod i hi).CommShift ℤ :=
+instance instCommShiftDerivedPushforwardOXMod : (derivedPushforwardOXMod i hi).CommShift ℤ :=
   haveI := preservesFiniteColimits_pushforwardOXMod i hi
   inferInstanceAs ((pushforwardOXMod i).mapDerivedCategory.CommShift ℤ)
 

@@ -163,9 +163,6 @@ theorem rationalPointOfClosedPoint_comp
   rw [Category.assoc, ← Scheme.Hom.SpecMap_residueFieldMap_fromSpecResidueField (f := f) x,
     ← Scheme.Spec.map_residueFieldIso_inv_eq_fromSpecResidueField, ← Spec.map_comp,
     ← Spec.map_comp, ← Spec.map_comp, ← Spec.map_id, Spec.map_inj]
-  change CommRingCat.ofHom (algebraMap K (f x).asIdeal.ResidueField) ≫
-      (Scheme.Spec.residueFieldIso (.of K) (f x)).inv ≫ f.residueFieldMap x ≫
-        CommRingCat.ofHom e.symm.toRingHom = 𝟙 (CommRingCat.of K)
   calc
     _ = CommRingCat.ofHom (algebraMap K (X.residueField x)) ≫
           CommRingCat.ofHom e.symm.toRingHom :=

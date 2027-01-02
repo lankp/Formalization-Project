@@ -15,7 +15,7 @@ public import Mathlib.Algebra.Category.Ring.FilteredColimits
 ## Main definitions
 
 * `DCAG.CommAlgCat.algebraOfRingCocone`: the algebra structure on the vertex of a cocone of rings
-  under a filtered diagram of `A`-algebras.
+  under a diagram of `A`-algebras.
 * `DCAG.CommAlgCat.commAlgCoconeOfRingCocone`: the cocone of algebras.
 
 ## Main results
@@ -37,7 +37,7 @@ namespace DCAG.CommAlgCat
 /-- The algebra structure on the vertex of a cocone of rings under a diagram of algebras,
 transported along the leg at a chosen index. -/
 abbrev algebraOfRingCocone {A : Type u} [CommRing A]
-    {J : Type v} [Category.{w} J] [IsFiltered J]
+    {J : Type v} [Category.{w} J]
     {F : J ⥤ CommAlgCat.{a} A}
     (c : Cocone (F ⋙ forget₂ (CommAlgCat.{a} A) CommRingCat.{a})) (j : J) :
     Algebra A c.pt :=
@@ -77,9 +77,6 @@ noncomputable def isColimitForgetToCommRing {A : Type u} [CommRing A]
       CommAlgCat.ofHom
       { __ := m.hom
         commutes' r := by
-          change m.hom (algebraMap A c.pt r) =
-            s.ι.app IsFiltered.nonempty.some
-              (algebraMap A (F.obj IsFiltered.nonempty.some) r)
           have hh := ConcreteCategory.congr_hom (hm IsFiltered.nonempty.some)
             (algebraMap A (F.obj IsFiltered.nonempty.some) r)
           calc

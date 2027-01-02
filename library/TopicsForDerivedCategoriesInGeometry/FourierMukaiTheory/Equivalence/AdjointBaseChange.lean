@@ -95,8 +95,6 @@ open DCAG.CategoricalPreliminaries DCAG.IntegralTransform
 
 universe u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-! ### The cube of two morphisms and a base change -/

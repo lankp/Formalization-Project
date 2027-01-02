@@ -97,8 +97,6 @@ end Scheme
 section Transfer
 
 attribute [local instance 20000] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-attribute [local instance 100] HasDerivedCategory.standard
-attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
 
 open AlgebraicGeometry.Space AlgebraicGeometry.C1764Prereq
 

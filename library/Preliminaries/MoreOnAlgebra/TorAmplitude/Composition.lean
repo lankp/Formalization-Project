@@ -413,7 +413,6 @@ private theorem bicomplex_X_isZero {B : Type u} [CommRing B]
       (ComplexShape.up ℤ)).obj E).obj W).X p) := by
   apply isZero_complex_of_zero_components
   intro q
-  change IsZero ((E.X p) ⊗ (W.X q))
   exact Functor.map_isZero ((curriedTensor (ModuleCat.{u} B)).flip.obj (W.X q)) hp
 
 /-- The tensor product of a bounded complex of flats with a cohomologically bounded complex.
@@ -436,13 +435,11 @@ private lemma flat_tensor_bicomplex_support (B : Type u) [CommRing B]
     let F := tensorLeft (E.X p)
     have hF : F.PreservesHomology := Functor.preservesHomologyOfExact F
     constructor
-    · change CochainComplex.IsGE ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj W) c
-      rw [CochainComplex.isGE_iff]
+    · rw [CochainComplex.isGE_iff]
       intro i hi
       rw [HomologicalComplex.exactAt_iff]
       exact (W.exactAt_of_isGE c i hi).map F
-    · change CochainComplex.IsLE ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj W) d
-      rw [CochainComplex.isLE_iff]
+    · rw [CochainComplex.isLE_iff]
       intro i hi
       rw [HomologicalComplex.exactAt_iff]
       exact (W.exactAt_of_isLE d i hi).map F

@@ -157,7 +157,7 @@ end BaseChange
 /-- If an inverse system `D` of presheaves on the big fppf site of `S` with affine transition
 morphisms satisfies the site convention, then so does its relocalization along a morphism
 `k : S ⟶ S'` of the site. -/
-theorem SiteContainsBaseChangeLimits.relocalize {I : Type u} [Category.{u} I] [IsCofiltered I]
+theorem SiteContainsBaseChangeLimits.relocalize {I : Type u} [Category.{u} I]
     {D : I ⥤ (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hAffine : ∀ {i j : I} (f : i ⟶ j), IsAffineHom B S hS (D.map f))
     (hconv : SiteContainsBaseChangeLimits B S hS D) :

@@ -125,11 +125,6 @@ def dehomogenize (i : σ) : MvPolynomial σ R →ₐ[R] MvPolynomial {j : σ // 
     dehomogenize (R := R) i (X j) = X ⟨j, h⟩ := by
   simp [dehomogenize, h]
 
-/-- Dehomogenization is the identity on constants. -/
-@[simp] theorem dehomogenize_C (i : σ) (r : R) :
-    dehomogenize (R := R) i (C r) = C r := by
-  simp [dehomogenize]
-
 /-! ### The fractions `Xⱼ / Xᵢ` in the ordinary localization -/
 
 /-- The `R`-algebra map `Xⱼ ↦ Xⱼ / Xᵢ` into the localization away from `Xᵢ`. -/
@@ -142,12 +137,6 @@ theorem fracHom_X (i j : σ) :
     fracHom (R := R) i (X j) =
       algebraMap (MvPolynomial σ R) (Localization.Away (X i : MvPolynomial σ R)) (X j) *
         invX i := by
-  simp [fracHom]
-
-/-- The value of `fracHom` on a constant. -/
-@[simp] theorem fracHom_C (i : σ) (r : R) :
-    fracHom (R := R) i (C r)
-      = algebraMap R (Localization.Away (X i : MvPolynomial σ R)) r := by
   simp [fracHom]
 
 /-- A constant polynomial and the constant itself have the same image in the localization. -/
@@ -213,11 +202,6 @@ def toChart (i : σ) : MvPolynomial {j : σ // j ≠ i} R →ₐ[R] chartRing R 
     toChart (R := R) i (X j) = mkChart i 1 (X j.1) (X_mem_homogeneousSubmodule_one j.1) := by
   simp [toChart]
 
-/-- The comparison map is the identity on constants. -/
-@[simp] theorem toChart_C (i : σ) (r : R) :
-    toChart (R := R) i (C r) = algebraMap R (chartRing R i) r := by
-  simp [toChart]
-
 /-- The variant of `DCAG.SymmetricAway.toChart` on all variables: `Xⱼ` maps to `Xⱼ / Xᵢ`, and `Xᵢ`
 to `1`. -/
 def toChartFull (i : σ) : MvPolynomial σ R →ₐ[R] chartRing R i :=
@@ -226,11 +210,6 @@ def toChartFull (i : σ) : MvPolynomial σ R →ₐ[R] chartRing R i :=
 /-- The value of `toChartFull` on a variable. -/
 @[simp] theorem toChartFull_X (i j : σ) :
     toChartFull (R := R) i (X j) = mkChart i 1 (X j) (X_mem_homogeneousSubmodule_one j) := by
-  simp [toChartFull]
-
-/-- The value of `toChartFull` on a constant. -/
-@[simp] theorem toChartFull_C (i : σ) (r : R) :
-    toChartFull (R := R) i (C r) = algebraMap R (chartRing R i) r := by
   simp [toChartFull]
 
 /-- `toChartFull` is `fracHom` read in the chart. -/
@@ -242,7 +221,7 @@ theorem val_toChartFull (i : σ) (p : MvPolynomial σ R) :
     refine MvPolynomial.ringHom_ext ?_ ?_
     · intro r
       change ((toChartFull i) (C r)).val = fracHom i (C r)
-      rw [toChartFull_C, fracHom_C, val_algebraMap_eq, algebraMap_C_away]
+      rw [MvPolynomial.algHom_C, MvPolynomial.algHom_C, val_algebraMap_eq, algebraMap_C_away]
     · intro j
       change ((toChartFull i) (X j)).val = fracHom i (X j)
       rw [toChartFull_X, val_mkChart, fracHom_X, localization_mk_eq, pow_one]
@@ -303,7 +282,8 @@ theorem chartSpecialize_toChart (i : σ) (q : MvPolynomial {j : σ // j ≠ i} R
     refine MvPolynomial.ringHom_ext ?_ ?_
     · intro r
       change chartSpecialize i (toChart i (C r)) = C r
-      rw [toChart_C, algebraMap_eq_mkChart, chartSpecialize_mkChart, dehomogenize_C]
+      rw [MvPolynomial.algHom_C, algebraMap_eq_mkChart, chartSpecialize_mkChart,
+        MvPolynomial.algHom_C, MvPolynomial.algebraMap_eq]
     · intro j
       change chartSpecialize i (toChart i (X j)) = X j
       rw [toChart_X, chartSpecialize_mkChart, dehomogenize_X_of_ne j.2]

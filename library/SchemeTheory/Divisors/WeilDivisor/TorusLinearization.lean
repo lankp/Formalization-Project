@@ -130,7 +130,6 @@ theorem orderAt_genericPullback_comp_eq {k : Type u} [Field k] {M : Type u} [Add
       Φ.hom.genericPullback (isMaximallyDominating_of_flat _)
         (p.genericPullback hpmax h) := by
     funext ζ
-    change (Φ.hom ≫ p).stalkMap ζ.1 _ = _
     exact ConcreteCategory.congr_hom (Scheme.Hom.stalkMap_comp Φ.hom p ζ.1) _
   have : IsIso (Φ.hom.stalkMap w) := inferInstance
   rw [hcomp, Scheme.orderAt_genericPullback (h := Φ.hom) _ _ w,
@@ -236,7 +235,6 @@ private theorem exists_opens_units_apply_eq_orderAt {X : Scheme.{u}} [IsIntegral
   obtain ⟨V, hxV, hV⟩ := exists_opens_forall_apply_eq_zero_of_coheight_le_one
     (E := D₁ - principalCycle (g : X.GenericFunctions))
     (fun y hy ↦ by
-      change coheight y = 1
       by_contra hy1
       refine hy ?_
       change D₁ y - principalCycle (g : X.GenericFunctions) y = 0

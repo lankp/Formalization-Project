@@ -123,7 +123,7 @@ def homotopySymmetric [SymmetricCategory (CochainComplex A ℤ)] :
     @SymmetricCategory (HomotopyCategory A (ComplexShape.up ℤ)) _ (homotopyMonoidal A) :=
   inferInstanceAs (SymmetricCategory (HomotopyLocalized A))
 
-attribute [local instance] homotopyMonoidal homotopyBraided homotopySymmetric
+attribute [local instance] homotopyMonoidal homotopySymmetric
 
 /-- The tensor product of the classes of two complexes is the class of the tensor product. It is an
 abbreviation, since it is `Localization.Monoidal.μ`. -/

@@ -302,9 +302,7 @@ theorem d_comp_toCechTerm (m : ℕ) :
   refine congrArg (fun w ↦ ((-1 : Γ(X, U)) ^ (j : ℕ)) • w) ?_
   rw [LinearMap.congr_fun (resAway_eq_interEquiv F hU g y j)
     (toCechTerm F hU g m z fun i ↦ y (j.succAbove i))]
-  change _ = (interEquiv F hU g y).symm _
   refine congrArg (interEquiv F hU g y).symm ?_
-  change F.presheaf.map _ _ = F.presheaf.map _ ((interEquiv F hU g fun i ↦ y (j.succAbove i)) _)
   rw [toCechTerm_apply]
   exact congrArg (F.presheaf.map _) (LinearEquiv.apply_symm_apply _ _).symm
 

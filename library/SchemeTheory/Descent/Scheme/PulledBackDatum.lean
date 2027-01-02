@@ -628,7 +628,6 @@ private lemma localGluing_snd_scheme (F : MorphismOfSchemeFamilies.{u})
         Over.mk (F.sourceFamily.f j) ⟶ Over.mk (F.sourceFamily.f j)).left := by
   have h := congrArg Over.Hom.left (localGluing_snd F D i j)
   simp only [Over.comp_left] at h
-  change _ ≫ _ ≫ (localObj F D j).hom = _ at h
   exact h
 
 private lemma localGluing_snd_pullback (F : MorphismOfSchemeFamilies.{u})

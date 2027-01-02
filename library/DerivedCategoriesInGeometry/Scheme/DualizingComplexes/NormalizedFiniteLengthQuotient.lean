@@ -172,8 +172,6 @@ private noncomputable def homComplexScalarIso {A : Type u} [CommRing A]
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro z
-  change (CochainComplex.HomComplex.δ i j z).map F =
-    CochainComplex.HomComplex.δ i j (z.map F)
   exact (CochainComplex.HomComplex.δ_map i j z F).symm
 
 /-- Derived Hom over a ring, evaluated on complexes transported from the lifted scalars and a
@@ -257,7 +255,6 @@ private noncomputable def homUnitIso {R : Type x} [CommRing R]
       apply (Iso.comp_inv_eq (e.app H)).2
       rw [Category.assoc, hn, ← Category.assoc]
       simp
-    change g ≫ ((e.app H).inv ≫ ev) = 𝟙 K
     rw [← Category.assoc, hge, Category.assoc]
     change (e.app K).inv ≫ d.tensor.map (g, 𝟙 U) ≫ (d.homEquiv H U K) (𝟙 H) = 𝟙 K
     rw [← he]

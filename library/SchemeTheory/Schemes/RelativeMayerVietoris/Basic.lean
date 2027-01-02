@@ -237,7 +237,7 @@ noncomputable def mayerVietorisIso :
 @[simp] theorem mayerVietorisIso_hom : (mayerVietorisIso F U V).hom = mvKernelLift F U V := rfl
 
 /-- The Mayer–Vietoris isomorphism is the pair of restrictions. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 theorem mayerVietorisIso_hom_comp_ι :
     (mayerVietorisIso F U V).hom ≫ kernel.ι _ = mvRes F U V :=
   mvKernelLift_comp_ι F U V

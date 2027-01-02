@@ -45,10 +45,6 @@ attribute [local instance] HasDerivedCategory.standard
 attribute [local implicit_reducible] AlgebraicGeometry.SheafedSpace.sheaf TopCat.Sheaf
   TopCat.Presheaf.IsSheaf
 
-attribute [local instance] DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorAdditive
-  DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorObjAdditive
-  DCAG.Topology.SheafTensorAdditiveOnOpens.hasMapBifunctorSheafTensor
-
 attribute [local instance] DCAG.AssociatedSheaf.hasModuleSheafify
   DCAG.AssociatedSheaf.moduleSheafifyWEqualsLocallyBijective
 

@@ -50,10 +50,6 @@ theorem chartProjection_app_eq_ranChartCone_π (f : X ⟶ Y) (V : SmallEtale B S
         (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)).counit.app F).hom).app
         j.right = ((comparisonFunctor B S hS X).op.ranCounit.app F.obj).app j.right := by
     rw [Functor.sheafAdjunctionCocontinuous_counit_app_hom, Functor.ranAdjunction_counit]
-  change (((comparisonFunctor B S hS X).sheafAdjunctionCocontinuous (Type u)
-        (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)).counit.app F).hom.app
-      j.right
-      (((comparisonFunctor B S hS X).op.ran.obj F.obj).map j.hom a) = _
   exact congrArg (fun φ ↦ φ (((comparisonFunctor B S hS X).op.ran.obj F.obj).map j.hom a)) h
 
 /-- The restriction of a section of $f_*F$ to an étale chart is that of the corresponding section of

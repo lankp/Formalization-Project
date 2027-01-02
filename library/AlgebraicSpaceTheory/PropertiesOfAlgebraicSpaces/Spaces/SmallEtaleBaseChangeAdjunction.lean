@@ -190,8 +190,6 @@ noncomputable def smallEtalePostcompBaseChangeAdjunction :
       homEquiv_naturality_left_symm := by
         intro c' c V g m
         refine postcompLeft_injective B S hS f hf c' V ?_
-        change baseChangeLeft B S hS f hrep c' V (g ≫ m) ≫ hrep.snd V.1.hom
-          = g.hom.left ≫ baseChangeLeft B S hS f hrep c V m ≫ hrep.snd V.1.hom
         exact Category.assoc _ _ _
       homEquiv_naturality_right := by
         intro c V V' k l
